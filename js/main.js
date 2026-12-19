@@ -23,7 +23,7 @@ styleBtn.addEventListener('click', () => {
   styleBtn.textContent = `Style : ${renderer.style.name}`;
 });
 const startStyle = new URLSearchParams(location.search).get('style');
-if (startStyle || true) { renderer.setStyle(startStyle || 'atlas'); styleBtn.textContent = `Style : ${renderer.style.name}`; }
+if (startStyle || true) { renderer.setStyle(startStyle || 'carte'); styleBtn.textContent = `Style : ${renderer.style.name}`; }
 
 const ui = new UI(game, renderer, camera, (polity) => shareOf(owners, polity));
 

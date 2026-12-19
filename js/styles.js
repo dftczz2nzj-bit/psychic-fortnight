@@ -9,6 +9,15 @@ export const STYLES = {
     label: { font: "Georgia, 'Times New Roman', serif", italic: false, halo: 'rgba(247,239,216,0.92)', color: '#2c2113', major: '#2c2113' },
     vignette: 0, frame: '#d6b66a', body: '',
   },
+  carte: {
+    id: 'carte', name: 'Carte illustrée', engraved: true, sprites: true,
+    sea: ['#dfe9e6', '#dfe9e6'], land: '#f7f0dc', washAlpha: 0.5, noiseAlpha: 0.5, terrAlpha: 0.5,
+    coast: '#3d2c1c', coastMode: 'lines', rhumbs: true, decorThr: 0.85, decorTint: 0, sceneScale: 1.05, sceneMax: 96, roadScale: 0.62,
+    river: { bank: 'rgba(61,44,28,0.6)', water: '#c3dbe8', scale: 0.5 },
+    ink: '#3d2c1c', roof: '#b0533a', wall: '#f4ecd6', stone: '#dcd0b4', wood: '#8a5a30',
+    label: { font: "Georgia, 'Times New Roman', serif", italic: false, halo: 'rgba(250,245,230,0.9)', color: '#2f2418', major: '#2f2418' },
+    vignette: 0.3, frame: '#8c6a34', body: 'style-atlas',
+  },
   portulan: {
     id: 'portulan', name: 'Portulan',
     sea: ['#ecdfb8', '#e4d3a2'], land: '#f3e8c6', washAlpha: 0.1, noiseAlpha: 1, terrAlpha: 0.5,
@@ -28,4 +37,4 @@ export const STYLES = {
     vignette: 0.3, frame: '#8c6a34', body: 'style-atlas',
   },
 };
-export const STYLE_ORDER = ['default', 'portulan', 'atlas'];
+export const STYLE_ORDER = ['carte', 'atlas', 'portulan', 'default'];
