@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Indes">
+  <meta name="theme-color" content="#2a2118">
+  <title>Indes — jeu de conquête</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="map"></canvas>
+
+  <header id="hud">
+    <div class="row">
+      <i id="dot" class="dot"></i>
+      <select id="polity" aria-label="Puissance jouée"></select>
+      <span id="year" class="year"></span>
+    </div>
+    <div class="row stats">
+      <b id="gold"></b>
+      <span id="income"></span>
+      <span id="share"></span>
+      <span id="count"></span>
+    </div>
+  </header>
+
+  <nav id="layers" aria-label="Calques">
+    <button data-layer="territory" aria-pressed="true">Territoires</button>
+    <button data-layer="roads" aria-pressed="true">Routes</button>
+    <button data-layer="relief" aria-pressed="true">Relief</button>
+    <button data-layer="labels" aria-pressed="true">Noms</button>
+  </nav>
+
+  <aside id="panel" hidden></aside>
+
+  <footer id="bar">
+    <button id="endTurn">Fin du tour</button>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

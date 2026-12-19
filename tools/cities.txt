@@ -1,0 +1,423 @@
+# nom | latitude | longitude | niveau (1 grande ville, 2 ville, 3 village, 4 site vide) | puissance en 1536 | options
+# puissances : pt Portugal, mu Moghols, gu Gujarat (et Malwa), ra Rajputs, be Bengale, su Sur (Bihar), de Deccan,
+#   vi Vijayanagara, or Orissa, go Gonds, ka Kashmir, si Sindh, sa Safavides, uz Ouzbeks, ke Kerala, la Ceylan,
+#   as Assam et Koch, ne Népal, - libre
+# options : F fort, FF forteresse, T comptoir, B port
+#   type de lieu (sinon ville) : FA exploitation agricole, PL plantation, MI mine, SE saline, PE pêcherie de perles, FO forêt
+#   spécialités : sp épices, co coton, si soie, ho chevaux, ge gemmes, sa salpêtre, ri riz, cs canne à sucre, in indigo,
+#     sl sel, pe perles, cn cannelle, te teck, el éléphants, me métaux, op opium, sf safran
+#
+# --- Afghanistan et Asie centrale ---
+Kaboul|34.53|69.17|1|mu|ho
+Ghazni|33.55|68.42|2|mu|F
+Kandahar|31.63|65.71|1|mu|ho F
+Jalalabad|34.43|70.45|3|mu
+Bamiyan|34.82|67.82|4|-
+Lashkar Gah|31.59|64.37|4|-
+Quetta|30.18|66.99|4|-
+Hérat|34.34|62.20|1|sa|si
+Farah|32.37|62.11|3|sa
+Zaranj|30.96|61.86|4|sa
+Sarakhs|36.54|61.16|4|sa
+Mashhad|36.30|59.60|2|sa
+Nichapour|36.21|58.80|3|sa
+Maïmana|35.92|64.78|4|uz
+Andkhoy|36.95|65.12|4|uz
+Chibarghan|36.67|65.75|4|uz
+Balkh|36.76|66.90|2|uz
+Termez|37.22|67.28|3|uz
+Kunduz|36.73|68.87|3|uz
+Taloqan|36.73|69.54|4|uz
+Faizabad|37.12|70.58|4|-
+Hissar|38.52|68.55|4|uz
+Karchi|38.86|65.80|4|uz
+Merv|37.66|62.17|3|uz
+Boukhara|39.77|64.42|1|uz|si
+Samarcande|39.65|66.96|1|uz
+Khodjent|40.28|69.62|3|uz
+Tachkent|41.30|69.24|2|uz
+Andijan|40.78|72.34|3|uz
+Khiva|41.38|60.36|2|uz
+Kachgar|39.47|75.99|2|-|ho
+Yarkand|38.41|77.27|2|-
+Khotan|37.11|79.92|3|-
+# --- Pakistan, Sindh, Baloutchistan ---
+Peshawar|34.01|71.58|2|mu
+Attock|33.77|72.37|4|mu|F
+Bhera|32.48|72.91|4|mu
+Lahore|31.55|74.34|1|mu
+Sialkot|32.49|74.53|3|mu
+Multan|30.20|71.47|2|mu
+Uch|29.23|71.07|4|mu
+Dera Ghazi Khan|30.05|70.64|4|-
+Sibi|29.55|67.88|4|-
+Kalat|29.03|66.59|3|-
+Bhakkar|27.70|68.86|3|si|F
+Hyderabad Sind|25.38|68.37|4|si
+Thatta|24.75|67.92|2|si|B
+Gwadar|25.12|62.32|3|-|T
+Turbat|26.00|63.05|4|-
+# --- Cachemire, Pendjab, Haryana ---
+Srinagar|34.08|74.80|2|ka
+Baramulla|34.20|74.36|4|ka
+Jammu|32.73|74.86|3|ka
+Leh|34.16|77.58|3|-
+Skardu|35.30|75.63|4|-
+Gilgit|35.92|74.31|4|-
+Kangra|32.10|76.27|3|-|F
+Kullu|31.96|77.11|4|-
+Chamba|32.55|76.12|4|-
+Bhatinda|30.21|74.95|4|mu|F
+Jalandhar|31.33|75.58|3|mu
+Ludhiana|30.90|75.86|4|mu
+Sirhind|30.63|76.38|3|mu
+Thanesar|29.97|76.84|3|mu
+Panipat|29.39|76.97|3|mu
+Hissar-Firuza|29.15|75.72|3|mu
+Dipalpur|30.67|73.65|4|mu
+Delhi|28.61|77.21|1|mu
+Meerut|28.98|77.71|3|mu
+Hardwar|29.95|78.16|4|-
+Almora|29.60|79.66|4|-
+Garhwal|30.22|78.78|4|-
+# --- Plaine du Gange (Uttar Pradesh) ---
+Sambhal|28.58|78.57|4|mu
+Bareilly|28.35|79.43|4|mu
+Aligarh|27.88|78.08|4|mu
+Mathura|27.49|77.67|3|mu
+Agra|27.18|78.02|1|mu
+Sikri|27.09|77.66|4|mu
+Dholpur|26.70|77.89|4|mu
+Gwalior|26.22|78.18|2|mu|F
+Etawah|26.78|79.02|4|mu
+Kannauj|27.05|79.92|3|mu
+Kalpi|26.12|79.73|4|mu
+Lucknow|26.85|80.95|3|mu
+Bahraich|27.57|81.60|4|mu
+Ayodhya|26.80|82.20|4|mu
+Gorakhpur|26.76|83.37|4|mu
+Kara|25.68|81.40|4|mu
+Prayag|25.44|81.84|3|mu
+Jaunpur|25.75|82.68|2|mu
+Bénarès|25.32|83.00|2|mu
+Ghazipur|25.58|83.58|4|mu
+Chunar|25.13|82.90|4|su|F
+# --- Bihar, Bengale, Nord-Est, Népal ---
+Buxar|25.57|83.98|4|su
+Rohtas|24.95|84.03|3|su|F
+Gaya|24.80|85.00|4|su
+Patna|25.59|85.14|2|su|sa
+Darbhanga|26.17|85.90|4|su
+Munger|25.38|86.47|4|su
+Bhagalpur|25.24|87.00|4|su
+Rajmahal|25.05|87.84|3|be
+Gaur|24.87|88.13|1|be|si
+Pandua|25.17|88.17|4|be
+Rangpur|25.74|89.25|4|be
+Burdwan|23.23|87.86|3|be
+Midnapore|22.42|87.32|4|be
+Tamluk|22.30|87.92|4|be
+Satgaon|22.95|88.40|2|be|si B
+Sonargaon|23.65|90.60|2|be|co
+Dacca|23.81|90.41|3|be|co
+Barisal|22.70|90.37|4|be
+Comilla|23.46|91.18|4|be
+Sylhet|24.90|91.87|3|be
+Chittagong|22.34|91.83|2|be|B
+Agartala|23.83|91.28|4|-
+Cooch Behar|26.32|89.45|3|as
+Gauhati|26.18|91.74|3|as
+Tezpur|26.63|92.80|4|as
+Dimapur|25.91|93.73|4|as
+Garhgaon|26.95|94.30|2|as
+Sadiya|27.83|95.67|4|as
+Imphal|24.82|93.94|3|-
+Katmandou|27.70|85.32|2|ne
+Bhaktapur|27.67|85.43|3|ne
+Janakpur|26.73|85.93|4|ne
+Pokhara|28.21|83.99|4|-
+# --- Rajasthan ---
+Chittor|24.88|74.65|2|ra|FF
+Kumbhalgarh|25.15|73.58|4|ra|F
+Dungarpur|23.84|73.71|4|ra
+Sirohi|24.89|72.86|4|ra
+Ajmer|26.45|74.64|2|ra|F
+Sambhar|26.91|75.19|4|ra|SE sl
+Amber|26.99|75.85|2|ra
+Alwar|27.57|76.61|4|ra
+Karauli|26.50|77.02|4|ra
+Ranthambore|26.02|76.46|3|ra|F
+Bundi|25.44|75.64|3|ra|F
+Nagaur|27.20|73.73|3|ra
+Jodhpur|26.30|73.02|2|ra|F
+Bikaner|28.02|73.31|3|ra
+Jaisalmer|26.92|70.91|3|ra|F
+Barmer|25.75|71.38|4|ra
+# --- Gujarat ---
+Ahmedabad|23.02|72.57|1|gu|co
+Patan|23.85|72.12|3|gu
+Palanpur|24.17|72.43|4|gu
+Idar|23.84|73.00|4|gu|F
+Cambay|22.31|72.62|2|gu|co B
+Baroda|22.31|73.18|3|gu
+Champaner|22.49|73.54|2|gu|F
+Broach|21.70|72.99|3|gu|co B
+Surat|21.17|72.83|2|gu|co B
+Daman|20.41|72.83|4|gu
+Junagadh|21.52|70.46|2|gu|F
+Somnath|20.90|70.40|4|gu
+Porbandar|21.64|69.60|4|gu
+Dwarka|22.24|68.97|4|gu
+Diu|20.71|70.99|3|pt|FF
+Bhuj|23.25|69.67|3|-
+# --- Malwa, Bundelkhand, Inde centrale ---
+Ujjain|23.18|75.78|2|gu
+Mandu|22.36|75.40|2|gu|F
+Dhar|22.60|75.30|4|gu
+Ratlam|23.33|75.04|4|gu
+Sarangpur|23.57|76.47|4|gu
+Vidisha|23.53|77.81|3|gu
+Raisen|23.33|77.79|3|gu|F
+Hoshangabad|22.75|77.73|4|gu
+Chanderi|24.72|78.13|3|gu|F
+Datia|25.67|78.46|4|-
+Orchha|25.35|78.64|3|-
+Kalinjar|25.01|80.48|3|-|F
+Khajuraho|24.85|79.92|4|-
+Khargone|21.83|75.62|4|gu
+Burhanpur|21.31|76.23|2|gu
+Ellichpur|21.25|77.52|3|de
+Chhindwara|22.06|78.94|4|go
+Garha|23.17|79.94|2|go
+Mandla|22.60|80.38|3|go
+Nagpur|21.15|79.09|3|go
+Chanda|19.95|79.30|3|go
+Raipur|21.25|81.63|3|-
+Ratanpur|22.28|82.17|4|-
+Sambalpur|21.47|83.97|4|-
+Jagdalpur|19.08|82.02|4|-
+# --- Orissa et côte d'Andhra ---
+Balasore|21.49|86.93|4|or|B
+Cuttack|20.46|85.88|1|or
+Bhubaneswar|20.30|85.82|3|or
+Puri|19.81|85.83|2|or|B
+Berhampur|19.31|84.79|4|or
+Srikakulam|18.30|83.90|4|or
+Vizagapatam|17.69|83.22|3|or
+Rajahmundry|17.00|81.80|2|or
+Eluru|16.71|81.10|4|or
+Kondapalli|16.62|80.53|3|or|F
+Masulipatnam|16.18|81.14|3|de|co B
+Warangal|17.97|79.59|2|de
+Khammam|17.25|80.15|4|de|F
+# --- Deccan ---
+Daulatabad|19.94|75.21|2|de|F
+Nashik|19.99|73.79|3|de
+Junnar|19.21|73.88|3|de|F
+Ahmednagar|19.09|74.74|1|de
+Pune|18.52|73.86|3|de
+Satara|17.69|74.00|4|de
+Kolhapur|16.70|74.24|3|de
+Parenda|18.27|75.44|4|de|F
+Sholapur|17.67|75.91|3|de
+Naldurg|17.82|76.29|4|de|F
+Nanded|19.15|77.32|4|de
+Mahur|19.85|77.97|4|de
+Medak|18.05|78.26|4|de|F
+Golconda|17.38|78.40|2|de|ge
+Bidar|17.91|77.52|2|de|F
+Kalyani|17.88|76.95|4|de
+Gulbarga|17.33|76.83|2|de
+Bijapur|16.83|75.72|1|de
+Badami|15.92|75.68|4|de
+Belgaum|15.85|74.50|3|de|F
+# --- Côte occidentale (Konkan et Canara) ---
+Kalyan|19.24|73.13|4|de
+Bassein|19.35|72.82|3|pt|F B
+Bombaim|18.95|72.83|4|pt|B
+Chaul|18.55|72.93|3|pt|F B
+Janjira|18.30|72.96|4|de|F
+Dabhol|17.58|73.17|3|de|B
+Goa|15.50|73.83|1|pt|ho B
+Honavar|14.28|74.44|4|vi|B
+Bhatkal|13.97|74.56|4|vi|B
+Mangalore|12.91|74.86|3|vi|B
+Dharwad|15.46|75.01|3|vi
+Shimoga|13.93|75.57|4|vi
+Bednur|13.85|75.07|4|vi
+# --- Vijayanagara et Andhra intérieur ---
+Raichur|16.20|77.35|2|vi|F
+Vijayanagara|15.34|76.46|1|vi
+Bellary|15.14|76.92|3|vi|F
+Kurnool|15.83|78.04|3|vi
+Srisailam|16.07|78.87|4|vi
+Gooty|15.12|77.63|4|vi|F
+Anantapur|14.68|77.60|4|vi
+Penukonda|14.09|77.60|3|vi|F
+Chitradurga|14.23|76.40|3|vi|F
+Kondavidu|16.23|80.12|3|vi|F
+Ongole|15.50|80.05|4|vi
+Nellore|14.44|79.99|3|vi
+Udayagiri|14.90|79.30|3|vi|F
+Cuddapah|14.47|78.82|3|vi
+Tirupati|13.63|79.42|3|vi
+Chandragiri|13.58|79.32|4|vi|F
+Kolar|13.14|78.13|4|vi
+Hassan|13.00|76.10|4|vi
+Bangalore|12.97|77.59|3|vi
+Srirangapatna|12.42|76.69|2|vi
+# --- Tamil Nadu ---
+Vellore|12.92|79.13|3|vi|F
+Gingee|12.25|79.42|3|vi|F
+Kanchipuram|12.83|79.70|3|vi
+Pulicat|13.42|80.32|3|vi|co B
+São Tomé|13.03|80.27|3|pt|co T
+Mahabalipuram|12.62|80.19|4|vi
+Pondichéry|11.93|79.83|4|vi|B
+Cuddalore|11.75|79.77|4|vi|B
+Chidambaram|11.40|79.69|4|vi
+Tranquebar|11.03|79.85|4|vi|B
+Tiruvannamalai|12.23|79.07|4|vi
+Krishnagiri|12.52|78.21|4|vi
+Salem|11.66|78.15|4|vi
+Coimbatore|11.00|76.96|4|vi
+Karur|10.96|78.08|4|vi
+Kumbakonam|10.96|79.38|4|vi
+Tanjore|10.79|79.14|2|vi
+Nagapattinam|10.77|79.84|3|pt|co T
+Trichinopoly|10.80|78.69|2|vi|F
+Pudukkottai|10.38|78.82|4|vi
+Dindigul|10.37|77.98|4|vi|F
+Madurai|9.92|78.12|2|vi
+Rameswaram|9.29|79.31|4|vi|B
+Tuticorin|8.76|78.13|3|pt|T B
+Tirunelveli|8.73|77.70|3|vi
+# --- Kerala ---
+Kanyakumari|8.08|77.54|4|ke|B
+Trivandrum|8.52|76.94|3|ke
+Quilon|8.89|76.60|3|pt|sp T
+Cochin|9.97|76.27|2|pt|sp F
+Cranganore|10.22|76.20|4|pt|F
+Ponnani|10.77|75.93|4|ke|B
+Palghat|10.78|76.65|4|ke
+Calicut|11.25|75.78|1|ke|sp B
+Cannanore|11.87|75.37|3|pt|sp F
+# --- Ceylan et Maldives ---
+Colombo|6.93|79.85|3|pt|sp T
+Galle|6.03|80.22|3|la|B
+Kandy|7.29|80.63|2|la
+Anuradhapura|8.34|80.41|4|la
+Mannar|8.98|79.92|4|la|B PE pe
+Jaffna|9.67|80.01|2|la|B
+Trincomalee|8.57|81.23|3|la|B
+Batticaloa|7.72|81.70|4|la
+Malé|4.18|73.51|4|-|B
+# =====================================================================
+# Lieux ruraux : exploitations agricoles, plantations, mines, salines, pêcheries, forêts
+# =====================================================================
+# --- Ceylan ---
+Negombo|7.21|79.84|4|la|PL cn B
+Chilaw|7.58|79.80|4|la|FA ri
+Puttalam|8.03|79.83|4|la|SE sl
+Kalutara|6.58|79.96|4|la|PL cn B
+Sitawaka|6.95|80.20|3|la|FA ri
+Ratnapura|6.68|80.40|4|la|MI ge
+Matara|5.95|80.55|4|la|PL cn B
+Hambantota|6.12|81.12|4|la|SE sl B
+Badulla|6.99|81.05|4|la|FA ri
+Dambulla|7.86|80.65|4|la|FA ri
+Polonnaruwa|7.94|81.00|4|la|FA ri
+Mullaitivu|9.27|80.81|4|la|FA ri B
+Kalpitiya|8.23|79.77|4|la|PE pe B
+# --- Kerala et Ghâts occidentaux ---
+Nilambur|11.27|76.22|4|ke|FO te
+Wayanad|11.70|76.10|4|ke|PL sp
+Kasaragod|12.50|74.99|4|ke|FA ri B
+Coorg|12.42|75.74|4|vi|PL sp
+Trichur|10.53|76.21|4|ke|FA ri
+Alleppey|9.50|76.33|4|ke|FA ri B
+Kottayam|9.59|76.52|4|ke|PL sp
+Idukki|9.85|77.05|4|ke|PL sp
+Cumbum|9.73|77.28|4|vi|PL sp
+# --- Tamil Nadu ---
+Mayavaram|11.10|79.65|4|vi|FA ri
+Tiruvarur|10.77|79.64|4|vi|FA ri
+Chingleput|12.69|79.98|4|vi|FA co
+Palani|10.45|77.52|4|vi|FA ri
+Dharmapuri|12.13|78.16|4|vi|FA ri
+Kilakarai|9.23|78.78|4|vi|PE pe B
+Kayalpatnam|8.57|78.12|4|pt|PE pe T B
+Nilgiris|11.40|76.70|4|vi|FO te
+# --- Karnataka, Andhra, Deccan ---
+Chikmagalur|13.31|75.77|4|vi|PL sp
+Hutti|16.20|76.65|4|de|MI me
+Sandur|15.10|76.55|4|vi|MI me
+Wajrakarur|14.99|77.38|4|vi|MI ge
+Kollur|16.50|80.35|4|de|MI ge
+Nizampatnam|15.90|80.67|4|vi|FA co B
+Narsapur|16.43|81.70|4|or|FA ri B
+Kakinada|16.93|82.22|4|or|FA ri B
+Gadag|15.43|75.63|4|vi|FA co
+Latur|18.40|76.58|4|de|FA co
+Paithan|19.48|75.38|4|de|FA si
+Jalna|19.84|75.88|4|de|FA co
+Akola|20.71|77.00|4|de|FA co
+Amravati|20.93|77.75|4|de|FA co
+Nandurbar|21.37|74.24|4|gu|FA co
+Sangli|16.85|74.57|4|de|FA cs
+Karad|17.29|74.18|4|de|FA cs
+# --- Gujarat, Rajasthan, Malwa ---
+Kharaghoda|23.18|71.78|4|gu|SE sl
+Lakhpat|23.82|68.78|4|-|SE sl B
+Bhavnagar|21.77|72.15|4|gu|B FA co
+Dholka|22.73|72.44|4|gu|FA in
+Kheda|22.75|72.68|4|gu|FA co
+Navsari|20.95|72.93|4|gu|FA cs B
+Khetri|28.00|75.78|4|ra|MI me
+Zawar|24.35|73.72|4|ra|MI me
+Makrana|27.04|74.72|4|ra|MI
+Didwana|27.40|74.57|4|ra|SE sl
+Pachpadra|25.90|72.30|4|ra|SE sl
+Bayana|26.90|77.29|4|mu|FA in
+Merta|26.65|74.03|4|ra|FA
+Mandsaur|24.07|75.07|4|gu|FA op
+# --- Plaine du Gange ---
+Saharanpur|29.97|77.55|4|mu|FA cs
+Hapur|28.73|77.78|4|mu|FA cs
+Fatehpur|25.93|80.81|4|mu|FA
+Mirzapur|25.15|82.58|4|mu|FA co
+Basti|26.80|82.70|4|mu|FA ri
+Hajipur|25.69|85.21|4|su|FA
+Chapra|25.78|84.73|4|su|FA sa
+Purnia|25.78|87.47|4|be|FA ri
+# --- Bengale, Assam, Orissa, Inde centrale ---
+Kasimbazar|24.12|88.28|4|be|FA si
+Nadia|23.40|88.50|4|be|FA ri
+Jessore|23.17|89.21|4|be|FA ri
+Khulna|22.82|89.55|4|be|FA ri B
+Dinajpur|25.63|88.64|4|be|FA ri
+Bogra|24.85|89.37|4|be|FA ri
+Sundarbans|22.00|89.20|4|be|FO te
+Dibrugarh|27.48|94.91|4|as|FA
+Lakhimpur|27.24|94.10|4|as|FO el
+Goalpara|26.17|90.62|4|as|FO el
+Keonjhar|21.63|85.58|4|or|MI me
+Jajpur|20.85|86.33|4|or|FA ri
+Bilaspur|22.08|82.14|4|-|FA ri
+Panna|24.72|80.18|4|-|MI ge
+Damoh|23.84|79.44|4|go|FA
+Seoni|22.09|79.55|4|go|FO te
+# --- Pendjab, Sindh, Cachemire, Afghanistan ---
+Jhang|31.27|72.32|4|mu|FA
+Bahawalpur|29.40|71.68|4|mu|FA
+Batala|31.82|75.20|4|mu|FA ri
+Rohtak|28.90|76.58|4|mu|FA
+Larkana|27.56|68.21|4|si|FA ri
+Badin|24.65|68.84|4|si|FA ri
+Debal|24.85|67.00|4|si|B
+Pampore|34.02|74.93|4|ka|FA sf
+Anantnag|33.73|75.15|4|ka|FA ri
+Sar-e-Sang|36.00|70.80|4|-|MI ge
+Panjshir|35.30|69.50|4|-|MI me
+Logar|34.00|69.00|4|mu|FA
+Margilan|40.47|71.72|4|uz|FA si
