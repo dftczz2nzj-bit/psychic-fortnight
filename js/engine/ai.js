@@ -109,7 +109,7 @@ export const ai = {
   },
   aiTarget(pid, prof) {
     const mul = { expansionniste: 1.6, opportuniste: 1.3, religieux: 1, marchand: 0.8, defensif: 0.7 }[prof] || 1;
-    return Math.round(clamp(Math.sqrt(this.points(pid, true)) * 0.9 * mul, 3, 40));
+    return Math.round(clamp(Math.sqrt(this.points(pid, true)) * 1.6 * mul, 4, 70));
   },
   aiRecruit(pid, prof, owned) {
     const p = this.polities[pid];
@@ -120,7 +120,7 @@ export const ai = {
     const order = [...owned].sort(() => this.rand() - 0.5).slice(0, 30);
     let done = 0;
     for (const s of order) {
-      if (done >= 2) break;
+      if (done >= (p.gold > 600 ? 4 : 2)) break;
       const r = this.rand();
       const cls = r < 0.55 ? 'inf' : r < 0.8 ? 'cav' : r < 0.92 && s.tech >= TECH_ART_MIN ? 'art' : 'spe';
       if (this.recruitReq(s.index, cls, pid) === null) { this.recruit(s.index, cls, pid); done++; }
@@ -135,8 +135,10 @@ export const ai = {
     // paix
     for (const q of wars) {
       const ev = this.evaluate('peace', pid, q);
-      const losing = this.power(pid) < this.power(q) * 0.7;
-      if ((losing || p.weary > 8) && ev.ok && this.rand() < 0.4) this.makePeace(pid, q, 0, notes);
+      const pr0 = this.pair(pid, q);
+      if (this.t - (pr0.since ?? 0) < 20) continue;
+      const losing = this.power(pid) < this.power(q) * 0.5;
+      if ((losing || p.weary > 10) && ev.ok && this.rand() < 0.4) this.makePeace(pid, q, 0, notes);
       else if (!ev.ok && p.weary > 12 && this.rand() < 0.1 && this.evaluate('peace', q, pid).ok) this.makePeace(q, pid, 0, notes);
     }
     if (this.rand() > 0.5) return;
@@ -167,11 +169,11 @@ export const ai = {
     // un général pour chaque force
     for (const f of mine) if (!f.general && f.at != null) { const g = this.generalsOf(pid).find((x) => !x.force); if (g) this.assignGeneral(f.id, g.id); }
     // formation d'une force avec les garnisons excédentaires
-    if (wars.length && mine.length < 4) {
+    if (wars.length && mine.length < 6) {
       for (const s of owned) {
-        const need = Math.max(1, Math.ceil((s.lv.def + s.wall) / 2));
+        const need = Math.max(1, Math.ceil((s.lv.def + s.wall) / 3));
         const units = this.garrisonUnits(s).filter((u) => u.cls !== 'ship');
-        if (units.length >= need + 2) {
+        if (units.length >= need + 1) {
           const take = units.slice(need).map((u) => u.id);
           const g = this.generalsOf(pid).find((x) => !x.force) || (this.generalsOf(pid).length < 4 ? this.newGeneral(pid) : null);
           this.createForce(pid, take, s.index, g ? g.id : null);
@@ -187,19 +189,19 @@ export const ai = {
         if (here.owner && wars.includes(here.owner) && f.mode !== 'siege') continue;
         const ownFrontier = this.enemyThreat(pid, f.at, wars);
         // cible : lieu ennemi le plus proche et plausible
-        let best = null, bs = -1e9;
+        const cands = [];
         for (const s of this.sites) {
           if (!s.owner || !wars.includes(s.owner) || s.kind === 'pont') continue;
           const d = Math.hypot(s.x - here.x, s.y - here.y);
-          if (d > 6) continue;
+          if (d > 14) continue;
           const def = this.unitsPower(this.garrisonUnits(s)) * (1 + 0.1 * s.lv.def + 0.15 * s.wall);
-          const sc = this.weight(s) * 3 - d * 2 - def / Math.max(1, power) * 4;
-          if (sc > bs) { bs = sc; best = s; }
+          cands.push({ s, sc: this.weight(s) * 3 - d * 1.2 - def / Math.max(1, power) * 4 });
         }
-        if (best && power > 2) {
-          if (f.provisions < 1.5 && f.at != null && here.owner === pid) continue;
-          if (f.morale < 40) continue;
-          this.aiOrder(f, best.index);
+        cands.sort((a, b) => b.sc - a.sc);
+        if (power > 2 && f.morale >= 40 && !(f.provisions < 1.5 && here.owner === pid)) {
+          let ok = false;
+          for (const c of cands.slice(0, 4)) if (this.aiOrder(f, c.s.index)) { ok = true; break; }
+          if (!ok && here.owner === pid && this.forceMen(f) < 600) this.garrisonForce(f.id);
         }
       } else if (here.owner !== pid) {
         const home = owned.reduce((a, s) => (!a || Math.hypot(s.x - here.x, s.y - here.y) < Math.hypot(a.x - here.x, a.y - here.y) ? s : a), null);

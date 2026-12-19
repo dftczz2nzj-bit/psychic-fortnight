@@ -62,7 +62,7 @@ export const economy = {
     const need = s.pop / 130;
     out.food -= need;
     out.food += 0.85 * Math.min(s.pop, 1500) / 100 + 0.42 * Math.max(0, s.pop - 1500) / 100;
-    if (s.lv.urb > 0) out.gold += (s.pop / 100) * taxF * cf * (1 + nat('cityGold') / 100) * (ownerCult === 'eu' ? 1.1 : 1) * adm;
+    if (s.lv.urb > 0) out.gold += 0.75 * (s.pop / 100) * taxF * cf * (1 + nat('cityGold') / 100) * (ownerCult === 'eu' ? 1.1 : 1) * adm;
     else out.gold += (s.pop / 100) * 0.1 * taxF;
     if (s.lv.port > 0) out.gold += s.lv.port * 6 * (1 + (nat('portGold') + nat('trade')) / 100) * (ownerCult === 'eu' ? 1.15 : 1) * adm;
     if (s.lv.res > 0 && s.res) {
@@ -80,7 +80,7 @@ export const economy = {
   },
 
   unitUpkeep(u) {
-    const base = CLASSES[u.cls].up * (u.men / CLASSES[u.cls].men);
+    const base = 1.4 * CLASSES[u.cls].up * (u.men / CLASSES[u.cls].men);
     const nat = this.nv(u.owner, 'upkeep');
     return base * (u.force ? 1 : 0.5) * (1 + nat / 100) * (u.merc ? 1.0 : 1);
   },

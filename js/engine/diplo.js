@@ -71,7 +71,7 @@ export const diplo = {
     const motive = this.warMotive(a, b);
     if (!motive) this.polities[a].rep = clamp(this.polities[a].rep - 10, 0, 100);
     if (p.truce > 0) this.polities[a].rep = clamp(this.polities[a].rep - 15, 0, 100);
-    p.war = true; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; p.rel = Math.min(p.rel, -40);
+    p.war = true; p.since = this.t; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; p.rel = Math.min(p.rel, -40);
     notes.push({ type: 'diplo', text: `${this.polityName(a)} déclare la guerre à ${this.polityName(b)}${motive ? ' (' + motive + ')' : ''}` });
     // les alliés du pays attaqué le rejoignent
     for (const q of Object.keys(this.polities)) {
@@ -86,7 +86,7 @@ export const diplo = {
   makePeace(a, b, tribute = 0, notes = this.pendingNotes || []) {
     const p = this.pair(a, b);
     if (!p.war) return false;
-    p.war = false; p.truce = 60; p.rel = Math.max(p.rel, -15);
+    p.war = false; p.truce = 24; p.rel = Math.max(p.rel, -15);
     if (tribute > 0) { const g = Math.min(tribute, this.polities[b].gold); this.polities[b].gold -= g; this.polities[a].gold += g; }
     this.polities[a].weary = 0; this.polities[b].weary = 0;
     for (const f of this.forces.values()) if ((f.owner === a || f.owner === b) && f.mode === 'siege') { f.mode = 'hold'; const s = this.sites[f.at]; if (s) s.siege = null; }
