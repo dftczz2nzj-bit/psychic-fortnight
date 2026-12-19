@@ -1,0 +1,413 @@
+import { POLITIES } from '../data/polities.js';
+import { RESOURCES, FOOD_PROD, GOLD_MULT, NAT_CAP } from '../data/resources.js';
+import { COST, PORT_COST, WALL_COST, BUILD_MONTHS, TECH_REQ, POP_MAX, displayBuilding, slotName, wallName } from '../data/slots.js';
+import { CLASSES, TECH_ART_MIN } from '../data/troops.js';
+import { TROOP_NAMES, ART_NAMES, SHIP_NAMES, tierOf } from '../data/cultures.js';
+import { clamp, isMonsoon, MONTHS } from './util.js';
+
+const AFG = new Set(['kaboul', 'ghazni', 'jalalabad', 'bamiyan', 'faizabad', 'panjshir', 'logar', 'sar_e_sang']);
+const TIER_W = [4, 3, 2, 1];
+const WALL_TECH = [0, 2, 6, 12];
+
+export const economy = {
+  inIndia(s) {
+    if (s._india == null) s._india = !(s.lon < 67 || s.lat > 35.3 || AFG.has(s.id) || s.lon > 96.2);
+    return s._india;
+  },
+  weight(s) { return s.kind === 'pont' ? 1 : TIER_W[clamp(s.tier, 1, 4) - 1]; },
+  /** Points de domination : lieux de l'Inde (tous les lieux si `all`), la moitié pour les protectorats. */
+  points(polity, all = false) {
+    let n = 0;
+    for (const s of this.sites) {
+      if (!all && !this.inIndia(s)) continue;
+      if (s.owner === polity) n += this.weight(s);
+      else if (s.owner && this.lordOf(s.owner) === polity) n += this.weight(s) / 2;
+    }
+    return n;
+  },
+  totalPoints() { let n = 0; for (const s of this.sites) if (this.inIndia(s)) n += this.weight(s); return n; },
+
+  // ---------- avantages nationaux ----------
+  refreshNat() {
+    this.nat = {};
+    for (const id of Object.keys(this.polities)) {
+      const have = new Set();
+      for (const s of this.sites) if (s.owner === id && s.res && s.lv.res > 0) have.add(s.res);
+      for (const pr of this.pairs.values()) for (const d of pr.trade) if (d.imp === id) have.add(d.res);
+      const out = {};
+      for (const r of have) for (const [k, v] of Object.entries(RESOURCES[r].nat)) out[k] = Math.min(NAT_CAP[k] ?? 999, (out[k] || 0) + v);
+      out._have = have;
+      this.nat[id] = out;
+    }
+  },
+  nv(polity, key) { return (this.nat && this.nat[polity] && this.nat[polity][key]) || 0; },
+
+  govBonus(polity, region, key) {
+    const gv = this.polities[polity] && this.polities[polity].gov[region];
+    const v = gv && gv.gov ? this.gov.get(gv.gov) : null;
+    return v ? v[key] : 0;
+  },
+
+  // ---------- économie d'un lieu ----------
+  siteEco(s) {
+    const out = { gold: 0, food: 0, up: 0, tech: 0 };
+    if (s.kind === 'pont') { out.up = s.lv.def * 1 + s.wall; return out; }
+    const owner = s.owner;
+    const pol = owner ? this.polities[owner] : null;
+    const ownerCult = owner ? POLITIES[owner].culture : s.culture;
+    const taxF = pol ? [0.8, 1, 1.25][pol.tax] : 1;
+    const cf = s.content < 40 ? 0.75 : s.content > 70 ? 1.1 : 1;
+    const nat = (k) => (owner ? this.nv(owner, k) : 0);
+    const adm = owner ? 1 + 0.02 * this.govBonus(owner, s.region, 'admin') : 1;
+    const need = s.pop / 130;
+    out.food -= need;
+    out.food += 0.8 * Math.min(s.pop, 1500) / 100 + 0.35 * Math.max(0, s.pop - 1500) / 100;
+    if (s.lv.urb > 0) out.gold += (s.pop / 100) * taxF * cf * (1 + nat('cityGold') / 100) * (ownerCult === 'eu' ? 1.1 : 1) * adm;
+    else out.gold += (s.pop / 100) * 0.1 * taxF;
+    if (s.lv.port > 0) out.gold += s.lv.port * 6 * (1 + (nat('portGold') + nat('trade')) / 100) * (ownerCult === 'eu' ? 1.15 : 1) * adm;
+    if (s.lv.res > 0 && s.res) {
+      const r = RESOURCES[s.res];
+      if (r.food) out.food += FOOD_PROD[s.lv.res] * cf; else out.gold += GOLD_MULT[r.cat] * s.lv.res * cf * adm;
+    }
+    if (s.lv.rel > 0) {
+      out.gold -= s.lv.rel * 2; out.food -= s.lv.rel;
+      out.tech += s.lv.rel * (0.15 + s.pop / 40000) * (1 + nat('techPts') / 100);
+    }
+    if (s.comptoir) out.gold += 6 + 2 * s.lv.port;
+    out.up += s.lv.def + s.wall + s.lv.port;
+    if (s.lv.urb > 0 || s.lv.rel > 0) out.tech += 0.2;
+    return out;
+  },
+
+  unitUpkeep(u) {
+    const base = CLASSES[u.cls].up * (u.men / CLASSES[u.cls].men);
+    const nat = this.nv(u.owner, 'upkeep');
+    return base * (u.force ? 1 : 0.5) * (1 + nat / 100) * (u.merc ? 1.0 : 1);
+  },
+
+  salaryOf(g) { return g.lvl * 1.5 * (g.k === g.owner ? 1 : 2); },
+
+  /** Revenus, dépenses, solde des royaumes (sans modifier l'état). */
+  economyPreview() {
+    this.refreshNat();
+    for (const p of Object.values(this.polities)) { p.income = 0; p.foodNet = 0; p.upkeep = 0; p.trade = 0; }
+    for (const s of this.sites) {
+      const e = this.siteEco(s);
+      s.gold = e.gold; s.foodNet = e.food; s.techGain = e.tech;
+      if (s.owner && this.polities[s.owner]) {
+        const p = this.polities[s.owner];
+        p.income += e.gold - e.up; p.foodNet += e.food;
+      }
+    }
+    const cnt = {}; for (const s of this.sites) if (s.owner && s.kind !== 'pont') cnt[s.owner] = (cnt[s.owner] || 0) + 1;
+    for (const [id, n] of Object.entries(cnt)) if (this.polities[id]) { this.polities[id].admin = n > 12 ? 0.0125 * n * n : 0; this.polities[id].upkeep += this.polities[id].admin; }
+    for (const u of this.units.values()) if (this.polities[u.owner]) this.polities[u.owner].upkeep += this.unitUpkeep(u);
+    for (const g of this.gen.values()) if (g.owner && g.status !== 'dead' && this.polities[g.owner]) this.polities[g.owner].upkeep += this.salaryOf(g);
+    for (const pr of this.pairs.values()) for (const d of pr.trade) {
+      const amt = [0, 5, 10, 20][RESOURCES[d.res].cat];
+      if (this.polities[d.exp]) this.polities[d.exp].trade += amt;
+    }
+    for (const pr of this.pairs.values()) if (pr.lord && this.polities[pr.vassal]) {
+      const tribute = Math.max(0, this.polities[pr.vassal].income) * 0.1;
+      this.polities[pr.vassal].upkeep += tribute; this.polities[pr.lord].trade += tribute;
+    }
+    for (const p of Object.values(this.polities)) p.net = p.income + p.trade - p.upkeep;
+  },
+  incomeOf(polity) { const p = this.polities[polity]; return p ? Math.round(p.net || 0) : 0; },
+
+  // ---------- construction ----------
+  buildCostOf(polity, cat, lv, site) {
+    const base = cat === 'wall' ? WALL_COST[lv] : cat === 'port' ? PORT_COST[lv] : COST[lv];
+    const bonus = this.nv(polity, 'buildCost') - this.govBonus(polity, site.region, 'build') * 2;
+    return Math.max(10, Math.round(base * (1 + bonus / 100)));
+  },
+  /** Retourne { ok, reason, cost, months } pour construire ou améliorer. */
+  canBuild(i, cat, lv, polity = this.player) {
+    const s = this.sites[i];
+    const no = (reason) => ({ ok: false, reason });
+    if (!s || s.owner !== polity) return no('Ce lieu n’est pas à vous');
+    if (cat === 'wall') {
+      if (s.lv.def < 1) return no('Il faut un bâtiment de défense');
+      if (lv !== s.wall + 1 || lv > 3) return no('Niveau invalide');
+      if (s.tech < WALL_TECH[lv]) return no(`Technologie ${WALL_TECH[lv]} requise`);
+    } else {
+      const cur = s.lv[cat];
+      if (lv !== cur + 1 || lv > 5) return no('Niveau invalide');
+      if (s.kind === 'pont' && cat !== 'def') return no('Un pont ne reçoit que des défenses');
+      if (cat === 'res' && !s.res) return no('Pas de ressource ici');
+      if (cat === 'port' && !s.coastal) return no('Lieu non côtier');
+      if (cat === 'rel' && cur === 0 && POLITIES[polity].culture !== s.culture) return no('Un maître étranger ne peut pas bâtir un édifice religieux local');
+      if (cur === 0 && this.freeSlots(s) <= 0) return no('Aucun emplacement libre');
+      if (s.tech < TECH_REQ[lv]) return no(`Technologie ${TECH_REQ[lv]} requise`);
+      if (cat === 'urb' && lv >= 2 && s.pop < 0.6 * POP_MAX[lv - 1]) return no('Population insuffisante');
+    }
+    if (s.queue.some((q) => q.kind === 'build' && q.cat === cat)) return no('Chantier en cours');
+    if (cat !== 'wall' && cat !== 'res' && cat !== 'urb' && cat !== 'rel' && cat !== 'def' && cat !== 'port') return no('Catégorie inconnue');
+    const cost = this.buildCostOf(polity, cat, lv, s);
+    return { ok: true, cost, months: BUILD_MONTHS[lv] };
+  },
+  build(i, cat, polity = this.player) {
+    const s = this.sites[i];
+    if (!s) return false;
+    const lv = (cat === 'wall' ? s.wall : s.lv[cat]) + 1;
+    const c = this.canBuild(i, cat, lv, polity);
+    if (!c.ok || this.polities[polity].gold < c.cost) return false;
+    this.polities[polity].gold -= c.cost;
+    s.queue.push({ kind: 'build', cat, lv, left: c.months, cost: c.cost });
+    this.recompute(); this.emit(false);
+    return true;
+  },
+  cancelQueue(i, k) {
+    const s = this.sites[i]; const q = s.queue[k];
+    if (!q || s.owner !== this.player) return;
+    this.polities[this.player].gold += Math.round(q.cost * 0.5);
+    if (q.kind === 'recruit') { s.reserve += q.men; s.pop += q.men; }
+    s.queue.splice(k, 1); this.emit(false);
+  },
+
+  slotLabel(s, cat) {
+    const lv = cat === 'wall' ? s.wall : s.lv[cat];
+    if (cat === 'wall') return wallName(lv);
+    const owner = s.owner ? POLITIES[s.owner].culture : 'hi';
+    return slotName(cat, lv, { culture: s.culture, owner, res: s.res });
+  },
+
+  // ---------- troupes ----------
+  unitName(u) {
+    if (u.cls === 'art') return ART_NAMES[tierOf(u.tech)];
+    if (u.cls === 'ship') return SHIP_NAMES[tierOf(u.tech)];
+    if (u.cls === 'spe') return TROOP_NAMES[u.cult].spe;
+    return TROOP_NAMES[u.cult][u.cls][tierOf(u.tech)];
+  },
+  recruitCost(polity, cls, site, merc = false) {
+    let c = CLASSES[cls].cost;
+    const key = { cav: 'cavCost', art: 'artCost', ship: 'shipCost' }[cls];
+    if (key) c *= 1 + this.nv(polity, key) / 100;
+    if (merc) c *= 2 * (1 + this.nv(polity, 'mercCost') / 100 * 0.5);
+    return Math.round(c);
+  },
+  recruitReq(i, cls, polity = this.player, forced = false) {
+    const s = this.sites[i];
+    if (!s || s.owner !== polity) return 'Ce lieu n’est pas à vous';
+    if (s.kind === 'pont') return 'Impossible sur un pont';
+    const L = s.lv;
+    const ok = {
+      inf: L.urb >= 1 || L.def >= 1,
+      cav: L.urb >= 3 || (s.res === 'chevaux' && L.res >= 1),
+      art: L.def >= 2 && s.tech >= TECH_ART_MIN,
+      ship: L.port >= 2,
+      spe: ({ hi: this.nv(polity, 'elephants') > 0 && (L.urb >= 1 || L.def >= 1), mu: L.urb >= 3, bu: L.rel >= 2, sk: L.rel >= 2, tr: L.urb >= 1 || L.def >= 1, eu: L.port >= 1 })[s.culture],
+    }[cls];
+    if (!ok) return {
+      inf: 'Il faut un bâtiment urbain ou de défense', cav: 'Urbain de niveau 3 ou haras requis', art: `Défense 2 et technologie ${TECH_ART_MIN} requises`,
+      ship: 'Port de niveau 2 requis', spe: 'Bâtiment de la spécialité requis',
+    }[cls];
+    const men = CLASSES[cls].men;
+    const cap = forced ? 2 : 1;
+    if (s.reserve * cap < men) return 'Réserve d’hommes insuffisante';
+    if (s.content < 40 && !forced) return 'Contentement trop bas';
+    const cnt = s.queue.filter((q) => q.kind === 'recruit').length;
+    if (cnt >= Math.max(1, Math.floor(Math.max(L.urb, L.def, L.port) / 2))) return 'Capacité de recrutement atteinte ce mois-ci';
+    if (this.polities[polity].gold < this.recruitCost(polity, cls, s)) return 'Or insuffisant';
+    return null;
+  },
+  recruit(i, cls, polity = this.player, forced = false) {
+    if (this.recruitReq(i, cls, polity, forced)) return false;
+    const s = this.sites[i]; const c = CLASSES[cls];
+    const cost = this.recruitCost(polity, cls, s);
+    this.polities[polity].gold -= cost;
+    s.reserve = Math.max(0, s.reserve - c.men); s.pop = Math.max(0, s.pop - c.men);
+    if (forced) { s.content -= 10; }
+    s.queue.push({ kind: 'recruit', cls, left: c.months, men: c.men, cost });
+    this.recompute(); this.emit(false);
+    return true;
+  },
+  makeUnit(owner, cls, site, opts = {}) {
+    const c = CLASSES[cls];
+    const eu = opts.cult === 'eu';
+    const id = this.newId('u');
+    const u = {
+      id, owner, cls, cult: opts.cult || site.culture, tech: opts.tech || site.tech, men: c.men, max: c.men,
+      origin: site ? site.index : null, vet: opts.vet || 0, site: site ? site.index : null, force: null, merc: !!opts.merc,
+    };
+    if (eu && !opts.tech) u.tech = site.tech;
+    this.units.set(id, u);
+    if (site) site.garrison.push(id);
+    return u;
+  },
+  garrisonCap(s) { return Math.max(2, 2 * s.lv.def); },
+  garrisonUnits(s) { return s.garrison.map((id) => this.units.get(id)).filter(Boolean); },
+  disband(uid) {
+    const u = this.units.get(uid);
+    if (!u) return;
+    const home = u.origin != null ? this.sites[u.origin] : null;
+    if (home && home.owner === u.owner) { home.reserve += Math.round(u.men * 0.5); home.pop += Math.round(u.men * 0.5); }
+    this.removeUnit(uid);
+    this.recompute(); this.emit(true);
+  },
+  removeUnit(uid) {
+    const u = this.units.get(uid);
+    if (!u) return;
+    if (u.site != null) { const s = this.sites[u.site]; s.garrison = s.garrison.filter((x) => x !== uid); }
+    if (u.force) { const f = this.forces.get(u.force); if (f) { f.units = f.units.filter((x) => x !== uid); if (!f.units.length) this.removeForce(f.id); } }
+    this.units.delete(uid);
+  },
+
+  // ---------- généraux et gouverneurs ----------
+  hireCost(person, polity) {
+    const own = person.k === polity;
+    return Math.round(person.lvl * 40 * (own ? 1 : 2 * (1 + this.nv(polity, 'mercCost') / 200)));
+  },
+  hireGeneral(gid, polity = this.player) {
+    const g = this.gen.get(gid); const p = this.polities[polity];
+    if (!g || g.status !== 'free') return false;
+    const c = this.hireCost(g, polity);
+    if (p.gold < c) return false;
+    p.gold -= c; g.owner = polity; g.status = 'hired';
+    this.recompute(); this.emit(false);
+    return true;
+  },
+  hireGovernor(vid, polity = this.player) {
+    const v = this.gov.get(vid); const p = this.polities[polity];
+    if (!v || v.status !== 'free') return false;
+    const c = this.hireCost(v, polity);
+    if (p.gold < c) return false;
+    p.gold -= c; v.owner = polity; v.status = 'hired';
+    this.emit(false);
+    return true;
+  },
+  freeGenerals(polity) { return [...this.gen.values()].filter((g) => g.status === 'free' || (g.status === 'hired' && g.owner === polity && !g.force)); },
+  generalsOf(polity) { return [...this.gen.values()].filter((g) => g.owner === polity && g.status === 'hired'); },
+  governorsOf(polity) { return [...this.gov.values()].filter((v) => v.owner === polity && v.status === 'hired'); },
+  setGovernor(polity, region, vid) {
+    const p = this.polities[polity];
+    const cfg = p.gov[region] || (p.gov[region] = { gov: null, pct: 0, prio: 'bal', locks: [], carry: 0, auto: false });
+    if (cfg.gov) { const o = this.gov.get(cfg.gov); if (o) o.region = null; }
+    cfg.gov = vid;
+    if (vid) this.gov.get(vid).region = region;
+    this.emit(false);
+  },
+  regionCfg(polity, region) {
+    const p = this.polities[polity];
+    return p.gov[region] || (p.gov[region] = { gov: null, pct: 0, prio: 'bal', locks: [], carry: 0, auto: false });
+  },
+
+  // ---------- traitement mensuel de l'économie ----------
+  monthEconomy(notes) {
+    const month = this.month;
+    this.refreshNat();
+    for (const s of this.sites) {
+      if (s.kind === 'pont' && !s.owner) continue;
+      const owner = s.owner;
+      const e = this.siteEco(s);
+      s.gold = e.gold; s.foodNet = e.food;
+      // chantiers
+      for (let k = s.queue.length - 1; k >= 0; k--) {
+        const q = s.queue[k];
+        if (--q.left > 0) continue;
+        s.queue.splice(k, 1);
+        if (q.kind === 'build') {
+          if (q.cat === 'wall') s.wall = q.lv; else s.lv[q.cat] = q.lv;
+          s.building = displayBuilding(s);
+          if (owner === this.player) notes.push({ type: 'build', site: s.index, text: `${s.name} : ${this.slotLabel(s, q.cat)} terminé` });
+        } else if (q.kind === 'recruit') {
+          const vet = s.vets >= q.men ? 1 : 0; if (vet) s.vets -= q.men;
+          const u = this.makeUnit(owner, q.cls, s, { vet });
+          if (owner === this.player) notes.push({ type: 'recruit', site: s.index, text: `${s.name} : ${this.unitName(u)} prête` });
+        }
+        this.dirty = true;
+      }
+      if (!owner) { this.growSite(s, e); continue; }
+      const pol = this.polities[owner];
+      // technologie
+      const diffusion = this.techDiffusion(s);
+      s.techPts += e.tech + diffusion;
+      if (s.tech < 50 && s.techPts >= 60 + 4 * s.tech) { s.techPts -= 60 + 4 * s.tech; s.tech++; if (owner === this.player && s.lv.rel) notes.push({ type: 'tech', site: s.index, text: `${s.name} : technologie niveau ${s.tech}` }); }
+      // nourriture
+      s.food += e.food;
+      this.growSite(s, e);
+      // contentement
+      const ownerCult = POLITIES[owner].culture;
+      let target = 50 + (s.food >= 0 ? 8 : -20) + (ownerCult !== s.culture ? -15 : 5);
+      if (s.lv.rel > 0) target += 4 + 2 * s.lv.rel;
+      target += this.nv(owner, 'content') + [10, 0, -12][pol.tax] + this.govBonus(owner, s.region, 'order') * 1.5;
+      if (s.conquered > 0) target -= Math.min(25, s.conquered);
+      if (s.pillaged > 0) { target -= 15; s.pillaged--; }
+      s.content = clamp(s.content + clamp(target - s.content, -3, 2), 0, 100);
+      if (s.conquered > 0) s.conquered--;
+      // ordre et révolte
+      s.order = this.orderPts(s);
+      const need = (s.pop / 1000) * 3 + (ownerCult !== s.culture ? 6 : 0) - this.govBonus(owner, s.region, 'order') * 0.5;
+      if (s.content < 20 && s.order < need && this.rand() < 0.08) this.revolt(s, notes);
+      // vétérans et réserve
+      s.reserve = Math.min(Math.round(s.pop * 0.1), s.reserve + Math.round(s.pop * 0.02));
+    }
+    this.flowFood(notes);
+  },
+  growSite(s, e) {
+    if (s.kind === 'pont') return;
+    const nat = s.owner ? this.nv(s.owner, 'popGrowth') : 0;
+    const popMax = s.kind === 'ville' ? Math.max(POP_MAX[s.lv.urb], [3200, 1500, 600, 250][clamp(s.tier, 1, 4) - 1]) : 150 + 150 * s.lv.res;
+    if (s.food < 0) { s.pop = Math.round(s.pop * 0.985); s.content = Math.max(0, s.content - 3); s.food = Math.max(s.food, -s.pop / 20); }
+    else if (s.pop > popMax) s.pop = Math.round(s.pop * 0.995);
+    else if (s.content >= 40) s.pop = Math.round(s.pop * (1 + 0.0015 * (1 + nat / 100) * (s.content > 70 ? 1.5 : 1)));
+    s.food = Math.min(s.food, s.pop / 100 * 12 + 20);
+  },
+  techDiffusion(s) {
+    let best = s.tech;
+    for (const e of this.adj[s.index]) {
+      const n = this.sites[e.to];
+      if (n.kind === 'pont' || !n.owner) continue;
+      const same = n.owner === s.owner || (this.partner(s.owner, n.owner));
+      if (!same) continue;
+      if (e.kind === 'sea' && !(s.lv.port && n.lv.port)) continue;
+      if (n.tech > best) best = n.tech;
+    }
+    return Math.min(6, best - s.tech) * 0.25;
+  },
+  orderPts(s) {
+    let pts = 0;
+    for (const u of this.garrisonUnits(s)) pts += (u.men / 500) * 6 * (u.cult !== s.culture ? 1.5 : 1) * (u.cls === 'ship' ? 0 : 1);
+    return pts;
+  },
+  revolt(s, notes) {
+    const was = s.owner;
+    for (const id of [...s.garrison]) this.removeUnit(id);
+    s.owner = null; s.content = 45; s.conquered = 0; s.queue = [];
+    notes.push({ type: 'revolt', site: s.index, text: `${s.name} s’est révolté contre ${this.polityName(was)}` });
+    this.dirty = true;
+  },
+  /** Transferts de nourriture entre lieux voisins d'un même royaume : un lieu en pénurie puise chez ses voisins (jusqu'à 3 routes). */
+  flowFood(notes) {
+    for (const s of this.sites) {
+      if (s.food >= 0 || !s.owner) continue;
+      const seen = new Set([s.index]); let frontier = [s.index];
+      for (let d = 0; d < 3 && s.food < 0; d++) {
+        const next = [];
+        for (const u of frontier) for (const e of this.adj[u]) {
+          if (e.kind !== 'land' || seen.has(e.to)) continue;
+          seen.add(e.to);
+          const n = this.sites[e.to];
+          if (n.owner !== s.owner) continue;
+          next.push(e.to);
+          const give = Math.min(n.food - Math.max(0, n.pop / 100), -s.food);
+          if (give > 0) { n.food -= give; s.food += give; }
+        }
+        frontier = next;
+      }
+    }
+  },
+  tradeMonth(notes) {
+    for (const [key, pr] of this.pairs) {
+      for (let k = pr.trade.length - 1; k >= 0; k--) {
+        const d = pr.trade[k];
+        const exp = this.nat[d.exp] && this.nat[d.exp]._have;
+        const still = this.sites.some((s) => s.owner === d.exp && s.res === d.res && s.lv.res > 0);
+        if (!still || pr.war || !this.polities[d.exp] || !this.polities[d.imp]) {
+          pr.trade.splice(k, 1);
+          if (d.exp === this.player || d.imp === this.player) notes.push({ type: 'diplo', text: `Accord commercial rompu (${RESOURCES[d.res].name})` });
+        }
+      }
+    }
+  },
+};

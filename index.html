@@ -18,32 +18,47 @@
   <canvas id="map"></canvas>
 
   <header id="hud">
-    <div class="row">
-      <i id="dot" class="dot"></i>
-      <select id="polity" aria-label="Puissance jouée"></select>
-      <span id="year" class="year"></span>
+    <div class="row1">
+      <i id="dot" class="dot"></i><b id="who"></b>
+      <span class="date"><span id="date"></span><small id="turnno"></small></span>
     </div>
-    <div class="row stats">
-      <b id="gold"></b>
-      <span id="income"></span>
-      <span id="share"></span>
-      <span id="count"></span>
+    <div class="row2">
+      <span class="st"><em>Or</em><b id="gold"></b><small id="net"></small></span>
+      <span class="st"><em>Vivres</em><small id="foodnet"></small></span>
+      <span class="st"><em>Inde</em><b id="pct"></b></span>
+      <button id="alertBtn" data-act="alertes" aria-label="À traiter"><span id="bell"></span><i id="alertBadge" hidden></i></button>
+      <button id="layerBtn" data-act="layers" aria-label="Calques">☰</button>
     </div>
   </header>
 
-  <nav id="layers" aria-label="Calques">
-    <button data-layer="territory" aria-pressed="true">Territoires</button>
-    <button data-layer="roads" aria-pressed="true">Routes</button>
-    <button data-layer="relief" aria-pressed="true">Relief</button>
-    <button data-layer="labels" aria-pressed="true">Noms</button>
-    <button id="styleBtn">Style : Illustré</button>
+  <div id="layerMenu" hidden>
+    <button data-act="layer" data-l="politique">Politique</button>
+    <button data-act="layer" data-l="food">Nourriture</button>
+    <button data-act="layer" data-l="content">Contentement</button>
+    <button data-act="layer" data-l="tech">Technologie</button>
+    <button data-act="layer" data-l="ressources">Ressources</button>
+    <button data-act="layer" data-l="fog">Brouillard on/off</button>
+  </div>
+
+  <div id="bulk" hidden></div>
+
+  <section id="sheet">
+    <div class="grab"></div>
+    <div class="sh-head"><div id="sheetTitle" class="sh-title"></div><button class="x" data-act="close">✕</button></div>
+    <div id="sheetSub" class="sh-sub"></div>
+    <div id="sheetBody" class="sh-body"></div>
+  </section>
+
+  <nav id="nav">
+    <button data-act="view" data-view="royaume"><span class="ni" id="n1"></span>Royaume</button>
+    <button data-act="view" data-view="armees"><span class="ni" id="n2"></span>Armées</button>
+    <button id="endTurn" data-act="endTurn"><span class="ni" id="n3"></span>Fin de tour</button>
+    <button data-act="view" data-view="diplo"><span class="ni" id="n4"></span>Diplomatie</button>
+    <button data-act="multiMode"><span class="ni" id="n5"></span>Sélection</button>
   </nav>
 
-  <aside id="panel" hidden></aside>
-
-  <footer id="bar">
-    <button id="endTurn">Fin du tour</button>
-  </footer>
+  <div id="toast"></div>
+  <div id="modal" hidden></div>
 
   <script type="module" src="js/main.js"></script>
 </body>

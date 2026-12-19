@@ -1,0 +1,61 @@
+// Icônes provisoires dessinées en code (SVG 24×24). À remplacer par de vrais sprites plus tard :
+// il suffit de réécrire ces fonctions pour qu'elles renvoient une <img> ou un autre SVG.
+const S = (body, extra = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${extra}>${body}</svg>`;
+
+const CLS = {
+  inf: S('<path d="M5 21 17 4"/><path d="m15 3 3 3-3 1z" fill="currentColor"/><path d="M4 9h6v5a3 3 0 0 1-6 0z"/>'),
+  cav: S('<path d="M6 20c0-5 1-8 4-10l1-4 3 2 4 3v3l-3 1-1 5"/><path d="M10 6 9 3"/><circle cx="14.5" cy="9.5" r=".6" fill="currentColor"/>'),
+  art: S('<path d="M3 11h13l3-2v5l-3-2H3z" fill="currentColor" fill-opacity=".25"/><circle cx="8" cy="17" r="3.5"/><path d="M20 12h2"/>'),
+  spe: S('<path d="m12 3 2.6 5.4 5.9.8-4.3 4.2 1 5.9L12 16.4 6.8 19.3l1-5.9L3.5 9.2l5.9-.8z"/>'),
+  ship: S('<path d="M3 15h18l-3 5H6z" fill="currentColor" fill-opacity=".25"/><path d="M12 3v12"/><path d="M12 4c4 1 6 4 6 9h-6zM12 6c-3 1-5 4-5 7h5"/>'),
+};
+export const unitIcon = (cls) => CLS[cls] || CLS.inf;
+
+const REL = {
+  mu: S('<path d="M5 20V12a7 7 0 0 1 14 0v8z" fill="currentColor" fill-opacity=".2"/><path d="M12 2v3M3 20h18M3 20V9M21 20V9"/>'),
+  hi: S('<path d="M6 20 8 13l2-4 2-6 2 6 2 4 2 7z" fill="currentColor" fill-opacity=".2"/><path d="M4 20h16M12 3v-1"/>'),
+  bu: S('<path d="M4 20c0-5 3-8 8-8s8 3 8 8z" fill="currentColor" fill-opacity=".2"/><path d="M12 12V3M9 6h6M12 20v-4"/>'),
+  sk: S('<path d="M5 20v-8h14v8z"/><path d="M7 12c0-4 2-6 5-8 3 2 5 4 5 8" fill="currentColor" fill-opacity=".3"/><path d="M12 2v2"/>'),
+  eu: S('<path d="M6 20V10l6-6 6 6v10z" fill="currentColor" fill-opacity=".2"/><path d="M12 4V1M10.5 2.5h3M10 20v-5h4v5"/>'),
+  tr: S('<path d="M12 3v18M7 7h10M8 11h8M9 15h6"/><circle cx="12" cy="5" r="1.2"/>'),
+};
+const BASE = {
+  res: S('<path d="M12 21V9"/><path d="M12 9c-3 0-4-2-4-4 3 0 4 2 4 4zm0 0c3 0 4-2 4-4-3 0-4 2-4 4zm0 5c-3 0-4-2-4-4 3 0 4 2 4 4zm0 0c3 0 4-2 4-4-3 0-4 2-4 4z"/>'),
+  urb: S('<path d="M3 20V10l4-3 4 3v10zM13 20V6l4-3 4 3v14z" fill="currentColor" fill-opacity=".2"/><path d="M3 20h18"/>'),
+  def: S('<path d="M5 21V9h3V6h2v3h4V6h2v3h3v12z" fill="currentColor" fill-opacity=".2"/><path d="M10 21v-5h4v5"/>'),
+  port: S('<circle cx="12" cy="5" r="2"/><path d="M12 7v14M7 11h10M5 15c0 4 3 6 7 6s7-2 7-6"/>'),
+  wall: S('<path d="M2 20V8h4v3h4V8h4v3h4V8h4v12z" fill="currentColor" fill-opacity=".2"/>'),
+};
+export const catIcon = (cat, culture = 'hi') => (cat === 'rel' ? REL[culture] || REL.hi : BASE[cat] || BASE.res);
+
+export const ICON = {
+  gold: S('<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9 10h6M9 14h6" />'),
+  food: BASE.res, flag: S('<path d="M5 21V3M5 4h12l-2 4 2 4H5" fill="currentColor" fill-opacity=".25"/>'),
+  sword: S('<path d="m4 20 12-12M14 4h6v6l-9 9zM7 17l-3 3"/>'),
+  bell: S('<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>'),
+  scroll: S('<path d="M7 4h11a2 2 0 0 1 2 2v12H9a2 2 0 0 1-2-2zM7 4a2 2 0 0 0-2 2v2h2M11 9h6M11 13h6"/>'),
+  map: S('<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'),
+  crown: S('<path d="m3 8 4 4 5-7 5 7 4-4-2 11H5z" fill="currentColor" fill-opacity=".2"/>'),
+  hand: S('<path d="M3 13l5 5 4-1 5-5-3-3-3 1-3-3-5 3zM14 7l3-3 4 4-3 3"/>'),
+  hourglass: S('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>'),
+  star: CLS.spe, close: S('<path d="M6 6l12 12M18 6 6 18"/>'),
+  eye: S('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+};
+export const resIcon = (res) => BASE.res;
+
+/** Dessine un petit étendard de force sur le canvas (provisoire). */
+export function drawBanner(ctx, x, y, color, men, opts = {}) {
+  const { fleet = false, selected = false, enemy = false, cav = false } = opts;
+  ctx.save(); ctx.translate(x, y);
+  if (selected) { ctx.beginPath(); ctx.arc(0, 0, 17, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke(); }
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+  ctx.fillStyle = color; ctx.strokeStyle = enemy ? '#ffefe0' : '#fffaf0'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  if (fleet) { ctx.moveTo(-11, -2); ctx.lineTo(11, -2); ctx.lineTo(7, 7); ctx.lineTo(-7, 7); ctx.closePath(); }
+  else ctx.roundRect(-11, -8, 22, 15, 4);
+  ctx.fill(); ctx.shadowColor = 'transparent'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '700 10px -apple-system, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(men >= 1000 ? `${(men / 1000).toFixed(men >= 10000 ? 0 : 1)}k` : `${Math.round(men / 50) * 50}`, 0, fleet ? 2 : 0);
+  if (fleet) { ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(0, -10); ctx.lineTo(6, -5); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); }
+  ctx.restore();
+}

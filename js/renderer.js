@@ -424,6 +424,7 @@ export class MapRenderer {
     this.drawCompass();
     this.drawSites();
     if (this.layers.labels) this.drawSiteLabels();
+    if (this.overlay) this.overlay(ctx);
     this.drawFrame();
     if (this.style.vignette) this.drawVignette();
   }

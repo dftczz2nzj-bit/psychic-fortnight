@@ -877,3 +877,19 @@ Une unité licenciée rend une partie de ses hommes à la réserve de son lieu d
 - Recruter se fait depuis la feuille d'un lieu, ou en lot depuis l'écran Chantiers (« Infanterie dans les 5 lieux sélectionnés »).
 - La feuille de lieu affiche la réserve disponible et le nombre d'unités recrutables.
 - Les gouverneurs ne recrutent pas d'armées.
+
+---
+
+## Notes d'implémentation (version jouable)
+
+Écarts et simplifications par rapport à la conception :
+
+- Or des ressources : multiplicateurs ×2 / ×6 / ×16 par niveau (catégories 1 / 2 / 3).
+- Époques 2 à 5 : propriétaires de départ calculés par propagation depuis des graines historiques (frontières approximatives). L'époque 1 démarre en 1536. En époque 5 la Russie ne possède que Tachkent.
+- Généraux : ceux d'un royaume absent à l'époque choisie ne sont pas disponibles ; des figures fictives complètent.
+- Choix de posture en bataille : une fenêtre s'ouvre à la fin du tour pour le joueur (option « Demander »).
+- Nourriture : mise en commun entre voisins jusqu'à 3 routes. Les armées en territoire ami sont ravitaillées par les dépôts (inclus dans l'entretien).
+- Coût administratif : au-delà de 12 lieux, un coût croissant (0,0125 × n²) limite les très grands empires.
+- Marine : les navires se déplacent sur les routes maritimes ; l'embarquement de troupes terrestres n'est pas encore géré.
+- Sprites : icônes et bannières provisoires dessinées en code (`js/icons.js`), faciles à remplacer.
+- Karaikal, Mahé, Chandernagor, Yanam, Chinsurah, Madras, Calcutta, Bombay, etc. ont été ajoutés à la carte.

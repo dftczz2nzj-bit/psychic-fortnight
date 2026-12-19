@@ -333,7 +333,6 @@ Kalpitiya|8.23|79.77|4|la|PE pe B
 Nilambur|11.27|76.22|4|ke|FO te
 Wayanad|11.70|76.10|4|ke|PL sp
 Kasaragod|12.50|74.99|4|ke|FA ri B
-Coorg|12.42|75.74|4|vi|PL sp
 Trichur|10.53|76.21|4|ke|FA ri
 Alleppey|9.50|76.33|4|ke|FA ri B
 Kottayam|9.59|76.52|4|ke|PL sp
@@ -398,7 +397,6 @@ Khulna|22.82|89.55|4|be|FA ri B
 Dinajpur|25.63|88.64|4|be|FA ri
 Bogra|24.85|89.37|4|be|FA ri
 Sundarbans|22.00|89.20|4|be|FO te
-Dibrugarh|27.48|94.91|4|as|FA
 Lakhimpur|27.24|94.10|4|as|FO el
 Goalpara|26.17|90.62|4|as|FO el
 Keonjhar|21.63|85.58|4|or|MI me
@@ -421,3 +419,19 @@ Sar-e-Sang|36.00|70.80|4|-|MI ge
 Panjshir|35.30|69.50|4|-|MI me
 Logar|34.00|69.00|4|mu|FA
 Margilan|40.47|71.72|4|uz|FA si
+# --- villes fondées ou montées en importance après 1536 ---
+Madras|13.08|80.27|2|-|
+Calcutta|22.57|88.36|2|-|
+Bombay|18.93|72.83|2|pt|
+Hyderabad|17.39|78.49|2|-|
+Seringapatam|12.42|76.69|3|vi|
+Mysore|12.30|76.65|3|vi|
+Amritsar|31.63|74.87|3|-|
+Darjeeling|27.04|88.26|4|-|PL
+Tinsukia|27.49|95.36|4|as|PL
+Madikeri|12.42|75.74|4|-|PL
+Karaikal|10.92|79.84|4|-|
+Mahe|11.70|75.53|4|-|
+Chandernagor|22.87|88.37|4|-|
+Yanam|16.73|82.22|4|-|
+Chinsurah|22.90|88.40|4|-|

@@ -2,51 +2,60 @@ import { Game } from './game.js';
 import { Camera } from './camera.js';
 import { MapRenderer } from './renderer.js';
 import { UI } from './ui.js';
-import { computeTerritory, paintTerritory, traceBorders, shareOf } from './territory.js';
+import { Overlay } from './overlay.js';
+import { ICON, unitIcon, catIcon } from './icons.js';
+import { computeTerritory, paintTerritory, traceBorders } from './territory.js';
 
 const canvas = document.getElementById('map');
-const game = new Game();
+const game = new Game({ era: 1, player: 'pt' });
 const camera = new Camera();
 const renderer = new MapRenderer(canvas, game, camera);
+renderer.setStyle('atlas');
 
-let owners = null;
 function refreshTerritory() {
-  owners = computeTerritory(game.sites);
+  const owners = computeTerritory(game.sites);
   paintTerritory(owners, renderer.terrCanvas);
   renderer.borders = traceBorders(owners);
 }
 refreshTerritory();
 
-const styleBtn = document.getElementById('styleBtn');
-styleBtn.addEventListener('click', () => {
-  renderer.nextStyle();
-  styleBtn.textContent = `Style : ${renderer.style.name}`;
-});
-const startStyle = new URLSearchParams(location.search).get('style');
-if (startStyle || true) { renderer.setStyle(startStyle || 'atlas'); styleBtn.textContent = `Style : ${renderer.style.name}`; }
-
-const ui = new UI(game, renderer, camera, (polity) => shareOf(owners, polity));
-
-function keepSelectionVisible() {
-  if (game.selected == null) return;
-  const site = game.sites[game.selected];
-  const hud = document.getElementById('hud').getBoundingClientRect();
-  const panel = document.getElementById('panel');
-  const bar = document.getElementById('bar').getBoundingClientRect();
-  const bottom = panel.hidden ? bar.top : panel.getBoundingClientRect().top;
-  camera.ensureVisible(site.x, site.y, hud.bottom, bottom);
+let ui;
+function restart(arg, player, begin) {
+  if (arg === 'load') {
+    try { game.loadData(JSON.parse(localStorage.getItem('inde_save'))); } catch (e) { ui.toast('Sauvegarde illisible'); return ui.showStart(false); }
+    document.getElementById('modal').hidden = true; centerOnPlayer(); return;
+  }
+  if (arg === undefined) { ui.multi.clear(); return ui.showStart(hasSave()); }
+  if (!begin) { game.start(arg, firstPolity(arg), 1); ui.showPolities(arg); return; }
+  game.start(arg, player, (Date.now() % 9973) + 1);
+  ui.multi.clear(); ui.selForce = null; ui.view = null;
+  centerOnPlayer(); game.save();
 }
+const firstPolity = (era) => ({ 1: 'pt', 2: 'mu', 3: 'mu', 4: 'gb', 5: 'gb' }[era]);
+const hasSave = () => { try { return !!localStorage.getItem('inde_save'); } catch (e) { return false; } };
+function centerOnPlayer() {
+  const mine = game.sites.filter((s) => s.owner === game.player && s.kind !== 'pont');
+  if (!mine.length) return;
+  const cx = mine.reduce((a, s) => a + s.x, 0) / mine.length, cy = mine.reduce((a, s) => a + s.y, 0) / mine.length;
+  const best = mine.reduce((a, s) => (Math.hypot(s.x - cx, s.y - cy) < Math.hypot(a.x - cx, a.y - cy) ? s : a));
+  camera.focus(best.x, best.y, 26); renderer.requestDraw();
+}
+ui = new UI(game, renderer, camera, restart);
+ui.overlay = new Overlay(game, renderer, camera, ui);
 
-let lastSelected = null;
 game.onChange((structural) => {
   if (structural) refreshTerritory();
   ui.update();
-  if (game.selected !== lastSelected) {
-    lastSelected = game.selected;
-    keepSelectionVisible();
-  }
   renderer.requestDraw();
 });
+
+for (const [id, svg] of [['n1', ICON.crown], ['n2', ICON.sword], ['n3', ICON.hourglass], ['n4', ICON.scroll], ['n5', ICON.hand], ['bell', ICON.bell]]) document.getElementById(id).innerHTML = svg;
+
+function startUp() {
+  ui.showStart(hasSave());
+  ui.update();
+  renderer.requestDraw();
+}
 
 // ---------- gestes : déplacement, pincement, molette, toucher ----------
 const pointers = new Map();
@@ -95,8 +104,7 @@ function endPointer(e) {
   if (tapCandidate && pointers.size === 0 && e.type === 'pointerup') {
     const dt = performance.now() - tapCandidate.t;
     if (!tapCandidate.moved && dt < 600) {
-      const site = renderer.pick(e.offsetX, e.offsetY);
-      game.select(site ? site.index : null);
+      ui.onTap(e.offsetX, e.offsetY);
     }
   }
   tapCandidate = null;
@@ -113,8 +121,7 @@ canvas.addEventListener('wheel', (e) => {
 window.addEventListener('resize', () => renderer.resize());
 
 renderer.resize();
-ui.update();
-renderer.requestDraw();
+startUp();
 
 // pour les tests et la mise au point depuis la console
-window.__jeu = { game, camera, renderer };
+window.__jeu = { game, camera, renderer, ui };

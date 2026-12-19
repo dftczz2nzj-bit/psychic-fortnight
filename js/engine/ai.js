@@ -1,0 +1,331 @@
+import { POLITIES } from '../data/polities.js';
+import { CLASSES, TECH_ART_MIN } from '../data/troops.js';
+import { clamp, MONTHS } from './util.js';
+import { GAME_MONTHS_CONST } from './consts.js';
+import { displayBuilding } from '../data/slots.js';
+
+const PRIOS = {
+  food: { res: 3, urb: 1, def: 0.5, rel: 1, port: 0.5 },
+  gold: { res: 2, urb: 3, def: 0.5, rel: 1, port: 2 },
+  def: { res: 1, urb: 1, def: 4, rel: 0.5, port: 0.5 },
+  tech: { res: 1, urb: 1, def: 0.5, rel: 4, port: 0.5 },
+  bal: { res: 2, urb: 2, def: 1.5, rel: 1.5, port: 1 },
+};
+const PROFILE_PRIO = { expansionniste: 'def', marchand: 'gold', defensif: 'def', opportuniste: 'bal', religieux: 'tech' };
+
+export const ai = {
+  // ---------- gouverneurs ----------
+  bestBuild(polity, s, prioKey, budget) {
+    const w = PRIOS[prioKey] || PRIOS.bal;
+    let best = null, bs = 0;
+    const cats = s.kind === 'pont' ? ['def'] : ['res', 'urb', 'def', 'rel', 'port', 'wall'];
+    for (const cat of cats) {
+      const lv = (cat === 'wall' ? s.wall : s.lv[cat]) + 1;
+      const c = this.canBuild(s.index, cat, lv, polity);
+      if (!c.ok || c.cost > budget) continue;
+      let sc = (cat === 'wall' ? 0.8 : w[cat]) / (1 + lv * 0.4) / Math.sqrt(c.cost);
+      if (cat === 'urb' && s.food < 0) sc *= 0.3;
+      if (cat === 'res' && s.res && this.nat[polity] && !this.nat[polity]._have.has(s.res)) sc *= 1.4;
+      if (cat === 'def' && this.neighborsAtWar(polity, s)) sc *= 2.5;
+      if (s.lv[cat] === 0 && cat !== 'wall') sc *= 1.2;
+      if (sc > bs) { bs = sc; best = { cat, cost: c.cost }; }
+    }
+    return best;
+  },
+  neighborsAtWar(polity, s) {
+    for (const e of this.adj[s.index]) { const o = this.sites[e.to].owner; if (o && o !== polity && this.atWar(polity, o)) return true; }
+    return false;
+  },
+  governorsMonth(polity, notes) {
+    const p = this.polities[polity];
+    for (const [rg, cfg] of Object.entries(p.gov)) {
+      if (!cfg.gov || !cfg.pct) continue;
+      const sites = this.sites.filter((s) => s.owner === polity && String(s.region) === String(rg) && !cfg.locks.includes(s.index));
+      const rev = sites.reduce((a, s) => a + Math.max(0, s.gold), 0);
+      cfg.carry = Math.min(cfg.carry + rev * cfg.pct / 100, rev * 6 * cfg.pct / 100 + 1);
+      const gv = this.gov.get(cfg.gov);
+      let guard = 6;
+      while (guard-- > 0) {
+        const budget = Math.min(cfg.carry, p.gold - 50);
+        if (budget < 20) break;
+        let best = null, bs = 0, bsite = null;
+        for (const s of sites) {
+          if (s.queue.length >= 2) continue;
+          const b = this.bestBuild(polity, s, cfg.prio, budget);
+          if (b) { const sc = 1 / b.cost + (s.tier === 1 ? 0.002 : 0); if (sc > bs) { bs = sc; best = b; bsite = s; } }
+        }
+        if (!best) break;
+        if (!this.build(bsite.index, best.cat, polity)) break;
+        cfg.carry -= best.cost;
+        if (polity === this.player) notes.push({ type: 'gov', site: bsite.index, text: `${gv ? gv.name : 'Gouverneur'} lance ${this.slotLabel(bsite, best.cat)} à ${bsite.name}` });
+      }
+    }
+  },
+
+  // ---------- IA des royaumes ----------
+  aiMonth(pid, notes) {
+    const p = this.polities[pid];
+    if (!p.alive) return;
+    const prof = POLITIES[pid].profile || 'opportuniste';
+    const owned = this.sites.filter((s) => s.owner === pid);
+    if (!owned.length) return;
+    // impôts
+    p.tax = p.net < 0 && p.gold < 150 ? 2 : p.gold > 800 ? 0 : 1;
+    if (p.gold < 40 && p.net < 0) {
+      const g = owned.flatMap((s) => this.garrisonUnits(s)).sort((a, b) => this.unitUpkeep(b) - this.unitUpkeep(a))[0];
+      if (g) this.removeUnit(g.id);
+    }
+    this.aiDiplomacy(pid, prof, notes);
+    this.aiBuild(pid, prof, owned);
+    this.aiRecruit(pid, prof, owned);
+    this.aiArmies(pid, prof, owned, notes);
+  },
+  aiBuild(pid, prof, owned) {
+    const p = this.polities[pid];
+    const reserve = Math.max(100, p.upkeep * 4);
+    let budget = p.gold - reserve;
+    if (p.net < 6 && p.gold < 700) return;
+    const prio = PROFILE_PRIO[prof] || 'bal';
+    let tries = 0;
+    const order = [...owned].sort(() => this.rand() - 0.5).slice(0, 16);
+    for (const s of order) {
+      if (budget < 40 || tries++ > 5) break;
+      if (s.queue.length >= 2) continue;
+      const pk = s.food < 0 ? 'food' : this.neighborsAtWar(pid, s) ? 'def' : prio;
+      const b = this.bestBuild(pid, s, pk, budget);
+      if (b && this.build(s.index, b.cat, pid)) budget -= b.cost;
+    }
+  },
+  aiTarget(pid, prof) {
+    const mul = { expansionniste: 1.6, opportuniste: 1.3, religieux: 1, marchand: 0.8, defensif: 0.7 }[prof] || 1;
+    return Math.round(clamp(Math.sqrt(this.points(pid, true)) * 0.9 * mul, 3, 40));
+  },
+  aiRecruit(pid, prof, owned) {
+    const p = this.polities[pid];
+    const units = [...this.units.values()].filter((u) => u.owner === pid && u.cls !== 'ship');
+    const atWar = this.warsOf(pid).length > 0;
+    const target = this.aiTarget(pid, prof) * (atWar ? 1.4 : 0.8);
+    if (units.length >= target || p.gold < 120 + p.upkeep * 3 || p.net < 12) return;
+    const cand = owned.filter((s) => s.reserve >= 150 && s.lv.urb >= 1);
+    for (let k = 0; k < 2 && cand.length; k++) {
+      const s = cand[Math.floor(this.rand() * cand.length)];
+      const r = this.rand();
+      const cls = r < 0.5 ? 'inf' : r < 0.75 ? 'cav' : r < 0.9 && s.tech >= TECH_ART_MIN ? 'art' : 'spe';
+      if (this.recruitReq(s.index, cls, pid) === null) this.recruit(s.index, cls, pid);
+      else if (cls !== 'inf' && this.recruitReq(s.index, 'inf', pid) === null) this.recruit(s.index, 'inf', pid);
+    }
+  },
+  warsOf(pid) { return Object.keys(this.polities).filter((q) => q !== pid && this.polities[q].alive && this.atWar(pid, q)); },
+
+  aiDiplomacy(pid, prof, notes) {
+    const p = this.polities[pid];
+    const wars = this.warsOf(pid);
+    // paix
+    for (const q of wars) {
+      const ev = this.evaluate('peace', pid, q);
+      const losing = this.power(pid) < this.power(q) * 0.7;
+      if ((losing || p.weary > 8) && ev.ok && this.rand() < 0.4) this.makePeace(pid, q, 0, notes);
+      else if (!ev.ok && p.weary > 12 && this.rand() < 0.1 && this.evaluate('peace', q, pid).ok) this.makePeace(q, pid, 0, notes);
+    }
+    if (this.rand() > 0.5) return;
+    const neigh = this.neighborsOf(pid);
+    if (!neigh.length) return;
+    const q = neigh[Math.floor(this.rand() * neigh.length)];
+    if (q === this.player && this.t < 12) return;
+    const pr = this.pair(pid, q);
+    // amitiés
+    if (!pr.war) {
+      if (!pr.coop && this.evaluate('coop', pid, q).ok && prof !== 'expansionniste') this.propose('coop', pid, q);
+      else if (!pr.passage && prof === 'marchand' && this.evaluate('passage', pid, q).ok) this.propose('passage', pid, q);
+      else if (!pr.alliance && this.evaluate('alliance', pid, q).ok && this.rand() < 0.2) this.propose('alliance', pid, q);
+    }
+    // guerre
+    const aggr = { expansionniste: 0.7, opportuniste: 0.5, religieux: 0.25, marchand: 0.08, defensif: 0.06 }[prof] || 0.1;
+    if (wars.length >= 2 || pr.war || pr.truce > 0 || this.canDeclare(pid, q) || this.t < 6) return;
+    const ratio = this.power(pid) / Math.max(1, this.power(q));
+    const needMotive = this.warMotive(pid, q);
+    const religious = prof === 'religieux' && POLITIES[q].culture !== POLITIES[pid].culture;
+    if (ratio > (prof === 'opportuniste' ? 1.05 : 1.25) && (needMotive || religious || prof === 'expansionniste') && this.rand() < aggr) this.declareWar(pid, q, notes);
+  },
+
+  // ---------- armées de l'IA ----------
+  aiArmies(pid, prof, owned, notes) {
+    const wars = this.warsOf(pid);
+    const mine = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f));
+    // un général pour chaque force
+    for (const f of mine) if (!f.general && f.at != null) { const g = this.generalsOf(pid).find((x) => !x.force); if (g) this.assignGeneral(f.id, g.id); }
+    // formation d'une force avec les garnisons excédentaires
+    if (wars.length && mine.length < 4) {
+      for (const s of owned) {
+        const need = Math.max(1, Math.ceil((s.lv.def + s.wall) / 2));
+        const units = this.garrisonUnits(s).filter((u) => u.cls !== 'ship');
+        if (units.length >= need + 2) {
+          const take = units.slice(need).map((u) => u.id);
+          const g = this.generalsOf(pid).find((x) => !x.force) || (this.generalsOf(pid).length < 4 ? this.newGeneral(pid) : null);
+          this.createForce(pid, take, s.index, g ? g.id : null);
+          break;
+        }
+      }
+    }
+    for (const f of mine) {
+      if (f.at == null || f.mode === 'siege' || f.route.length) continue;
+      const here = this.sites[f.at];
+      const power = this.forcePower(f);
+      if (wars.length) {
+        if (here.owner && wars.includes(here.owner) && f.mode !== 'siege') continue;
+        const ownFrontier = this.enemyThreat(pid, f.at, wars);
+        // cible : lieu ennemi le plus proche et plausible
+        let best = null, bs = -1e9;
+        for (const s of this.sites) {
+          if (!s.owner || !wars.includes(s.owner) || s.kind === 'pont') continue;
+          const d = Math.hypot(s.x - here.x, s.y - here.y);
+          if (d > 6) continue;
+          const def = this.unitsPower(this.garrisonUnits(s)) * (1 + 0.1 * s.lv.def + 0.15 * s.wall);
+          const sc = this.weight(s) * 3 - d * 2 - def / Math.max(1, power) * 4;
+          if (sc > bs) { bs = sc; best = s; }
+        }
+        if (best && power > 2) {
+          if (f.provisions < 1.5 && f.at != null && here.owner === pid) continue;
+          if (f.morale < 40) continue;
+          this.aiOrder(f, best.index);
+        }
+      } else if (here.owner !== pid) {
+        const home = owned.reduce((a, s) => (!a || Math.hypot(s.x - here.x, s.y - here.y) < Math.hypot(a.x - here.x, a.y - here.y) ? s : a), null);
+        if (home) this.aiOrder(f, home.index);
+      } else if (f.units.length < 2 && this.garrisonUnits(here).length < this.garrisonCap(here)) this.garrisonForce(f.id);
+    }
+    // force réduite → rejoindre la garnison
+    for (const f of mine) if (f.at != null && f.mode !== 'siege' && !f.route.length && this.sites[f.at].owner === pid && this.forceMen(f) < 250) this.garrisonForce(f.id);
+  },
+  aiOrder(f, to) {
+    const r = this.route(f.at, to, f.owner, false);
+    if (!r) return false;
+    f.route = r.path; f.mode = 'move'; f.pillage = false;
+    return true;
+  },
+  enemyThreat(pid, at, wars) { return false; },
+
+  // ---------- alertes du joueur ----------
+  buildAlerts() {
+    const me = this.player; const p = this.polities[me];
+    if (!p) return;
+    const A = [];
+    const add = (a) => A.push(a);
+    if (p.net < 0) add({ id: 'gold', type: 'gold', prio: 3, text: `Trésor en déficit : ${Math.round(p.net)} or par mois`, view: 'royaume' });
+    if (p.unpaid > 0) add({ id: 'pay', type: 'gold', prio: 1, text: `Soldes impayées depuis ${p.unpaid} mois`, view: 'royaume' });
+    for (const s of this.sites) {
+      if (s.owner !== me || s.kind === 'pont') continue;
+      if (s.siege) add({ id: 'siege' + s.index, type: 'siege', prio: 1, site: s.index, text: `${s.name} est assiégée` });
+      else if (s.content < 25) add({ id: 'unrest' + s.index, type: 'unrest', prio: 2, site: s.index, text: `${s.name} : mécontentement (${Math.round(s.content)})` });
+      if (s.foodNet < 0 && s.food < Math.abs(s.foodNet) * 3 && s.pop > 200) add({ id: 'food' + s.index, type: 'food', prio: 2, site: s.index, text: `${s.name} : famine proche` });
+    }
+    for (const f of this.forces.values()) {
+      if (f.owner !== me) continue;
+      if (f.provisions < 1 && f.mode !== 'hold') add({ id: 'prov' + f.id, type: 'supply', prio: 2, force: f.id, text: `${f.name} : vivres presque épuisés` });
+    }
+    const myPts = this.sites.filter((s) => s.owner === me && s.kind !== 'pont');
+    for (const f of this.visibleForces()) {
+      if (f.owner === me || !this.atWar(me, f.owner)) continue;
+      const pos = this.forcePos(f);
+      const near = myPts.find((s) => Math.hypot(s.x - pos[0], s.y - pos[1]) < 1.6);
+      if (near) add({ id: 'enemy' + f.id, type: 'enemy', prio: 1, site: near.index, text: `${this.polityName(f.owner)} approche de ${near.name} (~${Math.round(this.forceMen(f) / 100) * 100} h)` });
+    }
+    const idle = this.sites.filter((s) => s.owner === me && s.kind !== 'pont' && s.queue.length === 0 && this.freeSlots(s) > 0 && s.tier <= 2);
+    if (p.gold > 400 && idle.length) add({ id: 'idle', type: 'build', prio: 4, text: `${idle.length} lieux importants ont un emplacement libre`, view: 'chantiers' });
+    A.sort((a, b) => a.prio - b.prio);
+    this.alerts = A;
+  },
+
+  // ---------- fin de tour ----------
+  async endTurn(ask) {
+    if (this.over || this.busy) return null;
+    this.busy = true;
+    const notes = []; this.pendingNotes = notes;
+    const before = Math.round(this.polities[this.player].gold);
+    const sitesBefore = this.countOwned(this.player);
+    for (const [pid, p] of Object.entries(this.polities)) if (p.alive && pid !== this.player) this.aiMonth(pid, notes);
+    for (const [pid, p] of Object.entries(this.polities)) if (p.alive) this.governorsMonth(pid, notes);
+    this.moveForces(notes);
+    await this.resolveBattles(notes, ask);
+    this.siegeMonth(notes);
+    for (const f of [...this.forces.values()]) { if (!f.units.length) this.removeForce(f.id); else this.supplyMonth(f, notes); }
+    this.economyPreview();
+    this.monthEconomy(notes);
+    this.tradeMonth(notes);
+    this.payMonth(notes);
+    this.diploMonth(notes);
+    this.t++;
+    for (const g of this.gen.values()) if (g.status === 'captive' && this.t - (g.captured || 0) > 12) { g.status = 'free'; g.captured = 0; }
+    this.checkEnd(notes);
+    this.economyPreview(); this.refreshFog(); this.buildAlerts();
+    const d = this.date;
+    this.summary = { turn: this.t, year: d.year, month: MONTHS[d.month], notes, gold: Math.round(this.polities[this.player].gold), delta: Math.round(this.polities[this.player].gold) - before, sites: this.countOwned(this.player) - sitesBefore };
+    this.history.push({ t: this.t, pts: Math.round(this.points(this.player) / Math.max(1, this.totalPoints()) * 100) });
+    this.busy = false;
+    this.save();
+    this.emit(true);
+    return this.summary;
+  },
+  payMonth(notes) {
+    for (const [pid, p] of Object.entries(this.polities)) {
+      if (!p.alive) continue;
+      p.gold += p.net || 0;
+      if (p.gold < 0) {
+        p.gold = 0; p.unpaid++;
+        for (const g of this.generalsOf(pid)) if (g.k !== pid && p.unpaid >= 2) {
+          if (g.force) { const f = this.forces.get(g.force); if (f) f.general = null; }
+          g.force = null; g.owner = null; g.status = 'free';
+          if (pid === this.player) notes.push({ type: 'gold', text: `${g.name} quitte votre service (solde impayée)` });
+        }
+        if (p.unpaid >= 3) {
+          for (const f of [...this.forces.values()]) if (f.owner === pid && this.rand() < 0.35) {
+            for (const id of [...f.units]) this.removeUnit(id);
+            this.removeForce(f.id);
+            if (pid === this.player) notes.push({ type: 'gold', text: `${f.name} s’est mutinée et dispersée` });
+          }
+        }
+      } else p.unpaid = 0;
+    }
+  },
+  checkEnd(notes) {
+    const me = this.player;
+    for (const [pid, p] of Object.entries(this.polities)) if (p.alive && pid !== me) this.checkAlive(pid, notes);
+    const total = this.totalPoints();
+    const pts = this.points(me);
+    const pct = pts / total;
+    const core = this.sites.filter((s) => this.inIndia(s) && s.tier <= 2 && s.kind !== 'pont');
+    const coreOwned = core.filter((s) => s.owner === me || (s.owner && this.lordOf(s.owner) === me)).length;
+    const mine = this.countOwned(me);
+    const rank = pct >= 0.9 ? 'Empereur' : pct >= 0.5 ? 'Grande puissance' : pct >= 0.25 ? 'Puissance régionale' : 'Royaume local';
+    if (coreOwned === core.length && pct >= 0.9) { this.over = { win: true, title: 'Maître de l’Inde', pct, rank, t: this.t }; return; }
+    const hasCore = this.sites.some((s) => s.owner === me && s.tier <= 2 && s.kind !== 'pont');
+    this.noCore = hasCore ? 0 : (this.noCore || 0) + 1;
+    if (!mine || this.noCore >= 12) { this.over = { win: false, title: 'Défaite', pct, rank: 'Royaume effacé', t: this.t }; this.polities[me].alive = false; return; }
+    if (this.t >= GAME_MONTHS_CONST) this.over = { win: pct >= 0.5, title: 'Fin du règne', pct, rank, t: this.t };
+  },
+
+  // ---------- sauvegarde ----------
+  saveData() {
+    const SF = ['owner', 'lv', 'wall', 'pop', 'content', 'food', 'reserve', 'vets', 'tech', 'techPts', 'queue', 'garrison', 'conquered', 'comptoir', 'siege', 'building', 'pillaged'];
+    return {
+      v: 1, era: this.era, player: this.player, seed: this.seed, t: this.t, nextId: this.nextId, noCore: this.noCore || 0,
+      sites: this.sites.map((s) => { const o = {}; for (const k of SF) o[k] = s[k]; return o; }),
+      polities: this.polities, units: [...this.units.values()], forces: [...this.forces.values()],
+      gen: [...this.gen.values()], gov: [...this.gov.values()], pairs: [...this.pairs.values()],
+      vis: this.vis ? [...this.vis] : null, known: this.known, history: this.history, reports: this.reports.slice(0, 10), over: this.over,
+    };
+  },
+  save() { try { if (typeof localStorage !== 'undefined') localStorage.setItem('inde_save', JSON.stringify(this.saveData())); } catch (e) { /* plein */ } },
+  loadData(d) {
+    this.start(d.era, d.player, d.seed);
+    d.sites.forEach((o, i) => Object.assign(this.sites[i], o));
+    this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.t = d.t;
+    this.units = new Map(d.units.map((u) => [u.id, u])); this.forces = new Map(d.forces.map((f) => [f.id, f]));
+    this.gen = new Map(d.gen.map((g) => [g.id, g])); this.gov = new Map(d.gov.map((g) => [g.id, g]));
+    this.pairs = new Map(d.pairs.map((p) => [p.a < p.b ? `${p.a}|${p.b}` : `${p.b}|${p.a}`, p]));
+    this.vis = Uint8Array.from(d.vis); this.known = d.known; this.history = d.history; this.reports = d.reports; this.over = d.over;
+    this.rng = ((s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; })(d.seed * 31 + d.t);
+    for (const s of this.sites) s.building = displayBuilding(s);
+    this.recompute(); this.emit(true);
+  },
+};
