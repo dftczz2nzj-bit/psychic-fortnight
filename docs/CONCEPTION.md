@@ -818,3 +818,58 @@ Un écran dédié aux constructions et améliorations en nombre.
 | France | Dupleix (1697-1763, aussi général) |
 | Grande-Bretagne (Compagnie des Indes) | Warren Hastings (1732-1818), Cornwallis (1738-1805), Thomas Munro (1761-1827), Mountstuart Elphinstone (1779-1859), Lord Dalhousie (1812-1860) |
 | Autres royaumes | Gouverneurs fictifs de la culture du royaume |
+
+## Recrutement (proposé)
+
+### Où et quoi
+On recrute dans un lieu, avec ses emplacements et sa population.
+
+| Troupe | Condition dans le lieu |
+|---|---|
+| Infanterie | Un bâtiment urbain (niveau 1 ou plus) ou de défense |
+| Cavalerie | Urbain de niveau 3 ou plus, ou une ressource « chevaux » exploitée dans le lieu |
+| Artillerie | Bâtiment de défense de niveau 2 ou plus, et technologie du lieu au niveau 6 ou plus |
+| Spécialité culturelle | Le bâtiment qui la rend possible : éléphants (élevage d'éléphants), moines-guerriers (monastère), Akalis (gurdwara), marins (port), guerriers de montagne (lieu tribal) |
+| Navire | Port de niveau 2 ou plus |
+
+### Coût et effectif
+- Une unité compte environ 500 hommes (indicatif).
+- Elle coûte de l'or **et** des hommes pris dans la **réserve** du lieu : environ 40 or pour l'infanterie, 80 pour la cavalerie, 120 pour l'artillerie, 100 pour une spécialité (à équilibrer, modifié par les avantages nationaux).
+- La réserve d'un lieu est une part de sa population (environ 10 %). Elle se reconstitue avec la croissance. Un lieu sans réserve ne recrute plus.
+- Le lieu fournit les hommes, pas le royaume : un petit lieu ne peut recruter qu'une unité ou deux.
+
+### Délai et cadence
+- Une unité arrive après 1 à 3 mois selon sa classe : infanterie 1 mois, cavalerie 2, artillerie et navires 3.
+- Un lieu recrute au plus une unité par mois et par niveau du bâtiment concerné, divisé par 2 (indicatif).
+- L'unité apparaît en garnison dans son lieu. On la rattache ensuite à une force ou on la laisse en garnison.
+
+### Culture et technologie
+- Une unité prend la **culture** et le **niveau de technologie** du lieu où elle est recrutée (décidé). Une armée peut donc mélanger des cultures, avec un effet sur le moral et la loyauté (voir loyauté des troupes locales).
+- Une unité garde sa **ville d'origine** : les blessés y retournent comme vétérans (réserve mixte).
+
+### Effet sur le lieu
+- Recruter diminue la population et fait baisser le contentement. Dans un lieu de culture différente de celle du propriétaire, la baisse est plus forte.
+- **Levée forcée** : une option qui double la réserve utilisable, mais fait chuter le contentement et la loyauté.
+- En dessous d'un contentement de 40, le recrutement est limité.
+
+### Renforts
+- Une unité qui a perdu des hommes est reconstituée dans un lieu ami relié par route, pour de l'or et des hommes de la réserve (le coût est proportionnel aux hommes manquants).
+- Elle regagne ses vétérans les plus vite si elle revient dans sa ville d'origine.
+
+### Troupes d'Europe
+- Un royaume européen peut recevoir des renforts d'Europe à un port de niveau 2 ou plus.
+- Chaque convoi apporte quelques unités de culture européenne, contre de l'or, avec un délai de plusieurs mois.
+- Le nombre disponible croît avec l'époque et le commerce du royaume (indicatif).
+
+### Compagnies mercenaires
+- Des **compagnies libres** (Rohillas, Rajputs, Arabes, Abyssins, Suisses, etc.) se louent dans les grandes villes qui servent de marché de mercenaires (lieux d'importance 1).
+- Coût **×2** (comme les généraux mercenaires), sans prélever de population. Disponibles en 1 mois.
+- Culture et technologie fixes selon la compagnie. Elles partent après 2 tours de solde impayée.
+
+### Licencier
+Une unité licenciée rend une partie de ses hommes à la réserve de son lieu d'origine et ne coûte plus d'entretien.
+
+### Interface
+- Recruter se fait depuis la feuille d'un lieu, ou en lot depuis l'écran Chantiers (« Infanterie dans les 5 lieux sélectionnés »).
+- La feuille de lieu affiche la réserve disponible et le nombre d'unités recrutables.
+- Les gouverneurs ne recrutent pas d'armées.
