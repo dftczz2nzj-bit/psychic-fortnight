@@ -9,6 +9,7 @@ import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor } from './terrain.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { STYLES, STYLE_ORDER } from './styles.js';
+import { buildEngravedSprites, drawEngravedScene, drawEngravedFlag, drawHill } from './engraved.js';
 
 const SEA_TOP = '#c3dbe6';
 const SEA_BOTTOM = '#9fc4d6';
@@ -154,7 +155,7 @@ export class MapRenderer {
     document.body.classList.remove('style-portulan', 'style-atlas');
     if (this.style.body) document.body.classList.add(this.style.body);
     if (!this.spriteSets[id]) {
-      const S = buildSprites();
+      const S = this.style.engraved ? buildEngravedSprites() : buildSprites();
       const t = this.style.decorTint;
       if (t) {
         for (const arr of Object.values(S)) for (const c of arr) {
@@ -302,6 +303,16 @@ export class MapRenderer {
         ctx.strokeStyle = `rgba(122,76,36,${alpha})`;
         ctx.stroke(this.landPath);
       }
+    } else if (st.coastMode === 'lines') {
+      // lignes d'eau concentriques le long du rivage (mer unie : on repeint la mer entre deux traits)
+      for (const [w, a] of [[34, 0.25], [24, 0.35], [15, 0.5], [7, 0.65]]) {
+        ctx.lineWidth = w / s;
+        ctx.strokeStyle = `rgba(70,100,130,${a})`;
+        ctx.stroke(this.landPath);
+        ctx.lineWidth = Math.max(0.5, w - 1.3) / s;
+        ctx.strokeStyle = st.sea[0];
+        ctx.stroke(this.landPath);
+      }
     } else if (st.coastMode === 'shade') {
       for (const [px, alpha] of [[34, 0.1], [24, 0.13], [15, 0.17], [8, 0.22]]) {
         ctx.lineWidth = px / s;
@@ -355,6 +366,14 @@ export class MapRenderer {
       for (const b of this.borders) {
         const [hh, sa, l] = POLITIES[b.polity].hsl;
         ctx.setLineDash([]);
+        if (st.engraved) {
+          ctx.lineWidth = 13 / s;
+          ctx.strokeStyle = `hsla(${hh} ${sa}% ${l}% / 0.32)`;
+          ctx.stroke(b.path);
+          ctx.lineWidth = 6 / s;
+          ctx.strokeStyle = `hsla(${hh} ${sa}% ${l}% / 0.38)`;
+          ctx.stroke(b.path);
+        }
         ctx.lineWidth = 4.4 / s;
         ctx.strokeStyle = 'rgba(252,246,228,0.55)';
         ctx.stroke(b.path);
@@ -445,7 +464,7 @@ export class MapRenderer {
     const { ctx, cam } = this;
     const s = cam.scale;
     const thr = Math.min(clamp((s - 9) / 26, 0.12, 0.85), this.style.decorThr);
-    const base = clamp(s * 0.42, 7, 34);
+    const base = clamp(s * 0.42, 7, 34) * (this.style.engraved ? 0.62 : 1);
     const y0 = cam.cy - cam.h / 2 / s - 1, y1 = cam.cy + cam.h / 2 / s + 1;
     const x0 = cam.cx - cam.w / 2 / s - 1, x1 = cam.cx + cam.w / 2 / s + 1;
     ctx.globalAlpha = 0.95;
@@ -525,7 +544,7 @@ export class MapRenderer {
     world();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    const base = clamp(1.1 + s * 0.012, 1.3, 2.6);
+    const base = clamp(1.1 + s * 0.012, 1.3, 2.6) * (this.style.roadScale || 1);
     // liseré clair pour détacher le chemin du papier
     for (const g of this.roadGroups) {
       if (g.lvl > vis) continue;
@@ -567,7 +586,8 @@ export class MapRenderer {
     for (const m of this.mountains) {
       const [sx, sy] = cam.toScreen(m.x, m.y);
       if (sx < -pad || sy < -pad || sx > cam.w + pad || sy > cam.h + pad) continue;
-      drawMountain(ctx, sx, sy, unit * m.s, m.snow);
+      if (this.style.engraved) drawHill(ctx, sx, sy, unit * m.s * 1.7, m.snow);
+      else drawMountain(ctx, sx, sy, unit * m.s, m.snow);
     }
   }
 
@@ -653,9 +673,15 @@ export class MapRenderer {
         const empty = site.building === 'none';
         ctx.globalAlpha = rural && empty ? 0.72 : 1;
         const level = site.building === 'rural2' ? 2 : 1;
-        drawScene(ctx, this.sceneKey(site), S, color, level);
-        ctx.globalAlpha = 1;
-        drawFlag(ctx, S * 0.34, S * 0.04, S * 0.5, color, Math.max(0.9, S * 0.03));
+        if (this.style.engraved) {
+          drawEngravedScene(ctx, this.sceneKey(site), S, level, site.index + 1);
+          ctx.globalAlpha = 1;
+          drawEngravedFlag(ctx, S * 0.36, S * 0.06, S * 0.3, color);
+        } else {
+          drawScene(ctx, this.sceneKey(site), S, color, level);
+          ctx.globalAlpha = 1;
+          drawFlag(ctx, S * 0.34, S * 0.04, S * 0.5, color, Math.max(0.9, S * 0.03));
+        }
         ctx.restore();
         continue;
       }
