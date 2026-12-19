@@ -95,3 +95,74 @@ Poivre, cardamome, soie, opium, salpêtre, chevaux de guerre, éléphants, santa
 ### Accords commerciaux
 - Le partenaire reçoit une partie du bonus de la ressource ; l'exportateur touche un revenu proportionnel.
 - Les accords de coopération technologique sont séparés des accords commerciaux.
+
+## Armées — troupes (proposé)
+
+### Principe
+- 4 classes de troupes + 1 classe de navire.
+- Les noms changent tous les 10 niveaux de technologie, soit 5 paliers (niveaux 1-10, 11-20, 21-30, 31-40, 41-50).
+- La technologie utilisée est celle du lieu de recrutement. La troupe prend la culture de ce lieu.
+- Entre deux paliers, la force augmente doucement à chaque niveau.
+- Les paliers 1 à 5 correspondent à peu près aux 5 époques (1498, 1600, 1700, 1763, 1857).
+
+### Les 4 classes
+| Classe | Rôle |
+|---|---|
+| Infanterie | Base de l'armée, tient les lieux, assiège |
+| Cavalerie | Rapide, bonne pour poursuivre et couper le ravitaillement |
+| Artillerie | Casse les murs, forte en siège, lente |
+| Spécialité | Une troupe unique par culture |
+
+### Artillerie
+- Apparaît au niveau 6 de technologie (≈ 1550) sous forme de bombardes de siège.
+- Au palier 3, elle devient aussi artillerie de campagne, utilisable en bataille.
+- Elle ne se déplace que sur route.
+
+| Palier | Nom |
+|---|---|
+| 1 (niveaux 1-5) | Aucune artillerie |
+| 1 (niveaux 6-10) | Bombarde |
+| 2 | Canon de siège |
+| 3 | Canon de campagne |
+| 4 | Artillerie rayée |
+| 5 | Artillerie à tir rapide |
+
+### Infanterie
+| Culture | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Européenne | Piquiers | Mousquetaires | Fusiliers de ligne | Infanterie à baïonnette | Fusiliers modernes |
+| Musulmane | Archers et piquiers | Banduqchis (mousquetaires) | Infanterie de ligne | Infanterie régulière | Infanterie moderne |
+| Hindoue | Paiks | Mousquetaires | Cipayes | Cipayes disciplinés | Infanterie indigène |
+| Bouddhiste | Lanciers | Arquebusiers | Mousquetaires | Fusiliers | Infanterie moderne |
+| Sikhe | Fantassins khalsa | Mousquetaires | Infanterie de ligne | Fauj-i-Khas | Infanterie régulière |
+| Tribale | Guerriers | Tireurs de jezail | Tireurs de montagne | Fusiliers de montagne | Tirailleurs |
+
+### Cavalerie
+| Culture | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Européenne | Cavaliers | Reîtres | Dragons | Hussards | Cavalerie légère |
+| Musulmane | Sowars | Cavalerie mogole | Cavalerie lourde | Lanciers | Cavalerie régulière |
+| Hindoue | Cavaliers rajputs | Cavaliers marathes | Cavalerie marathe | Cavalerie légère | Lanciers du Bengale |
+| Bouddhiste | Cavaliers | Cavaliers | Cavalerie légère | Lanciers | Cavalerie régulière |
+| Sikhe | Cavaliers | Cavaliers sikhs | Cavalerie sikhe | Lanciers | Cavalerie régulière |
+| Tribale | Cavaliers | Cavaliers | Cavaliers | Cavaliers | Cavaliers |
+
+### Spécialité par culture (niveau 1 à 5)
+| Culture | Troupe | Rôle |
+|---|---|---|
+| Européenne | Marins et fusiliers de marine | Fort au débarquement et en défense de port |
+| Musulmane | Cavalerie lourde (cuirassiers) | Charge puissante |
+| Hindoue | Éléphants de guerre | Enfonce les lignes, bonus contre cavalerie |
+| Bouddhiste | Moines-guerriers | Forte défense, bonus en terrain montagneux |
+| Sikhe | Akalis | Très forte attaque, coûteux en vies |
+| Tribale | Guerriers de montagne | Embuscade, bonus en montagne et en forêt |
+
+### Navire (un seul type)
+- Un seul type, construit dans un port d'au moins le niveau 2.
+- Il transporte des troupes et se bat en mer.
+- Le nom change avec le palier : Caraque, Galion, Vaisseau de ligne, Frégate, Navire à vapeur.
+
+### Recrutement
+- Chaque unité coûte de l'or et un nombre d'hommes pris dans la réserve du lieu.
+- Une partie de ces hommes est consommée, et le reste revient en vétérans à la fin de la guerre.
+- L'entretien coûte de l'or chaque tour.
