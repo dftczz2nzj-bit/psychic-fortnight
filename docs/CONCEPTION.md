@@ -383,3 +383,95 @@ Chaque force a une jauge de **moral** de 0 à 100.
 
 ### Affichage sur iPhone
 Chaque force affiche deux jauges : provisions et moral, avec une couleur d'alerte quand elles passent sous un seuil.
+
+## Économie (proposé)
+
+Tous les chiffres sont indicatifs et seront calibrés à l'équilibrage. Les valeurs sont **par tour** (un mois).
+
+### Principes
+- Deux ressources : l'**or**, un trésor commun au royaume ; la **nourriture**, un stock **par lieu**.
+- La nourriture en surplus d'un lieu peut être envoyée aux lieux voisins du même royaume reliés par route. Un lieu en pénurie puise d'abord dans son stock, puis chez ses voisins.
+- L'or paye la construction, le recrutement, l'entretien des armées et des bâtiments, les mercenaires.
+- La nourriture nourrit la population, les armées (voir ravitaillement) et les sièges.
+
+### Population
+- Chaque lieu a une population, qui consomme **1 nourriture pour 100 habitants** par tour.
+- La population maximale dépend du bâtiment urbain (500, 1 500, 4 000, 10 000, 25 000) ; un lieu rural a une petite population de travailleurs.
+- Elle croît si le lieu a un surplus de nourriture et un contentement suffisant. Elle diminue en cas de famine, de pillage ou de guerre.
+- Elle fournit les recrues (voir réserve mixte) et les travailleurs des bâtiments ruraux.
+
+### Production par type de bâtiment
+| Type | Produit | Consomme |
+|---|---|---|
+| Rural (niveaux 1 à 5) | Nourriture : 4, 8, 14, 22, 32 par tour, selon la fertilité du lieu. Ou la ressource unique du lieu | Des travailleurs |
+| Urbain (niveaux 1 à 5) | Or : 1 par tranche de 100 habitants, modifié par le contentement, les ressources et le commerce | Nourriture (la population) |
+| Militaire (niveaux 1 à 5) | Rien, mais stocke des provisions et abrite la garnison | Or d'entretien |
+| Enceinte (niveaux 1 à 3) | Rien | Or d'entretien |
+| Port (niveaux 1 à 5) | Or de commerce selon le nombre de routes maritimes et de partenaires | Or d'entretien |
+| Religieux (niveaux 1 à 5) | Points de technologie | Or et nourriture |
+
+Ordre de grandeur : une ville de 25 000 habitants consomme 250 nourriture par tour, soit l'équivalent d'environ 8 exploitations rurales de niveau 5. Une grande ville doit donc être entourée de campagne productive.
+
+### Technologie
+- Chaque lieu a un niveau de 1 à 50.
+- Passer au niveau suivant coûte des points de technologie, avec un coût croissant (par exemple 60 + 4 × niveau).
+- Un bâtiment religieux produit des points selon son niveau et la population du lieu. Il consomme de l'or et de la nourriture chaque tour.
+- Les points arrivent aussi par diffusion depuis les voisins plus avancés du même royaume, reliés par route, et depuis les ports (décidé).
+- Entre royaumes, un accord de coopération débloque la diffusion.
+- À calibrer : un lieu avec un bâtiment religieux de niveau 2 ou 3 doit gagner environ un niveau tous les 10 ans (120 tours), plus vite avec un fort investissement.
+
+### Contentement
+Chaque lieu a un contentement de 0 à 100.
+
+| Ce qui l'augmente | Ce qui le diminue |
+|---|---|
+| Surplus de nourriture | Famine |
+| Bâtiment religieux de la culture locale respecté | Culture locale différente de celle du propriétaire |
+| Impôts bas | Impôts élevés |
+| Garnison présente | Lieu conquis récemment, pillage |
+
+Effets :
+- Plus de 70 : la population croît plus vite, bonus d'or.
+- Moins de 40 : production réduite.
+- Moins de 20 : risque de révolte (rébellion locale), à contenir avec une garnison.
+
+**Impôts** : un réglage global à 3 positions (bas, normal, élevé). Élevé : plus d'or, moins de contentement. Bas : l'inverse.
+
+### Ressources uniques
+Chaque ressource exploitée par un bâtiment rural donne :
+- Un **bonus local** par tour, égal au niveau du bâtiment multiplié par 1 (catégorie 1), 3 (catégorie 2) ou 8 (catégorie 3), en or ou en nourriture selon la ressource.
+- Un **avantage national**, accordé une seule fois par ressource quel que soit le nombre de sites exploités.
+
+| Ressource | Avantage national |
+|---|---|
+| Chevaux de guerre | Cavalerie moins chère de 20 % |
+| Éléphants | Éléphants de guerre disponibles pour tous les royaumes qui en disposent (spécialité hindoue) |
+| Salpêtre | Artillerie moins chère de 20 % |
+| Acier wootz | Infanterie plus forte de 5 % |
+| Opium, soie, diamants, perles, cannelle, safran, poivre, cardamome, santal, café, thé | Revenu d'or national supplémentaire |
+| Riz, millet, blé, légumineuses | Bonus de croissance de la population |
+
+### Commerce
+- Un **accord commercial** relie deux royaumes par une route (terrestre ou maritime). Le partenaire reçoit l'avantage national de la ressource exportée, mais pas le bonus local.
+- L'exportateur touche un revenu par tour : 5 (catégorie 1), 10 (catégorie 2) ou 20 (catégorie 3) or.
+- L'accord est rompu par la guerre entre les deux royaumes, ou si la route est coupée (blocus, force ennemie sur la route).
+- Les ports de niveau élevé et le Siège de compagnie européen augmentent les revenus du commerce.
+- Les accords de coopération technologique sont séparés des accords commerciaux.
+
+### Dépenses
+| Poste | Indicatif |
+|---|---|
+| Construction | Niveaux 1 à 5 : 60, 120, 250, 500, 1 000 or, et quelques tours de travaux |
+| Recrutement | Or et hommes pris dans la réserve |
+| Entretien d'une unité | Quelques or par tour (une armée de 8 unités coûte environ la production d'une ville de 4 000 habitants) |
+| Garnisons, enceintes, ports | Or d'entretien selon le niveau |
+| Général | Solde par tour, ×2 pour un mercenaire |
+| Munitions de siège | Un peu d'or par action de bombardement |
+
+### Famine
+- Si le stock de nourriture d'un lieu tombe à 0, la population diminue et le contentement chute.
+- Un siège ou un blocus accélère la famine (voir sièges).
+
+### Affichage sur iPhone
+- En haut : l'or avec le solde par tour (par exemple « +42 »), et la nourriture totale avec son solde.
+- Un lieu en pénurie, en révolte ou en train de bâtir est marqué sur la carte.
