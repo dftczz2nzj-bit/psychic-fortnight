@@ -42,6 +42,25 @@ export const diplo = {
     for (const s of this.sites) if (s.owner === pid) for (const u of this.garrisonUnits(s)) p += this.unitPower(u) * 0.8;
     return p;
   },
+  alliesOf(pid) { const out = []; for (const pr of this.pairs.values()) if (pr.alliance && (pr.a === pid || pr.b === pid) && this.polities[pr.a === pid ? pr.b : pr.a].alive) out.push(pr.a === pid ? pr.b : pr.a); return out; },
+  /** Le plus fort voisin dangereux : puissance ≥ 1,6 fois la sienne. */
+  threatOf(pid) {
+    const mine = this.power(pid); let best = null, bp = 0;
+    for (const q of this.neighborsOf(pid)) { if (this.friendly(pid, q)) continue; const pq = this.power(q); if (pq > mine * 1.6 && pq > bp) { bp = pq; best = q; } }
+    return best;
+  },
+  /** Deux royaumes sont menacés par le même géant (ou l'un d'eux est le géant de l'autre : non). */
+  commonThreat(a, b) {
+    const total = this.totalPoints();
+    for (const g of Object.keys(this.polities)) {
+      if (g === a || g === b || !this.polities[g].alive) continue;
+      const pg = this.power(g);
+      const fear = (x) => pg > this.power(x) * 1.6 && (this.neighborsOf(x).includes(g) || this.atWar(x, g));
+      if (fear(a) && fear(b)) return true;
+      if (this.points(g) / Math.max(1, total) > 0.25 && pg > this.power(a) * 1.3 && pg > this.power(b) * 1.3) return true;
+    }
+    return false;
+  },
   neighborsOf(pid) {
     const set = new Set();
     for (const r of this.roads) { if (r.kind !== 'land') continue; const x = this.sites[r.a].owner, y = this.sites[r.b].owner; if (x === pid && y && y !== pid) set.add(y); if (y === pid && x && x !== pid) set.add(x); }
@@ -83,9 +102,10 @@ export const diplo = {
     this.emit(false);
     return true;
   },
-  makePeace(a, b, tribute = 0, notes = this.pendingNotes || []) {
+  makePeace(a, b, tribute = 0, notes = this.pendingNotes || [], cede = 0) {
     const p = this.pair(a, b);
     if (!p.war) return false;
+    if (cede > 0) this.cedeSites(a, b, cede, notes);
     p.war = false; p.truce = 24; p.rel = Math.max(p.rel, -15);
     if (tribute > 0) { const g = Math.min(tribute, this.polities[b].gold); this.polities[b].gold -= g; this.polities[a].gold += g; }
     this.polities[a].weary = 0; this.polities[b].weary = 0;
@@ -115,7 +135,12 @@ export const diplo = {
       }
       case 'coop': return p.coop ? no('Déjà conclu') : rel + bonus >= 15 ? { ok: true } : no('Relations insuffisantes (15 requis)');
       case 'passage': return p.passage ? no('Déjà accordé') : rel + bonus >= 10 ? { ok: true } : no('Relations insuffisantes (10 requis)');
-      case 'alliance': return p.alliance ? no('Déjà alliés') : rel + bonus >= 40 ? { ok: true } : no('Relations insuffisantes (40 requis)');
+      case 'alliance': {
+        if (p.alliance) return no('Déjà alliés');
+        const need = this.commonThreat(from, to) ? 0 : 40;
+        if (this.alliesOf(from).length >= 3 || this.alliesOf(to).length >= 3) return no('Trop d’alliances');
+        return rel + bonus >= need ? { ok: true } : no(`Relations insuffisantes (${need} requis)`);
+      }
       case 'marriage': return p.marriage ? no('Déjà conclu') : rel + bonus >= 20 && this.polities[from].gold >= 100 ? { ok: true } : no('Relations insuffisantes (20) ou 100 or manquants');
       case 'protectorate': {
         if (p.lord) return no('Déjà lié');
@@ -126,8 +151,9 @@ export const diplo = {
         if (!p.war) return no('Pas en guerre');
         const gap = this.warGap(to, from); // avantage de celui qui reçoit la demande
         const pw = this.power(from) / Math.max(1, this.power(to));
-        if (gap >= 10) return { ok: true, tribute: Math.round(Math.min(this.polities[from].gold, gap * 12)) };
-        if (this.polities[to].weary >= 6 || (gap <= -6 && this.polities[to].weary >= 3) || pw >= 1.8) return { ok: true, tribute: 0 };
+        if (gap >= 25) return { ok: true, tribute: Math.round(Math.min(this.polities[from].gold, gap * 12)), cede: Math.min(10, Math.floor(gap / 8)) };
+        if (gap >= 12) return { ok: true, tribute: Math.round(Math.min(this.polities[from].gold, gap * 12)), cede: 0 };
+        if (this.polities[to].weary >= 10 || (gap <= -20 && this.polities[to].weary >= 5) || pw >= 2.2) return { ok: true, tribute: 0, cede: 0 };
         return no('Ils veulent continuer la guerre');
       }
       default: return no('Proposition inconnue');
@@ -144,7 +170,7 @@ export const diplo = {
     else if (type === 'alliance') { p.alliance = true; p.rel += 5; }
     else if (type === 'marriage') { p.marriage = true; p.rel = clamp(p.rel + 25, -100, 100); this.polities[from].gold -= 100; }
     else if (type === 'protectorate') { p.lord = from; p.vassal = to; p.passage = true; }
-    else if (type === 'peace') this.makePeace(to, from, ev.tribute || opts.tribute || 0, notes);
+    else if (type === 'peace') this.makePeace(to, from, ev.tribute || opts.tribute || 0, notes, ev.cede || 0);
     this.polities[from].rep = clamp(this.polities[from].rep + 0.5, 0, 100);
     this.recompute(); this.emit(true);
     return ev;
@@ -185,7 +211,7 @@ export const diplo = {
     for (const p of Object.values(this.polities)) {
       if (!p.alive) continue;
       const atWar = Object.keys(this.polities).some((q) => q !== p.id && this.polities[q].alive && this.atWar(p.id, q));
-      p.weary = Math.max(0, p.weary + (atWar ? 0.5 : -0.3));
+      p.weary = Math.max(0, p.weary + (atWar ? 0.3 : -0.3));
       p.rep = clamp(p.rep + 0.2, 0, 100);
     }
   },

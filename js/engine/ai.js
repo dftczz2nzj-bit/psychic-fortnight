@@ -116,7 +116,7 @@ export const ai = {
     const units = [...this.units.values()].filter((u) => u.owner === pid && u.cls !== 'ship');
     const atWar = this.warsOf(pid).length > 0;
     const mob = (p.mobil || 0) > this.t || atWar;
-    const target = this.aiTarget(pid, prof) * (mob ? 1.9 : 0.8);
+    const target = this.aiTarget(pid, prof) * (mob ? 2.6 : 0.8);
     if (units.length >= target || p.gold < 80 + p.upkeep || (p.net < 4 && !mob)) return;
     const order = [...owned].sort(() => this.rand() - 0.5).slice(0, 30);
     let done = 0;
@@ -147,12 +147,21 @@ export const ai = {
     for (const q of wars) {
       const pr0 = this.pair(pid, q);
       const age = this.t - (pr0.since ?? 0);
-      if (age < 18) continue;
+      if (age < 36) continue;
       const gap = this.warGap(pid, q);
-      if (this.t - Math.max(pr0.since ?? 0, pr0.act ?? 0) > 24 && this.rand() < 0.5) { this.makePeace(pid, q, 0, notes); continue; }
-      if (gap >= 12 && this.rand() < 0.5) { this.makePeace(pid, q, Math.round(Math.min(this.polities[q].gold, gap * 12)), notes); continue; }
-      if (gap <= -8 && this.rand() < 0.4) { const ev = this.evaluate('peace', pid, q); if (ev.ok) this.makePeace(q, pid, ev.tribute || 0, notes); continue; }
-      if (p.weary > 12 && this.rand() < 0.2) this.makePeace(pid, q, 0, notes);
+      if (this.t - Math.max(pr0.since ?? 0, pr0.act ?? 0) > 36 && this.rand() < 0.5) { this.makePeace(pid, q, 0, notes); continue; }
+      if (gap >= 25 && this.rand() < 0.4) { this.makePeace(pid, q, Math.round(Math.min(this.polities[q].gold, gap * 12)), notes, Math.min(10, Math.floor(gap / 8))); continue; }
+      if (gap <= -20 && this.rand() < 0.4) { const ev = this.evaluate('peace', pid, q); if (ev.ok) this.makePeace(q, pid, ev.tribute || 0, notes, ev.cede || 0); continue; }
+      if (p.weary > 16 && this.rand() < 0.2) this.makePeace(pid, q, 0, notes);
+    }
+    // alliances de survie : les faibles s'unissent contre le géant qui les menace
+    if (this.rand() < 0.5) {
+      const thr = this.threatOf(pid);
+      if (thr && this.alliesOf(pid).length < 3) {
+        const cand = Object.keys(this.polities).filter((q) => q !== pid && q !== thr && this.polities[q].alive && !this.pair(pid, q).alliance && !this.atWar(pid, q) && this.power(q) > this.power(pid) * 0.4)
+          .sort((a, b) => (this.neighborsOf(b).includes(thr) ? 1 : 0) - (this.neighborsOf(a).includes(thr) ? 1 : 0) || this.power(b) - this.power(a));
+        for (const q of cand.slice(0, 3)) { const ev = this.evaluate('alliance', pid, q); if (ev.ok && this.rand() < 0.7) { this.propose('alliance', pid, q); break; } }
+      }
     }
     if (this.rand() > 0.5) return;
     const neigh = this.neighborsOf(pid);
@@ -175,7 +184,7 @@ export const ai = {
     const needMotive = this.warMotive(pid, q);
     const religious = prof === 'religieux' && POLITIES[q].culture !== POLITIES[pid].culture;
     if (ratio > (prof === 'opportuniste' ? 1.05 : 1.25) && (needMotive || religious || prof === 'expansionniste') && this.rand() < aggr && this.canReach(pid, q)) {
-      if (this.declareWar(pid, q, notes)) this.polities[pid].mobil = this.t + 14;
+      if (this.declareWar(pid, q, notes)) { this.polities[pid].mobil = this.t + 24; this.polities[q].mobil = this.t + 24; }
     }
   },
 
@@ -205,7 +214,7 @@ export const ai = {
     // un général pour chaque force
     for (const f of mine) if (!f.general && f.at != null) { const g = this.generalsOf(pid).find((x) => !x.force); if (g) this.assignGeneral(f.id, g.id); }
     // formation d'une force avec les garnisons excédentaires
-    if (wars.length && mine.length < 6) {
+    if (wars.length && mine.length < 8) {
       for (const s of owned) {
         const need = Math.max(1, Math.ceil((s.lv.def + s.wall) / 3));
         const units = this.garrisonUnits(s).filter((u) => u.cls !== 'ship');
@@ -236,9 +245,10 @@ export const ai = {
         for (const ef of this.forces.values()) {
           if (!wars.includes(ef.owner) || ef.at == null || this.isFleet(ef)) continue;
           const es = this.sites[ef.at]; const d = Math.hypot(es.x - here.x, es.y - here.y);
-          if (d > 10 || ef.at === f.at) continue;
+          if (d > 14 || ef.at === f.at) continue;
           const ratio = power / Math.max(1, this.forcePower(ef));
-          if (ratio > 1.15) cands.push({ s: es, sc: 8 + ratio - d * 1.2 });
+          const home = es.owner === pid || this.friendly(pid, es.owner);
+          if (ratio > (home ? 0.7 : 0.9)) cands.push({ s: es, sc: 14 + (home ? 6 : 0) + ratio * 2 - d * 0.8 });
         }
         cands.sort((a, b) => b.sc - a.sc);
         if (power > 2 && f.morale >= 40 && !(f.provisions < 1.5 && here.owner === pid)) {

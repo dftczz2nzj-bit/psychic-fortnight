@@ -1,3 +1,4 @@
+import { flagURL } from './flags.js';
 import { POLITIES } from './data/polities.js';
 import { CULTURES, CLASS_NAMES } from './data/cultures.js';
 import { RESOURCES } from './data/resources.js';
@@ -63,7 +64,7 @@ export class UI {
     const d = g.date;
     $('date').textContent = `${MONTHS[d.month]} ${d.year}`;
     $('turnno').textContent = `Tour ${g.turn}/${GAME_MONTHS}`;
-    $('dot').style.background = POLITIES[g.player].css;
+    $('dot').style.background = `center/cover url(${flagURL(g.player, POLITIES[g.player].css)})`;
     $('who').textContent = POLITIES[g.player].short;
     $('gold').textContent = n0(p.gold);
     const net = Math.round(p.net || 0);
@@ -346,7 +347,7 @@ export class UI {
     const b = known.map((p) => {
       const pr = g.pair(me, p.id);
       const tags = [pr.war ? '<span class="tag red">Guerre</span>' : '', pr.alliance ? '<span class="tag">Alliance</span>' : '', pr.lord === me ? '<span class="tag">Protectorat</span>' : '', pr.lord === p.id ? '<span class="tag red">Suzerain</span>' : '', pr.coop ? '<span class="tag">Coopération</span>' : '', pr.passage ? '<span class="tag">Passage</span>' : '', pr.trade.length ? `<span class="tag">Commerce ×${pr.trade.length}</span>` : '', pr.truce > 0 ? '<span class="tag">Trêve</span>' : ''].join('');
-      return `<div class="row link" data-act="diploWith" data-p="${p.id}"><span class="dotc" style="background:${POLITIES[p.id].css}"></span><span class="grow"><b>${esc(POLITIES[p.id].short)}</b><small>${CULTURES[POLITIES[p.id].culture].name} · ${g.countOwned(p.id)} lieux · puissance ${n0(g.power(p.id))}</small>${tags}</span><span class="rel ${pr.rel < 0 ? 'neg' : 'pos'}">${Math.round(pr.rel)}</span></div>`;
+      return `<div class="row link" data-act="diploWith" data-p="${p.id}"><img class="flag" src="${flagURL(p.id, POLITIES[p.id].css)}"><span class="grow"><b>${esc(POLITIES[p.id].short)}</b><small>${CULTURES[POLITIES[p.id].culture].name} · ${g.countOwned(p.id)} lieux · puissance ${n0(g.power(p.id))}</small>${tags}</span><span class="rel ${pr.rel < 0 ? 'neg' : 'pos'}">${Math.round(pr.rel)}</span></div>`;
     }).join('');
     return { title: 'Diplomatie', sub: '', body: b || '<p class="muted">Aucun royaume connu.</p>' };
   }
@@ -581,7 +582,7 @@ export class UI {
     const list = Object.values(g.polities).map((p) => ({ p, pts: g.points(p.id, true), n: g.countOwned(p.id), nb: g.neighborsOf(p.id).length })).filter((x) => x.n > 0).sort((a, b) => b.pts - a.pts);
     const maxp = list[0]?.pts || 1;
     const diff = (x) => { const r = x.pts / maxp; return r > 0.6 ? 'Facile' : r > 0.2 ? 'Moyen' : r > 0.08 ? 'Difficile' : 'Très difficile'; };
-    md.innerHTML = `<div class="dlg start"><h3>${ERAS[era - 1].name} · ${ERAS[era - 1].start}</h3><div class="plist">${list.map((x) => `<div class="row link" data-act="begin" data-p="${x.p.id}"><span class="dotc" style="background:${POLITIES[x.p.id].css}"></span><span class="grow"><b>${esc(POLITIES[x.p.id].name)}</b><small>${CULTURES[POLITIES[x.p.id].culture].name} · ${x.n} lieux · ${x.nb} voisins</small></span><span class="tag">${diff(x)}</span></div>`).join('')}</div>
+    md.innerHTML = `<div class="dlg start"><h3>${ERAS[era - 1].name} · ${ERAS[era - 1].start}</h3><div class="plist">${list.map((x) => `<div class="row link" data-act="begin" data-p="${x.p.id}"><img class="flag" src="${flagURL(x.p.id, POLITIES[x.p.id].css)}"><span class="grow"><b>${esc(POLITIES[x.p.id].name)}</b><small>${CULTURES[POLITIES[x.p.id].culture].name} · ${x.n} lieux · ${x.nb} voisins</small></span><span class="tag">${diff(x)}</span></div>`).join('')}</div>
       <div class="btns"><button data-act="newGame">‹ Époques</button></div></div>`;
   }
 }

@@ -122,7 +122,7 @@ export class Overlay {
       x += n * 14 + 14; y += 14 - n * 3;
       const own = f.owner === g.player;
       const men = own ? g.forceMen(f) : Math.round(g.forceMen(f) * (0.85 + ((f.id.length * 7 + g.t) % 30) / 100));
-      drawBanner(ctx, x, y, POLITIES[f.owner].css, men, { fleet: g.isFleet(f), selected: this.ui.selForce === f.id, enemy: !own });
+      drawBanner(ctx, x, y, POLITIES[f.owner].css, men, { pid: f.owner, fleet: g.isFleet(f), selected: this.ui.selForce === f.id, enemy: !own });
       this.hits.push({ f, x, y });
     }
   }

@@ -268,6 +268,14 @@ export const war = {
       if (f.owner === this.player) notes.push({ type: 'supply', force: f.id, text: `${f.name} manque de vivres` });
       if (!friendly && f.mode !== 'siege' && !f.route.length && !f.edge) this.retreat(f);
     }
+    // renforts : les unités blessées se remplissent depuis la réserve du lieu ami
+    if (friendly && f.at != null && site.owner) {
+      for (const u of us) {
+        if (u.men >= u.max || site.reserve < 20) continue;
+        const add = Math.min(u.max - u.men, Math.round(u.max * 0.12), site.reserve);
+        u.men += add; site.reserve -= add; site.pop = Math.max(0, site.pop - add);
+      }
+    }
     // maladie en mousson pour les Européens hors des grandes villes
     if (isMonsoon(this.month) && !(friendly && site.lv.urb >= 3)) {
       for (const u of us) if (u.cult === 'eu') u.men = Math.max(10, Math.round(u.men * (1 - 0.015 * (1 - u.tech / 80))));
@@ -368,10 +376,10 @@ export const war = {
     if (attF && defF) { const pp = this.pair(attF.owner, defF.owner); pp.act = this.t; }
     const winUs = attWins ? attUs : defUs, loseUs = attWins ? defUs : attUs;
     const winStance = attWins ? sa : sd;
-    let Ll = clamp(0.25 + 0.2 * (1 - 1 / r), 0.25, 0.7) * (0.85 + 0.3 * this.rand());
-    let Lw = clamp((0.12 / Math.pow(r, 0.8)) * (0.85 + 0.3 * this.rand()) * (winStance === 'att' ? 1.3 : 1), 0.02, 0.35);
+    let Ll = clamp(0.12 + 0.18 * (1 - 1 / r), 0.12, 0.32) * (0.85 + 0.3 * this.rand());
+    let Lw = clamp((0.05 / Math.pow(r, 0.8)) * (0.85 + 0.3 * this.rand()) * (winStance === 'att' ? 1.3 : 1), 0.015, 0.12);
     const cavShare = this.unitsPower(winUs.filter((u) => u.cls === 'cav')) / (this.unitsPower(winUs) || 1);
-    if (cavShare > 0.2 && winStance !== 'def') Ll = Math.min(0.8, Ll * 1.3);
+    if (cavShare > 0.2 && winStance !== 'def') Ll = Math.min(0.4, Ll * 1.3);
     const casW = this.applyLosses(winUs, Lw);
     const casL = this.applyLosses(loseUs, Ll);
     const winF = attWins ? attF : defF, loseF = attWins ? defF : attF;
@@ -381,7 +389,7 @@ export const war = {
     if (winG) this.gainXp(winG, 5 + 15 * Math.min(1.5, Pl / Pw));
     if (loseG) {
       this.gainXp(loseG, 3);
-      if (Ll > 0.4) {
+      if (Ll > 0.26) {
         const x = this.rand();
         if (x < 0.1) { loseG.status = 'dead'; loseG.owner = null; loseF.general = null; loseG.force = null; }
         else if (x < 0.25 && winF) { loseG.status = 'captive'; loseG.owner = null; loseG.captured = this.t; loseF.general = null; loseG.force = null; }
@@ -394,6 +402,25 @@ export const war = {
     { const wo = attWins ? (attF ? attF.owner : null) : (defF ? defF.owner : (site ? site.owner : null)); const lo = attWins ? (defF ? defF.owner : (site ? site.owner : null)) : (attF ? attF.owner : null); if (wo && lo) this.addScore(wo, lo, 2 + Math.round(10 * Ll)); }
     const rep = { turn: this.t, site: site ? site.index : null, att: attF ? attF.owner : null, def: defF ? defF.owner : (site ? site.owner : null), attName: attF ? attF.name : '', defName: defF ? defF.name : 'Garnison', winner: attWins ? 'att' : 'def', sa, sd, casA: attWins ? casW : casL, casD: attWins ? casL : casW, assault: !!ctx.assault };
     return { rep, attWins, loseF, winF, Ll };
+  },
+  /** Cède au vainqueur jusqu'à n lieux du vaincu, en commençant par ceux qui touchent son territoire. */
+  cedeSites(winner, loser, n, notes) {
+    let done = 0;
+    for (let k = 0; k < n; k++) {
+      let best = null, bs = -1;
+      for (const s of this.sites) {
+        if (s.owner !== loser || s.kind === 'pont') continue;
+        const touch = this.adj[s.index].some((e) => this.sites[e.to].owner === winner);
+        if (!touch) continue;
+        const sc = this.weight(s) + this.rand();
+        if (sc > bs) { bs = sc; best = s; }
+      }
+      if (!best) break;
+      for (const id of [...best.garrison]) this.removeUnit(id);
+      best.owner = winner; best.conquered = 18; best.content = Math.min(best.content, 45); best.queue = []; best.siege = null; done++;
+    }
+    if (done) { notes.push({ type: 'capture', text: `${this.polityName(loser)} cède ${done} lieux à ${this.polityName(winner)}` }); this.dirty = true; this.checkAlive(loser, notes); }
+    return done;
   },
   addScore(winner, loser, pts) {
     const pr = this.pair(winner, loser);
