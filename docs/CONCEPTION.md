@@ -621,3 +621,73 @@ L'IA garde une réserve d'or pour l'entretien des armées et ne passe pas en dé
 ### Contraintes iPhone
 - Les décisions d'IA sont calculées entre les tours en moins de 200 ms par royaume (environ 440 lieux, 540 routes : c'est léger).
 - Si le calcul dépasse, il est étalé sur plusieurs images et exécuté dans un Web Worker.
+
+## Brouillard de guerre (décidé : le principe ; règles proposées)
+
+### Trois états pour chaque lieu
+| État | Affichage | Ce que l'on voit |
+|---|---|---|
+| Visible | En couleur | Propriétaire, bâtiments, forces présentes (en direct) |
+| Connu mais hors de vue | Couleurs ternes | Dernières informations vues, avec leur âge (par exemple « vu il y a 8 tours ») |
+| Inconnu | Parchemin vierge | Rien, seulement les côtes et les grands fleuves esquissés |
+
+### Ce qui donne la vue
+| Source | Rayon indicatif |
+|---|---|
+| Lieu possédé | 80 km, plus 20 km par niveau de défense |
+| Force en marche | 60 km (cavalerie 90 km) |
+| Navire | 80 km sur la mer |
+| Port | 100 km sur la mer |
+| Montagne et forêt | Rayon divisé par 2 |
+- Les alliés partagent leur vue.
+- Un éclaireur (une seule unité de cavalerie) permet d'explorer à faible coût.
+- Le général augmente la vue de sa force avec sa Marche.
+
+### Informations imparfaites
+- Une force ennemie visible de loin affiche un effectif **approximatif** (± 25 %) et un point d'interrogation sur son général. L'effectif exact et le général se révèlent à courte distance, après une bataille ou grâce à un éclaireur.
+- On ne peut intercepter que ce que l'on voit.
+- Une force en forêt ou en montagne peut tendre une **embuscade** (bonus de la spécialité tribale).
+
+### Connaissance de départ
+La connaissance dépend du royaume et de l'époque :
+- Un royaume local connaît son territoire, ses voisins directs et les grandes villes.
+- Un royaume européen n'arrive qu'avec les côtes et les ports. L'intérieur se découvre en explorant, ou par accord (échange de cartes avec un partenaire commercial ou un allié).
+
+### IA et brouillard
+- L'IA respecte le même brouillard que le joueur.
+- En difficulté Difficile, elle peut connaître la carte, mais pas les forces cachées.
+
+### Rendu sur iPhone
+Le brouillard est dessiné comme un lavis de parchemin : les zones inconnues restent vierges, comme sur une vieille carte, avec les contours qui apparaissent au fil des explorations.
+
+## Objectif et conditions de victoire (décidé : conquérir l'Inde entière)
+
+### L'Inde
+- On appelle « Inde » les lieux du sous-continent. Les lieux d'Asie centrale, de Perse, du Tibet et de Birmanie sont hors de l'objectif mais restent jouables (conquêtes, alliances, ressources).
+- Chaque lieu aura un marqueur « Inde » ou « périphérie » dans les données.
+
+### Points de domination
+Chaque lieu de l'Inde rapporte des points selon son importance historique : **4** points (importance 1), **3** (importance 2), **2** (importance 3), **1** (importance 4). Les ponts rapportent 1 point.
+- Un lieu d'un protectorat compte pour la moitié.
+- Le score de domination est la part des points totaux que le joueur contrôle.
+
+### Victoire
+- **Maître de l'Inde (victoire totale) :** contrôler tous les lieux d'importance 1 et 2 de l'Inde et au moins 90 % des points.
+- Il reste donc quelques lieux isolés à soumettre ou à laisser, sans bloquer la victoire.
+
+### Limite de temps (proposé)
+- Une partie dure **40 ans** (480 tours) à partir de l'année choisie dans l'époque. Cela reste dans l'esprit « jamais 500 ans », mais laisse le temps de conquérir une grande partie de l'Inde.
+- À la fin, le résultat dépend du score de domination :
+| Score | Rang |
+|---|---|
+| Au moins 90 % (sans les lieux d'importance 1 et 2) | Empereur |
+| 50 à 90 % | Grande puissance |
+| 25 à 50 % | Puissance régionale |
+| Moins de 25 % | Royaume local |
+
+### Défaite
+- Perte de tous ses lieux, ou perte de tous les lieux d'importance 1 et 2 sans pouvoir en reprendre un en 12 tours.
+
+### Difficulté selon le royaume
+- L'objectif est le même pour tous, mais les royaumes sont de force très différente (Empire moghol, Portugal, Royaume du Népal...).
+- Chaque royaume reçoit une note de difficulté (facile, moyenne, difficile) affichée au choix du camp.
