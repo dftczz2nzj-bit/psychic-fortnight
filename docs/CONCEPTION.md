@@ -233,3 +233,82 @@ Poivre, cardamome, soie, opium, salpêtre, chevaux de guerre, éléphants, santa
 - Les revenus, la croissance et l'entretien sont calculés par tour (1/12 de la valeur annuelle).
 - En 25 ans, la technologie ne progresse que de quelques niveaux, au rythme historique ; les bâtiments religieux l'accélèrent.
 - Chaque époque démarre avec des niveaux de technologie par lieu tirés de l'histoire.
+
+## Batailles et sièges (proposé)
+
+### Quand a lieu une bataille
+- Deux forces ennemies se trouvent sur le même lieu à la fin d'un tour, ou se croisent sur la même route (la bataille a alors lieu sur la route, au point de rencontre).
+- Une force peut refuser le combat et se replier si elle est plus rapide (attribut Marche, cavalerie), sinon la bataille est obligatoire.
+- La bataille se résout automatiquement, mais le joueur fait un seul choix avant : l'ordre donné (voir ci-dessous).
+
+### Force d'une unité
+Force = effectif × niveau de technologie du lieu de recrutement × moral.
+Avantages entre classes (triangle) :
+- L'infanterie bat la cavalerie.
+- La cavalerie bat l'artillerie et les tireurs isolés.
+- L'artillerie bat l'infanterie qui avance, surtout en siège ou en défense.
+La spécialité culturelle (éléphants, Akalis, etc.) a son propre bonus (voir les troupes).
+
+### Les 3 ordres (un choix par bataille)
+| Ordre | Effet | Faible contre |
+|---|---|---|
+| Attaque | Gros bonus à la mêlée, pertes plus fortes | Défense |
+| Défense | Bonus de terrain et d'artillerie, pas de poursuite | Manœuvre |
+| Manœuvre | Bonus de cavalerie, flanc et poursuite | Attaque |
+Le général fait pencher le résultat : plus sa Tactique est haute, plus il devine l'ordre de l'adversaire. L'IA choisit selon son général et la situation.
+
+### Terrain et circonstances
+| Situation | Effet |
+|---|---|
+| Lieu fortifié | Bonus au défenseur selon le niveau du bâtiment militaire et de l'enceinte |
+| Montagne ou forêt | Bonus au défenseur, malus de cavalerie et d'artillerie |
+| Pont | Seule une partie de l'attaquant peut passer ; fort bonus au défenseur |
+| Fleuve franchi | L'attaquant combat à moitié force le premier tour |
+| Mousson | Malus d'artillerie et de tir (poudre humide) |
+| Hors territoire sans ravitaillement | Malus de moral |
+
+### Pertes et conséquences
+- Les pertes dépendent du rapport de forces. Le vaincu perd plus que le vainqueur.
+- Le moral du vaincu tombe : il fuit vers son lieu ami le plus proche, par la route.
+- Le vainqueur poursuit avec sa cavalerie, ce qui augmente les pertes du vaincu.
+- Les pertes se répartissent entre morts (consommés dans la réserve de population) et blessés. Les blessés reviennent comme vétérans dans les lieux d'origine après quelques tours.
+- Le vaincu peut perdre son artillerie. Son général peut être blessé, capturé ou tué.
+- Le vainqueur et son général gagnent de l'expérience.
+
+### Sièges
+Un lieu dont le propriétaire est hostile se prend par un siège s'il a une défense (bâtiment militaire ou enceinte). Un lieu sans défense est occupé dès qu'une force y entre.
+
+**Solidité d'une place** = niveau du bâtiment militaire (1 à 5) + niveau d'enceinte (0 à 3).
+
+**Chaque tour de siège :**
+- L'assiégeant produit des **points de brèche** : artillerie × technologie × Siège du général.
+- Le défenseur résiste grâce à sa garnison et au Siège de son général.
+- Le défenseur consomme ses provisions de nourriture. Un blocus complet les épuise et affame la population.
+
+**Les 4 actions de l'assiégeant :**
+| Action | Effet | Risque |
+|---|---|---|
+| Attendre (blocus) | La nourriture s'épuise, pertes minimes | Long, une force de secours peut arriver |
+| Bombarder | Les points de brèche s'accumulent | Coûte de la poudre (or) |
+| Assaut | Attaque immédiate, plus facile avec brèche | Lourdes pertes si la brèche est faible |
+| Négocier | Reddition contre rançon ou garantie | Le défenseur peut refuser |
+
+**Le défenseur** peut faire des sorties (bataille en petit) ou attendre un secours. Une force de secours qui attaque l'assiégeant déclenche une bataille ordinaire, avec bonus pour le défenseur de la place si la sortie est simultanée.
+
+### Prise d'un lieu
+- Le lieu change de propriétaire. Sa population garde sa culture.
+- Si le vainqueur est de culture différente, la population est mécontente. Elle se calme plus vite si le vainqueur respecte les bâtiments religieux locaux.
+- Le vainqueur choisit : **occuper** (revenus conservés, mécontentement) ou **piller** (or et nourriture immédiats, population réduite, fort mécontentement, relation dégradée).
+- Un assaut endommage les bâtiments, dont un niveau perdu en cas de prise par la force.
+- Les ponts changent de main comme les autres lieux.
+
+### Combats navals
+- Un seul type de navire. Force = nombre de navires × technologie × Tactique de l'amiral.
+- Une flotte peut bloquer un port : le port ne produit plus de revenus et les troupes n'y débarquent plus.
+- Une flotte peut transporter des troupes d'un port à un autre. Un débarquement sur un lieu côtier sans port ennemi est possible, avec un malus.
+- Au palier 2 ou plus, une flotte peut bombarder un lieu côtier, avec de faibles dégâts.
+
+### À détailler plus tard
+- Chiffres exacts d'effectifs, de forces et de pertes.
+- Ravitaillement, attrition et pillage de la campagne.
+- Moral et désertion des mercenaires et des troupes non payées.
