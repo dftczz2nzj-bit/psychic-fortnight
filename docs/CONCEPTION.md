@@ -5,6 +5,7 @@ Document vivant : ce qui est **décidé** est séparé de ce qui est **proposé*
 ## Décidé
 
 ### Monde et époques
+- **Pas d'événements historiques scriptés** : l'histoire ne vient que des données de départ (royaumes, généraux, ressources) et, en option, des tendances de l'IA.
 - Une seule carte pour les 5 époques (1498-1600, 1600-1700, 1700-1763, 1763-1857, 1857-1907).
 - Entre les époques, seuls changent : propriétaires des lieux, frontières, niveau de technologie de départ, culture et population.
 - Les propriétaires par époque viendront de données historiques.
@@ -379,7 +380,6 @@ Chaque force a une jauge de **moral** de 0 à 100.
 ### Loyauté des troupes locales (proposé)
 - Les troupes recrutées dans un lieu qui n'est pas de la culture du propriétaire (cipayes sous maître européen, par exemple) ont une loyauté qui dépend du contentement du lieu d'origine.
 - Si le mécontentement est élevé, ou si le maître néglige les bâtiments religieux, ces troupes peuvent se mutiner et passer à l'ennemi ou à un camp rebelle.
-- L'époque 5 aura un événement de révolte générale, qui s'appuie sur ce système.
 
 ### Affichage sur iPhone
 Chaque force affiche deux jauges : provisions et moral, avec une couleur d'alerte quand elles passent sous un seuil.
@@ -578,7 +578,6 @@ L'adversaire accepte si ses intérêts, la relation et la force relative le perm
 
 ### Particularités européennes
 - **Droit de comptoir :** un royaume européen peut obtenir de bâtir un comptoir dans un port d'un royaume local, contre une redevance. Cela ouvre un emplacement dans ce port.
-- Des événements historiques (par exemple la concession fiscale du Bengale en 1765) serviront aux époques correspondantes.
 
 ### Rebelles
 - Un lieu à contentement très bas peut se révolter. La révolte crée une force rebelle indépendante, sans royaume, qui occupe le lieu.
@@ -715,3 +714,57 @@ Chaque lieu de l'Inde rapporte des points selon son importance historique : **4*
 ### Difficulté selon le royaume
 - L'objectif est le même pour tous, mais les royaumes sont de force très différente (Empire moghol, Portugal, Royaume du Népal...).
 - Chaque royaume reçoit une note de difficulté (facile, moyenne, difficile) affichée au choix du camp.
+
+## Interface iPhone (propositions)
+
+Objectif : gérer un grand royaume (dizaines de lieux, plusieurs armées) sans ouvrir et fermer des fenêtres de lieu à l'infini.
+
+### 1. Barre du bas (navigation fixe)
+Carte · Royaume · Armées · Diplomatie · Fin de tour. Chaque onglet ouvre une **feuille** qui monte du bas sur la moitié de l'écran ; la carte reste visible au-dessus.
+
+### 2. Centre « À traiter »
+- Une pastille sur la barre du haut affiche le nombre d'alertes : pénurie de nourriture, révolte proche, construction terminée, force arrivée ou sans ordre, offre diplomatique, général libre.
+- Un toucher saute au premier lieu concerné, un balayage passe au suivant : on traite les alertes l'une après l'autre sans fermer ni rouvrir.
+- Un bouton « Tout ignorer ce tour » existe.
+
+### 3. Feuille de lieu compacte
+- Les emplacements s'affichent en **tuiles** (1 à 4) : un toucher construit ou améliore.
+- Les informations clés tiennent en une ligne : population, culture, contentement, nourriture, technologie.
+- On **balaie à gauche et à droite** pour passer au lieu suivant de la liste en cours (alertes, région, sélection), sans fermer la feuille.
+
+### 4. Vue Royaume (tableau)
+- Onglets : Lieux · Forces · Généraux · Commerce.
+- Listes triables et filtrables : en pénurie, en révolte, constructions en cours, sans garnison, sans ordre, par région, par ressource.
+- Chaque ligne a ses boutons rapides. On peut cocher plusieurs lignes pour agir en lot.
+
+### 5. Sélection multiple sur la carte
+- Un bouton « Sélection » active le mode : on touche plusieurs lieux ou forces, on trace un cercle ou un rectangle, ou on touche le nom d'une région pour tout sélectionner.
+- Les sélections prédéfinies : « tous les lieux en pénurie », « toutes les forces sans ordre », « tous les lieux de cette ressource ».
+- Une barre d'actions groupées apparaît :
+  - Lieux : construire le même bâtiment, améliorer, affecter des garnisons, envoyer de la nourriture, fixer une priorité.
+  - Forces : destination commune, fusionner, scinder, passer en garnison.
+
+### 6. « Faire pareil ailleurs »
+Après une construction, un bouton propose : « Appliquer à N lieux semblables » (même ressource, même importance), avec le coût total avant validation.
+
+### 7. Gouverneurs et régions
+- Le royaume est découpé en **régions** (provinces historiques).
+- Un **gouverneur** peut gérer une région en automatique avec une **priorité** choisie : nourriture, or, défense, technologie.
+- Il construit et recrute dans la limite d'un budget fixé par le joueur. Le joueur garde la main sur les lieux clés.
+- Chaque région a un interrupteur « Manuel / Automatique ».
+
+### 8. Ordres de force
+- Toucher une force, puis la destination : le chemin par route s'affiche avec la durée en tours.
+- On peut enchaîner plusieurs étapes (points de passage).
+- Plusieurs forces sélectionnées reçoivent la même destination.
+- Une force prend une **mission** : marcher, assiéger, garnison, patrouille, escorte.
+
+### 9. Fin de tour
+- Un résumé en cartes empilées : batailles, sièges, constructions, famine, diplomatie, une carte par événement.
+- Chaque carte a un bouton « Aller voir ».
+
+### 10. Carte
+- Zoom par pincement et déplacement à un doigt (déjà en place).
+- Un toucher long sur une région affiche un résumé (propriétaire, points de domination, lieux en alerte).
+- Un mini-plan permet de sauter à une région.
+- Un filtre de calques : politique, nourriture, contentement, technologie, ressources, brouillard.
