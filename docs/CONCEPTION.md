@@ -172,11 +172,11 @@ Poivre, cardamome, soie, opium, salpêtre, chevaux de guerre, éléphants, santa
 
 ### Généraux
 - Une force (un groupe de troupes) est menée par un général. Une force sans général est un simple détachement : 3 unités au plus, lent, sans bonus.
-- Chaque général est une figure historique rattachée à un **royaume** (et non à une culture), avec ses dates : il devient disponible vers 20 ans et disparaît à sa mort historique (il peut mourir plus tôt au combat).
+- Chaque général est une figure historique rattachée à un **royaume** (et non à une culture). **Aucune limite d'époque** : il est disponible dès le début de la partie, quelle que soit l'année, et ne vieillit pas. Il ne disparaît que s'il est tué au combat ou en captivité.
 - Le royaume d'un général le recrute au tarif normal.
 - **Mercenaires :** un autre royaume peut l'engager tant qu'il est libre, à **2 fois le coût** (recrutement et solde). Une fois engagé par un royaume étranger, son royaume d'origine ne peut plus le recruter.
 - Un mercenaire quitte son employeur si sa solde n'est pas payée pendant 2 tours.
-- Quand un royaume n'a plus de figure historique disponible, des généraux fictifs de sa culture prennent le relais.
+- Quand un royaume n'a plus de figure disponible (morts ou engagés ailleurs), des généraux fictifs de sa culture prennent le relais.
 - Les généraux peuvent aussi mener une flotte (amiraux).
 
 ### Attributs (4, niveau de 1 à 10)
@@ -194,6 +194,8 @@ Poivre, cardamome, soie, opium, salpêtre, chevaux de guerre, éléphants, santa
 - Après une défaite, un général peut être blessé, capturé ou tué.
 
 ### Figures historiques par royaume (indicatif, à compléter)
+Les dates sont données à titre d'information et n'ont aucun effet sur le jeu.
+
 | Royaume | Généraux |
 |---|---|
 | Portugal | Francisco de Almeida (1450-1510), Afonso de Albuquerque (1453-1515) |
@@ -779,7 +781,7 @@ Un écran dédié aux constructions et améliorations en nombre.
 ## Gouverneurs (décidé)
 
 ### Principe
-- Un **gouverneur** administre une région, sur le modèle des généraux : figure historique rattachée à un royaume, avec des dates, des attributs, de l'expérience et un recrutement payant.
+- Un **gouverneur** administre une région, sur le modèle des généraux : figure historique rattachée à un royaume, sans limite d'époque, avec des attributs, de l'expérience et un recrutement payant.
 - Il construit et améliore les bâtiments de sa région, sans que le joueur ouvre chaque lieu.
 - Le joueur lui donne un **budget en pourcentage** du revenu en or de la région (de 0 à 100 %, par paliers de 10 %), et une **priorité**.
 
@@ -801,7 +803,7 @@ Un écran dédié aux constructions et améliorations en nombre.
 ### Progression
 - L'expérience vient des années passées en poste, des constructions terminées et d'une région en paix.
 - Un point d'attribut à chaque niveau, un trait tous les 3 niveaux (par exemple Marchand, Bâtisseur de forts, Père de l'agriculture).
-- Les figures historiques commencent à un niveau qui reflète leur renommée.
+- Les figures historiques commencent à un niveau qui reflète leur renommée. Un gouverneur ne vieillit pas.
 
 ### Recrutement
 - Un gouverneur d'un royaume est recruté contre de l'or. Un autre royaume peut l'engager comme mercenaire à ×2, comme pour les généraux.
@@ -809,6 +811,8 @@ Un écran dédié aux constructions et améliorations en nombre.
 - Quand un royaume n'a plus de figure historique disponible, des gouverneurs fictifs de sa culture prennent le relais.
 
 ### Figures historiques (indicatif, à compléter)
+Les dates sont données à titre d'information et n'ont aucun effet sur le jeu.
+
 | Royaume | Gouverneurs |
 |---|---|
 | Portugal | Afonso de Albuquerque (1453-1515, aussi général), João de Castro (1500-1548) |
