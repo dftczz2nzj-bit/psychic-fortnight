@@ -75,7 +75,7 @@ Bonus multiplié par le niveau du bâtiment rural qui les exploite.
 - Or : coton, indigo, sel, bois de teck, canne à sucre
 
 **Catégorie 2 — rares** (bonus plus important, 3 à 5 occurrences)
-Poivre, cardamome, soie, opium, salpêtre, chevaux de guerre, éléphants, santal, café (dès 1700), thé (dès 1830).
+Poivre, cardamome, soie, opium, salpêtre, chevaux de guerre, éléphants, santal, café et thé (voir ci-dessous).
 
 **Catégorie 3 — exceptionnelles** (gros bonus, 2 occurrences chacune)
 | Ressource | Lieux (indicatif) |
@@ -86,6 +86,11 @@ Poivre, cardamome, soie, opium, salpêtre, chevaux de guerre, éléphants, santa
 | Safran | Pampore, Kishtwar |
 | Acier wootz | Konasamudram, Salem |
 | Rubis et saphirs | Ratnapura, Mogok |
+
+**Ressources activées par époque (décidé)**
+- Café : disponible à partir de l'époque 3 (1700-1763).
+- Thé : disponible à partir de l'époque 4 (1763-1857), avec les plantations d'Assam et de Darjeeling.
+- Avant, ces lieux produisent la ressource commune de leur région.
 
 ### Accords commerciaux
 - Le partenaire reçoit une partie du bonus de la ressource ; l'exportateur touche un revenu proportionnel.
