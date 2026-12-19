@@ -5,11 +5,11 @@ import { GAME_MONTHS_CONST } from './consts.js';
 import { displayBuilding } from '../data/slots.js';
 
 const PRIOS = {
-  food: { res: 3, urb: 1, def: 0.5, rel: 1, port: 0.5 },
-  gold: { res: 2, urb: 3, def: 0.5, rel: 1, port: 2 },
-  def: { res: 1, urb: 1, def: 4, rel: 0.5, port: 0.5 },
-  tech: { res: 1, urb: 1, def: 0.5, rel: 4, port: 0.5 },
-  bal: { res: 2, urb: 2, def: 1.5, rel: 1.5, port: 1 },
+  food: { res: 3, urb: 1, def: 0.5, rel: 1.5, port: 0.5 },
+  gold: { res: 2, urb: 3, def: 0.5, rel: 2, port: 2 },
+  def: { res: 1, urb: 1, def: 4, rel: 2, port: 0.5 },
+  tech: { res: 1, urb: 1, def: 0.5, rel: 6, port: 0.5 },
+  bal: { res: 2, urb: 2, def: 1.5, rel: 3.5, port: 1 },
 };
 const PROFILE_PRIO = { expansionniste: 'def', marchand: 'gold', defensif: 'def', opportuniste: 'bal', religieux: 'tech' };
 
@@ -137,6 +137,7 @@ export const ai = {
       const ev = this.evaluate('peace', pid, q);
       const pr0 = this.pair(pid, q);
       if (this.t - (pr0.since ?? 0) < 20) continue;
+      if (this.t - Math.max(pr0.since ?? 0, pr0.act ?? 0) > 18 && this.rand() < 0.5) { this.makePeace(pid, q, 0, notes); continue; }
       const losing = this.power(pid) < this.power(q) * 0.5;
       if ((losing || p.weary > 10) && ev.ok && this.rand() < 0.4) this.makePeace(pid, q, 0, notes);
       else if (!ev.ok && p.weary > 12 && this.rand() < 0.1 && this.evaluate('peace', q, pid).ok) this.makePeace(q, pid, 0, notes);
@@ -156,6 +157,8 @@ export const ai = {
     // guerre
     const aggr = { expansionniste: 0.9, opportuniste: 0.7, religieux: 0.4, marchand: 0.12, defensif: 0.1 }[prof] || 0.1;
     if (wars.length >= 2 || pr.war || pr.truce > 0 || this.canDeclare(pid, q) || this.t < 6) return;
+    const myArmy = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f)).reduce((a, f) => a + this.forcePower(f), 0);
+    if (myArmy < 25) return;
     const ratio = this.power(pid) / Math.max(1, this.power(q));
     const needMotive = this.warMotive(pid, q);
     const religious = prof === 'religieux' && POLITIES[q].culture !== POLITIES[pid].culture;
@@ -196,6 +199,13 @@ export const ai = {
           if (d > 14) continue;
           const def = this.unitsPower(this.garrisonUnits(s)) * (1 + 0.1 * s.lv.def + 0.15 * s.wall);
           cands.push({ s, sc: this.weight(s) * 3 - d * 1.2 - def / Math.max(1, power) * 4 });
+        }
+        for (const ef of this.forces.values()) {
+          if (!wars.includes(ef.owner) || ef.at == null || this.isFleet(ef)) continue;
+          const es = this.sites[ef.at]; const d = Math.hypot(es.x - here.x, es.y - here.y);
+          if (d > 10 || ef.at === f.at) continue;
+          const ratio = power / Math.max(1, this.forcePower(ef));
+          if (ratio > 1.15) cands.push({ s: es, sc: 8 + ratio - d * 1.2 });
         }
         cands.sort((a, b) => b.sc - a.sc);
         if (power > 2 && f.morale >= 40 && !(f.provisions < 1.5 && here.owner === pid)) {

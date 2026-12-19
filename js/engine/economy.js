@@ -71,11 +71,11 @@ export const economy = {
     }
     if (s.lv.rel > 0) {
       out.gold -= s.lv.rel * 2; out.food -= s.lv.rel;
-      out.tech += s.lv.rel * (0.15 + s.pop / 40000) * (1 + nat('techPts') / 100);
+      out.tech += s.lv.rel * (0.25 + s.pop / 25000) * (1 + nat('techPts') / 100);
     }
     if (s.comptoir) out.gold += 6 + 2 * s.lv.port;
     out.up += s.lv.def + s.wall + s.lv.port;
-    if (s.lv.urb > 0 || s.lv.rel > 0) out.tech += 0.2;
+    if (s.lv.urb > 0 || s.lv.rel > 0) out.tech += 0.25;
     return out;
   },
 
@@ -321,8 +321,12 @@ export const economy = {
       const pol = this.polities[owner];
       // technologie
       const diffusion = this.techDiffusion(s);
-      s.techPts += e.tech + diffusion;
-      if (s.tech < 50 && s.techPts >= 60 + 4 * s.tech) { s.techPts -= 60 + 4 * s.tech; s.tech++; if (owner === this.player && s.lv.rel) notes.push({ type: 'tech', site: s.index, text: `${s.name} : technologie niveau ${s.tech}` }); }
+      // courbe historique : les lieux en retard rattrapent plus vite, ceux en avance sur leur siècle ralentissent
+      const curve = 1 + ((this.year - 1498) * 49) / 409;
+      const pace = s.tech >= curve + 6 ? 0.15 : s.tech < curve - 4 ? 1.3 : 1;
+      s.techPts += (e.tech + diffusion) * pace;
+      const techCost = 25 + 1.6 * s.tech;
+      if (s.tech < 50 && s.techPts >= techCost) { s.techPts -= techCost; s.tech++; if (owner === this.player && s.lv.rel) notes.push({ type: 'tech', site: s.index, text: `${s.name} : technologie niveau ${s.tech}` }); }
       // nourriture
       s.food += e.food;
       this.growSite(s, e);

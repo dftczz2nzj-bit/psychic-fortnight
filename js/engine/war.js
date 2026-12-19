@@ -365,6 +365,7 @@ export const war = {
     const attWins = PA > PD;
     const Pw = Math.max(PA, PD), Pl = Math.min(PA, PD) || 1;
     const r = Pw / Math.max(1, Pl);
+    if (attF && defF) this.pair(attF.owner, defF.owner).act = this.t;
     const winUs = attWins ? attUs : defUs, loseUs = attWins ? defUs : attUs;
     const winStance = attWins ? sa : sd;
     let Ll = clamp(0.25 + 0.2 * (1 - 1 / r), 0.25, 0.7) * (0.85 + 0.3 * this.rand());
@@ -540,6 +541,7 @@ export const war = {
   /** Prise d'un lieu par une force. */
   capture(f, s, notes, assault) {
     const was = s.owner;
+    if (was) this.pair(f.owner, was).act = this.t;
     for (const id of [...s.garrison]) this.removeUnit(id);
     s.owner = f.owner; s.siege = null; s.conquered = 24; s.queue = []; s.content = Math.min(s.content, 45);
     s.comptoir = s.comptoir === f.owner ? null : s.comptoir;
