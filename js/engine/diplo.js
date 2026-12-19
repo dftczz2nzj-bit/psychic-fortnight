@@ -71,7 +71,7 @@ export const diplo = {
     const motive = this.warMotive(a, b);
     if (!motive) this.polities[a].rep = clamp(this.polities[a].rep - 10, 0, 100);
     if (p.truce > 0) this.polities[a].rep = clamp(this.polities[a].rep - 15, 0, 100);
-    p.war = true; p.since = this.t; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; p.rel = Math.min(p.rel, -40);
+    p.war = true; p.since = this.t; p.sc = {}; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; p.rel = Math.min(p.rel, -40);
     notes.push({ type: 'diplo', text: `${this.polityName(a)} déclare la guerre à ${this.polityName(b)}${motive ? ' (' + motive + ')' : ''}` });
     // les alliés du pays attaqué le rejoignent
     for (const q of Object.keys(this.polities)) {
@@ -124,8 +124,11 @@ export const diplo = {
       }
       case 'peace': {
         if (!p.war) return no('Pas en guerre');
+        const gap = this.warGap(to, from); // avantage de celui qui reçoit la demande
         const pw = this.power(from) / Math.max(1, this.power(to));
-        return this.polities[to].weary >= 5 || pw >= 1.6 || this.polities[to].weary > this.polities[from].weary + 3 ? { ok: true } : no('Ils veulent continuer la guerre');
+        if (gap >= 10) return { ok: true, tribute: Math.round(Math.min(this.polities[from].gold, gap * 12)) };
+        if (this.polities[to].weary >= 6 || (gap <= -6 && this.polities[to].weary >= 3) || pw >= 1.8) return { ok: true, tribute: 0 };
+        return no('Ils veulent continuer la guerre');
       }
       default: return no('Proposition inconnue');
     }
@@ -141,7 +144,7 @@ export const diplo = {
     else if (type === 'alliance') { p.alliance = true; p.rel += 5; }
     else if (type === 'marriage') { p.marriage = true; p.rel = clamp(p.rel + 25, -100, 100); this.polities[from].gold -= 100; }
     else if (type === 'protectorate') { p.lord = from; p.vassal = to; p.passage = true; }
-    else if (type === 'peace') this.makePeace(from, to, opts.tribute || 0, notes);
+    else if (type === 'peace') this.makePeace(to, from, ev.tribute || opts.tribute || 0, notes);
     this.polities[from].rep = clamp(this.polities[from].rep + 0.5, 0, 100);
     this.recompute(); this.emit(true);
     return ev;

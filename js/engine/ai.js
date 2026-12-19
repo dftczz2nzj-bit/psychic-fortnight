@@ -115,32 +115,44 @@ export const ai = {
     const p = this.polities[pid];
     const units = [...this.units.values()].filter((u) => u.owner === pid && u.cls !== 'ship');
     const atWar = this.warsOf(pid).length > 0;
-    const target = this.aiTarget(pid, prof) * (atWar ? 1.4 : 0.8);
-    if (units.length >= target || p.gold < 100 + p.upkeep * 2 || p.net < 4) return;
+    const mob = (p.mobil || 0) > this.t || atWar;
+    const target = this.aiTarget(pid, prof) * (mob ? 1.9 : 0.8);
+    if (units.length >= target || p.gold < 80 + p.upkeep || (p.net < 4 && !mob)) return;
     const order = [...owned].sort(() => this.rand() - 0.5).slice(0, 30);
     let done = 0;
     for (const s of order) {
-      if (done >= (p.gold > 600 ? 4 : 2)) break;
+      if (done >= (mob ? 5 : p.gold > 600 ? 4 : 2)) break;
       const r = this.rand();
       const cls = r < 0.55 ? 'inf' : r < 0.8 ? 'cav' : r < 0.92 && s.tech >= TECH_ART_MIN ? 'art' : 'spe';
-      if (this.recruitReq(s.index, cls, pid) === null) { this.recruit(s.index, cls, pid); done++; }
-      else if (cls !== 'inf' && this.recruitReq(s.index, 'inf', pid) === null) { this.recruit(s.index, 'inf', pid); done++; }
+      if (this.recruitReq(s.index, cls, pid, mob) === null) { this.recruit(s.index, cls, pid, mob); done++; }
+      else if (cls !== 'inf' && this.recruitReq(s.index, 'inf', pid, mob) === null) { this.recruit(s.index, 'inf', pid, mob); done++; }
     }
+  },
+  /** Une armée du royaume peut-elle atteindre un lieu de l'ennemi par la route ? */
+  canReach(pid, q) {
+    const armies = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f) && f.at != null);
+    if (!armies.length) return false;
+    const f = armies.sort((a, b) => this.forcePower(b) - this.forcePower(a))[0];
+    const here = this.sites[f.at];
+    const targets = this.sites.filter((s) => s.owner === q && s.kind !== 'pont').sort((a, b) => Math.hypot(a.x - here.x, a.y - here.y) - Math.hypot(b.x - here.x, b.y - here.y)).slice(0, 3);
+    for (const s of targets) { if (Math.hypot(s.x - here.x, s.y - here.y) > 9) continue; const r = this.route(f.at, s.index, pid, false, q); if (r && r.km < 1000) return true; }
+    return false;
   },
   warsOf(pid) { return Object.keys(this.polities).filter((q) => q !== pid && this.polities[q].alive && this.atWar(pid, q)); },
 
   aiDiplomacy(pid, prof, notes) {
     const p = this.polities[pid];
     const wars = this.warsOf(pid);
-    // paix
+    // paix : selon le score de guerre
     for (const q of wars) {
-      const ev = this.evaluate('peace', pid, q);
       const pr0 = this.pair(pid, q);
-      if (this.t - (pr0.since ?? 0) < 20) continue;
-      if (this.t - Math.max(pr0.since ?? 0, pr0.act ?? 0) > 18 && this.rand() < 0.5) { this.makePeace(pid, q, 0, notes); continue; }
-      const losing = this.power(pid) < this.power(q) * 0.5;
-      if ((losing || p.weary > 10) && ev.ok && this.rand() < 0.4) this.makePeace(pid, q, 0, notes);
-      else if (!ev.ok && p.weary > 12 && this.rand() < 0.1 && this.evaluate('peace', q, pid).ok) this.makePeace(q, pid, 0, notes);
+      const age = this.t - (pr0.since ?? 0);
+      if (age < 18) continue;
+      const gap = this.warGap(pid, q);
+      if (this.t - Math.max(pr0.since ?? 0, pr0.act ?? 0) > 24 && this.rand() < 0.5) { this.makePeace(pid, q, 0, notes); continue; }
+      if (gap >= 12 && this.rand() < 0.5) { this.makePeace(pid, q, Math.round(Math.min(this.polities[q].gold, gap * 12)), notes); continue; }
+      if (gap <= -8 && this.rand() < 0.4) { const ev = this.evaluate('peace', pid, q); if (ev.ok) this.makePeace(q, pid, ev.tribute || 0, notes); continue; }
+      if (p.weary > 12 && this.rand() < 0.2) this.makePeace(pid, q, 0, notes);
     }
     if (this.rand() > 0.5) return;
     const neigh = this.neighborsOf(pid);
@@ -155,20 +167,41 @@ export const ai = {
       else if (!pr.alliance && this.evaluate('alliance', pid, q).ok && this.rand() < 0.2) this.propose('alliance', pid, q);
     }
     // guerre
-    const aggr = { expansionniste: 0.9, opportuniste: 0.7, religieux: 0.4, marchand: 0.12, defensif: 0.1 }[prof] || 0.1;
+    const aggr = { expansionniste: 1, opportuniste: 1, religieux: 0.7, marchand: 0.2, defensif: 0.15 }[prof] || 0.1;
     if (wars.length >= 2 || pr.war || pr.truce > 0 || this.canDeclare(pid, q) || this.t < 6) return;
     const myArmy = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f)).reduce((a, f) => a + this.forcePower(f), 0);
     if (myArmy < 25) return;
     const ratio = this.power(pid) / Math.max(1, this.power(q));
     const needMotive = this.warMotive(pid, q);
     const religious = prof === 'religieux' && POLITIES[q].culture !== POLITIES[pid].culture;
-    if (ratio > (prof === 'opportuniste' ? 1.05 : 1.25) && (needMotive || religious || prof === 'expansionniste') && this.rand() < aggr) this.declareWar(pid, q, notes);
+    if (ratio > (prof === 'opportuniste' ? 1.05 : 1.25) && (needMotive || religious || prof === 'expansionniste') && this.rand() < aggr && this.canReach(pid, q)) {
+      if (this.declareWar(pid, q, notes)) this.polities[pid].mobil = this.t + 14;
+    }
   },
 
   // ---------- armées de l'IA ----------
   aiArmies(pid, prof, owned, notes) {
     const wars = this.warsOf(pid);
     const mine = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f));
+    const idleAt = (f) => f.at != null && f.mode === 'hold' && !f.route.length;
+    if (wars.length) {
+      // concentration : forces au repos dans le même lieu fusionnent ; les garnisons en surplus renforcent
+      for (const f of mine) {
+        if (!this.forces.has(f.id) || !idleAt(f)) continue;
+        for (const o of mine) if (o !== f && this.forces.has(o.id) && idleAt(o) && o.at === f.at) this.mergeForces(f.id, o.id);
+        const s = this.sites[f.at];
+        if (s.owner === pid) { const need = Math.max(1, Math.ceil((s.lv.def + s.wall) / 3)); const extra = this.garrisonUnits(s).filter((u) => u.cls !== 'ship').slice(need); for (const u of extra) this.addToForce(u.id, f.id); }
+      }
+      // secours : les places assiégées appellent l'armée la plus proche
+      for (const s of owned) {
+        if (!s.siege) continue;
+        const besieger = [...this.forces.values()].filter((o) => o.at === s.index && o.mode === 'siege' && wars.includes(o.owner));
+        const bp = besieger.reduce((a, o) => a + this.forcePower(o), 0);
+        let best = null, bd = 1e9;
+        for (const f of mine) { if (!this.forces.has(f.id) || !idleAt(f) || f.at === s.index) continue; const d = Math.hypot(this.sites[f.at].x - s.x, this.sites[f.at].y - s.y); if (d < 10 && d < bd && this.forcePower(f) >= bp * 0.7) { bd = d; best = f; } }
+        if (best) this.aiOrder(best, s.index);
+      }
+    }
     // un général pour chaque force
     for (const f of mine) if (!f.general && f.at != null) { const g = this.generalsOf(pid).find((x) => !x.force); if (g) this.assignGeneral(f.id, g.id); }
     // formation d'une force avec les garnisons excédentaires

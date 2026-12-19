@@ -24,6 +24,7 @@ export class Overlay {
       ctx.restore();
     }
     this.drawLanes(ctx);
+    this.drawWar(ctx);
     if (this.fogOn) this.drawFog(ctx);
     this.drawForces(ctx);
     this.drawPath(ctx);
@@ -37,6 +38,24 @@ export class Overlay {
       const a = g.sites[l.a], b = g.sites[l.b]; const [x1, y1] = cam.toScreen(a.x, a.y), [x2, y2] = cam.toScreen(b.x, b.y);
       ctx.strokeStyle = 'rgba(40,80,130,' + (0.8 - 0.2 * (g.t - l.t)) + ')';
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1 + x2) / 2 + (y2 - y1) * 0.12, (y1 + y2) / 2 - (x2 - x1) * 0.12, x2, y2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  /** Sièges (anneau rouge) et batailles récentes (épées croisées). */
+  drawWar(ctx) {
+    const g = this.game, cam = this.cam;
+    ctx.save();
+    for (const s of g.sites) {
+      const hot = g.hot.get(s.index); const hotNow = hot != null && g.t - hot <= 3;
+      if (!s.siege && !hotNow) continue;
+      const [x, y] = cam.toScreen(s.x, s.y);
+      if (x < -30 || y < -30 || x > cam.w + 30 || y > cam.h + 30 || !g.isKnown(s.index)) continue;
+      if (s.siege) { ctx.beginPath(); ctx.arc(x, y, 16, 0, 7); ctx.setLineDash([4, 3]); ctx.lineWidth = 3; ctx.strokeStyle = '#c0392b'; ctx.stroke(); ctx.setLineDash([]); }
+      if (hotNow) {
+        ctx.lineWidth = 3; ctx.strokeStyle = '#1b1a17'; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x - 8, y - 30); ctx.lineTo(x + 8, y - 14); ctx.moveTo(x + 8, y - 30); ctx.lineTo(x - 8, y - 14); ctx.stroke();
+        ctx.lineWidth = 1.4; ctx.strokeStyle = '#ffe9a8'; ctx.stroke();
+      }
     }
     ctx.restore();
   }
