@@ -470,8 +470,22 @@ Effets :
 | 3 | Acier wootz | Infanterie +10 % de force |
 | 3 | Rubis et saphirs | Mercenaires à ×1,5 au lieu de ×2 |
 
-### Emplacements par lieu (à confirmer)
-Je propose 4 emplacements par lieu, un par catégorie : **ressource**, **urbain**, **défense** (militaire et enceinte) et **religieux**. Le port est lié au lieu côtier. La population maximale reste fixée par le niveau urbain.
+### Emplacements par lieu (décidé)
+Le nombre d'emplacements dépend de l'**importance historique** du lieu, de 1 à 4.
+
+| Importance | Emplacements | Exemples | Lieux actuels |
+|---|---|---|---|
+| 1 | 4 | Delhi, Agra, Goa, Calcutta | 16 |
+| 2 | 3 | Patna, Surat, Lucknow | 47 |
+| 3 | 2 | Chefs-lieux régionaux, places fortes | 95 |
+| 4 | 1 | Villages, lieux isolés de l'Himalaya | 230 |
+| Pont | 1 (défense seulement) | Ponts stratégiques | 52 |
+
+- Chaque emplacement accueille **une catégorie au choix** : ressource, urbain, défense (militaire et enceinte) ou religieux. Un lieu isolé n'a donc qu'un choix à faire.
+- Le **port** occupe un emplacement (proposé) : il faut choisir entre commerce maritime et autre usage.
+- Une même catégorie ne peut pas être construite deux fois dans un lieu.
+- Un lieu de forte importance peut cumuler ville, forteresse, temple et exploitation de sa ressource.
+- Le niveau d'importance sera affiné avec l'histoire : certains lieux marqués par un événement (Panipat, Plassey, Buxar) peuvent monter d'un niveau.
 
 ### Commerce
 - Un **accord commercial** relie deux royaumes par une route (terrestre ou maritime). L'exportateur doit exploiter la ressource. Le partenaire reçoit l'**avantage national** de cette ressource, mais pas l'avantage local, qui reste au lieu.
