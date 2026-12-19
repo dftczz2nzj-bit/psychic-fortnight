@@ -403,7 +403,7 @@ Tous les chiffres sont indicatifs et seront calibrés à l'équilibrage. Les val
 ### Production par type de bâtiment
 | Type | Produit | Consomme |
 |---|---|---|
-| Rural (niveaux 1 à 5) | Nourriture : 4, 8, 14, 22, 32 par tour, selon la fertilité du lieu. Ou la ressource unique du lieu | Des travailleurs |
+| Ressource (niveaux 1 à 5) | Production de la ressource du lieu : niveau × 1, 3 ou 8 selon la catégorie, en nourriture (ressources vivrières) ou en or (les autres) | Des travailleurs |
 | Urbain (niveaux 1 à 5) | Or : 1 par tranche de 100 habitants, modifié par le contentement, les ressources et le commerce | Nourriture (la population) |
 | Militaire (niveaux 1 à 5) | Rien, mais stocke des provisions et abrite la garnison | Or d'entretien |
 | Enceinte (niveaux 1 à 3) | Rien | Or d'entretien |
@@ -437,24 +437,46 @@ Effets :
 
 **Impôts** : un réglage global à 3 positions (bas, normal, élevé). Élevé : plus d'or, moins de contentement. Bas : l'inverse.
 
-### Ressources uniques
-Chaque ressource exploitée par un bâtiment rural donne :
-- Un **bonus local** par tour, égal au niveau du bâtiment multiplié par 1 (catégorie 1), 3 (catégorie 2) ou 8 (catégorie 3), en or ou en nourriture selon la ressource.
-- Un **avantage national**, accordé une seule fois par ressource quel que soit le nombre de sites exploités.
+### Ressources (précisé)
+- **Chaque lieu possède une ressource** (catégorie 1, 2 ou 3). Les ponts n'en ont pas.
+- Elle n'est disponible que si le joueur construit le **bâtiment spécifique** de cette ressource, avec 5 niveaux : rizière, plantation de poivre, haras, élevage d'éléphants, mine de diamants, banc de perles, saline, etc. Sans ce bâtiment, la ressource n'existe pas pour le royaume.
+- **Avantage local** = la production du bâtiment : nourriture ou or par tour, égale au niveau du bâtiment × 1 (catégorie 1), × 3 (catégorie 2) ou × 8 (catégorie 3). Il reste au lieu et ne se partage pas.
+- **Avantage national** = un effet **différent**, accordé au royaume tant qu'au moins un bâtiment de cette ressource est exploité. Il ne se cumule pas si plusieurs lieux exploitent la même ressource. **C'est cet avantage que le commerce partage.**
+- Agriculture de base (proposé) : sans bâtiment, un lieu couvre environ la moitié des besoins de sa population. Le reste vient des lieux à ressource vivrière (riz, millet, blé, légumineuses) et des transferts.
 
-| Ressource | Avantage national |
-|---|---|
-| Chevaux de guerre | Cavalerie moins chère de 20 % |
-| Éléphants | Éléphants de guerre disponibles pour tous les royaumes qui en disposent (spécialité hindoue) |
-| Salpêtre | Artillerie moins chère de 20 % |
-| Acier wootz | Infanterie plus forte de 5 % |
-| Opium, soie, diamants, perles, cannelle, safran, poivre, cardamome, santal, café, thé | Revenu d'or national supplémentaire |
-| Riz, millet, blé, légumineuses | Bonus de croissance de la population |
+**Avantage national par ressource (indicatif)**
+| Catégorie | Ressource | Avantage national |
+|---|---|---|
+| 1 | Riz, millet, blé, légumineuses | Croissance de la population +5 % |
+| 1 | Coton | Coût de construction −5 % |
+| 1 | Indigo | Revenu du commerce +5 % |
+| 1 | Sel | Consommation de provisions des armées −10 % |
+| 1 | Teck | Navires 10 % moins chers |
+| 1 | Canne à sucre | Contentement +3 dans tous les lieux |
+| 2 | Poivre | Revenu du commerce +10 % |
+| 2 | Cardamome | Impôts : or des villes +5 % |
+| 2 | Soie | Or des villes +10 % |
+| 2 | Opium | Or des villes +8 %, contentement −2 |
+| 2 | Salpêtre | Artillerie 20 % moins chère |
+| 2 | Chevaux de guerre | Cavalerie 20 % moins chère |
+| 2 | Éléphants | Éléphants de guerre disponibles dans tout le royaume |
+| 2 | Santal | Points de technologie religieux +10 % |
+| 2 | Café (dès l'époque 3) | Points de technologie +5 %, contentement +2 |
+| 2 | Thé (dès l'époque 4) | Entretien des armées −5 % |
+| 3 | Diamants | Coût de construction −25 % |
+| 3 | Perles | Revenu du commerce +25 % |
+| 3 | Cannelle | Revenu des ports +25 % |
+| 3 | Safran | Contentement +10 dans tous les lieux |
+| 3 | Acier wootz | Infanterie +10 % de force |
+| 3 | Rubis et saphirs | Mercenaires à ×1,5 au lieu de ×2 |
+
+### Emplacements par lieu (à confirmer)
+Je propose 4 emplacements par lieu, un par catégorie : **ressource**, **urbain**, **défense** (militaire et enceinte) et **religieux**. Le port est lié au lieu côtier. La population maximale reste fixée par le niveau urbain.
 
 ### Commerce
-- Un **accord commercial** relie deux royaumes par une route (terrestre ou maritime). Le partenaire reçoit l'avantage national de la ressource exportée, mais pas le bonus local.
+- Un **accord commercial** relie deux royaumes par une route (terrestre ou maritime). L'exportateur doit exploiter la ressource. Le partenaire reçoit l'**avantage national** de cette ressource, mais pas l'avantage local, qui reste au lieu.
 - L'exportateur touche un revenu par tour : 5 (catégorie 1), 10 (catégorie 2) ou 20 (catégorie 3) or.
-- L'accord est rompu par la guerre entre les deux royaumes, ou si la route est coupée (blocus, force ennemie sur la route).
+- L'accord est rompu par la guerre entre les deux royaumes, si la route est coupée (blocus, force ennemie sur la route) ou si l'exportateur cesse d'exploiter la ressource. Le partenaire perd alors l'avantage.
 - Les ports de niveau élevé et le Siège de compagnie européen augmentent les revenus du commerce.
 - Les accords de coopération technologique sont séparés des accords commerciaux.
 
