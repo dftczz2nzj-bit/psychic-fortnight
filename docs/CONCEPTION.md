@@ -171,9 +171,11 @@ Poivre, cardamome, soie, opium, salpêtre, chevaux de guerre, éléphants, santa
 
 ### Généraux
 - Une force (un groupe de troupes) est menée par un général. Une force sans général est un simple détachement : 3 unités au plus, lent, sans bonus.
-- Chaque général est une figure historique, avec ses dates : il devient recrutable vers 20 ans et disparaît à sa mort historique (il peut mourir plus tôt au combat).
-- Quand une culture n'a plus de figure historique disponible, des généraux fictifs de cette culture prennent le relais.
-- Un général se recrute contre de l'or dans un lieu de sa culture. Un autre pays ne peut l'engager qu'en contrôlant son lieu d'origine ou par un accord.
+- Chaque général est une figure historique rattachée à un **royaume** (et non à une culture), avec ses dates : il devient disponible vers 20 ans et disparaît à sa mort historique (il peut mourir plus tôt au combat).
+- Le royaume d'un général le recrute au tarif normal.
+- **Mercenaires :** un autre royaume peut l'engager tant qu'il est libre, à **2 fois le coût** (recrutement et solde). Une fois engagé par un royaume étranger, son royaume d'origine ne peut plus le recruter.
+- Un mercenaire quitte son employeur si sa solde n'est pas payée pendant 2 tours.
+- Quand un royaume n'a plus de figure historique disponible, des généraux fictifs de sa culture prennent le relais.
 - Les généraux peuvent aussi mener une flotte (amiraux).
 
 ### Attributs (4, niveau de 1 à 10)
@@ -190,25 +192,44 @@ Poivre, cardamome, soie, opium, salpêtre, chevaux de guerre, éléphants, santa
 - Les figures historiques commencent à un niveau qui reflète leur prestige et ont un trait propre.
 - Après une défaite, un général peut être blessé, capturé ou tué.
 
-### Figures historiques (indicatif, à compléter)
-| Culture | Généraux |
+### Figures historiques par royaume (indicatif, à compléter)
+| Royaume | Généraux |
 |---|---|
-| Européenne | Francisco de Almeida (1450-1510), Afonso de Albuquerque (1453-1515), Rijcklof van Goens (1619-1682), La Bourdonnais (1699-1753), Dupleix (1697-1763), Bussy (1718-1785), Lally (1702-1766), Robert Clive (1725-1774), Eyre Coote (1726-1783), Cornwallis (1738-1805), Gerard Lake (1744-1808), Arthur Wellesley (1769-1852), Charles Napier (1782-1853), Colin Campbell (1792-1863), Hugh Rose (1801-1885), Frederick Roberts (1832-1914) |
-| Musulmane | Babur (1483-1530), Sher Shah Suri (v.1486-1545), Bairam Khan (1501-1561), Akbar (1542-1605), Aurangzeb (1618-1707), Nadir Shah (1688-1747), Ahmad Shah Durrani (v.1722-1772), Hyder Ali (v.1720-1782), Tipu Sultan (1750-1799) |
-| Hindoue | Krishnadevaraya (1471-1529), Rana Pratap (1540-1597), Man Singh I (1550-1614), Shivaji (1630-1680), Kanhoji Angre (1669-1729, amiral), Baji Rao I (1700-1740), Mahadji Scindia (1730-1794), Tantia Tope (1814-1859), Rani Lakshmibai (1828-1858) |
-| Bouddhiste | Rajasinha II de Kandy (1608-1687), Ngawang Namgyel, le Zhabdrung du Bhoutan (1594-1651), Alaungpaya (1714-1760), Maha Bandula (1782-1825) |
-| Sikhe | Banda Singh Bahadur (1670-1716), Jassa Singh Ahluwalia (1718-1783), Ranjit Singh (1780-1839), Hari Singh Nalwa (1791-1837), Sham Singh Attariwala (1785-1846) |
-| Tribale | Khushal Khan Khattak (1613-1689), Rani Durgavati (1524-1564), Lachit Borphukan (1622-1672, à confirmer), Wazir Akbar Khan (1816-1847) |
+| Portugal | Francisco de Almeida (1450-1510), Afonso de Albuquerque (1453-1515) |
+| Provinces-Unies (VOC) | Rijcklof van Goens (1619-1682) |
+| France | La Bourdonnais (1699-1753), Dupleix (1697-1763), Bussy (1718-1785), Lally (1702-1766) |
+| Grande-Bretagne (Compagnie des Indes) | Robert Clive (1725-1774), Eyre Coote (1726-1783), Cornwallis (1738-1805), Gerard Lake (1744-1808), Arthur Wellesley (1769-1852), Charles Napier (1782-1853), Colin Campbell (1792-1863), Hugh Rose (1801-1885), Frederick Roberts (1832-1914) |
+| Empire moghol | Babur (1483-1530), Bairam Khan (1501-1561), Akbar (1542-1605), Man Singh I (1550-1614), Aurangzeb (1618-1707) |
+| Afghans (Sher Khan, puis Durrani) | Sher Shah Suri (v.1486-1545), Ahmad Shah Durrani (v.1722-1772), Wazir Akbar Khan (1816-1847) |
+| Perse | Nadir Shah (1688-1747) |
+| Mysore | Hyder Ali (v.1720-1782), Tipu Sultan (1750-1799) |
+| Vijayanagara | Krishnadevaraya (1471-1529) |
+| Rajputs (Mewar) | Rana Pratap (1540-1597) |
+| Marathes | Shivaji (1630-1680), Kanhoji Angre (1669-1729, amiral), Baji Rao I (1700-1740), Mahadji Scindia (1730-1794), Tantia Tope (1814-1859), Rani Lakshmibai (1828-1858) |
+| Sikhs | Banda Singh Bahadur (1670-1716), Jassa Singh Ahluwalia (1718-1783), Ranjit Singh (1780-1839), Hari Singh Nalwa (1791-1837), Sham Singh Attariwala (1785-1846) |
+| Royaumes gonds | Rani Durgavati (1524-1564) |
+| Assam | Lachit Borphukan (1622-1672) |
+| Royaume de Kandy (Ceylan) | Rajasinha II (1608-1687) |
+| Bhoutan | Ngawang Namgyel, le Zhabdrung (1594-1651) |
+| Birmanie | Alaungpaya (1714-1760), Maha Bandula (1782-1825) |
+| Pachtounes (Khattak) | Khushal Khan Khattak (1613-1689) |
 
 ### Déplacements
 - Chaque route a une longueur réelle en kilomètres (1 unité de carte ≈ 111 km). Sur notre carte : médiane 78 km, 90 % des routes sous 152 km.
-- Un tour correspond à une saison (4 tours par an). À valider.
-- Capacité de marche par tour (indicatif) : infanterie 150 km, cavalerie 220 km, artillerie 90 km (routes seulement). Elle est modifiée par l'attribut Marche du général.
+- Un tour correspond à un mois (12 tours par an) : décidé.
+- Capacité de marche par tour (indicatif, à ajuster en jouant) : infanterie 120 km, cavalerie 180 km, artillerie 70 km (routes seulement). Elle est modifiée par l'attribut Marche du général.
 - Quand la route est plus longue que la marche restante, la force s'arrête au milieu de la route, où elle peut être interceptée. Les longues routes sont donc risquées.
-- Routes de montagne : longueur ×1,5. Saison de la mousson (juin à septembre) : marche ×0,6.
+- Routes de montagne : longueur ×1,5. Mousson (tours de juin à septembre) : marche ×0,6.
 - Un fleuve ne se franchit que par un pont. Tenir le pont d'une région bloque le passage ; le prendre exige un combat sur le pont.
 - Mer : les routes maritimes se parcourent avec les navires. La mousson favorise le sens du vent (à détailler).
 
 ### Ravitaillement (à détailler)
 - Une force consomme de la nourriture des lieux qu'elle traverse.
 - Hors de son territoire sans réserve, elle subit des pertes chaque tour.
+
+### Durée d'une partie (proposé)
+- Une partie ne couvre jamais 500 ans : on joue **une époque** à la fois, avec sa date de départ, ses royaumes et ses objectifs historiques.
+- Durée indicative : 20 à 30 ans, soit 240 à 360 tours.
+- Les revenus, la croissance et l'entretien sont calculés par tour (1/12 de la valeur annuelle).
+- En 25 ans, la technologie ne progresse que de quelques niveaux, au rythme historique ; les bâtiments religieux l'accélèrent.
+- Chaque époque démarre avec des niveaux de technologie par lieu tirés de l'histoire.
