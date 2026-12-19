@@ -9,7 +9,6 @@ import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor } from './terrain.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { STYLES, STYLE_ORDER } from './styles.js';
-import { loadSpriteImages, spriteFor } from './illustrations.js';
 import { buildEngravedSprites, drawEngravedScene, drawEngravedFlag, drawHill } from './engraved.js';
 
 const SEA_TOP = '#c3dbe6';
@@ -167,18 +166,6 @@ export class MapRenderer {
         }
       }
       this.spriteSets[id] = S;
-    }
-    if (this.style.sprites && !this.illus) {
-      this.illus = true;
-      loadSpriteImages().then((imgs) => {
-        this.imgs = imgs;
-        // arbres de la planche : remplacent les arbres dessinés
-        const S = this.spriteSets[id];
-        S.broad = [imgs[2], imgs[4], imgs[14], imgs[18]];
-        S.pine = [imgs[14], imgs[18]];
-        S.palm = [imgs[17]];
-        this.requestDraw();
-      });
     }
     this.sprites = this.spriteSets[id];
     this.noise = this.ctx.createPattern(makeNoise(), 'repeat');
@@ -686,16 +673,7 @@ export class MapRenderer {
         const empty = site.building === 'none';
         ctx.globalAlpha = rural && empty ? 0.72 : 1;
         const level = site.building === 'rural2' ? 2 : 1;
-        const pic = this.style.sprites && this.imgs ? spriteFor(site, this.imgs) : null;
-        if (pic) {
-          const w = S * pic.w * 0.7;
-          const h = w * (pic.img.height / pic.img.width);
-          ctx.beginPath(); ctx.ellipse(0, S * 0.36, w * 0.38, S * 0.07, 0, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(61,44,28,0.14)'; ctx.fill();
-          ctx.drawImage(pic.img, -w / 2, S * 0.4 - h, w, h);
-          ctx.globalAlpha = 1;
-          drawEngravedFlag(ctx, w * 0.36, S * 0.34 - h * 0.28, Math.max(S * 0.3, h * 0.34), color);
-        } else if (this.style.engraved) {
+        if (this.style.engraved) {
           drawEngravedScene(ctx, this.sceneKey(site), S, level, site.index + 1);
           ctx.globalAlpha = 1;
           drawEngravedFlag(ctx, S * 0.36, S * 0.06, S * 0.3, color);
