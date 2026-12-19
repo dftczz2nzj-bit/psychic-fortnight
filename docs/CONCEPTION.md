@@ -747,11 +747,8 @@ Carte · Royaume · Armées · Diplomatie · Fin de tour. Chaque onglet ouvre un
 ### 6. « Faire pareil ailleurs »
 Après une construction, un bouton propose : « Appliquer à N lieux semblables » (même ressource, même importance), avec le coût total avant validation.
 
-### 7. Gouverneurs et régions
-- Le royaume est découpé en **régions** (provinces historiques).
-- Un **gouverneur** peut gérer une région en automatique avec une **priorité** choisie : nourriture, or, défense, technologie.
-- Il construit et recrute dans la limite d'un budget fixé par le joueur. Le joueur garde la main sur les lieux clés.
-- Chaque région a un interrupteur « Manuel / Automatique ».
+### 7. Gouverneurs (décidé)
+Voir la section « Gouverneurs » plus bas. Chaque région a un interrupteur Manuel / Gouverneur et un réglage de budget en pourcentage.
 
 ### 8. Ordres de force
 - Toucher une force, puis la destination : le chemin par route s'affiche avec la durée en tours.
@@ -768,3 +765,56 @@ Après une construction, un bouton propose : « Appliquer à N lieux semblables 
 - Un toucher long sur une région affiche un résumé (propriétaire, points de domination, lieux en alerte).
 - Un mini-plan permet de sauter à une région.
 - Un filtre de calques : politique, nourriture, contentement, technologie, ressources, brouillard.
+
+### 11. Écran Chantiers (décidé)
+Un écran dédié aux constructions et améliorations en nombre.
+- Il liste les bâtiments **par type et par niveau**, avec le nombre de lieux concernés. Exemple : « Exploitations niveau 2 : 14 lieux ».
+- Chaque ligne affiche : le niveau suivant, le coût total pour tous, la durée, le gain par tour, et le nombre de lieux **bloqués** (or insuffisant, technologie trop basse, emplacement manquant).
+- Le bouton « Tout améliorer » passe tous les bâtiments de la ligne au niveau suivant. Un curseur permet de n'améliorer que les N premiers, classés par gain divisé par le coût.
+- Un filtre limite la liste à une région, une culture, un type de ressource ou une importance de lieu.
+- Si l'or manque, l'écran propose d'améliorer jusqu'à épuisement du budget choisi.
+- Une liste « En cours » montre les chantiers lancés, avec annulation possible.
+- On peut y construire de la même façon dans les lieux libres : « Rizière dans les 6 lieux libres de la région ».
+
+## Gouverneurs (décidé)
+
+### Principe
+- Un **gouverneur** administre une région, sur le modèle des généraux : figure historique rattachée à un royaume, avec des dates, des attributs, de l'expérience et un recrutement payant.
+- Il construit et améliore les bâtiments de sa région, sans que le joueur ouvre chaque lieu.
+- Le joueur lui donne un **budget en pourcentage** du revenu en or de la région (de 0 à 100 %, par paliers de 10 %), et une **priorité**.
+
+### Budget et priorités
+- **Revenu de la région** = or produit par ses lieux, moins leur entretien.
+- Chaque mois, le gouverneur dépense au plus son pourcentage du revenu. Ce qui n'est pas dépensé se reporte, dans une limite de 6 mois.
+- **Priorités au choix :** nourriture, or, défense, technologie, ou « équilibré ».
+- Il fait d'abord les travaux les plus rentables selon la priorité (gain divisé par le coût).
+- Le joueur peut **verrouiller** des lieux : le gouverneur n'y touche pas (lieux clés, forteresses, villes à réserver).
+- Le gouverneur n'engage pas d'armée, ne déclare pas la guerre et ne fait pas de diplomatie.
+
+### Attributs (niveau de 1 à 10)
+| Attribut | Effet |
+|---|---|
+| Administration | Or de la région +2 % par niveau |
+| Bâtisseur | Coût de construction −2 % par niveau, travaux plus rapides |
+| Ordre | Contentement de la région plus élevé, révoltes plus rares |
+
+### Progression
+- L'expérience vient des années passées en poste, des constructions terminées et d'une région en paix.
+- Un point d'attribut à chaque niveau, un trait tous les 3 niveaux (par exemple Marchand, Bâtisseur de forts, Père de l'agriculture).
+- Les figures historiques commencent à un niveau qui reflète leur renommée.
+
+### Recrutement
+- Un gouverneur d'un royaume est recruté contre de l'or. Un autre royaume peut l'engager comme mercenaire à ×2, comme pour les généraux.
+- Un lieu sans gouverneur reste en gestion manuelle.
+- Quand un royaume n'a plus de figure historique disponible, des gouverneurs fictifs de sa culture prennent le relais.
+
+### Figures historiques (indicatif, à compléter)
+| Royaume | Gouverneurs |
+|---|---|
+| Portugal | Afonso de Albuquerque (1453-1515, aussi général), João de Castro (1500-1548) |
+| Empire moghol | Raja Todar Mal (v.1500-1589), Abul Fazl (1551-1602), Mir Jumla (v.1591-1663) |
+| Marathes | Nana Phadnavis (1742-1800) |
+| Mysore | Purnaiya (1746-1812) |
+| France | Dupleix (1697-1763, aussi général) |
+| Grande-Bretagne (Compagnie des Indes) | Warren Hastings (1732-1818), Cornwallis (1738-1805), Thomas Munro (1761-1827), Mountstuart Elphinstone (1779-1859), Lord Dalhousie (1812-1860) |
+| Autres royaumes | Gouverneurs fictifs de la culture du royaume |
