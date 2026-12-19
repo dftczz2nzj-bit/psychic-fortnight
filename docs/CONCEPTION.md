@@ -428,7 +428,7 @@ Chaque lieu a un contentement de 0 à 100.
 | Surplus de nourriture | Famine |
 | Bâtiment religieux de la culture locale respecté | Culture locale différente de celle du propriétaire |
 | Impôts bas | Impôts élevés |
-| Garnison présente | Lieu conquis récemment, pillage |
+| Garnison présente (ordre) | Lieu conquis récemment, pillage |
 
 Effets :
 - Plus de 70 : la population croît plus vite, bonus d'or.
@@ -436,6 +436,30 @@ Effets :
 - Moins de 20 : risque de révolte (rébellion locale), à contenir avec une garnison.
 
 **Impôts** : un réglage global à 3 positions (bas, normal, élevé). Élevé : plus d'or, moins de contentement. Bas : l'inverse.
+
+### Garnisons (décidé)
+Une unité peut être affectée en **garnison** à un lieu. Elle y reste, ne peut pas se déplacer tant qu'on ne la réaffecte pas (cela prend 1 tour).
+
+**Entretien réduit :** une unité en garnison coûte **moitié moins d'or** qu'une unité en campagne (indicatif), et se nourrit sur le stock du lieu.
+
+**Maintien de l'ordre :**
+- Chaque unité en garnison apporte des **points d'ordre**, d'autant plus utiles que le lieu est peuplé : une garnison de quelques unités suffit dans un village, une grande ville en demande davantage.
+- L'ordre compense le malus de contentement dû à une **culture différente** de celle du propriétaire, ainsi que celui d'une conquête récente.
+- Il réduit le risque de révolte quand le contentement est bas. Si les rebelles sont plus forts que la garnison, le lieu bascule.
+- Le contentement réel ne change pas, mais la révolte devient impossible tant que l'ordre tient.
+
+**Capacité :** sans bâtiment de défense, un lieu accepte 2 unités de garnison. Avec un bâtiment de défense, 2 unités par niveau.
+
+**Troupes locales ou étrangères (proposé) :**
+| Garnison | Ordre | Remarque |
+|---|---|---|
+| Troupes de la culture du lieu (recrutées sur place) | Efficacité moyenne, pas de malus de culture | Loyauté liée au contentement du lieu |
+| Troupes d'une autre culture que le lieu (par exemple des Européens dans une ville hindoue) | Plus d'ordre, mais le mécontentement monte lentement | Loyauté sûre, mais plus chères |
+
+**Autres effets :**
+- Une garnison défend le lieu en bataille et en siège.
+- Elle ne subit pas la fatigue de campagne, et ses blessés guérissent.
+- Un général peut commander une garnison, sans bonus de campagne.
 
 ### Ressources (précisé)
 - **Chaque lieu possède une ressource** (catégorie 1, 2 ou 3). Les ponts n'en ont pas.
@@ -499,7 +523,7 @@ Le nombre d'emplacements dépend de l'**importance historique** du lieu, de 1 à
 |---|---|
 | Construction | Niveaux 1 à 5 : 60, 120, 250, 500, 1 000 or, et quelques tours de travaux |
 | Recrutement | Or et hommes pris dans la réserve |
-| Entretien d'une unité | Quelques or par tour (une armée de 8 unités coûte environ la production d'une ville de 4 000 habitants) |
+| Entretien d'une unité | Quelques or par tour (une armée de 8 unités coûte environ la production d'une ville de 4 000 habitants) ; moitié moins en garnison |
 | Garnisons, enceintes, ports | Or d'entretien selon le niveau |
 | Général | Solde par tour, ×2 pour un mercenaire |
 | Munitions de siège | Un peu d'or par action de bombardement |
