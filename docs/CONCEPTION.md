@@ -310,5 +310,76 @@ Un lieu dont le propriétaire est hostile se prend par un siège s'il a une déf
 
 ### À détailler plus tard
 - Chiffres exacts d'effectifs, de forces et de pertes.
-- Ravitaillement, attrition et pillage de la campagne.
-- Moral et désertion des mercenaires et des troupes non payées.
+
+## Ravitaillement et moral (proposé)
+
+### Ravitaillement
+Chaque force a une jauge de **provisions**, de 0 à 3 mois, affichée à côté de sa taille.
+
+**Consommation :** chaque unité consomme de la nourriture par tour (les chiffres seront fixés avec l'équilibrage). La cavalerie consomme 2 fois plus (fourrage), l'artillerie aussi (bêtes de trait).
+
+**Trois situations :**
+| Situation | Ravitaillement | Conséquence |
+|---|---|---|
+| En territoire ami, reliée par route à un lieu ami | Automatique, pris dans la nourriture du lieu ami le plus proche | Aucune perte |
+| En territoire ami, route coupée par l'ennemi | Plus de livraison, on vit sur ses provisions | La jauge baisse |
+| En territoire ennemi ou neutre | On **fourrage** : on prend la nourriture du lieu où l'on se trouve | Le lieu s'appauvrit et la population est mécontente |
+
+**Fourrage :**
+- Une force peut vivre sur un lieu tant que sa taille ne dépasse pas ce que ce lieu peut fournir (production des bâtiments ruraux du lieu et alentours).
+- Une grande armée dans un désert, une montagne ou un lieu sans exploitation agricole épuise vite sa jauge.
+- Le fourrage est meilleur de octobre à décembre et de mars à avril (récoltes) et pire pendant la mousson et l'hiver en montagne.
+- L'attribut Marche du général augmente le fourrage disponible.
+- Piller la campagne donne plus de nourriture, mais le mécontentement est plus fort.
+
+**Provisions épuisées :**
+- Pertes chaque tour (une part des hommes déserte ou meurt), baisse de moral.
+- Le défaut de ravitaillement est la principale façon de battre une grande armée sans combattre.
+
+**Dépôts :** un fort ou une forteresse stocke de la nourriture (stock du lieu). Une armée qui part d'un gros dépôt remplit sa jauge au départ. Une place assiégée vit sur ce stock (voir sièges).
+
+**Mer :** un navire emporte des provisions pour 3 mois. Il se ravitaille dans un port ami. Un blocus coupe le port.
+
+**Maladie (proposé) :** pendant la mousson, une force hors de son climat d'origine (Européens au Bengale ou au Kerala par exemple) perd des hommes. La technologie de médecine réduit ces pertes, et le repos dans une grande ville les soigne.
+
+### Moral
+Chaque force a une jauge de **moral** de 0 à 100.
+
+**Ce qui l'augmente :**
+- Victoire en bataille ou prise d'un lieu.
+- Solde payée à temps.
+- Ravitaillement correct.
+- Présence d'un général à Charisme élevé.
+- Combat en territoire de sa propre culture ou défense de son lieu d'origine.
+- Vétérans et spécialité culturelle.
+- Repos dans un lieu ami (+10 par tour), davantage dans une grande ville ou près d'un bâtiment religieux de la culture des troupes.
+
+**Ce qui la diminue :**
+- Défaite, ou pertes de plus d'un quart de la force dans une bataille.
+- Solde non payée (−10 par tour).
+- Manque de ravitaillement.
+- Maladie.
+- Campagne très longue hors de ses terres (au-delà de 6 tours).
+- Mort ou capture du général.
+- Siège long, surtout pour l'assiégeant sans brèche.
+
+**Effets :**
+| Moral | Effet |
+|---|---|
+| Plus de 70 | Bonus de force en bataille |
+| 40 à 70 | Normal |
+| Moins de 40 | Malus de force |
+| Moins de 20 | Risque de déroute en bataille, désertion hors combat |
+| 0 | La force se disperse, les survivants rejoignent la réserve de population |
+
+### Solde et entretien
+- L'or d'entretien est prélevé à chaque tour. Si le trésor ne suffit pas, les troupes ne sont pas payées.
+- Troupes non payées : moral −10 par tour. Au bout de 3 tours, mutinerie : une partie des unités quitte le service. Un général mercenaire part après 2 tours (règle déjà décidée).
+
+### Loyauté des troupes locales (proposé)
+- Les troupes recrutées dans un lieu qui n'est pas de la culture du propriétaire (cipayes sous maître européen, par exemple) ont une loyauté qui dépend du contentement du lieu d'origine.
+- Si le mécontentement est élevé, ou si le maître néglige les bâtiments religieux, ces troupes peuvent se mutiner et passer à l'ennemi ou à un camp rebelle.
+- L'époque 5 aura un événement de révolte générale, qui s'appuie sur ce système.
+
+### Affichage sur iPhone
+Chaque force affiche deux jauges : provisions et moral, avec une couleur d'alerte quand elles passent sous un seuil.
