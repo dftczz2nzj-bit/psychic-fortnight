@@ -1,9 +1,10 @@
 // Chaque lieu est dessiné comme une petite scène (village, fort, plantation, mine…) avec son drapeau.
-const OUT = '#33281a';
-const WOOD = '#8a5a30';
-const ROOF = '#a8442e';
-const WALL = '#e8dab4';
-const STONE = '#cfc6b0';
+let OUT = '#33281a';
+let WOOD = '#8a5a30';
+let ROOF = '#a8442e';
+let WALL = '#e8dab4';
+let STONE = '#cfc6b0';
+export function setPalette(st) { OUT = st.ink; WOOD = st.wood; ROOF = st.roof; WALL = st.wall; STONE = st.stone; }
 
 function stroke(c, w = 1) { c.lineWidth = Math.max(0.7, w); c.strokeStyle = OUT; c.stroke(); }
 

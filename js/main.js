@@ -17,6 +17,14 @@ function refreshTerritory() {
 }
 refreshTerritory();
 
+const styleBtn = document.getElementById('styleBtn');
+styleBtn.addEventListener('click', () => {
+  renderer.nextStyle();
+  styleBtn.textContent = `Style : ${renderer.style.name}`;
+});
+const startStyle = new URLSearchParams(location.search).get('style');
+if (startStyle) { renderer.setStyle(startStyle); styleBtn.textContent = `Style : ${renderer.style.name}`; }
+
 const ui = new UI(game, renderer, camera, (polity) => shareOf(owners, polity));
 
 function keepSelectionVisible() {

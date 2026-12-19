@@ -84,3 +84,12 @@ summary { color: var(--muted); font-size: 13px; cursor: pointer; }
   #panel { right: auto; width: 380px; }
   #bar { right: auto; width: 380px; }
 }
+
+/* thèmes parchemin */
+body.style-portulan #hud, body.style-portulan #panel, body.style-portulan #layers button,
+body.style-atlas #hud, body.style-atlas #panel, body.style-atlas #layers button {
+  background: rgba(240, 228, 192, 0.93); color: #3b2616; border-color: #8c6a34;
+}
+body.style-portulan #hud .stats, body.style-atlas #hud .stats { color: #6b4a24; }
+body.style-portulan #hud .stats b, body.style-atlas #hud .stats b, body.style-portulan #year, body.style-atlas #year { color: #7a3a1a; }
+body.style-portulan #hud select, body.style-atlas #hud select { color: #3b2616; }
