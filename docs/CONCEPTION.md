@@ -511,3 +511,113 @@ Le nombre d'emplacements dépend de l'**importance historique** du lieu, de 1 à
 ### Affichage sur iPhone
 - En haut : l'or avec le solde par tour (par exemple « +42 »), et la nourriture totale avec son solde.
 - Un lieu en pénurie, en révolte ou en train de bâtir est marqué sur la carte.
+
+## Diplomatie (proposé)
+
+### Relations entre royaumes
+- Chaque paire de royaumes a une **relation** de −100 à +100 et un **statut**.
+- La relation monte avec les accords, le commerce, un ennemi commun, les cultures proches et les mariages dynastiques.
+- Elle baisse avec les frontières contestées, les guerres, les traités rompus et la supériorité écrasante d'un voisin (la crainte).
+
+### Statuts
+| Statut | Effet |
+|---|---|
+| Guerre | Combats autorisés |
+| Paix | État normal |
+| Trêve | Paix imposée pour quelques années après une guerre, impossible de la rompre sans pénalité |
+| Accord commercial | Partage des avantages nationaux (voir économie) |
+| Accord de coopération | Diffusion de la technologie entre les deux royaumes (voir technologie) |
+| Droit de passage | Les armées peuvent traverser le territoire de l'autre |
+| Alliance | Guerre commune, partage du ravitaillement en territoire allié |
+| Protectorat | Le protégé paie un tribut et accepte une garnison ou des conseillers du protecteur (« alliance subsidiaire ») |
+
+### Actions
+Sur iPhone, un royaume se touche pour ouvrir un menu court :
+- Proposer : commerce, coopération, passage, alliance, protectorat, mariage dynastique, paix ou trêve.
+- Exiger : tribut, cession d'un lieu, fin d'un accord.
+- Déclarer la guerre.
+L'adversaire accepte si ses intérêts, la relation et la force relative le permettent.
+
+### Réputation
+- Chaque royaume a une **réputation** de 0 à 100.
+- Rompre un traité, déclarer la guerre sans motif, tuer des prisonniers la fait baisser. Respecter ses accords la fait monter lentement.
+- Une mauvaise réputation réduit la chance de voir les autres accepter un accord, et augmente le coût d'un mercenaire.
+
+### Motifs de guerre
+- Revendication historique, frontière contestée, défense d'un allié ou d'un protégé, commerce coupé, tribut non payé, guerre sainte, libération d'un lieu perdu.
+- Sans motif : la guerre reste possible, avec une perte de réputation et du contentement (la population désapprouve).
+
+### Fin de guerre
+- Chaque camp a un **score de guerre** : batailles gagnées, lieux occupés, ports bloqués.
+- Conditions de paix possibles : cession de lieux, tribut en or, ouverture commerciale, protectorat, rançon des généraux capturés.
+- Un royaume a une **lassitude de guerre** : elle monte avec les pertes, l'occupation, les impayés et la famine. À un niveau élevé, il demande la paix ou ses lieux se révoltent.
+
+### Particularités européennes
+- **Droit de comptoir :** un royaume européen peut obtenir de bâtir un comptoir dans un port d'un royaume local, contre une redevance. Cela ouvre un emplacement dans ce port.
+- Des événements historiques (par exemple la concession fiscale du Bengale en 1765) serviront aux époques correspondantes.
+
+### Rebelles
+- Un lieu à contentement très bas peut se révolter. La révolte crée une force rebelle indépendante, sans royaume, qui occupe le lieu.
+- Un royaume voisin peut aider les rebelles pour affaiblir un rival (action secrète, proposé).
+
+## Intelligence artificielle (proposé)
+
+### Principe
+- Chaque royaume contrôlé par l'IA a un **profil**, tiré de l'histoire et réglé par époque.
+- Les décisions se prennent par scores : on évalue chaque option (construire, recruter, attaquer, négocier) et on retient la meilleure, avec un peu de hasard.
+- L'IA joue avec les mêmes règles que le joueur (mêmes coûts, même ravitaillement, mêmes pertes). Pas de triche au niveau Normal.
+
+### Profils
+| Profil | Comportement | Exemples |
+|---|---|---|
+| Expansionniste | Attaque dès qu'il est plus fort, aime les conquêtes | Marathes, Moghols avant 1707, Compagnie britannique après 1757 |
+| Marchand | Priorité aux ports, accords commerciaux et à la défense | Provinces-Unies, Portugal (en mer) |
+| Défensif | Fortifie, évite la guerre, cherche des alliés | Royaumes rajputs, Népal |
+| Opportuniste | Attend l'affaiblissement d'un voisin | Sultanats du Deccan, Perse |
+| Religieux | Investit dans les bâtiments religieux et la technologie | Royaume de Kandy, Bhoutan |
+Chaque profil règle des poids : ambition, prudence, commerce, honneur.
+
+### Un tour d'IA (par royaume, chaque mois)
+1. **Évaluer** : économie, menaces voisines, forces, ravitaillement, opportunités.
+2. **Diplomatie** : répondre aux propositions, proposer des accords, paix ou guerre.
+3. **Économie** : construire selon les besoins.
+4. **Recrutement** : lever des troupes selon la menace et l'or disponible, engager un général libre.
+5. **Armées** : donner une mission à chaque force.
+6. **Combat** : choisir les ordres de bataille et les actions de siège.
+
+### Économie de l'IA
+Ordre de priorité des constructions :
+1. Nourriture si un lieu est en pénurie.
+2. Défense aux frontières menacées.
+3. Bâtiments urbains et ressources de forte valeur.
+4. Bâtiments religieux pour la technologie.
+L'IA garde une réserve d'or pour l'entretien des armées et ne passe pas en déficit durable.
+
+### Armées de l'IA
+- Chaque force a une mission : conquérir un lieu cible, défendre un point, couper une route de ravitaillement, escorter ou garnir.
+- Un lieu cible est choisi selon sa valeur (importance, ressource, population), sa distance par route et la faiblesse de sa défense.
+- Elle choisit les routes avec la longueur en kilomètres, le terrain, la saison et le ravitaillement.
+- Elle ne laisse jamais ses lieux importants sans garnison, évite les forces plus fortes, et rejoint ses alliés.
+- Pour les ordres de bataille, elle choisit au hasard pondéré par la Tactique de son général, sans connaître l'ordre du joueur.
+
+### Guerre et paix
+- L'IA déclare la guerre quand le rapport de forces dépasse environ 1,5, qu'elle a un motif, que son ravitaillement le permet et que son profil le favorise.
+- Elle demande la paix quand sa lassitude est forte ou que le rapport de forces tombe sous 0,7.
+- Elle accepte un accord si la relation est suffisante et si l'accord lui profite.
+
+### Royaumes neutres et rebelles
+- Les lieux sans royaume se défendent seulement. Ils peuvent être achetés, mis sous protectorat ou conquis.
+- Les rebelles tentent de tenir leur lieu et de piller les voisins.
+
+### Mode historique (optionnel)
+- L'IA suit en douceur des tendances historiques : poussée britannique après Plassey, expansion sikhe sous Ranjit Singh, avance russe en Asie centrale à l'époque 5.
+- Le mode libre désactive ces tendances.
+
+### Niveaux de difficulté
+- Facile : l'IA hésite, joue moins souvent ses meilleures options.
+- Normal : mêmes règles que le joueur.
+- Difficile : l'IA est mieux informée et garde de meilleures réserves. Elle peut gagner 10 % de revenus en plus (à confirmer).
+
+### Contraintes iPhone
+- Les décisions d'IA sont calculées entre les tours en moins de 200 ms par royaume (environ 440 lieux, 540 routes : c'est léger).
+- Si le calcul dépasse, il est étalé sur plusieurs images et exécuté dans un Web Worker.
