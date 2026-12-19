@@ -8,7 +8,7 @@
 
 Usage : python3 tools/build_sites.py
 """
-import json, math, re, sys
+import json, math, re, subprocess, sys
 from pathlib import Path
 import numpy as np
 from matplotlib.path import Path as MPath
@@ -59,6 +59,35 @@ def nearest_on_coast(lon, lat):
     d = np.hypot((q[:, 0] - lon) * KX, q[:, 1] - lat)
     i = int(d.argmin())
     return float(d[i]), q[i]
+
+
+# ---------- fleuves (depuis js/data/relief.js) ----------
+_js = (ROOT / "js/data/relief.js").read_text(encoding="utf8").replace("export ", "")
+RIVERS = json.loads(subprocess.check_output(
+    ["node", "-e", "const f=new Function(process.argv[1]+';return RIVERS');console.log(JSON.stringify(f()))", _js]))
+RIVER_PTS = [[(lon * KX, lat) for lat, lon in r["pts"]] for r in RIVERS]
+
+
+def seg_hit(a, b, c, d):
+    """Intersection stricte des segments ab et cd ; renvoie t (position sur ab) ou None."""
+    r = (b[0] - a[0], b[1] - a[1]); s_ = (d[0] - c[0], d[1] - c[1])
+    den = r[0] * s_[1] - r[1] * s_[0]
+    if abs(den) < 1e-12:
+        return None
+    t = ((c[0] - a[0]) * s_[1] - (c[1] - a[1]) * s_[0]) / den
+    u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den
+    return t if 0.02 < t < 0.98 and 0 <= u <= 1 else None
+
+
+def river_hits(pa, pb):
+    hits = []
+    for ri, pts in enumerate(RIVER_PTS):
+        for k in range(len(pts) - 1):
+            t = seg_hit(pa, pb, pts[k], pts[k + 1])
+            if t is not None:
+                hits.append((ri, t, (pa[0] + t * (pb[0] - pa[0]), pa[1] + t * (pb[1] - pa[1]))))
+    hits.sort(key=lambda h: h[1])
+    return hits
 
 
 # ---------- lecture des lieux ----------
@@ -198,6 +227,57 @@ def components(edge_set, count):
     return find
 
 
+# ---------- les fleuves ne se franchissent que par quelques ponts ----------
+class UF:
+    def __init__(self, k): self.p = list(range(k))
+    def find(self, x):
+        while self.p[x] != x:
+            self.p[x] = self.p[self.p[x]]; x = self.p[x]
+        return x
+    def union(self, a, b): self.p[self.find(a)] = self.find(b)
+
+
+HITS = {e: river_hits(tuple(P[e[0]]), tuple(P[e[1]])) for e in set(cand) | set(kept)}
+
+
+def edge_score(e):
+    u, v = e
+    sc = (5 - sites[u]["tier"]) + (5 - sites[v]["tier"])
+    if sites[u]["kind"] == "ville" and sites[v]["kind"] == "ville":
+        sc += 3
+    return sc
+
+
+def spacing(ri):
+    return 2.6 if RIVERS[ri].get("major") else 1.5
+
+
+accepted_pts = {}   # fleuve -> points de pont déjà acceptés
+chosen = {e for e in kept if not HITS[e]}
+for e in sorted((e for e in kept if HITS[e]), key=lambda e: -edge_score(e)):
+    ok = all(
+        all(math.hypot(pt[0] - q[0], pt[1] - q[1]) >= spacing(ri) for q in accepted_pts.get(ri, []))
+        for ri, _, pt in HITS[e]
+    )
+    if ok:
+        chosen.add(e)
+        for ri, _, pt in HITS[e]:
+            accepted_pts.setdefault(ri, []).append(pt)
+
+# réparation : on remet le minimum de liaisons pour que chaque masse de terre reste d'un seul tenant
+uf = UF(n)
+for u, v in chosen:
+    uf.union(u, v)
+for e, d in sorted(cand.items(), key=lambda kv: kv[1]):
+    if uf.find(e[0]) != uf.find(e[1]):
+        chosen.add(e)
+        uf.union(*e)
+        for ri, _, pt in HITS.get(e, []):
+            accepted_pts.setdefault(ri, []).append(pt)
+dropped = len(kept) - len(chosen & set(kept))
+kept = chosen
+print(f"franchissements de fleuves : {sum(1 for e in kept if HITS.get(e))} liaisons gardées, {dropped} supprimées")
+
 # on relie les morceaux isolés avec les arêtes candidates les plus courtes (arbre couvrant)
 find = components(kept, n)
 for (u, v), d in sorted(cand.items(), key=lambda kv: kv[1]):
@@ -304,7 +384,59 @@ for s in sites:
         building=start_building(s), tier=s["tier"],
     ))
 index = {s["id"]: i for i, s in enumerate(out_sites)}
-out_roads = [[u, v, "land", round(dist(u, v), 3)] for u, v in land_roads]
+
+# --- ponts : chaque route qui franchit un fleuve est coupée en deux par un lieu « pont » ---
+bridges = []  # (fleuve, x, y, indice)
+used_names = {s["name"] for s in out_sites}
+ville_idx = [i for i, s in enumerate(sites) if s["kind"] == "ville"]
+
+
+def bridge_at(ri, pt, owner_from):
+    for rj, bx, by, bi in bridges:
+        if rj == ri and math.hypot(bx - pt[0], by - pt[1]) < 0.7:
+            return bi
+    near = min(ville_idx, key=lambda i: math.hypot(P[i][0] - pt[0], P[i][1] - pt[1]))
+    base = sites[near]["name"]
+    for pattern in ("Pont de {}", "Passage de {}", "Gué de {}", "Pont du {} II"):
+        name = pattern.format(base)
+        if name not in used_names:
+            break
+    used_names.add(name)
+    lat, lon = pt[1], pt[0] / KX
+    bi = len(out_sites)
+    out_sites.append(dict(
+        id=slug(name), name=name, lat=round(lat, 3), lon=round(lon, 3), kind="pont", coastal=False, port=False,
+        spec=None, polity=out_sites[owner_from]["polity"], building="none", tier=3, river=RIVERS[ri]["name"],
+    ))
+    bridges.append((ri, pt[0], pt[1], bi))
+    return bi
+
+
+def coord(i):
+    if i < len(sites):
+        return (P[i][0], P[i][1])
+    s_ = out_sites[i]
+    return (s_["lon"] * KX, s_["lat"])
+
+
+out_roads = []
+for u, v in land_roads:
+    hits = river_hits(tuple(P[u]), tuple(P[v]))
+    chain = [u]
+    near_owner = u if dist(u, v) and math.hypot(*(P[u] - P[v])) >= 0 else u
+    for ri, t, pt in hits:
+        owner_from = u if t < 0.5 else v
+        chain.append(bridge_at(ri, pt, owner_from))
+    chain.append(v)
+    # on retire les doublons consécutifs (même pont réutilisé)
+    clean = [chain[0]]
+    for x in chain[1:]:
+        if x != clean[-1]:
+            clean.append(x)
+    for a, b in zip(clean, clean[1:]):
+        ca, cb = coord(a), coord(b)
+        out_roads.append([a, b, "land", round(math.hypot(ca[0] - cb[0], ca[1] - cb[1]), 3)])
+print(f"{len(bridges)} ponts créés")
 out_roads += [[u, v, "sea", round(dist(u, v), 3)] for u, v in sorted(sea)]
 
 js = (

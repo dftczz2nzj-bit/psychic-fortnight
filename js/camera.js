@@ -20,7 +20,7 @@ export class Camera {
     this.w = w;
     this.h = h;
     if (!this.initialised) {
-      this.scale = clamp(Math.max(Math.min(w, h) / 17, h / WORLD_H), this.minScale, this.maxScale);
+      this.scale = clamp(Math.max(Math.min(w, h) / 15, h / WORLD_H), this.minScale, this.maxScale);
       this.initialised = true;
     }
     this.clampPosition();

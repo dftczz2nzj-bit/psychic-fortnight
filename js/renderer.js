@@ -1,10 +1,13 @@
 import { LAND_RINGS, BBOX } from './data/land.js';
 import { RIVERS, RANGES, REGION_LABELS } from './data/relief.js';
 import { POLITIES } from './data/polities.js';
-import { BUILDINGS } from './data/buildings.js';
+import { BUILDINGS, KINDS, SPECIALTIES } from './data/buildings.js';
 import { WORLD_W, WORLD_H, KX, project, clamp, mulberry32 } from './geo.js';
 import { GLYPHS, glyphFor, drawMountain } from './glyphs.js';
 import { TW, TH, getLandMask } from './territory.js';
+import { buildSprites } from './sprites.js';
+import { paintWash, scatterDecor } from './terrain.js';
+import { drawScene, drawFlag } from './scenes.js';
 
 const SEA_TOP = '#c3dbe6';
 const SEA_BOTTOM = '#9fc4d6';
@@ -86,7 +89,8 @@ function generateMountains() {
 }
 
 // Niveaux de détail : plus on zoome, plus de lieux apparaissent.
-const LOD_STEPS = [0, 16, 28, 38, 48];
+const LOD_STEPS = [0, 12, 20, 30, 40];
+const SCENE_MIN = 19; // échelle à partir de laquelle les lieux sont dessinés en petites scènes
 
 export function visibleLevel(scale) {
   let level = 0;
@@ -96,12 +100,13 @@ export function visibleLevel(scale) {
 
 export function siteLevel(site) {
   const rank = BUILDINGS[site.building].rank;
+  if (site.kind === 'pont') return rank >= 2 ? 1 : 2;
   if (site.kind === 'ville') {
     const byTier = site.tier === 1 ? 0 : site.tier === 2 ? 1 : site.tier === 3 ? 2 : 3;
     const byBuilding = rank >= 3 ? 0 : rank === 2 ? 1 : rank === 1 ? 2 : 3;
     return Math.min(byTier, byBuilding);
   }
-  return rank >= 2 ? 2 : rank === 1 ? 3 : 4;
+  return rank >= 1 ? 2 : 3;
 }
 
 function markerRadius(site) {
@@ -128,6 +133,14 @@ export class MapRenderer {
     this.dpr = 1;
     this.pending = false;
     this.labelBoxes = [];
+    this.sprites = buildSprites();
+    this.wash = paintWash();
+    this.decor = scatterDecor(game.sites);
+    this.borders = [];
+    const mask = getLandMask();
+    this.ships = [[14.5, 66], [18.5, 63], [11, 70.5], [20, 67.5], [8.2, 75], [5.5, 70], [7, 83], [13.5, 86.5], [10, 90.5], [17, 89.5], [20.5, 88], [5.5, 91], [23, 59.5], [16, 59.5], [12.8, 81.8], [6, 62]]
+      .map(([lat, lon], i) => { const [x, y] = project(lat, lon); return { x, y, flip: i % 3 === 0, size: 0.8 + (i % 4) * 0.12 }; })
+      .filter((sh) => !mask[Math.floor((sh.y / WORLD_H) * TH) * TW + Math.floor((sh.x / WORLD_W) * TW)]);
   }
 
   resize() {
@@ -157,7 +170,9 @@ export class MapRenderer {
     for (const r of g.roads) {
       const a = g.sites[r.a];
       const b = g.sites[r.b];
-      const lvl = Math.max(siteLevel(a), siteLevel(b));
+      const lvl = a.kind === 'pont' && b.kind !== 'pont' ? siteLevel(b)
+        : b.kind === 'pont' && a.kind !== 'pont' ? siteLevel(a)
+        : Math.max(siteLevel(a), siteLevel(b));
       if (r.kind === 'sea') {
         if (!sea.has(lvl)) sea.set(lvl, new Path2D());
         const p = sea.get(lvl);
@@ -174,8 +189,20 @@ export class MapRenderer {
       const key = `${lvl}|${color}`;
       if (!groups.has(key)) groups.set(key, new Path2D());
       const p = groups.get(key);
+      // route sinueuse : courbe de Bézier à deux points de contrôle décalés (toujours la même pour un tronçon)
+      const h = (Math.imul(r.a + 1, 73856093) ^ Math.imul(r.b + 1, 19349663)) >>> 0;
+      const r1 = ((h & 0xffff) / 65535 - 0.5) * 2;
+      const r2 = (((h >>> 16) & 0xffff) / 65535 - 0.5) * 2;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      const bend = Math.min(len * 0.2, 0.55);
       p.moveTo(a.x, a.y);
-      p.lineTo(b.x, b.y);
+      p.bezierCurveTo(
+        a.x + dx * 0.3 + nx * r1 * bend, a.y + dy * 0.3 + ny * r1 * bend,
+        a.x + dx * 0.7 + nx * r2 * bend, a.y + dy * 0.7 + ny * r2 * bend,
+        b.x, b.y,
+      );
     }
     this.roadGroups = [...groups].map(([key, path]) => {
       const [lvl, color] = key.split('|');
@@ -231,9 +258,13 @@ export class MapRenderer {
 
     ctx.save();
     ctx.clip(this.landPath, 'evenodd');
+    // lavis de couleurs par région
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(this.wash, 0, 0, WORLD_W, WORLD_H);
     // papier
     screen();
-    ctx.globalAlpha = 0.9;
+    ctx.globalAlpha = 0.6;
     ctx.fillStyle = this.noise;
     ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = 1;
@@ -242,11 +273,14 @@ export class MapRenderer {
     if (this.layers.relief) {
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      for (const r of this.rivers) {
-        const px = r.major ? clamp(0.9 + s * 0.035, 1.2, 3.2) : clamp(0.6 + s * 0.02, 0.8, 2);
-        ctx.lineWidth = px / s;
-        ctx.strokeStyle = 'rgba(96,152,190,0.95)';
-        ctx.stroke(r.path);
+      // berges claires puis eau : les fleuves sont larges et lisibles
+      for (const pass of [0, 1]) {
+        for (const r of this.rivers) {
+          const px = r.major ? clamp(2.2 + s * 0.08, 3, 11) : clamp(1.5 + s * 0.045, 2, 6.5);
+          ctx.lineWidth = (pass === 0 ? px + 3.2 : px) / s;
+          ctx.strokeStyle = pass === 0 ? 'rgba(248,240,216,0.95)' : 'rgba(92,150,196,0.97)';
+          ctx.stroke(r.path);
+        }
       }
     }
 
@@ -254,6 +288,20 @@ export class MapRenderer {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(this.terrCanvas, 0, 0, WORLD_W, WORLD_H);
+      // frontières pointillées
+      ctx.lineJoin = 'round';
+      for (const b of this.borders) {
+        const [hh, sa, l] = POLITIES[b.polity].hsl;
+        ctx.setLineDash([]);
+        ctx.lineWidth = 4.4 / s;
+        ctx.strokeStyle = 'rgba(252,246,228,0.55)';
+        ctx.stroke(b.path);
+        ctx.lineWidth = 2.6 / s;
+        ctx.strokeStyle = `hsl(${hh} ${Math.min(90, sa + 8)}% ${Math.max(16, l - 22)}%)`;
+        ctx.setLineDash([9 / s, 6 / s]);
+        ctx.stroke(b.path);
+      }
+      ctx.setLineDash([]);
     }
     ctx.restore(); // fin du clip sur les terres
 
@@ -281,6 +329,8 @@ export class MapRenderer {
 
     screen();
 
+    if (this.layers.relief) { this.drawShips(); this.drawDecor(); }
+
     // routes
     if (this.layers.roads) this.drawRoads(world, screen, s);
 
@@ -290,9 +340,88 @@ export class MapRenderer {
     // noms de régions
     if (this.layers.labels) this.drawRegionLabels();
 
+    this.drawCompass();
     this.drawSites();
     if (this.layers.labels) this.drawSiteLabels();
     this.drawFrame();
+  }
+
+  drawDecor() {
+    const { ctx, cam } = this;
+    const s = cam.scale;
+    const thr = clamp((s - 9) / 26, 0.12, 0.85);
+    const base = clamp(s * 0.42, 7, 34);
+    const y0 = cam.cy - cam.h / 2 / s - 1, y1 = cam.cy + cam.h / 2 / s + 1;
+    const x0 = cam.cx - cam.w / 2 / s - 1, x1 = cam.cx + cam.w / 2 / s + 1;
+    ctx.globalAlpha = 0.95;
+    for (const d of this.decor) {
+      if (d.y < y0) continue;
+      if (d.y > y1) break;
+      if (d.x < x0 || d.x > x1 || d.fade > thr) continue;
+      const arr = this.sprites[d.kind];
+      if (!arr) continue;
+      const img = arr[d.variant % arr.length];
+      const w = base * d.size;
+      const h = w * (img.height / img.width);
+      const [sx, sy] = cam.toScreen(d.x, d.y);
+      ctx.drawImage(img, sx - w / 2, sy - h * 0.92, w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  drawShips() {
+    const { ctx, cam } = this;
+    const s = cam.scale;
+    const w = clamp(s * 1.5, 26, 78);
+    const img = this.sprites.ship[0];
+    for (const sh of this.ships) {
+      const [sx, sy] = cam.toScreen(sh.x, sh.y);
+      if (sx < -80 || sy < -80 || sx > cam.w + 80 || sy > cam.h + 80) continue;
+      const ww = w * sh.size, hh = ww * (img.height / img.width);
+      ctx.save();
+      ctx.translate(sx, sy);
+      if (sh.flip) ctx.scale(-1, 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath(); ctx.ellipse(0, hh * 0.06, ww * 0.56, hh * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(img, -ww / 2, -hh * 0.85, ww, hh);
+      ctx.restore();
+    }
+  }
+
+  drawCompass() {
+    const { ctx, cam } = this;
+    const s = cam.scale;
+    const [x, y] = project(7.3, 65.5);
+    const [sx, sy] = cam.toScreen(x, y);
+    const R = clamp(s * 1.9, 34, 70);
+    if (sx < -R || sy < -R || sx > cam.w + R || sy > cam.h + R) return;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(70,52,30,0.75)';
+    ctx.fillStyle = 'rgba(252,246,228,0.6)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.62, 0, Math.PI * 2); ctx.lineWidth = 0.9; ctx.stroke();
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4 - Math.PI / 2;
+      const len = i % 2 === 0 ? R : R * 0.62;
+      const w = i % 2 === 0 ? 0.13 : 0.08;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * len, Math.sin(a) * len);
+      ctx.lineTo(Math.cos(a + Math.PI / 2) * R * w, Math.sin(a + Math.PI / 2) * R * w);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(Math.cos(a - Math.PI / 2) * R * w, Math.sin(a - Math.PI / 2) * R * w);
+      ctx.closePath();
+      ctx.fillStyle = i === 0 ? '#b4342a' : i % 2 === 0 ? '#3d2f1c' : '#a98b57';
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = '#3d2f1c';
+    ctx.font = `700 ${Math.round(R * 0.26)}px Georgia, serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('N', 0, -R * 1.18);
+    ctx.restore();
   }
 
   drawRoads(world, screen, s) {
@@ -381,7 +510,24 @@ export class MapRenderer {
     }
   }
 
+  sceneMode() { return this.cam.scale >= SCENE_MIN; }
+
+  sceneSize(site) {
+    const s = this.cam.scale;
+    const rank = BUILDINGS[site.building].rank;
+    const base = clamp(s * 0.98, 24, 76);
+    return base * (rank >= 3 ? 1.12 : rank === 0 ? 0.82 : 1);
+  }
+
+  sceneKey(site) {
+    const b = site.building;
+    if (site.kind === 'pont') return b === 'none' ? 'pont' : b;
+    if (site.kind !== 'ville' && (b === 'none' || b === 'rural1' || b === 'rural2')) return site.kind;
+    return b;
+  }
+
   markerSize(site) {
+    if (this.sceneMode()) return this.sceneSize(site) * 0.4;
     const zf = clamp(0.55 + this.cam.scale / 50, 0.78, 1.4);
     return markerRadius(site) * zf;
   }
@@ -389,7 +535,8 @@ export class MapRenderer {
   drawSites() {
     const { ctx, cam, game } = this;
     const vis = visibleLevel(cam.scale);
-    const order = [...game.sites].sort((a, b) => BUILDINGS[a.building].rank - BUILDINGS[b.building].rank);
+    const scenes = this.sceneMode();
+    const order = [...game.sites].sort(scenes ? (a, b) => a.y - b.y : (a, b) => BUILDINGS[a.building].rank - BUILDINGS[b.building].rank);
     for (const site of order) {
       if (siteLevel(site) > vis && game.selected !== site.index) continue;
       const [sx, sy] = cam.toScreen(site.x, site.y);
@@ -398,6 +545,25 @@ export class MapRenderer {
       const color = site.owner ? POLITIES[site.owner].css : NEUTRAL;
       const rural = site.kind !== 'ville';
       const selected = game.selected === site.index;
+
+      if (scenes) {
+        const S = this.sceneSize(site);
+        ctx.save();
+        ctx.translate(sx, sy);
+        if (selected) {
+          ctx.beginPath(); ctx.ellipse(0, S * 0.3, S * 0.66, S * 0.26, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke();
+        }
+        const empty = site.building === 'none';
+        ctx.globalAlpha = rural && empty ? 0.72 : 1;
+        const level = site.building === 'rural2' ? 2 : 1;
+        drawScene(ctx, this.sceneKey(site), S, color, level);
+        ctx.globalAlpha = 1;
+        drawFlag(ctx, S * 0.34, S * 0.04, S * 0.5, color, Math.max(0.9, S * 0.03));
+        ctx.restore();
+        continue;
+      }
 
       ctx.save();
       ctx.translate(sx, sy);
@@ -449,7 +615,8 @@ export class MapRenderer {
       if (siteLevel(site) > vis && !selected) continue;
       let priority;
       if (selected) priority = 100;
-      else if (rural) priority = s >= 44 ? 1 + rank : -1;
+      else if (site.kind === 'pont') priority = s >= 24 ? 20 + rank : -1;
+      else if (rural) priority = s >= 30 ? 1 + rank : -1;
       else if (site.tier === 1 || rank >= 3) priority = 50 + rank;
       else if (site.tier === 2 || rank === 2) priority = s >= 16 ? 30 + rank : -1;
       else priority = s >= 30 ? 10 + rank : -1;
@@ -471,7 +638,7 @@ export class MapRenderer {
       const r = this.markerSize(c.site);
       const x = c.sx;
       const y = c.sy + r + 3;
-      const box = [x - tw / 2 - 2, y - 1, x + tw / 2 + 2, y + size + 2];
+      const box = [x - tw / 2 - 2, y - 1, x + tw / 2 + 2, y + size + (c.site.kind !== 'ville' && c.site.kind !== 'pont' && s >= 30 ? size : 0) + 2];
       if (c.priority < 100 && boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
       boxes.push(box);
       ctx.lineWidth = 3.2;
@@ -479,6 +646,14 @@ export class MapRenderer {
       ctx.strokeText(text, x, y);
       ctx.fillStyle = bold ? '#2c2113' : '#4a3a24';
       ctx.fillText(text, x, y);
+      if (c.site.kind !== 'ville' && c.site.kind !== 'pont' && s >= 30) {
+        const sub = c.site.spec ? SPECIALTIES[c.site.spec].name : KINDS[c.site.kind].name;
+        ctx.font = `italic 500 ${size - 1.5}px Georgia, 'Times New Roman', serif`;
+        ctx.lineWidth = 3;
+        ctx.strokeText(sub, x, y + size + 1);
+        ctx.fillStyle = '#6b5a3c';
+        ctx.fillText(sub, x, y + size + 1);
+      }
     }
     // les marqueurs eux-mêmes bloquent les noms voisins : on les ajoute après coup, ce qui reste volontairement léger
   }

@@ -2,7 +2,7 @@ import { Game } from './game.js';
 import { Camera } from './camera.js';
 import { MapRenderer } from './renderer.js';
 import { UI } from './ui.js';
-import { computeTerritory, paintTerritory, shareOf } from './territory.js';
+import { computeTerritory, paintTerritory, traceBorders, shareOf } from './territory.js';
 
 const canvas = document.getElementById('map');
 const game = new Game();
@@ -13,6 +13,7 @@ let owners = null;
 function refreshTerritory() {
   owners = computeTerritory(game.sites);
   paintTerritory(owners, renderer.terrCanvas);
+  renderer.borders = traceBorders(owners);
 }
 refreshTerritory();
 

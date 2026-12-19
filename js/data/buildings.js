@@ -20,6 +20,7 @@ export const CATEGORY_NAMES = { civil: 'Civil', trade: 'Commerce', military: 'Mi
 // Types de lieux : libellés et noms des exploitations selon le type.
 export const KINDS = {
   ville:      { name: 'Ville',               empty: 'Emplacement vide',     rural: false },
+  pont:       { name: 'Pont stratégique',    empty: 'Pont stratégique',     rural: false },
   ferme:      { name: 'Terres agricoles',    empty: 'Terres agricoles',     rural: true, b1: 'Exploitation agricole',  b2: 'Grand domaine' },
   plantation: { name: 'Terres à plantation', empty: 'Terres à plantation',  rural: true, b1: 'Plantation',             b2: 'Grande plantation' },
   mine:       { name: 'Gisement',            empty: 'Gisement',             rural: true, b1: 'Mine',                   b2: 'Grande mine' },
@@ -48,6 +49,9 @@ export function buildingName(site, buildingId = site.building) {
 /** Constructions possibles depuis l'état actuel du site. */
 export function upgradesFor(site) {
   const rural = KINDS[site.kind].rural;
+  if (site.kind === 'pont') {
+    return { none: ['fort'], fort: ['fortress'] }[site.building] || [];
+  }
   switch (site.building) {
     case 'none':
       return rural

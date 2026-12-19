@@ -33,6 +33,12 @@ function diamond(c, cx, cy, r) {
 }
 
 export const GLYPHS = {
+  pont(c, u) {
+    c.lineWidth = Math.max(1, u * 0.28);
+    c.beginPath(); c.moveTo(-1.0 * u, -0.1 * u); c.lineTo(1.0 * u, -0.1 * u); c.stroke();
+    c.beginPath(); c.arc(-0.5 * u, -0.1 * u, 0.45 * u, 0, Math.PI); c.stroke();
+    c.beginPath(); c.arc(0.5 * u, -0.1 * u, 0.45 * u, 0, Math.PI); c.stroke();
+  },
   none(c, u) { c.beginPath(); c.arc(0, 0, u * 0.22, 0, Math.PI * 2); c.fill(); },
   village(c, u) { house(c, u, 0, 0.05 * u, 1); },
   town(c, u) {
@@ -119,6 +125,7 @@ export const GLYPHS = {
 };
 
 export function glyphFor(site) {
+  if (site.kind === 'pont' && site.building === 'none') return 'pont';
   if (site.kind !== 'ville' && (site.building === 'none' || site.building === 'rural1' || site.building === 'rural2')) {
     return site.kind;
   }
