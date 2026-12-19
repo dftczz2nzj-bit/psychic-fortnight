@@ -28,7 +28,7 @@ export const war = {
         const gen = gens[0] || this.newGeneral(pid);
         this.createForce(pid, ids, s.index, gen.id);
       }
-      const port = ranked.find((s) => s.lv.port >= 1 && s.coastal);
+      const port = ranked.find((s) => s.lv.port >= 1 && s.coastal) || (POLITIES[pid].culture === 'eu' ? ranked.find((s) => s.coastal) : null);
       if (port) {
         const n = POLITIES[pid].culture === 'eu' ? 3 : 1;
         const ids = []; for (let i = 0; i < n; i++) ids.push(this.makeUnit(pid, 'ship', port).id);
@@ -100,6 +100,14 @@ export const war = {
     if (!land.length || land.length === f.units.length) return null;
     return this.splitForce(fid, land);
   },
+  /** Embarque une force terrestre sur une flotte amie présente dans le même port. */
+  embark(landFid, fleetFid) {
+    const L = this.forces.get(landFid); const F = this.forces.get(fleetFid);
+    if (!L || !F || L.at == null || L.at !== F.at || L.owner !== F.owner || this.isFleet(L) || !this.isFleet(F)) return false;
+    for (const uid of L.units) { this.units.get(uid).force = F.id; F.units.push(uid); }
+    if (L.general && !F.general) { F.general = L.general; this.gen.get(L.general).force = F.id; L.general = null; }
+    L.units = []; this.removeForce(L.id); this.emit(false); return true;
+  },
   mergeForces(a, b) {
     const fa = this.forces.get(a); const fb = this.forces.get(b);
     if (!fa || !fb || fa.at == null || fa.at !== fb.at || fa.owner !== fb.owner) return false;
@@ -139,6 +147,12 @@ export const war = {
   // ---------- itinéraires ----------
   edgeKm(from, to, e) { const a = this.sites[from]; const b = this.sites[to]; return e.kind === 'sea' ? e.km : e.km * (ROUGH(a) || ROUGH(b) ? 1.5 : 1); },
   /** Plus court chemin (en km) : { path, km } ou null. */
+  seaKm(a, b) { const A = this.sites[a], B = this.sites[b]; return Math.hypot(A.x - B.x, A.y - B.y) * KM * 1.25; },
+  coastIdx() { return this._coast || (this._coast = this.sites.filter((s) => s.coastal && s.kind !== 'pont').map((s) => s.index)); },
+  seaEdges(u) {
+    if (!this.sites[u].coastal) return [];
+    return this.coastIdx().filter((v) => v !== u && this.seaKm(u, v) <= 1000).map((v) => ({ to: v, kind: 'sea', km: this.seaKm(u, v) }));
+  },
   route(from, to, polity, sea = false) {
     const n = this.sites.length;
     const dist = new Array(n).fill(Infinity); const prev = new Array(n).fill(-1); const done = new Array(n).fill(false);
@@ -148,7 +162,7 @@ export const war = {
       for (let i = 0; i < n; i++) if (!done[i] && dist[i] < best) { best = dist[i]; u = i; }
       if (u < 0 || u === to) break;
       done[u] = true;
-      for (const e of this.adj[u]) {
+      for (const e of sea ? this.seaEdges(u) : this.adj[u]) {
         if ((e.kind === 'sea') !== sea) continue;
         const t = this.sites[e.to];
         if (!this.canEnter(polity, t.owner)) continue;
@@ -183,7 +197,7 @@ export const war = {
       while (budget > 1e-6 && (f.route.length || f.edge)) {
         if (!f.edge) {
           const next = f.route[0];
-          const e = this.adj[f.at].find((x) => x.to === next && (x.kind === 'sea') === sea);
+          const e = sea ? { to: next, kind: 'sea', km: this.seaKm(f.at, next) } : this.adj[f.at].find((x) => x.to === next && x.kind === 'land');
           if (!e || !this.canEnter(f.owner, this.sites[next].owner)) {
             if (f.owner === this.player) notes.push({ type: 'move', text: `${f.name} : route fermée vers ${this.sites[next].name}` });
             f.route = []; f.mode = 'hold'; break;
@@ -192,6 +206,7 @@ export const war = {
           f.at = null;
         }
         const step = Math.min(budget, f.edge.km - f.edge.done);
+        if (sea) this.lanes.set(`${Math.min(f.edge.from, f.edge.to)}|${Math.max(f.edge.from, f.edge.to)}`, { a: f.edge.from, b: f.edge.to, t: this.t, owner: f.owner });
         f.edge.done += step; budget -= step;
         if (f.edge.done >= f.edge.km - 1e-6) {
           const to = f.edge.to;
@@ -411,6 +426,11 @@ export const war = {
     if (!f || !this.forces.has(f.id)) return;
     const start = f.at != null ? f.at : (f.edge.done < f.edge.km / 2 ? f.edge.from : f.edge.to);
     f.edge = null; f.at = start; f.route = []; f.mode = 'hold';
+    if (this.isFleet(f)) {
+      const ports = this.coastIdx().filter((i) => this.sites[i].owner && this.friendly(f.owner, this.sites[i].owner) && i !== start).sort((a, b) => this.seaKm(start, a) - this.seaKm(start, b));
+      if (ports.length) { const r = this.route(start, ports[0], f.owner, true); if (r) { f.route = r.path; f.mode = 'move'; return; } }
+      return;
+    }
     // lieu ami le plus proche (en 5 routes)
     const seen = new Set([start]); let frontier = [[start, null]];
     const sea = this.isFleet(f);

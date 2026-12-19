@@ -23,9 +23,22 @@ export class Overlay {
       for (const i of this.ui.multi) { const s = g.sites[i]; const [x, y] = cam.toScreen(s.x, s.y); ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.stroke(); }
       ctx.restore();
     }
+    this.drawLanes(ctx);
     if (this.fogOn) this.drawFog(ctx);
     this.drawForces(ctx);
     this.drawPath(ctx);
+  }
+  /** Routes maritimes ouvertes par la présence continue de navires (3 mois). */
+  drawLanes(ctx) {
+    const g = this.game, cam = this.cam;
+    ctx.save(); ctx.setLineDash([3, 7]); ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (const [k, l] of g.lanes) {
+      if (g.t - l.t > 3) { g.lanes.delete(k); continue; }
+      const a = g.sites[l.a], b = g.sites[l.b]; const [x1, y1] = cam.toScreen(a.x, a.y), [x2, y2] = cam.toScreen(b.x, b.y);
+      ctx.strokeStyle = 'rgba(40,80,130,' + (0.8 - 0.2 * (g.t - l.t)) + ')';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1 + x2) / 2 + (y2 - y1) * 0.12, (y1 + y2) / 2 - (x2 - x1) * 0.12, x2, y2); ctx.stroke();
+    }
+    ctx.restore();
   }
   drawLayer(ctx) {
     const g = this.game, cam = this.cam, L = this.layer;

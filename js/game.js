@@ -43,7 +43,7 @@ export class Game {
     this.alerts = []; this.reports = []; this.history = [];
     this.over = null; this.nextId = 1;
     this.units = new Map(); this.forces = new Map();
-    this.pairs = new Map();
+    this.pairs = new Map(); this.lanes = new Map(); this._coast = null;
 
     const base = SITES.map((s, index) => { const [x, y] = project(s.lat, s.lon); return { ...s, index, x, y }; });
     const resMap = assignResources(base);
@@ -83,6 +83,7 @@ export class Game {
     for (const p of Object.values(this.polities)) {
       p.gold = Math.round(300 + 9 * this.points(p.id, true));
     }
+    this.hadCore = this.sites.some((s) => s.owner === player && s.tier <= 2 && s.kind !== 'pont');
     this.initPeople();
     this.initArmies();
     this.initKnowledge();

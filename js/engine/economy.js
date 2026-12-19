@@ -61,7 +61,7 @@ export const economy = {
     const adm = owner ? 1 + 0.02 * this.govBonus(owner, s.region, 'admin') : 1;
     const need = s.pop / 130;
     out.food -= need;
-    out.food += 0.8 * Math.min(s.pop, 1500) / 100 + 0.35 * Math.max(0, s.pop - 1500) / 100;
+    out.food += 0.85 * Math.min(s.pop, 1500) / 100 + 0.42 * Math.max(0, s.pop - 1500) / 100;
     if (s.lv.urb > 0) out.gold += (s.pop / 100) * taxF * cf * (1 + nat('cityGold') / 100) * (ownerCult === 'eu' ? 1.1 : 1) * adm;
     else out.gold += (s.pop / 100) * 0.1 * taxF;
     if (s.lv.port > 0) out.gold += s.lv.port * 6 * (1 + (nat('portGold') + nat('trade')) / 100) * (ownerCult === 'eu' ? 1.15 : 1) * adm;
@@ -338,7 +338,7 @@ export const economy = {
       // ordre et révolte
       s.order = this.orderPts(s);
       const need = (s.pop / 1000) * 3 + (ownerCult !== s.culture ? 6 : 0) - this.govBonus(owner, s.region, 'order') * 0.5;
-      if (s.content < 20 && s.order < need && this.rand() < 0.08) this.revolt(s, notes);
+      if (s.content < 20 && s.order < need && this.rand() < 0.04) this.revolt(s, notes);
       // vétérans et réserve
       s.reserve = Math.min(Math.round(s.pop * 0.1), s.reserve + Math.round(s.pop * 0.02));
     }
@@ -348,7 +348,7 @@ export const economy = {
     if (s.kind === 'pont') return;
     const nat = s.owner ? this.nv(s.owner, 'popGrowth') : 0;
     const popMax = s.kind === 'ville' ? Math.max(POP_MAX[s.lv.urb], [3200, 1500, 600, 250][clamp(s.tier, 1, 4) - 1]) : 150 + 150 * s.lv.res;
-    if (s.food < 0) { s.pop = Math.round(s.pop * 0.985); s.content = Math.max(0, s.content - 3); s.food = Math.max(s.food, -s.pop / 20); }
+    if (s.food < 0) { s.pop = Math.round(s.pop * 0.985); s.content = Math.max(0, s.content - 1.5); s.food = Math.max(s.food, -s.pop / 20); }
     else if (s.pop > popMax) s.pop = Math.round(s.pop * 0.995);
     else if (s.content >= 40) s.pop = Math.round(s.pop * (1 + 0.0015 * (1 + nat / 100) * (s.content > 70 ? 1.5 : 1)));
     s.food = Math.min(s.food, s.pop / 100 * 12 + 20);
