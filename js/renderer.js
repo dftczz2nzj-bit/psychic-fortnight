@@ -173,6 +173,7 @@ export class MapRenderer {
     // faune : les marins ne touchent aucune terre, les terrestres restent entièrement sur terre
     const ring = (lat, lon, R) => [[0, 0], [R, 0], [-R, 0], [0, R], [0, -R], [R * 0.7, R * 0.7], [-R * 0.7, R * 0.7], [R * 0.7, -R * 0.7], [-R * 0.7, -R * 0.7]].map(([a, b]) => isLandAt(lat + a, lon + b * 1.3));
     this.fauna = FAUNA.filter((f) => {
+      if (f.inland) return true;
       const sea = SEA_KINDS.has(f.k), R = 0.35;
       return ring(f.lat, f.lon, R).every((l) => l !== sea);
     });

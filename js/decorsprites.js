@@ -6,7 +6,7 @@ const KEYS = ['mont_neige', 'mont_rocs', 'mont_rond', 'colline', 'foret_feuillus
   'boutre', 'jonque', 'caraque', 'galion', 'pirogue', 'sampan', 'felouque', 'galere', 'barque_peche', 'radeau',
   'baleine', 'serpent_mer', 'kraken', 'dauphins', 'tortue', 'poisson_volant', 'sirene', 'leviathan', 'requin', 'raie',
   'elephant', 'tigre', 'chameau', 'yack', 'panda', 'rhino', 'lion', 'crocodile', 'singe', 'grues', 'antilope', 'ours', 'cheval',
-  'ours_polaire', 'dragon', 'phenix', 'astrolabe', 'boussole', 'sextant', 'rose_1', 'rose_2', 'cartouche', 'ancre', 'lanterne'];
+  'ours_polaire', 'esturgeon', 'dragon', 'phenix', 'astrolabe', 'boussole', 'sextant', 'rose_1', 'rose_2', 'cartouche', 'ancre', 'lanterne'];
 
 export async function loadDecorSprites() {
   const out = {};
@@ -54,10 +54,13 @@ const RAW_FAUNA = [
   ['sirene', 18, 62, 1], ['requin', 15, 52, 1], ['requin', 22, 117, 1], ['raie', 13, 91, 1], ['raie', 4, 120, 1], ['dragon', 20, 128, 1.5],
   // cartes
   ['rose_2', 37, 61, 1.6], ['astrolabe', -9, 55, 1.2], ['sextant', 40, 146, 1.2], ['ancre', -9.5, 135, 1], ['boussole', -9, 82, 1.1],
-  ['cartouche', -9.5, 70, 1.8]
+  ['cartouche', -9.5, 70, 1.8],
+  // mers intérieures (Caspienne, mer Noire) : hors du test de mer ouverte
+  ['esturgeon', 41.5, 50.7, 0.75], ['esturgeon', 38.5, 51.5, 0.65], ['dauphins', 43.2, 34.5, 0.8], ['esturgeon', 44.5, 33, 0.6]
 ];
-export const SEA_KINDS = new Set(['baleine', 'dauphins', 'tortue', 'poisson_volant', 'serpent_mer', 'kraken', 'leviathan', 'sirene', 'requin', 'raie', 'dragon', 'rose_2', 'astrolabe', 'sextant', 'ancre', 'boussole', 'cartouche']);
-export const FAUNA = RAW_FAUNA.map(([k, lat, lon, size]) => { const [x, y] = project(lat, lon); return { k, lat, lon, x, y, size }; }).sort((a, b) => a.y - b.y);
+export const INLAND_SEA = new Set(['esturgeon@41.5', 'esturgeon@38.5', 'dauphins@43.2', 'esturgeon@44.5']);
+export const SEA_KINDS = new Set(['esturgeon', 'baleine', 'dauphins', 'tortue', 'poisson_volant', 'serpent_mer', 'kraken', 'leviathan', 'sirene', 'requin', 'raie', 'dragon', 'rose_2', 'astrolabe', 'sextant', 'ancre', 'boussole', 'cartouche']);
+export const FAUNA = RAW_FAUNA.map(([k, lat, lon, size]) => { const [x, y] = project(lat, lon); return { k, lat, lon, x, y, size, inland: INLAND_SEA.has(`${k}@${lat}`) }; }).sort((a, b) => a.y - b.y);
 
 /** Une des 4 versions d'un sprite de décor, choisie de façon stable par `seed`. */
 export function decorImg(dimg, k, seed = 0) {
