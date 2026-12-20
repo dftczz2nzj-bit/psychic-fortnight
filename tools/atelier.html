@@ -201,19 +201,20 @@ async function cutout(blob, tol, S) {
   const push = (px, py) => { if (px < 0 || py < 0 || px >= W || py >= W) return; const p = py * W + px; if (mask[p] || dist(p) >= tol) return; mask[p] = 1; stack.push(p); };
   for (let i = 0; i < W; i++) { push(i, 0); push(i, W - 1); push(0, i); push(W - 1, i); }
   while (stack.length) { const p = stack.pop(), px = p % W, py = (p / W) | 0; push(px + 1, py); push(px - 1, py); push(px, py + 1); push(px, py - 1); }
-  // 2) poches de fond enfermées (entre jambes, sous un bras…) : petites zones très proches du fond
-  const seen = new Uint8Array(N);
+  // 2) poches de fond enfermées (entre les jambes, sous un bras) : grandes zones de blanc quasi pur.
+  //    Les petits reflets blancs des vêtements et du visage sont conservés.
+  const th = tol * 0.3, seen = new Uint8Array(N);
   for (let s = 0; s < N; s++) {
-    if (mask[s] || seen[s] || dist(s) >= tol * 0.6) continue;
-    const comp = [s]; seen[s] = 1; let hit = 0;
+    if (mask[s] || seen[s] || dist(s) >= th) continue;
+    const comp = [s]; seen[s] = 1;
     for (let q = 0; q < comp.length; q++) {
       const p = comp[q], px = p % W, py = (p / W) | 0;
       for (const [nx, ny] of [[px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]]) {
         if (nx < 0 || ny < 0 || nx >= W || ny >= W) continue; const n = ny * W + nx;
-        if (mask[n] || seen[n] || dist(n) >= tol * 0.6) continue; seen[n] = 1; comp.push(n);
+        if (mask[n] || seen[n] || dist(n) >= th) continue; seen[n] = 1; comp.push(n);
       }
     }
-    if (comp.length < 3500) for (const p of comp) mask[p] = 1;
+    if (comp.length >= 400) for (const p of comp) mask[p] = 1;
   }
   const bbox = () => { let x0 = W, y0 = W, x1 = -1, y1 = -1; for (let p = 0; p < N; p++) { if (mask[p]) continue; const px = p % W, py = (p / W) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; } return [x0, y0, x1, y1]; };
   const touch = (p) => { const px = p % W, py = (p / W) | 0; return (px > 0 && mask[p - 1]) || (px < W - 1 && mask[p + 1]) || (py > 0 && mask[p - W]) || (py < W - 1 && mask[p + W]); };
