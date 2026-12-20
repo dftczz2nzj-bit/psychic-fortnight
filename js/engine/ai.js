@@ -416,6 +416,7 @@ export const ai = {
     this.payMonth(notes);
     this.diploMonth(notes);
     this.t++;
+    this.histEvents(notes);
     for (const g of this.gen.values()) if (g.status === 'captive' && this.t - (g.captured || 0) > 12) { g.status = 'free'; g.captured = 0; }
     this.checkEnd(notes);
     this.economyPreview(); this.refreshFog(); this.buildAlerts();

@@ -49,6 +49,14 @@ export class Camera {
     this.clampPosition();
   }
 
+  /** Cadre une boîte (unités de carte) dans la zone libre de l'écran. */
+  fitBox(x0, y0, x1, y1) {
+    const bw = Math.max(x1 - x0, 2), bh = Math.max(y1 - y0, 2);
+    this.scale = clamp(Math.min((this.w - 30) / bw, (this.h - 330) / bh), this.minScale, 40);
+    this.cx = (x0 + x1) / 2; this.cy = (y0 + y1) / 2 + 60 / this.scale;
+    this.clampPosition();
+  }
+
   focus(x, y, minScale = 0) {
     this.cx = x;
     this.cy = y;

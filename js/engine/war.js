@@ -8,10 +8,11 @@ const ROUGH = (s) => (s.lat > 31.2 && s.lon > 72) || s.lat > 34 || s.culture ===
 
 export const war = {
   // ---------- armées de départ ----------
-  initArmies() {
-    for (const pid of Object.keys(this.polities)) {
+  initArmies() { for (const pid of Object.keys(this.polities)) this.initArmiesFor(pid); },
+  initArmiesFor(pid) {
+    {
       const owned = this.sites.filter((s) => s.owner === pid && s.kind !== 'pont');
-      if (!owned.length) continue;
+      if (!owned.length) return;
       for (const s of owned) if ((s.tier <= 2 || s.lv.def >= 2) && (s.lv.urb >= 1 || s.lv.def >= 1)) this.makeUnit(pid, 'inf', s, { vet: 0 });
       const ranked = [...owned].sort((a, b) => this.weight(b) * 10 + b.lv.urb + b.lv.def - (this.weight(a) * 10 + a.lv.urb + a.lv.def));
       const pts = this.points(pid, true);

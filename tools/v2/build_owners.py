@@ -25,7 +25,7 @@ for p, nm in CAP.items():
     CAPXY[p] = (S[i]['lon'], S[i]['lat'])
 CAPXY.update({'qa': (51.4, 35.7), 'vi': (76.46, 15.33), 'tv': (77.3, 8.25), 'pr': (79.33, 12.9), 'bm': (96.5, 17.3), 'ac': (95.3, 5.55), 'ak': (135.77, 35.0), 'od': (136.1, 35.15), 'ta': (138.6, 35.7), 'ue': (138.25, 37.15), 'mr': (132.7, 34.6), 'sm': (130.55, 31.6),
               'dt': (140.9, 38.25), 'ho': (139.15, 35.25), 'ty': (139.75, 35.7), 'ry': (127.7, 26.2), 'jv': (110.4, -7.9), 'bt': (106.15, -6.05),
-              'bg': (119.4, -5.15), 'tn': (127.4, 0.8), 'br': (114.95, 4.9), 'su': (121.0, 6.0), 'ml': (102.25, 2.2), 'ac': (95.3, 5.55), 'hj': (39.8, 21.4),
+              'bg': (119.4, -5.15), 'tn': (127.4, 0.8), 'br': (114.95, 4.9), 'sl': (121.0, 6.0), 'ml': (102.25, 2.2), 'ac': (95.3, 5.55), 'hj': (39.8, 21.4),
               'ye': (44.2, 15.35), 'om': (58.4, 23.6), 'ad': (43.9, 9.3), 'sw': (39.5, -8.95), 'et': (38.5, 12.6), 'ti': (91.1, 29.65), 'dz': (81.3, 43.9),
               'mn': (102.8, 47.2), 'kz': (68.3, 43.3), 'jo': (126.98, 37.57), 'kh': (104.8, 11.9), 'lx': (102.1, 19.9), 'dv': (105.85, 21.0)})
 
@@ -43,7 +43,7 @@ COMMON = {
  'Ayutthaya': 'sy', 'Rattanakosin Kingdom': 'sy', 'Burmese kingdoms': 'bm', 'Pegu': 'bm', 'Ava': 'bm', 'Shan states': 'bm', 'Burma': 'bm',
  'Laos': 'lx', 'Laotian states': 'lx', 'Lan Na': 'lx', 'Cambodia': 'kh', 'Champa': 'dv', 'Đại Việt': 'dv', 'Cochin China': 'dv', 'Annam': 'dv', 'French Indochina': 'fr',
  'Aceh': 'ac', 'Malacca': 'ml', 'Malaya': 'ml', 'Brunei': 'br', 'Philippines': 'es',
- 'Malaysian Islamic states': ['jv', 'bt', 'bg', 'tn', 'br', 'ac', 'ml', 'su'], 'Dutch East Indies': ['nl', 'jv', 'bt', 'bg', 'tn', 'ac'], 'Netherlands Indies': ['nl', 'jv', 'bg', 'tn'],
+ 'Malaysian Islamic states': ['jv', 'bt', 'bg', 'tn', 'br', 'ac', 'ml', 'sl'], 'Dutch East Indies': ['nl', 'jv', 'bt', 'bg', 'tn', 'ac'], 'Netherlands Indies': ['nl', 'jv', 'bg', 'tn'],
  'Sinhalese kingdoms': 'la', 'Saylan': 'la', 'Kandy': 'la', 'Ceylon': 'la', 'Ceylon (Dutch)': 'nl',
  'Russian Empire': 'ru', 'Rajastan': 'ra', 'Rajputana': 'ra', 'Vijayanagara': 'vi', 'Orissa': 'or', 'Bengal': 'be',
  'Bijapur': 'de', 'Bidar': 'de', 'Ahmadnagar': 'de', 'Golkonda': 'de', 'Golconda': 'ni',

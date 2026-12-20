@@ -13,6 +13,7 @@ import { war } from './engine/war.js';
 import { diplo } from './engine/diplo.js';
 import { ai } from './engine/ai.js';
 import { fog } from './engine/fog.js';
+import { events } from './engine/events.js';
 
 export const START_YEAR = 1515;
 export const GAME_MONTHS = 480;
@@ -41,7 +42,7 @@ export class Game {
     this.startYear = ERAS[era - 1].start;
     this.selected = null; this.multi = new Set();
     this.alerts = []; this.reports = []; this.history = [];
-    this.over = null; this.nextId = 1;
+    this.over = null; this.nextId = 1; this.evDone = new Set();
     this.units = new Map(); this.forces = new Map();
     this.pairs = new Map(); this.lanes = new Map(); this.hot = new Map(); this._coast = null;
 
@@ -196,4 +197,4 @@ export class Game {
   recompute() { this.economyPreview(); this.refreshFog(); this.buildAlerts(); }
 }
 
-Object.assign(Game.prototype, economy, war, diplo, ai, fog);
+Object.assign(Game.prototype, economy, war, diplo, ai, fog, events);

@@ -39,9 +39,13 @@ const hasSave = () => { try { return !!localStorage.getItem('inde2_save'); } cat
 function centerOnPlayer() {
   const mine = game.sites.filter((s) => s.owner === game.player && s.kind !== 'pont');
   if (!mine.length) return;
-  const cx = mine.reduce((a, s) => a + s.x, 0) / mine.length, cy = mine.reduce((a, s) => a + s.y, 0) / mine.length;
-  const best = mine.reduce((a, s) => (Math.hypot(s.x - cx, s.y - cy) < Math.hypot(a.x - cx, a.y - cy) ? s : a));
-  camera.focus(best.x, best.y, 26); renderer.requestDraw();
+  // cadre le cœur du royaume : on écarte les lieux très excentrés (colonies lointaines)
+  const mx = mine.reduce((a, s) => a + s.x, 0) / mine.length, my = mine.reduce((a, s) => a + s.y, 0) / mine.length;
+  const d = mine.map((s) => Math.hypot(s.x - mx, s.y - my)).sort((a, b) => a - b);
+  const lim = Math.max(6, d[Math.floor(d.length * 0.85)] * 1.1);
+  const core = mine.filter((s) => Math.hypot(s.x - mx, s.y - my) <= lim);
+  camera.fitBox(Math.min(...core.map((s) => s.x)), Math.min(...core.map((s) => s.y)), Math.max(...core.map((s) => s.x)), Math.max(...core.map((s) => s.y)));
+  renderer.requestDraw();
 }
 ui = new UI(game, renderer, camera, restart);
 ui.overlay = new Overlay(game, renderer, camera, ui);
@@ -133,7 +137,10 @@ canvas.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 // ---------- décor illustré, réglages, version, rafraîchissement ----------
-document.getElementById('spr').onclick = async (e) => { const on = await renderer.toggleSprites(); document.getElementById('spr').classList.toggle('on', on); };
+const sprBtn = document.getElementById('spr');
+const setSpr = async () => { const on = await renderer.toggleSprites(); sprBtn.classList.toggle('on', on); sprBtn.textContent = on ? '🎨 Décor illustré : oui' : '🎨 Décor illustré : non'; try { localStorage.setItem('inde2_spr', on ? '1' : '0'); } catch (_) {} };
+sprBtn.onclick = setSpr;
+try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { setSpr(); }
 { const sm = document.getElementById('ver'); if (sm) sm.textContent = `${VERSION} · ${BUILD_DATE}`; }
 // réglage de la taille des décors (curseurs)
 {

@@ -102,7 +102,7 @@ const G2 = [
   ['galesong', 'Karaeng Galesong', 'bg', 6, 7, 4, 7, 6, 'Corsaire de Makassar', '1640-1679'],
   ['baabullah', 'Sultan Baabullah', 'tn', 7, 7, 5, 8, 8, 'Souverain des 72 îles', '1528-1583'],
   ['bolkiah', 'Sultan Bolkiah', 'br', 6, 6, 4, 7, 7, 'Le Capitaine', '1485-1524'],
-  ['lapu', 'Lapu-Lapu', 'su', 6, 7, 3, 5, 7, 'Vainqueur de Magellan', '1491-1542'],
+  ['lapu', 'Lapu-Lapu', 'sl', 6, 7, 3, 5, 7, 'Vainqueur de Magellan', '1491-1542'],
   // Afrique de l'Est
   ['lebna', 'Lebna Dengel', 'et', 5, 5, 5, 5, 6, 'Empereur', '1501-1540'],
   ['gelawdewos', 'Gelawdewos', 'et', 7, 7, 6, 7, 7, 'Vainqueur d’Ahmad Gragn', '1521-1559'],
