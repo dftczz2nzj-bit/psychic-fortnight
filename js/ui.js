@@ -453,6 +453,18 @@ export class UI {
       declare(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); if (confirm(`Déclarer la guerre à ${POLITIES[this.diploTarget].short} ?`)) g.declareWar(g.player, this.diploTarget); g.recompute(); g.emit(true); },
       cancelTreaty(d) { g.cancelTreaty(d.k, g.player, this.diploTarget); },
       cancelTrade(d) { g.cancelTreaty('trade', d.a, d.b, d.r); },
+      async refresh() {
+        $('layerMenu').hidden = true; this.toast('Mise à jour…');
+        try { if (g.save) g.save(); } catch (e) {}
+        try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
+        try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+        try {
+          const urls = new Set([location.pathname, 'index.html', 'manifest.webmanifest', 'assets/units/manifest.json', 'assets/buildings/manifest.json']);
+          for (const e of performance.getEntriesByType('resource')) if (e.name.startsWith(location.origin)) urls.add(e.name);
+          await Promise.all([...urls].map((u) => fetch(u, { cache: 'reload' }).catch(() => {})));
+        } catch (e) {}
+        location.replace(location.pathname + '?v=' + Date.now());
+      },
       layers() { const el = $('layerMenu'); el.hidden = !el.hidden; },
       layer(d) { this.layerName = d.l; this.overlay.layer = d.l === 'fog' ? this.overlay.layer : d.l; if (d.l === 'fog') this.overlay.fogOn = !this.overlay.fogOn; $('layerMenu').hidden = true; this.renderer.requestDraw(); },
       sumClose() { $('modal').hidden = true; },
@@ -591,7 +603,8 @@ export class UI {
     const md = $('modal'); md.hidden = false; this.view = null; $('sheet').classList.remove('on');
     md.innerHTML = `<div class="dlg start"><h1>Indes</h1><p class="muted">De Vasco de Gama au Grand Jeu · 1498–1907</p>
       <h3>Choisissez une époque</h3><div class="eras">${ERAS.map((e) => `<button data-act="pickEra" data-e="${e.id}"><b>${e.name}</b><small>${e.span}</small></button>`).join('')}</div>
-      ${canContinue ? '<div class="btns"><button data-act="continueSave">Reprendre la partie</button></div>' : ''}</div>`;
+      ${canContinue ? '<div class="btns"><button data-act="continueSave">Reprendre la partie</button></div>' : ''}
+      <div class="btns"><button data-act="refresh">↻ Forcer la dernière version</button></div></div>`;
   }
   showPolities(era) {
     const g = this.g; const md = $('modal'); md.hidden = false;
