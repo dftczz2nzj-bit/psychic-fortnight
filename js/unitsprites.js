@@ -67,7 +67,7 @@ const V2 = {};
 if (typeof Image === 'function') {
   for (const cls of ['inf', 'cav', 'art', 'spe', 'ship']) for (const c of CULTS) for (let n = 1; n <= (cls === 'ship' ? 5 : 1); n++) {
     const im = new Image(); const k = `${cls}_${c}_${n}`;
-    im.onload = () => { V2[k] = im; }; im.src = `assets/v2/units/${k}.webp`;
+    im.onload = () => { V2[k] = im; }; im.src = `assets/v2/units/${k}.webp?v=2`;
   }
 }
 const group = (cult) => (cult === 'eu' ? 'eu' : 'ind');
