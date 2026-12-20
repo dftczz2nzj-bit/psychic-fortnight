@@ -1,3 +1,4 @@
+// Version 2 : déployée par Cloudflare depuis le dossier tools.
 // Worker Cloudflare pour l'atelier de sprites (à coller dans votre Worker, à la place du worker.js d'origine).
 // Réglages requis dans Cloudflare : variable secrète API_KEY + liaison Workers AI nommée AI.
 const MODEL = '@cf/stabilityai/stable-diffusion-xl-base-1.0';
