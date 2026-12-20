@@ -468,7 +468,7 @@ export class MapRenderer {
       ctx.save(); world();
       const seaClip = new Path2D(); seaClip.rect(-50, -50, WORLD_W + 100, WORLD_H + 100); seaClip.addPath(this.landPath);
       ctx.clip(seaClip, 'evenodd'); screen();
-      this.drawFauna(true); this.drawShips();
+      this.drawFauna(true);
       ctx.restore();
       // terre : décor, relief et faune sont coupés par le trait de côte
       ctx.save(); world(); ctx.clip(this.landPath); screen();
