@@ -314,24 +314,19 @@ HUBS = ["Constantinople", "Trébizonde", "Alexandrie", "Djeddah", "Aden", "Mogad
         "Makassar", "Ternate", "Brunei", "Manille", "Canton", "Quanzhou", "Ningbo", "Pusan", "Hakata", "Nagasaki", "Ōsaka", "Edo"]
 NODES = """Mer Rouge|20.5|38.5
 Bab el-Mandeb|12.6|43.4
-Golfe d'Aden|12.2|48.5
 Socotra|12.3|55.0
 Côte des Somalis|1.5|46.5
 Côte swahilie|-4.5|41.8
-Détroit d'Ormuz|26.3|56.6
 Golfe Persique|27.3|51.5
 Mer d'Oman|23.5|60.5
 Mer d'Arabie|15.0|64.5
 Côte du Gujarat|20.5|69.0
-Côte de Malabar|10.0|74.5
 Maldives|5.0|74.0
 Sud de Ceylan|5.5|80.5
-Côte de Coromandel|12.0|81.5
 Golfe du Bengale|14.0|87.5
 Bengale nord|20.0|89.5
 Mer d'Andaman|11.5|95.0
 Détroit de Malacca|4.5|99.5
-Détroit de Singapour|1.3|104.0
 Golfe de Siam|9.5|101.5
 Mer de Natuna|4.0|108.5
 Détroit de la Sonde|-6.0|105.8
@@ -341,10 +336,8 @@ Mer de Banda|-4.5|127.0
 Mer de Célèbes|3.0|122.5
 Mer de Chine méridionale|14.5|114.0
 Golfe du Tonkin|19.5|107.5
-Détroit de Luçon|20.5|121.0
 Détroit de Taïwan|24.5|119.5
 Mer de Chine orientale|29.0|124.5
-Mer Jaune|35.5|123.5
 Détroit de Corée|34.2|129.2
 Mer du Japon|39.0|134.0
 Pacifique japonais|33.5|137.5""".splitlines()
@@ -420,7 +413,20 @@ while True:
 print("nœuds de navigation :", H, "| liaisons entre nœuds :", len(sea))
 
 # 2. cabotage : on trie les ports le long de chaque anneau de côte et on relie les voisins
-coastal = [i for i, s in enumerate(sites) if s["coastal"] and s["kind"] == "ville"]
+def wdist(i):  # distance (°) jusqu'à l'eau libre la plus proche
+    wc = water_cell(*LL[i], maxr=40)
+    if not wc: return 99
+    r0, c0 = cell(*LL[i])
+    return math.hypot(wc[0] - r0, wc[1] - c0) * WRES
+
+
+coastal = []
+for i, s_ in enumerate(sites):
+    if s_["coastal"] and s_["kind"] == "ville":
+        if wdist(i) <= (1.2 if i in hubset else 0.65): coastal.append(i)
+        else:
+            s_["coastal"] = False; s_["port"] = False
+            print("pas de port (trop dans les terres) :", s_["name"], round(wdist(i), 2), "hub" if i in hubset else "")
 for i in coastal: sites[i]["port"] = True
 info = {}
 for i in coastal:
@@ -475,11 +481,11 @@ while True:
     best = None
     for i in range(N):
         for j in range(i + 1, N):
-            if find(i) != find(j) and (i >= n or j >= n or sites[i]["coastal"] or sites[j]["coastal"]) and (best is None or DA[i, j] < best[0]) and (i >= n or j >= n or sites[i]["coastal"]) and clear(i, j, 0.5):
+            if find(i) != find(j) and (best is None or DA[i, j] < best[0]) and ((i >= n and j >= n) or (i >= n and sites[j]["coastal"]) or (j >= n and sites[i]["coastal"]) or (i < n and j < n and sites[i]["coastal"] and sites[j]["coastal"] and sites[i].get("port") and sites[j].get("port"))) and clear(i, j, 0.5):
                 best = (DA[i, j], i, j)
     if best is None:
         # relâche : plus proche paire quelconque
-        best = min((DA[i, j], i, j) for i in range(N) for j in range(i + 1, N) if find(i) != find(j))
+        best = min((DA[i, j], i, j) for i in range(N) for j in range(i + 1, N) if find(i) != find(j) and ((i < n and j < n) or (max(i, j) >= n and sites[min(i, j)].get("port") and min(i, j) < n) or (i >= n and j >= n)))
         add = (best[1], best[2])
         (sea if (best[1] >= n or best[2] >= n) else kept).add((min(add), max(add)))
     else:
@@ -501,7 +507,7 @@ for rnd in range(4):
             opts = [(d, e) for d, e in opts if (e[0] if e[1] == u else e[1]) not in links and d <= 7]
             if opts: pick = ("land", opts[0][1])
             if pick is None and sites[u]["coastal"]:
-                o2 = sorted((DA[u, j], j) for j in range(N) if j != u and j not in links and (j >= n or (sites[j]["coastal"] and sites[j]["kind"] == "ville")) and DA[u, j] <= 8 and clear(u, j, 0.1, 0.12))
+                o2 = sorted((DA[u, j], j) for j in range(N) if j != u and j not in links and (j >= n or sites[j].get("port")) and DA[u, j] <= 14 and clear(u, j, 0.1, 0.12))
                 if o2: pick = ("sea", (min(u, o2[0][1]), max(u, o2[0][1])))
             if pick is None:
                 o3 = sorted((DA[u, j], j) for j in range(n) if j != u and j not in links and DA[u, j] <= 7 and not is_forbidden(u, j) and land_fraction(u, j) >= 0.6)
