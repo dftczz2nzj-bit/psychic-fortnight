@@ -154,7 +154,8 @@ export class MapRenderer {
     this.layers = { territory: false, roads: true, relief: true, labels: true };
     this.landPath = buildLandPath();
     this.simple = {};
-    this.rivers = RIVERS.map((r) => ({ path: smoothPath(r.pts), major: !!r.major }));
+    { const tot = {}; for (const r of RIVERS) if (r.name) tot[r.name] = (tot[r.name] || 0) + r.pts.length; const mx = Math.max(...Object.values(tot));
+      this.rivers = RIVERS.map((r) => ({ path: smoothPath(r.pts), major: !!r.major, imp: Math.min(1, Math.pow((tot[r.name] || 4) / mx, 0.55) * (r.major ? 1 : 0.7)) })); }
     this.mountains = generateMountains();
     this.noise = this.ctx.createPattern(makeNoise(), 'repeat');
     this.terrCanvas = document.createElement('canvas');
@@ -204,10 +205,10 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=10'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=11'; });
     }
     if (this.bakedFauna === undefined) {
-      this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=6'; });
+      this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=7'; });
     }
     if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;
@@ -473,21 +474,6 @@ export class MapRenderer {
     ctx.globalAlpha = 1;
     world();
 
-    if (this.layers.relief) {
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      // berges claires puis eau : les fleuves sont larges et lisibles
-      for (const pass of [0, 1]) {
-        if (pass === 0 && !st.river.bank) continue;
-        for (const r of this.rivers) {
-          const px = (r.major ? clamp(2.2 + s * 0.08, 3, 11) : clamp(1.5 + s * 0.045, 2, 6.5)) * st.river.scale;
-          ctx.lineWidth = (pass === 0 ? px + 3.2 : Math.max(1.1, px)) / s;
-          ctx.strokeStyle = pass === 0 ? st.river.bank : st.river.water;
-          ctx.stroke(r.path);
-        }
-      }
-    }
-
     if (this.layers.territory) {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
@@ -519,6 +505,11 @@ export class MapRenderer {
     }
     ctx.restore(); // fin du clip sur les terres
 
+    // courbes de niveau : sous le décor illustré, réglables
+    if (this.layers.relief && this.contourA > 0) {
+      if (this.contourImg === undefined) { this.contourImg = null; const im = new Image(); im.onload = () => { this.contourImg = im; this.requestDraw(); }; im.src = 'assets/v2/contours.webp?v=1'; }
+      if (this.contourImg) { ctx.save(); world(); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = this.contourA; ctx.drawImage(this.contourImg, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
+    }
     // décors illustrés : tout au fond, pâlis, sous méridiens, côtes, routes et lieux
     const liveDecor = s >= 9 && this.dimg && this.dimg.__var && this.bakedFauna;   // de près : relief et végétation en pleine définition
     if (this.useSprites && this.layers.relief && this.baked && liveDecor) {
@@ -549,6 +540,20 @@ export class MapRenderer {
       ctx.restore();
       this.bgA = 1;
       world();
+    }
+
+    // fleuves : par-dessus le décor, largeur selon l'importance
+    if (this.layers.relief) {
+      ctx.save(); world(); ctx.clip(this.landPath); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (const pass of [0, 1]) {
+        for (const r of this.rivers) {
+          const px = (1.1 + r.imp * (2.6 + s * 0.085)) * st.river.scale;
+          ctx.lineWidth = (pass === 0 ? px + 2.4 : Math.max(0.9, px)) / s;
+          ctx.strokeStyle = pass === 0 ? (st.river.bank || 'rgba(246,238,214,0.8)') : st.river.water;
+          ctx.stroke(r.path);
+        }
+      }
+      ctx.restore();
     }
 
     // graticule

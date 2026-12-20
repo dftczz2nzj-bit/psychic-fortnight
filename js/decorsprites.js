@@ -51,7 +51,7 @@ const RAW_FAUNA = [
   ['baleine', 6, 66, 1.1], ['baleine', 28, 135, 1.1], ['baleine', 30, 123, 1.1], ['dauphins', 12, 69, 1], ['dauphins', 4, 105, 1],
   ['tortue', -2, 74, 1], ['tortue', 10, 117, 1], ['poisson_volant', 9, 85, 1], ['poisson_volant', 0, 110, 1], ['poisson_volant', -7, 64, 1],
   ['serpent_mer', 7, 92, 1.2], ['kraken', -9, 100, 1.2], ['kraken', 25, 145, 1.2], ['leviathan', -9, 128, 1.2], ['leviathan', 16, 138, 1.2],
-  ['sirene', 18, 62, 0.6], ['sirene', 12, 134, 2.4], ['requin', 15, 52, 1], ['requin', 22, 117, 1], ['raie', 13, 91, 1], ['raie', 4, 120, 1], ['dragon', 20, 128, 1.5],
+  ['sirene', 18, 62, 0.6], ['sirene', 12, 134, 2.4], ['sirene', 33.7, 32.5, 1.1], ['requin', 15, 52, 1], ['requin', 22, 117, 1], ['raie', 13, 91, 1], ['raie', 4, 120, 1], ['dragon', 20, 128, 1.5],
   ['x',0,0,0],
   ['anguille', 8, 60, 1], ['baleine_ile', 33, 140, 1.3], ['crabe_geant', 18, 112, 1], ['galere_fantome', 33, 30, 1], ['hippocampe', -2, 88, 0.8], ['hydre_mer', 21, 63, 1.2], ['leviathan_chinois', 26, 127, 1.3], ['makara', -8, 92, 0.8], ['meduse', 6, 126, 0.8], ['naga', 16, 90, 1], ['narval', 47, 140, 1], ['nautile', -8, 104, 0.8], ['orque', 43, 147, 1], ['poisson_lune', -4, 68, 1], ['poulpe_geant', 2, 80, 1.1], ['requin_baleine', 12, 56, 1.2], ['roc', -5, 52, 1.4], ['serpent_bicephale', 31, 133, 1.1], ['triton', 18, 58, 0.8],
   // cartes
@@ -65,8 +65,15 @@ export const SEA_KINDS = new Set(['esturgeon', 'phoque', 'baleine', 'dauphins', 
 export const FAUNA = RAW_FAUNA.map(([k, lat, lon, size]) => { const [x, y] = project(lat, lon); return { k, lat, lon, x, y, size, inland: INLAND_SEA.has(`${k}@${lat}`) }; }).sort((a, b) => a.y - b.y);
 
 /** Une des 4 versions d'un sprite de décor, choisie de façon stable par `seed`. */
+let USED = null;   // compteur d'emploi des variantes pendant la cuisson de la carte : on prend d'abord les moins utilisées
+export function setVariantUsage(on) { USED = on ? {} : null; }
 export function decorImg(dimg, k, seed = 0) {
   const v = dimg.__var && dimg.__var[k];
+  if (v && v.length && USED) {
+    const u = USED[k] || (USED[k] = v.map(() => 0)), n = v.length, s0 = Math.abs(seed | 0) % n;
+    let bi = s0; for (let j = 0; j < n; j++) { const i = (s0 + j) % n; if (u[i] < u[bi]) bi = i; }
+    u[bi]++; return v[bi];
+  }
   if (v && v.length) return v[Math.abs(seed | 0) % v.length];
   return dimg[k];
 }

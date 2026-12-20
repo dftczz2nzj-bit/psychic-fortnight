@@ -1,7 +1,7 @@
 // Fige tous les décors illustrés en UNE image (fond de carte) : tailles très variées, découpe par la côte.
 import { WORLD_W, WORLD_H, clamp, project, mulberry32 } from './geo.js';
 import { BBOX } from './data/land.js';
-import { DECOR_MAP, SEA_KINDS, decorImg } from './decorsprites.js';
+import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage } from './decorsprites.js';
 
 const rnd = (i) => { const x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453; return x - Math.floor(x); };
 const vary = (i) => 0.4 + 1.7 * Math.pow(rnd(i), 1.8); // 0.4 … 2.1, surtout du petit
@@ -52,6 +52,7 @@ function placeAnimals(r, dimg, sea, landTest, ctx, KA, KM) {
 }
 
 export function bakeDecor(r, W = 4096, o = {}) {
+  setVariantUsage(true);
   const KA = o.animaux ?? 2.3, KR = o.relief ?? 0.6, KM = o.mer ?? 1.15; // facteurs de taille réglables
   const H = Math.round(W * WORLD_H / WORLD_W), k = W / WORLD_W;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -103,7 +104,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   items.sort((a, b) => a.y - b.y);
   for (const it of items) put(it.img, it.x, it.y, it.w, it.a);
   c.restore();
-  cv.stats = stats;
+  cv.stats = stats; setVariantUsage(false);
   return cv;
 }
 

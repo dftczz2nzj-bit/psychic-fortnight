@@ -162,6 +162,15 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
     const el = row.querySelector('input');
     el.oninput = () => { renderer.citySize = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_city', el.value); } catch (_) {} };
   }
+  { // courbes de niveau (0 = masquées)
+    let ca = 0.7; try { const v = localStorage.getItem('inde2_cont'); if (v !== null) ca = +v; } catch (_) {}
+    renderer.contourA = ca;
+    const row = document.createElement('div'); row.style.margin = '6px 0 10px';
+    row.innerHTML = `<label>Courbes de niveau : <b>${ca.toFixed(2)}</b></label><input type="range" min="0" max="1" step="0.05" value="${ca}" style="width:100%">`;
+    box.insertBefore(row, box.firstChild);
+    const el = row.querySelector('input');
+    el.oninput = () => { renderer.contourA = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_cont', el.value); } catch (_) {} };
+  }
   document.getElementById('cfg').onclick = () => { box.style.display = box.style.display === 'none' ? 'block' : 'none'; };
   for (const [k] of defs) {
     const el = box.querySelector('#rg_' + k);
