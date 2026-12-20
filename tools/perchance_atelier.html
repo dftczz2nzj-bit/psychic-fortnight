@@ -9,16 +9,24 @@ button.main{background:#c9822b;color:#fff}
 .c .ph{aspect-ratio:1;background:#f2f2f2}
 .c.ok{border-color:#3a9a4a}
 .c button{font-size:12px;padding:3px 8px;margin-top:2px}
-#zip{display:inline-block;padding:8px 12px;border-radius:10px;background:#3f86b8;color:#fff;text-decoration:none;font-size:15px}
+#zip{display:inline-block;padding:8px 12px;border-radius:10px;background:#3f86b8;
+color:#fff;text-decoration:none;font-size:15px}
 #zip.off{background:#aaa;pointer-events:none}
 </style>
 <label>Style (pr&#233;fixe)</label>
 <textarea id="pre" rows="2">engraved atlas map style, sepia ink, white background, no shadow</textarea>
 <label>Prompt n&#233;gatif</label>
-<textarea id="neg" rows="2">photo, text, letters, caption, signature, watermark, frame, border, multiple figures, crowd, landscape, scenery, 3d render, blurry, modern</textarea>
+<textarea id="neg" rows="2">photo, text, letters, caption, signature, watermark, frame, border,
+multiple figures, crowd, landscape, scenery, 3d render, blurry, modern</textarea>
 <label>Taille</label>
 <input id="res" value="724x724">
-<select id="tab"><option value="">Tout</option><option value="units">Unit&#233;s</option><option value="buildings">B&#226;timents</option><option value="resources">Ressources</option><option value="portraits">Portraits</option></select>
+<select id="tab">
+<option value="">Tout</option>
+<option value="units">Unit&#233;s</option>
+<option value="buildings">B&#226;timents</option>
+<option value="resources">Ressources</option>
+<option value="portraits">Portraits</option>
+</select>
 <div>
 <button class="main" id="all">Tout lancer</button>
 <button id="t3">Test 3</button>
@@ -26,79 +34,229 @@ button.main{background:#c9822b;color:#fff}
 <a id="zip" class="off" download="sprites.zip">Zip (0)</a>
 </div>
 <div id="st">Chargement du catalogue&#8230;</div>
-<details><summary>Catalogue manuel (cl&#233;|prompt)</summary><textarea id="man" rows="5" placeholder="cle|prompt, une ligne par image"></textarea><button id="useman">Utiliser</button></details>
+<details>
+<summary>Catalogue manuel (cl&#233;|prompt)</summary>
+<textarea id="man" rows="5" placeholder="cle|prompt, une ligne par image"></textarea>
+<button id="useman">Utiliser</button>
+</details>
 <div id="grid"></div>
 <script>
 var CAT_URL='https://dftczz2nzj-bit.github.io/psychic-fortnight/tools/sprites.json';
-var items=new Array(), done={}, entries={}, busy=false, stopped=false, zurl=null;
+var items=new Array(), done={}, entries={};
+var busy=false, stopped=false, zurl=null;
 var $=function(i){return document.getElementById(i);};
-try{ if(localStorage.getItem('pa_pre')) $('pre').value=localStorage.getItem('pa_pre'); if(localStorage.getItem('pa_neg')) $('neg').value=localStorage.getItem('pa_neg'); }catch(e){}
-$('pre').onchange=$('neg').onchange=function(){ try{localStorage.setItem('pa_pre',$('pre').value);localStorage.setItem('pa_neg',$('neg').value);}catch(e){} };
+function loadPrefs(){
+  try{
+    var a=localStorage.getItem('pa_pre');
+    var b=localStorage.getItem('pa_neg');
+    if(a)$('pre').value=a;
+    if(b)$('neg').value=b;
+  }catch(e){}
+}
+function savePrefs(){
+  try{
+    localStorage.setItem('pa_pre',$('pre').value);
+    localStorage.setItem('pa_neg',$('neg').value);
+  }catch(e){}
+}
+loadPrefs();
+$('pre').onchange=savePrefs;
+$('neg').onchange=savePrefs;
 
 // ---------- zip (sans compression) ----------
-var ZM=new Function(atob('dmFyIFQ9bmV3IFVpbnQzMkFycmF5KDI1Nik7CmZvcih2YXIgbj0wO248MjU2O24rKyl7dmFyIGM9bjtmb3IodmFyIGs9MDtrPDg7aysrKWM9YyYxPygweEVEQjg4MzIwXihjPj4+MSkpOihjPj4+MSk7VFtuXT1jPj4+MDt9CmZ1bmN0aW9uIGNyYzMyKHU4KXt2YXIgYz0weEZGRkZGRkZGO2Zvcih2YXIgaT0wO2k8dTgubGVuZ3RoO2krKyljPVRbKGNedThbaV0pJjI1NV1eKGM+Pj44KTtyZXR1cm4oY14weEZGRkZGRkZGKT4+PjA7fQpmdW5jdGlvbiBidWlsZFppcChsaXN0KXsKICB2YXIgcGFydHM9bmV3IEFycmF5KCksIGNlbj1uZXcgQXJyYXkoKSwgb2ZmPTAsIGVuYz1uZXcgVGV4dEVuY29kZXIoKSwgY3NpemU9MDsKICBsaXN0LmZvckVhY2goZnVuY3Rpb24oZSl7CiAgICB2YXIgbm09ZW5jLmVuY29kZShlLm5hbWUpLCBMPWUudTgubGVuZ3RoOwogICAgdmFyIGg9bmV3IERhdGFWaWV3KG5ldyBBcnJheUJ1ZmZlcigzMCkpOwogICAgaC5zZXRVaW50MzIoMCwweDA0MDM0YjUwLHRydWUpO2guc2V0VWludDE2KDQsMjAsdHJ1ZSk7aC5zZXRVaW50MTYoNiwweDA4MDAsdHJ1ZSk7aC5zZXRVaW50MTYoOCwwLHRydWUpO2guc2V0VWludDE2KDEwLDAsdHJ1ZSk7aC5zZXRVaW50MTYoMTIsMHgyMSx0cnVlKTsKICAgIGguc2V0VWludDMyKDE0LGUuY3JjLHRydWUpO2guc2V0VWludDMyKDE4LEwsdHJ1ZSk7aC5zZXRVaW50MzIoMjIsTCx0cnVlKTtoLnNldFVpbnQxNigyNixubS5sZW5ndGgsdHJ1ZSk7aC5zZXRVaW50MTYoMjgsMCx0cnVlKTsKICAgIHBhcnRzLnB1c2goaC5idWZmZXIsbm0sZS51OCk7CiAgICB2YXIgZD1uZXcgRGF0YVZpZXcobmV3IEFycmF5QnVmZmVyKDQ2KSk7CiAgICBkLnNldFVpbnQzMigwLDB4MDIwMTRiNTAsdHJ1ZSk7ZC5zZXRVaW50MTYoNCwyMCx0cnVlKTtkLnNldFVpbnQxNig2LDIwLHRydWUpO2Quc2V0VWludDE2KDgsMHgwODAwLHRydWUpO2Quc2V0VWludDE2KDEwLDAsdHJ1ZSk7ZC5zZXRVaW50MTYoMTIsMCx0cnVlKTtkLnNldFVpbnQxNigxNCwweDIxLHRydWUpOwogICAgZC5zZXRVaW50MzIoMTYsZS5jcmMsdHJ1ZSk7ZC5zZXRVaW50MzIoMjAsTCx0cnVlKTtkLnNldFVpbnQzMigyNCxMLHRydWUpO2Quc2V0VWludDE2KDI4LG5tLmxlbmd0aCx0cnVlKTtkLnNldFVpbnQxNigzMCwwLHRydWUpO2Quc2V0VWludDE2KDMyLDAsdHJ1ZSk7ZC5zZXRVaW50MTYoMzQsMCx0cnVlKTtkLnNldFVpbnQxNigzNiwwLHRydWUpO2Quc2V0VWludDMyKDM4LDAsdHJ1ZSk7ZC5zZXRVaW50MzIoNDIsb2ZmLHRydWUpOwogICAgY2VuLnB1c2goZC5idWZmZXIsbm0pOyBjc2l6ZSs9NDYrbm0ubGVuZ3RoOyBvZmYrPTMwK25tLmxlbmd0aCtMOwogIH0pOwogIHZhciB6PW5ldyBEYXRhVmlldyhuZXcgQXJyYXlCdWZmZXIoMjIpKTsKICB6LnNldFVpbnQzMigwLDB4MDYwNTRiNTAsdHJ1ZSk7ei5zZXRVaW50MTYoNCwwLHRydWUpO3ouc2V0VWludDE2KDYsMCx0cnVlKTt6LnNldFVpbnQxNig4LGxpc3QubGVuZ3RoLHRydWUpO3ouc2V0VWludDE2KDEwLGxpc3QubGVuZ3RoLHRydWUpO3ouc2V0VWludDMyKDEyLGNzaXplLHRydWUpO3ouc2V0VWludDMyKDE2LG9mZix0cnVlKTt6LnNldFVpbnQxNigyMCwwLHRydWUpOwogIHJldHVybiBuZXcgQmxvYihwYXJ0cy5jb25jYXQoY2VuLFt6LmJ1ZmZlcl0pLHt0eXBlOidhcHBsaWNhdGlvbi96aXAnfSk7Cn0K')+';return {crc32:crc32,buildZip:buildZip};')();
-var crc32=ZM.crc32, buildZip=ZM.buildZip;
+var T=new Uint32Array(256);
+for(var n=0;n<256;n++){
+  var cc=n;
+  for(var k=0;k<8;k++){
+    cc=(cc&1)?(0xEDB88320^(cc>>>1)):(cc>>>1);
+  }
+  T[n]=cc>>>0;
+}
+function crc32(u8){
+  var c=0xFFFFFFFF;
+  for(var i=0;i<u8.length;i++){
+    c=T[(c^u8[i])&255]^(c>>>8);
+  }
+  return (c^0xFFFFFFFF)>>>0;
+}
+function addEntry(parts,cen,e,off,enc){
+  var nm=enc.encode(e.name);
+  var L=e.u8.length;
+  var h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);
+  h.setUint16(4,20,true);
+  h.setUint16(6,0x0800,true);
+  h.setUint16(8,0,true);
+  h.setUint16(10,0,true);
+  h.setUint16(12,0x21,true);
+  h.setUint32(14,e.crc,true);
+  h.setUint32(18,L,true);
+  h.setUint32(22,L,true);
+  h.setUint16(26,nm.length,true);
+  h.setUint16(28,0,true);
+  parts.push(h.buffer);
+  parts.push(nm);
+  parts.push(e.u8);
+  var d=new DataView(new ArrayBuffer(46));
+  d.setUint32(0,0x02014b50,true);
+  d.setUint16(4,20,true);
+  d.setUint16(6,20,true);
+  d.setUint16(8,0x0800,true);
+  d.setUint16(10,0,true);
+  d.setUint16(12,0,true);
+  d.setUint16(14,0x21,true);
+  d.setUint32(16,e.crc,true);
+  d.setUint32(20,L,true);
+  d.setUint32(24,L,true);
+  d.setUint16(28,nm.length,true);
+  d.setUint16(30,0,true);
+  d.setUint16(32,0,true);
+  d.setUint16(34,0,true);
+  d.setUint16(36,0,true);
+  d.setUint32(38,0,true);
+  d.setUint32(42,off,true);
+  cen.push(d.buffer);
+  cen.push(nm);
+  return 46+nm.length;
+}
+function buildZip(list){
+  var parts=new Array(), cen=new Array();
+  var off=0, csize=0, enc=new TextEncoder();
+  for(var i=0;i<list.length;i++){
+    var e=list[i];
+    csize+=addEntry(parts,cen,e,off,enc);
+    off+=30+enc.encode(e.name).length+e.u8.length;
+  }
+  var z=new DataView(new ArrayBuffer(22));
+  z.setUint32(0,0x06054b50,true);
+  z.setUint16(4,0,true);
+  z.setUint16(6,0,true);
+  z.setUint16(8,list.length,true);
+  z.setUint16(10,list.length,true);
+  z.setUint32(12,csize,true);
+  z.setUint32(16,off,true);
+  z.setUint16(20,0,true);
+  var all=parts.concat(cen);
+  all.push(z.buffer);
+  return new Blob(all,{type:'application/zip'});
+}
 function refreshZip(){
   var list=Object.keys(entries).map(function(k){return entries[k];});
   if(zurl)URL.revokeObjectURL(zurl);
   var a=$('zip');
-  if(!list.length){a.className='off';a.textContent='Zip (0)';a.removeAttribute('href');return;}
+  if(!list.length){
+    a.className='off';
+    a.textContent='Zip (0)';
+    a.removeAttribute('href');
+    return;
+  }
   zurl=URL.createObjectURL(buildZip(list));
-  a.href=zurl;a.className='';a.textContent='Zip ('+list.length+')';
+  a.href=zurl;
+  a.className='';
+  a.textContent='Zip ('+list.length+')';
 }
 
 // ---------- catalogue ----------
 function setItems(arr){
-  items=arr; var g=$('grid'); g.innerHTML='';
+  items=arr;
+  var g=$('grid');
+  g.innerHTML='';
   items.forEach(function(it){
-    var d=document.createElement('div'); d.className='c'; d.id='c_'+it.k;
-    d.innerHTML='<div class="ph"></div>'+it.k+'<br><button data-k="'+it.k+'">\u21bb</button>';
+    var d=document.createElement('div');
+    d.className='c';
+    d.id='c_'+it.k;
+    d.innerHTML='<div class="ph"></div>'+it.k+
+      '<br><button data-k="'+it.k+'">\u21bb</button>';
     g.appendChild(d);
   });
-  g.onclick=function(ev){var k=ev.target.getAttribute('data-k'); if(k)redo(k);};
+  g.onclick=function(ev){
+    var k=ev.target.getAttribute('data-k');
+    if(k)redo(k);
+  };
   $('st').textContent=items.length+' sprites au catalogue.';
 }
 fetch(CAT_URL).then(function(r){return r.json();}).then(function(a){
   setItems(a.map(function(x){return {k:x[0],p:x[3],f:x[4]};}));
-}).catch(function(e){ $('st').textContent='Catalogue distant indisponible ('+e+'). Utilisez \u00ab Catalogue manuel \u00bb.'; });
+}).catch(function(e){
+  $('st').textContent='Catalogue distant indisponible ('+e+
+    '). Utilisez le catalogue manuel.';
+});
 $('useman').onclick=function(){
-  var arr=$('man').value.split('\n').map(function(s){return s.trim();}).filter(Boolean).map(function(l){var p=l.split('|');var k=p.shift();return {k:k.trim(),p:p.join('|').trim(),f:''};});
+  var lines=$('man').value.split('\n');
+  var arr=new Array();
+  lines.forEach(function(l){
+    l=l.trim();
+    if(!l)return;
+    var p=l.split('|');
+    var k=p.shift();
+    arr.push({k:k.trim(),p:p.join('|').trim(),f:''});
+  });
   setItems(arr);
 };
 
-// ---------- g\u00e9n\u00e9ration ----------
+// ---------- generation ----------
 async function genOne(it){
-  var st=$('st'); st.textContent='G\u00e9n\u00e9ration : '+it.k+'\u2026';
+  $('st').textContent='G\u00e9n\u00e9ration : '+it.k+'\u2026';
   var res=await root.generateImage({
     prompt:$('pre').value.trim()+', '+it.p,
-    negativePrompt:$('neg').value.trim(),
+    negativePrompt:$('neg').value.replace(/\n/g,' ').trim(),
     resolution:$('res').value.trim()
   });
   var url=res.dataUrl||res;
   var blob=await (await fetch(url)).blob();
   var u8=new Uint8Array(await blob.arrayBuffer());
-  var ext=blob.type==='image/jpeg'?'.jpg':'.png';
+  var ext=(blob.type==='image/jpeg')?'.jpg':'.png';
   entries[it.k]={name:it.k+ext,u8:u8,crc:crc32(u8)};
   done[it.k]=true;
   var c=$('c_'+it.k);
   c.className='c ok';
-  c.innerHTML='<img src="'+url+'">'+it.k+'<br><button data-k="'+it.k+'">\u21bb</button>';
+  c.innerHTML='<img src="'+url+'">'+it.k+
+    '<br><button data-k="'+it.k+'">\u21bb</button>';
   refreshZip();
 }
 async function run(list){
-  if(busy){$('st').textContent='Une g\u00e9n\u00e9ration est d\u00e9j\u00e0 en cours.';return;}
-  busy=true; stopped=false; var ok=0, fails=0, last='';
+  if(busy){
+    $('st').textContent='Une g\u00e9n\u00e9ration est d\u00e9j\u00e0 en cours.';
+    return;
+  }
+  busy=true;
+  stopped=false;
+  var ok=0, fails=0, last='';
   for(var i=0;i<list.length;i++){
     if(stopped)break;
-    try{ await genOne(list[i]); ok++; fails=0; }
-    catch(e){ last='Erreur '+list[i].k+' : '+(e.message||e); $('st').textContent=last; fails++; if(fails>=3)break; }
+    try{
+      await genOne(list[i]);
+      ok++;
+      fails=0;
+    }catch(e){
+      last='Erreur '+list[i].k+' : '+(e.message||e);
+      $('st').textContent=last;
+      fails++;
+      if(fails>=3)break;
+    }
   }
   busy=false;
-  $('st').textContent='Termin\u00e9 : '+ok+' image(s).'+(last?' Derni\u00e8re '+last:' Touchez \u00ab Zip \u00bb pour t\u00e9l\u00e9charger.');
+  var msg='Termin\u00e9 : '+ok+' image(s).';
+  if(last)msg+=' Derni\u00e8re '+last;
+  else msg+=' Touchez Zip pour t\u00e9l\u00e9charger.';
+  $('st').textContent=msg;
 }
-function todo(){ var f=$('tab').value; return items.filter(function(it){if(done[it.k])return false;if(!f)return true;return it.f===f;}); }
-function redo(k){ var it=items.filter(function(x){return x.k===k;})[0]; if(it)run([it]); }
+function todo(){
+  var f=$('tab').value;
+  return items.filter(function(it){
+    if(done[it.k])return false;
+    if(!f)return true;
+    return it.f===f;
+  });
+}
+function redo(k){
+  var it=items.filter(function(x){return x.k===k;})[0];
+  if(it)run([it]);
+}
 $('all').onclick=function(){run(todo());};
 $('t3').onclick=function(){run(todo().slice(0,3));};
-$('stop').onclick=function(){stopped=true;$('st').textContent='Arr\u00eat apr\u00e8s l\u2019image en cours\u2026';};
+$('stop').onclick=function(){
+  stopped=true;
+  $('st').textContent='Arr\u00eat apr\u00e8s l\u2019image en cours\u2026';
+};
 </script>
