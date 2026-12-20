@@ -8,7 +8,7 @@ const KEYS = ['mont_neige', 'mont_rocs', 'mont_rond', 'colline', 'foret_feuillus
   'elephant', 'tigre', 'chameau', 'yack', 'panda', 'rhino', 'lion', 'crocodile', 'singe', 'grues', 'antilope', 'ours', 'cheval',
   'ours_polaire', 'esturgeon', 'phoque', 'dragon', 'phenix', 'astrolabe', 'boussole', 'sextant', 'rose_1', 'rose_2', 'cartouche', 'ancre', 'lanterne', 'anguille', 'baleine_ile', 'crabe_geant', 'galere_fantome', 'hippocampe', 'hydre_mer', 'leviathan_chinois', 'makara', 'meduse', 'naga', 'narval', 'nautile', 'orque', 'poisson_lune', 'poulpe_geant', 'requin_baleine', 'roc', 'serpent_bicephale', 'triton'];
 
-const MYTH = ['amazones', 'griffon', 'licorne', 'sphinx', 'centaure', 'harpie', 'chimere', 'manticore', 'simurgh', 'garuda', 'qilin', 'yeti', 'kitsune', 'haetae', 'fourmis_geantes', 'cynocephale', 'basilic', 'bai_ze', 'tengu'];
+const MYTH = ['amazones', 'griffon', 'licorne', 'sphinx', 'centaure', 'harpie', 'chimere', 'manticore', 'simurgh', 'garuda', 'qilin', 'yeti', 'kitsune', 'haetae', 'fourmis_geantes', 'cynocephale', 'basilic', 'bai_ze', 'tengu', 'lamassu'];
 
 export async function loadDecorSprites() {
   const out = {};
@@ -53,7 +53,7 @@ const RAW_FAUNA = [
   // bêtes mythologiques (apparaissent quand les sprites existent)
   ['amazones', 47.5, 40, 1.2], ['amazones', 48.5, 52, 1.2], ['griffon', 49, 86, 1], ['griffon', 44, 70, 1], ['licorne', 24, 80, 1], ['sphinx', 29.5, 31, 1.1], ['centaure', 41, 60, 1],
   ['harpie', 38, 36, 1], ['chimere', 36.5, 30, 1], ['manticore', 31, 55, 1], ['simurgh', 35, 50, 1], ['garuda', 20, 79, 1], ['qilin', 32, 112, 1], ['yeti', 28, 88, 1],
-  ['kitsune', 36, 138, 0.9], ['haetae', 37, 127.5, 1], ['fourmis_geantes', 33.5, 67, 0.9], ['cynocephale', 21, 93, 1], ['basilic', 30, 35, 0.9], ['bai_ze', 30, 100, 1], ['tengu', 38, 140, 0.9],
+  ['kitsune', 36, 138, 0.9], ['haetae', 37, 127.5, 1], ['fourmis_geantes', 33.5, 67, 0.9], ['cynocephale', 21, 93, 1], ['basilic', 30, 35, 0.9], ['bai_ze', 30, 100, 1], ['tengu', 38, 140, 0.9], ['lamassu', 29.9, 52.9, 1.1], ['lamassu', 36.3, 43.2, 1.1],
   // mer
   ['baleine', 6, 66, 1.1], ['baleine', 28, 135, 1.1], ['baleine', 30, 123, 1.1], ['dauphins', 12, 69, 1], ['dauphins', 4, 105, 1],
   ['tortue', -2, 74, 1], ['tortue', 10, 117, 1], ['poisson_volant', 9, 85, 1], ['poisson_volant', 0, 110, 1], ['poisson_volant', -7, 64, 1],
