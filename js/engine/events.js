@@ -13,6 +13,22 @@ const EVENTS = [
     if (g.polities.su && g.polities.su.alive) g.declareWar('mu', 'su');
     return true;
   }],
+  ['mandchous', 2, 1616, 0, (g) => {
+    // Nurhaci proclame les Jin postérieurs : les Mandchous se détachent en Mandchourie.
+    if (g.polities.mc && g.polities.mc.alive) return false;
+    const src = g.sites.filter((s) => s.kind !== 'pont' && s.lat >= 41 && s.lon >= 122 && (s.owner === 'mg' || !s.owner));
+    if (src.length < 6 || g.player === 'mc') return false;
+    g.spawnPolity('mc', src.map((s) => s.index), 'Nurhaci fonde les Jin postérieurs : naissance de la puissance mandchoue');
+    if (g.polities.mg && g.polities.mg.alive) g.declareWar('mc', 'mg');
+    return true;
+  }],
+  ['pekin_1644', 2, 1644, 5, (g) => {
+    // Chute de Pékin : les Mandchous prennent le nord de la Chine, les Ming survivent au sud.
+    if (!g.polities.mc || !g.polities.mc.alive || !g.polities.mg || !g.polities.mg.alive || g.player === 'mg') return false;
+    const idx = g.sites.filter((s) => s.owner === 'mg' && s.lat >= 34.5).map((s) => s.index);
+    g.transferSites('mc', idx, 'Pékin tombe : les Mandchous prennent le nord de la Chine');
+    return true;
+  }],
   ['ottomans_egypte', 1, 1516, 7, (g) => {
     // Marj Dabiq : les Ottomans attaquent le sultanat mamelouk.
     const o = g.polities.ot, m = g.polities.mk;

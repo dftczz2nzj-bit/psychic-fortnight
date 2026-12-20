@@ -28,20 +28,29 @@ const BASE = {
   port: S('<circle cx="12" cy="5" r="2"/><path d="M12 7v14M7 11h10M5 15c0 4 3 6 7 6s7-2 7-6"/>'),
   wall: S('<path d="M2 20V8h4v3h4V8h4v3h4V8h4v12z" fill="currentColor" fill-opacity=".2"/>'),
 };
-// Images de bâtiments optionnelles : assets/buildings/manifest.json (ex. ["b_res_1","b_rel_eu_3"]).
-// Une image par niveau ; à défaut on prend le niveau inférieur, puis l'ancien nom sans niveau, puis le dessin SVG.
+// Images de bâtiments (v2) : assets/v2/buildings/manifest.json liste les clés livrées (<clé>_1.webp).
+// Une image par niveau ; à défaut le niveau inférieur, puis la version générique, puis le dessin SVG.
 const BIMG = new Set();
-if (typeof fetch === 'function') fetch('assets/buildings/manifest.json').then((r) => (r.ok ? r.json() : [])).then((n) => n.forEach((k) => BIMG.add(k))).catch(() => {});
+if (typeof fetch === 'function') fetch('assets/v2/buildings/manifest.json').then((r) => (r.ok ? r.json() : [])).then((n) => n.forEach((k) => BIMG.add(k.replace(/_1$/, '')))).catch(() => {});
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export const CAT_COLOR = { res: '#6f9a3c', urb: '#c9822b', def: '#b8483c', rel: '#8a5fb0', port: '#3f86b8', wall: '#8b8b86' };
+// jeu d'images à utiliser selon la culture
+const SETS = {
+  urb: { eu: 'eu', ar: 'ar', pe: 'mu', hi: 'hi', sk: 'hi', zh: 'zh', ko: 'ko', ja: 'ja', no: 'no', bu: 'as', ma: 'ma', af: 'af' },
+  def: { eu: 'eu', ar: 'ar', pe: 'mu', hi: 'mu', sk: 'mu', zh: 'zh', ko: 'zh', ja: 'ja', no: 'zh', bu: 'zh', ma: 'ar', af: 'ar' },
+  rel: { eu: 'eu', ar: 'mu', pe: 'mu', hi: 'hi', sk: 'sk', zh: 'zh', ko: 'zh', ja: 'ja', no: 'no', bu: 'bu', ma: 'mu', af: 'af' },
+};
+export const buildingKey = (cat, culture, lv) => {
+  const set = SETS[cat] && SETS[cat][culture];
+  const bases = set ? [`b_${cat}_${set}`, `b_${cat}`] : [`b_${cat}`];
+  for (const base of bases) for (let l = Math.max(1, lv || 1); l >= 1; l--) if (BIMG.has(`${base}_${l}`)) return `${base}_${l}`;
+  return null;
+};
 export const catIcon = (cat, culture = 'hi', lv = 0) => {
-  const base = cat === 'rel' ? `b_rel_${culture}` : `b_${cat}`;
-  let key = null;
-  for (let l = Math.max(1, lv || 1); l >= 1 && !key; l--) if (BIMG.has(`${base}_${l}`)) key = `${base}_${l}`;
-  if (!key && BIMG.has(base)) key = base;
+  const key = buildingKey(cat, culture, lv);
   if (!key) return cat === 'rel' ? REL[culture] || REL.hi : BASE[cat] || BASE.res;
   const num = lv > 0 ? `<i class="rn">${ROMAN[Math.min(lv, 5)]}</i>` : '';
-  return `<span class="bicw" style="--bc:${CAT_COLOR[cat] || '#888'}"><img class="bic" src="assets/buildings/${key}.png" alt="">${num}</span>`;
+  return `<span class="bicw" style="--bc:${CAT_COLOR[cat] || '#888'}"><img class="bic" src="assets/v2/buildings/${key}_1.webp" alt="">${num}</span>`;
 };
 
 
