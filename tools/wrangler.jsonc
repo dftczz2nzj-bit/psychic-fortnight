@@ -2,5 +2,6 @@
   "name": "psychic-fortnight",
   "main": "worker.js",
   "compatibility_date": "2025-01-01",
-  "ai": { "binding": "AI" }
+  "ai": { "binding": "AI" },
+  "keep_vars": true
 }

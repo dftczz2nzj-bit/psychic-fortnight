@@ -1,4 +1,4 @@
-// Version 2 : déployée par Cloudflare depuis le dossier tools.
+// Version 3 : diagnostic de la liaison AI.
 // Worker Cloudflare pour l'atelier de sprites (à coller dans votre Worker, à la place du worker.js d'origine).
 // Réglages requis dans Cloudflare : variable secrète API_KEY + liaison Workers AI nommée AI.
 const MODEL = '@cf/stabilityai/stable-diffusion-xl-base-1.0';
@@ -25,6 +25,7 @@ export default {
       num_steps: Math.min(20, Math.max(4, Number(body.num_steps) || 20)),
       seed: body.seed != null ? Number(body.seed) : undefined,
     };
+    if (!env.AI) return json({ error: `Liaison AI absente de cette version du Worker (liaisons vues : ${Object.keys(env).join(', ') || 'aucune'})` }, 500);
     try {
       const out = await env.AI.run(MODEL, inputs);
       return new Response(out, { headers: { 'Content-Type': 'image/png', ...CORS } });
