@@ -1,6 +1,3 @@
-<!-- Panneau HTML du générateur Perchance (le panneau de gauche contient seulement :
-generateImage = {import:text-to-image-plugin}
-) -->
 <style>
 body{font-family:-apple-system,sans-serif;margin:6px}
 textarea,input,select{width:100%;box-sizing:border-box;font-size:15px;margin:2px 0}
@@ -15,21 +12,21 @@ button.main{background:#c9822b;color:#fff}
 #zip{display:inline-block;padding:8px 12px;border-radius:10px;background:#3f86b8;color:#fff;text-decoration:none;font-size:15px}
 #zip.off{background:#aaa;pointer-events:none}
 </style>
-<label>Style (préfixe)</label>
+<label>Style (pr&#233;fixe)</label>
 <textarea id="pre" rows="2">engraved atlas map style, sepia ink, white background, no shadow</textarea>
-<label>Prompt négatif</label>
+<label>Prompt n&#233;gatif</label>
 <textarea id="neg" rows="2">photo, text, letters, caption, signature, watermark, frame, border, multiple figures, crowd, landscape, scenery, 3d render, blurry, modern</textarea>
 <label>Taille</label>
 <input id="res" value="724x724">
-<select id="tab"><option value="">Tout</option><option value="units">Unités</option><option value="buildings">Bâtiments</option><option value="resources">Ressources</option><option value="portraits">Portraits</option></select>
+<select id="tab"><option value="">Tout</option><option value="units">Unit&#233;s</option><option value="buildings">B&#226;timents</option><option value="resources">Ressources</option><option value="portraits">Portraits</option></select>
 <div>
 <button class="main" id="all">Tout lancer</button>
 <button id="t3">Test 3</button>
 <button id="stop">Stop</button>
 <a id="zip" class="off" download="sprites.zip">Zip (0)</a>
 </div>
-<div id="st">Chargement du catalogue…</div>
-<details><summary>Catalogue manuel (clé|prompt)</summary><textarea id="man" rows="5" placeholder="cle|prompt, une ligne par image"></textarea><button id="useman">Utiliser</button></details>
+<div id="st">Chargement du catalogue&#8230;</div>
+<details><summary>Catalogue manuel (cl&#233;|prompt)</summary><textarea id="man" rows="5" placeholder="cle|prompt, une ligne par image"></textarea><button id="useman">Utiliser</button></details>
 <div id="grid"></div>
 <script>
 var CAT_URL='https://dftczz2nzj-bit.github.io/psychic-fortnight/tools/sprites.json';
@@ -55,7 +52,7 @@ function setItems(arr){
   items=arr; var g=$('grid'); g.innerHTML='';
   items.forEach(function(it){
     var d=document.createElement('div'); d.className='c'; d.id='c_'+it.k;
-    d.innerHTML='<div class="ph"></div>'+it.k+'<br><button data-k="'+it.k+'">↻</button>';
+    d.innerHTML='<div class="ph"></div>'+it.k+'<br><button data-k="'+it.k+'">\u21bb</button>';
     g.appendChild(d);
   });
   g.onclick=function(ev){var k=ev.target.getAttribute('data-k'); if(k)redo(k);};
@@ -63,15 +60,15 @@ function setItems(arr){
 }
 fetch(CAT_URL).then(function(r){return r.json();}).then(function(a){
   setItems(a.map(function(x){return {k:x[0],p:x[3],f:x[4]};}));
-}).catch(function(e){ $('st').textContent='Catalogue distant indisponible ('+e+'). Utilisez « Catalogue manuel ».'; });
+}).catch(function(e){ $('st').textContent='Catalogue distant indisponible ('+e+'). Utilisez \u00ab Catalogue manuel \u00bb.'; });
 $('useman').onclick=function(){
   var arr=$('man').value.split('\n').map(function(s){return s.trim();}).filter(Boolean).map(function(l){var p=l.split('|');var k=p.shift();return {k:k.trim(),p:p.join('|').trim(),f:''};});
   setItems(arr);
 };
 
-// ---------- génération ----------
+// ---------- g\u00e9n\u00e9ration ----------
 async function genOne(it){
-  var st=$('st'); st.textContent='Génération : '+it.k+'…';
+  var st=$('st'); st.textContent='G\u00e9n\u00e9ration : '+it.k+'\u2026';
   var res=await root.generateImage({
     prompt:$('pre').value.trim()+', '+it.p,
     negativePrompt:$('neg').value.trim(),
@@ -85,11 +82,11 @@ async function genOne(it){
   done[it.k]=true;
   var c=$('c_'+it.k);
   c.className='c ok';
-  c.innerHTML='<img src="'+url+'">'+it.k+'<br><button data-k="'+it.k+'">↻</button>';
+  c.innerHTML='<img src="'+url+'">'+it.k+'<br><button data-k="'+it.k+'">\u21bb</button>';
   refreshZip();
 }
 async function run(list){
-  if(busy){$('st').textContent='Une génération est déjà en cours.';return;}
+  if(busy){$('st').textContent='Une g\u00e9n\u00e9ration est d\u00e9j\u00e0 en cours.';return;}
   busy=true; stopped=false; var ok=0, fails=0, last='';
   for(var i=0;i<list.length;i++){
     if(stopped)break;
@@ -97,11 +94,11 @@ async function run(list){
     catch(e){ last='Erreur '+list[i].k+' : '+(e.message||e); $('st').textContent=last; fails++; if(fails>=3)break; }
   }
   busy=false;
-  $('st').textContent='Terminé : '+ok+' image(s).'+(last?' Dernière '+last:' Touchez « Zip » pour télécharger.');
+  $('st').textContent='Termin\u00e9 : '+ok+' image(s).'+(last?' Derni\u00e8re '+last:' Touchez \u00ab Zip \u00bb pour t\u00e9l\u00e9charger.');
 }
 function todo(){ var f=$('tab').value; return items.filter(function(it){if(done[it.k])return false;if(!f)return true;return it.f===f;}); }
 function redo(k){ var it=items.filter(function(x){return x.k===k;})[0]; if(it)run([it]); }
 $('all').onclick=function(){run(todo());};
 $('t3').onclick=function(){run(todo().slice(0,3));};
-$('stop').onclick=function(){stopped=true;$('st').textContent='Arrêt après l’image en cours…';};
+$('stop').onclick=function(){stopped=true;$('st').textContent='Arr\u00eat apr\u00e8s l\u2019image en cours\u2026';};
 </script>
