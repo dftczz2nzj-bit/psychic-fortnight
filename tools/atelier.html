@@ -102,24 +102,31 @@ const DESC = {
   },
 };
 const CLASSN = { inf: 'Infanterie', cav: 'Cavalerie', art: 'Artillerie', spe: 'Spécialité', ship: 'Navire' };
-const BLD = {
-  b_res: ['Exploitation', 'a small farm and mine with a wheat field, a plough and a pickaxe'],
-  b_urb: ['Ville', 'a cluster of old market town houses with a bazaar stall'],
-  b_def: ['Défense', 'a stone watchtower fort with a small garrison flag'],
-  b_port: ['Port', 'a harbour quay with a wooden crane and stacked barrels'],
-  b_wall: ['Enceinte', 'a stone city wall segment with battlements and a gate'],
-  b_rel_eu: ['Culte européen', 'a European stone church with a bell tower'],
-  b_rel_mu: ['Culte musulman', 'an Indo-Islamic mosque with onion domes and two minarets'],
-  b_rel_hi: ['Culte hindou', 'a Hindu temple with a tall stepped shikhara tower'],
-  b_rel_bu: ['Culte bouddhiste', 'a white Buddhist stupa with a golden spire'],
-  b_rel_sk: ['Culte sikh', 'a Sikh gurdwara with a golden dome and a flag'],
-  b_rel_tr: ['Culte tribal', 'a sacred tribal shrine with carved wooden posts and a clay altar'],
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+const LV = {
+  res: ['Exploitation', ['a tiny plot with a thatched hut and a few crops', 'a small farm with fields and a barn', 'a large farm estate with a granary and a mine entrance', 'a prosperous plantation estate with workers houses, a mine and storehouses', 'a vast rich estate with a grand manor, irrigated fields, mines and big warehouses']],
+  urb: ['Ville', ['a hamlet of a few mud huts', 'a village with a small market square', 'a town with houses, a bazaar and a well', 'a large city with a palace, many houses and busy streets', 'a magnificent metropolis with palaces, domes, towers and dense streets']],
+  def: ['Défense', ['a wooden palisade with a small watchtower', 'a stone tower with a low wall', 'a stone fort with bastions and a gate', 'a big fortress with several towers and a moat', 'a massive star fortress with huge walls, cannons and flags']],
+  port: ['Port', ['a wooden jetty with a fishing boat', 'a small wharf with a few boats and barrels', 'a harbour with a stone quay and warehouses', 'a large harbour with several ships and a lighthouse', 'a grand fortified port city with a crowded harbour and many ships']],
 };
+const REL_B = {
+  eu: ['Culte européen', 'a European church', ['a small chapel', 'a village church with a small bell tower', 'a stone church with a bell tower', 'a large cathedral with two towers', 'a grand cathedral with spires, buttresses and a rose window']],
+  mu: ['Culte musulman', 'an Indo-Islamic mosque', ['a tiny prayer hall with a single small dome', 'a small mosque with one dome', 'a mosque with a dome and one minaret', 'a large mosque with onion domes and two minarets', 'a grand Mughal mosque with three domes, four minarets and a courtyard']],
+  hi: ['Culte hindou', 'a Hindu temple', ['a small roadside shrine', 'a small temple with a short tower', 'a temple with a stepped shikhara tower', 'a large temple with a tall carved tower and a hall', 'a grand temple complex with a towering gopuram and carved halls']],
+  bu: ['Culte bouddhiste', 'a Buddhist shrine', ['a tiny wooden shrine with a Buddha statue', 'a small white stupa', 'a white stupa with a golden spire', 'a large pagoda with several tiers', 'a grand golden pagoda complex with many stupas']],
+  sk: ['Culte sikh', 'a Sikh gurdwara', ['a small plain prayer hall with a flag', 'a small gurdwara with a flag', 'a gurdwara with a dome and a flag', 'a large gurdwara with a golden dome and a pool', 'a grand golden gurdwara with a gilded dome on a lake with a causeway']],
+  tr: ['Culte tribal', 'a tribal shrine', ['a sacred stone with offerings', 'a small clay altar with carved wooden posts', 'a sacred grove shrine with carved wooden posts', 'a large sacred shrine with totem poles and an altar', 'a grand sacred site with many totem poles, standing stones and an altar']],
+};
+const WALL = ['a wooden palisade wall', 'a stone city wall with battlements', 'a massive stone wall with towers and a great gate'];
+const BLD = {}; // clé -> [titre, prompt, groupe]
+for (const [cat, [nm, ds]] of Object.entries(LV)) for (let l = 1; l <= 5; l++) BLD[`b_${cat}_${l}`] = [`${nm} ${ROMAN[l]}`, ds[l - 1], nm];
+for (const [c, [nm, , ds]] of Object.entries(REL_B)) for (let l = 1; l <= 5; l++) BLD[`b_rel_${c}_${l}`] = [`${nm} ${ROMAN[l]}`, ds[l - 1], nm];
+for (let l = 1; l <= 3; l++) BLD[`b_wall_${l}`] = [`Enceinte ${ROMAN[l]}`, WALL[l - 1], 'Enceinte'];
 
 // Catalogue : [clé, titre, groupe, prompt, dossier]
 const ASSETS = [];
 for (const cls of ['inf', 'cav', 'art', 'spe', 'ship']) for (const c of Object.keys(DESC[cls])) ASSETS.push([`${cls}_${c}`, `${CLASSN[cls]} ${CNAME[c].toLowerCase()}`, `Unités : ${CLASSN[cls]}`, `single ${DESC[cls][c]}, full body, centered`, 'units']);
-for (const [k, [n, d]] of Object.entries(BLD)) ASSETS.push([k, n, 'Bâtiments', `single small vignette of ${d}, three-quarter view, centered`, 'buildings']);
+for (const [k, [n, d, g]] of Object.entries(BLD)) ASSETS.push([k, n, 'Bâtiments : ' + g, `single small vignette of ${d}, three-quarter view, centered`, 'buildings']);
 const TABS = [['units', 'Unités'], ['buildings', 'Bâtiments'], ['resources', 'Ressources'], ['portraits', 'Portraits']];
 let tab = 'units';
 function addCatalog(c) {

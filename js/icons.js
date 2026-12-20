@@ -28,14 +28,22 @@ const BASE = {
   port: S('<circle cx="12" cy="5" r="2"/><path d="M12 7v14M7 11h10M5 15c0 4 3 6 7 6s7-2 7-6"/>'),
   wall: S('<path d="M2 20V8h4v3h4V8h4v3h4V8h4v12z" fill="currentColor" fill-opacity=".2"/>'),
 };
-// Images de bâtiments optionnelles : assets/buildings/manifest.json (ex. ["b_res","b_rel_eu"]).
+// Images de bâtiments optionnelles : assets/buildings/manifest.json (ex. ["b_res_1","b_rel_eu_3"]).
+// Une image par niveau ; à défaut on prend le niveau inférieur, puis l'ancien nom sans niveau, puis le dessin SVG.
 const BIMG = new Set();
 if (typeof fetch === 'function') fetch('assets/buildings/manifest.json').then((r) => (r.ok ? r.json() : [])).then((n) => n.forEach((k) => BIMG.add(k))).catch(() => {});
-export const catIcon = (cat, culture = 'hi') => {
-  const key = cat === 'rel' ? `b_rel_${culture}` : `b_${cat}`;
-  if (BIMG.has(key)) return `<img class="bic" src="assets/buildings/${key}.png" alt="">`;
-  return cat === 'rel' ? REL[culture] || REL.hi : BASE[cat] || BASE.res;
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+export const CAT_COLOR = { res: '#6f9a3c', urb: '#c9822b', def: '#b8483c', rel: '#8a5fb0', port: '#3f86b8', wall: '#8b8b86' };
+export const catIcon = (cat, culture = 'hi', lv = 0) => {
+  const base = cat === 'rel' ? `b_rel_${culture}` : `b_${cat}`;
+  let key = null;
+  for (let l = Math.max(1, lv || 1); l >= 1 && !key; l--) if (BIMG.has(`${base}_${l}`)) key = `${base}_${l}`;
+  if (!key && BIMG.has(base)) key = base;
+  if (!key) return cat === 'rel' ? REL[culture] || REL.hi : BASE[cat] || BASE.res;
+  const num = lv > 0 ? `<i class="rn">${ROMAN[Math.min(lv, 5)]}</i>` : '';
+  return `<span class="bicw" style="--bc:${CAT_COLOR[cat] || '#888'}"><img class="bic" src="assets/buildings/${key}.png" alt="">${num}</span>`;
 };
+
 
 export const ICON = {
   gold: S('<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9 10h6M9 14h6" />'),
