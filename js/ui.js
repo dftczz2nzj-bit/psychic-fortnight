@@ -265,7 +265,7 @@ export class UI {
     for (const x of g.generalsOf(me)) {
       b += `<div class="card"><div class="row"><b>${esc(x.name)}</b><span>niv. ${x.lvl}${x.points ? ` · <b class="pos">+${x.points} pts</b>` : ''}</span></div>
         <div class="attrs">${['tact:Tactique', 'siege:Siège', 'march:Marche', 'cha:Charisme'].map((t) => { const [k, n] = t.split(':'); return `<span>${n} <b>${x[k]}</b>${x.points ? `<button class="mini" data-act="spend" data-g="${x.id}" data-k="${k}">+</button>` : ''}</span>`; }).join('')}</div>
-        <small class="muted">${esc(x.trait)} ${x.dates ? '· ' + esc(x.dates) : ''} · ${x.force ? esc(g.forces.get(x.force)?.name || '') : 'sans affectation'}</small></div>`;
+        <small class="muted">${esc(x.trait)} · ${(() => { const c = g.confidence({ general: x.id }); return c > 1.2 ? 'audacieux' : c < 0.85 ? 'prudent' : 'posé'; })()} ${x.dates ? '· ' + esc(x.dates) : ''} · ${x.force ? esc(g.forces.get(x.force)?.name || '') : 'sans affectation'}</small></div>`;
     }
     b += '<h4>Mercenaires disponibles</h4>';
     const free = [...g.gen.values()].filter((x) => x.status === 'free').sort((a, c) => (a.k === me ? -1 : 0) - (c.k === me ? -1 : 0) || c.lvl - a.lvl).slice(0, 12);

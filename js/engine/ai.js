@@ -176,14 +176,14 @@ export const ai = {
       else if (!pr.alliance && this.evaluate('alliance', pid, q).ok && this.rand() < 0.2) this.propose('alliance', pid, q);
     }
     // guerre
-    const aggr = { expansionniste: 1, opportuniste: 1, religieux: 0.7, marchand: 0.2, defensif: 0.15 }[prof] || 0.1;
-    if (wars.length >= 2 || pr.war || pr.truce > 0 || this.canDeclare(pid, q) || this.t < 6) return;
+    const aggr = { expansionniste: 1, opportuniste: 1, religieux: 0.8, marchand: 0.35, defensif: 0.3 }[prof] || 0.1;
+    if (wars.length >= (prof === 'expansionniste' ? 3 : 2) || pr.war || pr.truce > 0 || this.canDeclare(pid, q) || this.t < 6) return;
     const myArmy = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f)).reduce((a, f) => a + this.forcePower(f), 0);
-    if (myArmy < 25) return;
+    if (myArmy < 20) return;
     const ratio = this.power(pid) / Math.max(1, this.power(q));
     const needMotive = this.warMotive(pid, q);
     const religious = prof === 'religieux' && POLITIES[q].culture !== POLITIES[pid].culture;
-    if (ratio > (prof === 'opportuniste' ? 1.05 : 1.25) && (needMotive || religious || prof === 'expansionniste') && this.rand() < aggr && this.canReach(pid, q)) {
+    if (ratio > (prof === 'expansionniste' ? 1.0 : prof === 'opportuniste' ? 1.05 : 1.25) && (needMotive || religious || prof === 'expansionniste') && this.rand() < aggr && this.canReach(pid, q)) {
       if (this.declareWar(pid, q, notes)) { this.polities[pid].mobil = this.t + 24; this.polities[q].mobil = this.t + 24; }
     }
   },
@@ -248,7 +248,7 @@ export const ai = {
           if (d > 14 || ef.at === f.at) continue;
           const ratio = power / Math.max(1, this.forcePower(ef));
           const home = es.owner === pid || this.friendly(pid, es.owner);
-          if (ratio > (home ? 0.7 : 0.9)) cands.push({ s: es, sc: 14 + (home ? 6 : 0) + ratio * 2 - d * 0.8 });
+          const cf = this.confidence(f); if (ratio * cf > (home ? 0.7 : 0.9)) cands.push({ s: es, sc: 14 + (home ? 6 : 0) + ratio * 2 + (cf - 1) * 6 - d * 0.8 });
         }
         cands.sort((a, b) => b.sc - a.sc);
         if (power > 2 && f.morale >= 40 && !(f.provisions < 1.5 && here.owner === pid)) {

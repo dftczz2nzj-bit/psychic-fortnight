@@ -75,6 +75,13 @@ export const war = {
     return v;
   },
   generalOf(f) { return f.general ? this.gen.get(f.general) : null; },
+  /** Confiance d'une force : tempérament du général (stable) + élan des victoires récentes. 0,6 prudent … 1,4 audacieux. */
+  confidence(f) {
+    const g = f ? this.generalOf(f) : null;
+    if (!g) return 1;
+    if (g.bold == null) { let h = 0; for (const ch of g.id) h = (h * 31 + ch.charCodeAt(0)) % 997; g.bold = 0.75 + (h % 51) / 100; }
+    return clamp(g.bold + (g.conf || 0), 0.6, 1.5);
+  },
   addToForce(uid, fid) {
     const u = this.units.get(uid); const f = this.forces.get(fid);
     if (!u || !f || u.site == null || f.at !== u.site || u.owner !== f.owner) return false;
@@ -380,13 +387,15 @@ export const war = {
     let Lw = clamp((0.05 / Math.pow(r, 0.8)) * (0.85 + 0.3 * this.rand()) * (winStance === 'att' ? 1.3 : 1), 0.015, 0.12);
     const cavShare = this.unitsPower(winUs.filter((u) => u.cls === 'cav')) / (this.unitsPower(winUs) || 1);
     if (cavShare > 0.2 && winStance !== 'def') Ll = Math.min(0.4, Ll * 1.3);
+    const strength = (us) => { let m = 0, x = 0; for (const u of us) { m += u.men; x += u.max; } return x ? m / x : 0; };
     const casW = this.applyLosses(winUs, Lw);
     const casL = this.applyLosses(loseUs, Ll);
     const winF = attWins ? attF : defF, loseF = attWins ? defF : attF;
     const winG = winF ? this.generalOf(winF) : null, loseG = loseF ? this.generalOf(loseF) : null;
     if (winF) winF.morale = clamp(winF.morale + 15, 0, 100);
     if (loseF) loseF.morale = clamp(loseF.morale - 25, 0, 100);
-    if (winG) this.gainXp(winG, 5 + 15 * Math.min(1.5, Pl / Pw));
+    if (winG) { this.gainXp(winG, 5 + 15 * Math.min(1.5, Pl / Pw)); winG.conf = clamp((winG.conf || 0) + 0.08, -0.3, 0.3); }
+    if (loseG) loseG.conf = clamp((loseG.conf || 0) - 0.12, -0.3, 0.3);
     if (loseG) {
       this.gainXp(loseG, 3);
       if (Ll > 0.26) {
@@ -399,8 +408,14 @@ export const war = {
     if (winF) for (const u of loseUs.filter((x) => x.cls === 'art' && x.men > 0)) {
       if (this.rand() < 0.5) { u.owner = winF.owner; if (u.force) { const lf = this.forces.get(u.force); if (lf) lf.units = lf.units.filter((x) => x !== u.id); } u.force = winF.id; if (u.site != null) { const s = this.sites[u.site]; s.garrison = s.garrison.filter((x) => x !== u.id); u.site = null; } winF.units.push(u.id); }
     }
-    { const wo = attWins ? (attF ? attF.owner : null) : (defF ? defF.owner : (site ? site.owner : null)); const lo = attWins ? (defF ? defF.owner : (site ? site.owner : null)) : (attF ? attF.owner : null); if (wo && lo) this.addScore(wo, lo, 2 + Math.round(10 * Ll)); }
-    const rep = { turn: this.t, site: site ? site.index : null, att: attF ? attF.owner : null, def: defF ? defF.owner : (site ? site.owner : null), attName: attF ? attF.name : '', defName: defF ? defF.name : 'Garnison', winner: attWins ? 'att' : 'def', sa, sd, casA: attWins ? casW : casL, casD: attWins ? casL : casW, assault: !!ctx.assault };
+    { const wo = attWins ? (attF ? attF.owner : null) : (defF ? defF.owner : (site ? site.owner : null)); const lo = attWins ? (defF ? defF.owner : (site ? site.owner : null)) : (attF ? attF.owner : null); if (wo && lo) {
+      const broken = loseF && (strength(loseUs) < 0.45 || !loseUs.some((u) => u.men > 0));
+      this.addScore(wo, lo, 3 + Math.round(16 * Ll) + (broken ? 8 : 0));
+      if (broken && loseF) { loseF.morale = Math.min(loseF.morale, 10); }
+      if (broken) this._broken = true;
+    } }
+    const rep = { broken: !!this._broken, turn: this.t, site: site ? site.index : null, att: attF ? attF.owner : null, def: defF ? defF.owner : (site ? site.owner : null), attName: attF ? attF.name : '', defName: defF ? defF.name : 'Garnison', winner: attWins ? 'att' : 'def', sa, sd, casA: attWins ? casW : casL, casD: attWins ? casL : casW, assault: !!ctx.assault };
+    this._broken = false;
     return { rep, attWins, loseF, winF, Ll };
   },
   /** Cède au vainqueur jusqu'à n lieux du vaincu, en commençant par ceux qui touchent son territoire. */
@@ -509,7 +524,7 @@ export const war = {
     this.reports.unshift(rep); this.reports.length = Math.min(this.reports.length, 40);
     if (b.site) this.hot.set(b.site.index, this.t);
     const name = b.site ? b.site.name : 'en route';
-    const text = `Bataille ${b.site ? 'à ' + name : name} : ${this.polityName(rep.att)} ${attWins ? 'l’emporte sur' : 'est battu par'} ${this.polityName(rep.def)} (pertes ${rep.casA} / ${rep.casD})`;
+    const text = `Bataille ${b.site ? 'à ' + name : name} : ${this.polityName(rep.att)} ${attWins ? 'l’emporte sur' : 'est battu par'} ${this.polityName(rep.def)} (pertes ${rep.casA} / ${rep.casD})${rep.broken ? ' — armée brisée !' : ''}`;
     if (rep.att === this.player || rep.def === this.player) notes.push({ type: 'battle', site: b.site ? b.site.index : null, text });
     if (loseF && this.forces.has(loseF.id)) {
       if (b.site && b.site.siege && loseF.owner !== b.site.owner) b.site.siege = null;
@@ -587,6 +602,7 @@ export const war = {
       this.polities[f.owner].gold += Math.round(s.pop / 50 + 20);
       s.pop = Math.round(s.pop * 0.9); s.food = 0; s.content = Math.max(0, s.content - 20); s.pillaged = 12;
       this.polities[f.owner].rep = clamp(this.polities[f.owner].rep - 5, 0, 100);
+      if (was) this.addScore(f.owner, was, 3);
     }
     s.building = this.sites[s.index].building;
     f.mode = 'hold';
