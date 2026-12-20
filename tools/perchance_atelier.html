@@ -14,6 +14,8 @@ button.main{background:#c9822b;color:#fff}
 .v{border:2px solid #ddd;border-radius:4px}
 .v.ok{border-color:#3a9a4a}
 .v.have{border-color:#3f86b8}
+.v.dl{border-color:#7a4fb5;background:#f1eaf9}
+.v.dl .ph b{display:block;padding-top:30%;color:#7a4fb5;font-size:11px}
 .v.gen{border-color:#c9822b}
 .v.err{border-color:#c33}
 .v img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
@@ -57,6 +59,7 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 <button class="main" id="all">Tout lancer</button>
 <button id="t3">Test 3</button>
 <button id="stop">Stop</button>
+<button id="cldl">Oublier t&#233;l&#233;charg&#233;s</button>
 <a id="zip" class="off" download="sprites.zip">Zip (0)</a>
 </div>
 <div id="st">Chargement du catalogue&#8230;</div>
@@ -169,7 +172,7 @@ function buildZip(list){
   return new Blob(all,{type:'application/zip'});
 }
 function refreshZip(){
-  var list=Object.keys(entries).map(function(k){return entries[k];});
+  var list=Object.keys(entries).filter(function(k){return !dl[k];}).map(function(k){return entries[k];});
   if(zurl)URL.revokeObjectURL(zurl);
   var a=$('zip');
   if(!list.length){
@@ -182,10 +185,14 @@ function refreshZip(){
   a.href=zurl;
   a.className='';
   a.textContent='Zip ('+list.length+')';
+  a.onclick=function(){var ks=list.map(function(e){return e.name.replace(/\.[a-z]+$/,'');});setTimeout(function(){ks.forEach(function(k){dl[k]=1;});saveDl();items.forEach(drawCard);refreshZip();$('st').textContent=ks.length+' sprites marqu\u00e9s t\u00e9l\u00e9charg\u00e9s.';},2500);};
 }
 
 // ---------- catalogue ----------
 var have={};
+var dl={};
+try{dl=JSON.parse(localStorage.getItem('pa2_dl')||'{}');}catch(e){dl={};}
+function saveDl(){try{localStorage.setItem('pa2_dl',JSON.stringify(dl));}catch(e){}}
 function pfor(it){
   var o=null;
   try{o=localStorage.getItem('pa2_p_'+it.k);}catch(e){}
@@ -221,6 +228,10 @@ function drawCard(it){
     }else if(have[key]||(v===1&&have[it.k])){
       inner='<img src="'+HAVE_BASE+(have[key]||have[it.k])+'">';
       cl+=' have';
+      cnt++;
+    }else if(dl[key]){
+      inner='<div class="ph"><b>&#10003; t&#233;l&#233;charg&#233;</b></div>';
+      cl+=' dl';
       cnt++;
     }
     html+='<div class="'+cl+'">'+inner+'<button data-k="'+it.k+
@@ -324,6 +335,7 @@ async function genOne(it,v){
   var u8=new Uint8Array(await blob.arrayBuffer());
   var ext=(blob.type==='image/jpeg')?'.jpg':'.png';
   entries[key]={name:key+ext,u8:u8,crc:crc32(u8)};
+  delete dl[key];saveDl();
   done[key]=url;
   cellst[key]='';
   drawCard(it);
@@ -372,7 +384,7 @@ function todo(){
   items.forEach(function(it){
     if(f&&it.f!==f)return;
     for(var v=1;v<=nv();v++){
-      if(done[vkey(it,v)])continue;
+      if(done[vkey(it,v)]||dl[vkey(it,v)])continue;
       if(have[vkey(it,v)]||(v===1&&have[it.k]))continue;
       out.push([it,v]);
     }
@@ -389,6 +401,7 @@ function redo(k,v){
 }
 $('all').onclick=function(){run(todo());};
 $('t3').onclick=function(){run(todo().slice(0,3));};
+$('cldl').onclick=function(){if(confirm('Effacer la liste des sprites marqu\u00e9s t\u00e9l\u00e9charg\u00e9s ?')){dl={};saveDl();items.forEach(drawCard);}};
 $('stop').onclick=function(){
   stopped=true;
   $('st').textContent='Arr\u00eat apr\u00e8s l\u2019image en cours\u2026';
