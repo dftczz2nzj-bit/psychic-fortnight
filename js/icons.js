@@ -57,7 +57,7 @@ export const catIcon = (cat, culture = 'hi', lv = 0) => {
   const key = buildingKey(cat, culture, lv);
   if (!key) return cat === 'rel' ? REL[culture] || REL.hi : BASE[cat] || BASE.res;
   const num = lv > 0 ? `<i class="rn">${ROMAN[Math.min(lv, 5)]}</i>` : '';
-  return `<span class="bicw" style="--bc:${CAT_COLOR[cat] || '#888'}"><img class="bic" src="assets/v2/buildings/${key}_1.webp" alt="">${num}</span>`;
+  return `<span class="bicw" style="--bc:${CAT_COLOR[cat] || '#888'}"><img class="bic" src="assets/v2/buildings/${key}_1.webp?v=2" alt="">${num}</span>`;
 };
 
 
@@ -76,7 +76,7 @@ export const ICON = {
 };
 export const resIcon = (res) => BASE.res;
 /** Vignette illustrée d'une ressource (v2) ; disparaît si l'image manque. */
-export const resImg = (id, cls = '') => `<img class="rimg ${cls}" src="assets/v2/resources/r_${id}_1.webp?v=1" alt="" onerror="this.remove()">`;
+export const resImg = (id, cls = '') => `<img class="rimg ${cls}" src="assets/v2/resources/r_${id}_1.webp?v=2" alt="" onerror="this.remove()">`;
 
 /** Dessine un petit étendard de force sur le canvas (provisoire). */
 export function drawBanner(ctx, x, y, color, men, opts = {}) {

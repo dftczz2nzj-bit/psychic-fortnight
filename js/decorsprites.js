@@ -14,7 +14,7 @@ export async function loadDecorSprites() {
     const im = new Image();
     im.onload = () => { out[key] = im; res(); };
     im.onerror = () => res();
-    im.src = `assets/v2/decor/${name}.webp?v=10`;
+    im.src = `assets/v2/decor/${name}.webp?v=11`;
   });
   await Promise.all(KEYS.map((k) => load(`d_${k}`, k)));
   // variantes 2 à 4 : chargées ensuite, utilisées dès qu'elles sont là
