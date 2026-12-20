@@ -433,6 +433,7 @@ export const war = {
   /** Cède au vainqueur jusqu'à n lieux du vaincu, en commençant par ceux qui touchent son territoire. */
   cedeSites(winner, loser, n, notes) {
     let done = 0;
+    n = Math.min(n, this.countOwned(loser) - 3); // un traité n'efface pas un royaume : il garde au moins 3 lieux
     for (let k = 0; k < n; k++) {
       let best = null, bs = -1;
       for (const s of this.sites) {

@@ -100,10 +100,10 @@ export const ai = {
   /** Reprend les lieux libres voisins (révoltés ou jamais conquis). */
   aiClaim(pid, owned) {
     const p = this.polities[pid];
-    if (p.gold < 250) return;
+    if (p.gold < (owned.length <= 8 ? 120 : 250)) return;
     for (const s of owned) for (const e of this.adj[s.index]) {
       const n = this.sites[e.to];
-      if (n.owner || n.kind === 'pont' || this.rand() > 0.15) continue;
+      if (n.owner || n.kind === 'pont' || this.rand() > (owned.length <= 8 ? 0.4 : 0.15)) continue;
       p.gold -= 60; n.owner = pid; n.conquered = 12; n.content = 45; this.dirty = true; return;
     }
   },
@@ -199,7 +199,7 @@ export const ai = {
     if (myArmy < 20) return;
     const need = prof === 'expansionniste' ? 1.0 : prof === 'opportuniste' ? 1.05 : 1.25;
     const myPow = this.power(pid);
-    const cands = neigh.filter((o) => { const pr2 = this.pair(pid, o); return !pr2.war && !(pr2.truce > 0) && !this.canDeclare(pid, o) && !(o === this.player && this.t < 12); })
+    const cands = neigh.filter((o) => { const pr2 = this.pair(pid, o); return !pr2.war && !(pr2.truce > 0) && !this.canDeclare(pid, o) && !(o === this.player && this.t < 12) && this.countOwned(o) > 3; })
       .map((o) => ({ o, ratio: myPow / Math.max(1, this.power(o)) })).filter((c) => c.ratio > need).sort((x, y) => y.ratio - x.ratio);
     for (const c of cands.slice(0, 9)) {
       const religious = prof === 'religieux' && POLITIES[c.o].culture !== POLITIES[pid].culture;

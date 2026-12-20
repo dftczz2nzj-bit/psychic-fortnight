@@ -390,7 +390,7 @@ export const economy = {
       // ordre et révolte
       s.order = this.orderPts(s);
       const need = (s.pop / 1000) * 3 + (ownerCult !== s.culture ? 6 : 0) - this.govBonus(owner, s.region, 'order') * 0.5;
-      if (s.content < 20 && s.order < need && this.rand() < 0.04) this.revolt(s, notes);
+      if (s.content < 20 && s.order < need && (pol.nsites || 0) > 2 && this.rand() < 0.04) this.revolt(s, notes); // un dernier bastion ne se soulève pas
       // vétérans et réserve
       s.reserve = Math.min(Math.round(s.pop * 0.1), s.reserve + Math.round(s.pop * 0.02));
     }
