@@ -1,0 +1,13 @@
+{
+  "name": "Indes v1",
+  "short_name": "Indes v1",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#2a2118",
+  "theme_color": "#2a2118",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

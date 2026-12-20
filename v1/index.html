@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Indes v1">
+  <meta name="theme-color" content="#2a2118">
+  <title>Indes (v1) — jeu de conquête</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="map"></canvas>
+
+  <header id="hud">
+    <div class="row1">
+      <i id="dot" class="dot"></i><b id="who"></b>
+      <span class="date"><span id="date"></span><small id="turnno"></small></span>
+    </div>
+    <div class="row2">
+      <span class="st"><em>Or</em><b id="gold"></b><small id="net"></small></span>
+      <span class="st"><em>Vivres</em><small id="foodnet"></small></span>
+      <span class="st"><em>Inde</em><b id="pct"></b></span>
+      <button id="alertBtn" data-act="alertes" aria-label="À traiter"><span id="bell"></span><i id="alertBadge" hidden></i></button>
+      <button id="layerBtn" data-act="layers" aria-label="Calques">☰</button>
+    </div>
+  </header>
+
+  <div id="layerMenu" hidden>
+    <button data-act="layer" data-l="politique">Politique</button>
+    <button data-act="layer" data-l="food">Nourriture</button>
+    <button data-act="layer" data-l="content">Contentement</button>
+    <button data-act="layer" data-l="tech">Technologie</button>
+    <button data-act="layer" data-l="ressources">Ressources</button>
+    <button data-act="layer" data-l="fog">Brouillard on/off</button>
+    <button data-act="refresh">↻ Forcer la dernière version</button>
+  </div>
+
+  <div id="bulk" hidden></div>
+
+  <section id="sheet">
+    <div class="grab"></div>
+    <div class="sh-head"><div id="sheetTitle" class="sh-title"></div><button class="x" data-act="close">✕</button></div>
+    <div id="sheetSub" class="sh-sub"></div>
+    <div id="sheetBody" class="sh-body"></div>
+  </section>
+
+  <nav id="nav">
+    <button data-act="view" data-view="royaume"><span class="ni" id="n1"></span>Royaume</button>
+    <button data-act="view" data-view="armees"><span class="ni" id="n2"></span>Armées</button>
+    <button id="endTurn" data-act="endTurn"><span class="ni" id="n3"></span>Fin de tour</button>
+    <button data-act="view" data-view="diplo"><span class="ni" id="n4"></span>Diplomatie</button>
+    <button data-act="multiMode"><span class="ni" id="n5"></span>Sélection</button>
+  </nav>
+
+  <div id="toast"></div>
+  <div id="modal" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,828 @@
+import { LAND_RINGS, BBOX } from './data/land.js';
+import { RIVERS, RANGES, REGION_LABELS } from './data/relief.js';
+import { POLITIES } from './data/polities.js';
+import { BUILDINGS, KINDS, SPECIALTIES } from './data/buildings.js';
+import { WORLD_W, WORLD_H, KX, project, clamp, mulberry32 } from './geo.js';
+import { GLYPHS, glyphFor, drawMountain } from './glyphs.js';
+import { TW, TH, getLandMask } from './territory.js';
+import { buildSprites } from './sprites.js';
+import { paintWash, scatterDecor } from './terrain.js';
+import { drawScene, drawFlag, setPalette } from './scenes.js';
+import { drawPennant } from './flags.js';
+import { STYLES, STYLE_ORDER } from './styles.js';
+import { buildEngravedSprites, drawEngravedScene, drawEngravedFlag, drawHill } from './engraved.js';
+
+const SEA_TOP = '#c3dbe6';
+const SEA_BOTTOM = '#9fc4d6';
+const LAND = '#eee3c6';
+const COAST = '#6f5a3c';
+const NEUTRAL = '#8d8577';
+
+function buildLandPath() {
+  const p = new Path2D();
+  for (const ring of LAND_RINGS) {
+    ring.forEach(([lon, lat], i) => {
+      const [x, y] = project(lat, lon);
+      if (i === 0) p.moveTo(x, y); else p.lineTo(x, y);
+    });
+    p.closePath();
+  }
+  return p;
+}
+
+function smoothPath(points) {
+  const p = new Path2D();
+  const pts = points.map(([lat, lon]) => project(lat, lon));
+  p.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+    const my = (pts[i][1] + pts[i + 1][1]) / 2;
+    p.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+  }
+  const last = pts[pts.length - 1];
+  p.lineTo(last[0], last[1]);
+  return p;
+}
+
+function makeNoise() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  const rnd = mulberry32(7);
+  for (let i = 0; i < 2600; i++) {
+    const a = 0.025 + rnd() * 0.05;
+    ctx.fillStyle = rnd() < 0.5 ? `rgba(120,92,52,${a})` : `rgba(255,252,238,${a * 1.4})`;
+    const s = 1 + rnd() * 2.2;
+    ctx.fillRect(rnd() * 256, rnd() * 256, s, s);
+  }
+  return c;
+}
+
+function generateMountains() {
+  const mask = getLandMask();
+  const rnd = mulberry32(2026);
+  const out = [];
+  for (const range of RANGES) {
+    const pts = range.pts.map(([lat, lon]) => project(lat, lon));
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i];
+      const [x1, y1] = pts[i + 1];
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const nx = -(y1 - y0) / len;
+      const ny = (x1 - x0) / len;
+      const step = 0.34 / Math.sqrt(range.size);
+      const count = Math.max(1, Math.floor(len / step));
+      for (let k = 0; k <= count; k++) {
+        const t = k / count;
+        for (let r = 0; r < range.rows; r++) {
+          const side = (r - (range.rows - 1) / 2) * 0.42 + (rnd() - 0.5) * 0.22;
+          const x = x0 + (x1 - x0) * t + nx * side + (rnd() - 0.5) * 0.18;
+          const y = y0 + (y1 - y0) * t + ny * side + (rnd() - 0.5) * 0.18;
+          const gx = Math.floor((x / WORLD_W) * TW);
+          const gy = Math.floor((y / WORLD_H) * TH);
+          if (gx < 0 || gy < 0 || gx >= TW || gy >= TH || !mask[gy * TW + gx]) continue;
+          const big = range.rows === 1 ? 1 : (r === Math.floor(range.rows / 2) ? 1.25 : 0.9);
+          out.push({ x, y, s: range.size * big * (0.8 + rnd() * 0.45), snow: range.snow && rnd() < 0.8 });
+        }
+      }
+    }
+  }
+  out.sort((a, b) => a.y - b.y);
+  return out;
+}
+
+// Niveaux de détail : plus on zoome, plus de lieux apparaissent.
+const LOD_STEPS = [0, 12, 20, 30, 40];
+const SCENE_MIN = 19; // échelle à partir de laquelle les lieux sont dessinés en petites scènes
+
+export function visibleLevel(scale) {
+  let level = 0;
+  LOD_STEPS.forEach((min, i) => { if (scale >= min) level = i; });
+  return level;
+}
+
+export function siteLevel(site) {
+  const rank = BUILDINGS[site.building].rank;
+  if (site.kind === 'pont') return rank >= 2 ? 1 : 2;
+  if (site.kind === 'ville') {
+    const byTier = site.tier === 1 ? 0 : site.tier === 2 ? 1 : site.tier === 3 ? 2 : 3;
+    const byBuilding = rank >= 3 ? 0 : rank === 2 ? 1 : rank === 1 ? 2 : 3;
+    return Math.min(byTier, byBuilding);
+  }
+  return rank >= 1 ? 2 : 3;
+}
+
+function markerRadius(site) {
+  const b = site.building;
+  if (b === 'none') return 4.8;
+  return { village: 7, town: 9, city: 11.5, tradingPost: 8, port: 9, fort: 9, fortress: 11.5, rural1: 7, rural2: 8.5 }[b] || 7;
+}
+
+export class MapRenderer {
+  constructor(canvas, game, camera) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.game = game;
+    this.cam = camera;
+    this.layers = { territory: true, roads: true, relief: true, labels: true };
+    this.landPath = buildLandPath();
+    this.rivers = RIVERS.map((r) => ({ path: smoothPath(r.pts), major: !!r.major }));
+    this.mountains = generateMountains();
+    this.noise = this.ctx.createPattern(makeNoise(), 'repeat');
+    this.terrCanvas = document.createElement('canvas');
+    this.roadVersion = -1;
+    this.roadGroups = null;
+    this.seaPath = null;
+    this.dpr = 1;
+    this.pending = false;
+    this.labelBoxes = [];
+    this.style = STYLES.default;
+    this.spriteSets = {};
+    this.sprites = buildSprites();
+    this.spriteSets.default = this.sprites;
+    this.wash = paintWash();
+    this.decor = scatterDecor(game.sites);
+    this.borders = [];
+    const mask = getLandMask();
+    this.ships = [[14.5, 66], [18.5, 63], [11, 70.5], [20, 67.5], [8.2, 75], [5.5, 70], [7, 83], [13.5, 86.5], [10, 90.5], [17, 89.5], [20.5, 88], [5.5, 91], [23, 59.5], [16, 59.5], [12.8, 81.8], [6, 62]]
+      .map(([lat, lon], i) => { const [x, y] = project(lat, lon); return { x, y, flip: i % 3 === 0, size: 0.8 + (i % 4) * 0.12 }; })
+      .filter((sh) => !mask[Math.floor((sh.y / WORLD_H) * TH) * TW + Math.floor((sh.x / WORLD_W) * TW)]);
+  }
+
+  setStyle(id) {
+    if (!STYLES[id]) return;
+    this.style = STYLES[id];
+    setPalette(this.style);
+    document.body.classList.remove('style-portulan', 'style-atlas');
+    if (this.style.body) document.body.classList.add(this.style.body);
+    if (!this.spriteSets[id]) {
+      const S = this.style.engraved ? buildEngravedSprites() : buildSprites();
+      const t = this.style.decorTint;
+      if (t) {
+        for (const arr of Object.values(S)) for (const c of arr) {
+          const x = c.getContext('2d');
+          x.globalCompositeOperation = 'source-atop';
+          x.fillStyle = `rgba(150,112,62,${t})`;
+          x.fillRect(0, 0, c.width, c.height);
+        }
+      }
+      this.spriteSets[id] = S;
+    }
+    this.sprites = this.spriteSets[id];
+    this.noise = this.ctx.createPattern(makeNoise(), 'repeat');
+    this.requestDraw();
+  }
+
+  nextStyle() {
+    const i = STYLE_ORDER.indexOf(this.style.id);
+    this.setStyle(STYLE_ORDER[(i + 1) % STYLE_ORDER.length]);
+  }
+
+  resize() {
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = this.canvas.clientWidth;
+    const h = this.canvas.clientHeight;
+    this.canvas.width = Math.round(w * this.dpr);
+    this.canvas.height = Math.round(h * this.dpr);
+    this.cam.resize(w, h);
+    this.requestDraw();
+  }
+
+  requestDraw() {
+    if (this.pending) return;
+    this.pending = true;
+    requestAnimationFrame(() => {
+      this.pending = false;
+      this.draw();
+    });
+  }
+
+  // ---------- routes ----------
+  buildRoads() {
+    const g = this.game;
+    const groups = new Map(); // "niveau|couleur" -> chemin
+    const sea = new Map();    // niveau -> chemin
+    for (const r of g.roads) {
+      const a = g.sites[r.a];
+      const b = g.sites[r.b];
+      const lvl = a.kind === 'pont' && b.kind !== 'pont' ? siteLevel(b)
+        : b.kind === 'pont' && a.kind !== 'pont' ? siteLevel(a)
+        : Math.max(siteLevel(a), siteLevel(b));
+      if (r.kind === 'sea') {
+        if (!sea.has(lvl)) sea.set(lvl, new Path2D());
+        const p = sea.get(lvl);
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const bend = 0.16;
+        p.moveTo(a.x, a.y);
+        p.quadraticCurveTo(mx - dy * bend, my + dx * bend, b.x, b.y);
+        continue;
+      }
+      const color = a.owner && a.owner === b.owner ? a.owner : '-';
+      const key = `${lvl}|${color}`;
+      if (!groups.has(key)) groups.set(key, new Path2D());
+      const p = groups.get(key);
+      // route sinueuse : courbe de Bézier à deux points de contrôle décalés (toujours la même pour un tronçon)
+      const h = (Math.imul(r.a + 1, 73856093) ^ Math.imul(r.b + 1, 19349663)) >>> 0;
+      const r1 = ((h & 0xffff) / 65535 - 0.5) * 2;
+      const r2 = (((h >>> 16) & 0xffff) / 65535 - 0.5) * 2;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      const bend = Math.min(len * 0.2, 0.55);
+      p.moveTo(a.x, a.y);
+      p.bezierCurveTo(
+        a.x + dx * 0.3 + nx * r1 * bend, a.y + dy * 0.3 + ny * r1 * bend,
+        a.x + dx * 0.7 + nx * r2 * bend, a.y + dy * 0.7 + ny * r2 * bend,
+        b.x, b.y,
+      );
+    }
+    this.roadGroups = [...groups].map(([key, path]) => {
+      const [lvl, color] = key.split('|');
+      return { lvl: Number(lvl), color, path };
+    });
+    this.seaGroups = [...sea].map(([lvl, path]) => ({ lvl, path }));
+    this.roadVersion = g.version;
+  }
+
+  // ---------- dessin ----------
+  draw() {
+    const { ctx, cam, dpr, game } = this;
+    const w = cam.w;
+    const h = cam.h;
+    const s = cam.scale;
+    if (this.roadVersion !== game.version) this.buildRoads();
+
+    // cadre sombre autour de la carte
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#2a2118';
+    ctx.fillRect(0, 0, w, h);
+
+    // repère « monde » : (x,y) en unités de carte
+    const tx = w / 2 - cam.cx * s;
+    const ty = h / 2 - cam.cy * s;
+    const world = () => ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * tx, dpr * ty);
+    const screen = () => ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    ctx.save();
+    world();
+    ctx.beginPath();
+    ctx.rect(0, 0, WORLD_W, WORLD_H);
+    ctx.clip();
+
+    // mer
+    const grad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+    const st = this.style;
+    grad.addColorStop(0, st.sea[0]);
+    grad.addColorStop(1, st.sea[1]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    if (st.rhumbs) this.drawRhumbs(s);
+
+    // halo des côtes
+    ctx.lineJoin = 'round';
+    if (st.coastMode === 'halo') {
+      for (const [px, alpha] of [[26, 0.1], [17, 0.14], [9, 0.2]]) {
+        ctx.lineWidth = px / s;
+        ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+        ctx.stroke(this.landPath);
+      }
+    } else if (st.coastMode === 'dots') {
+      // frange de points le long du rivage, comme les portulans
+      ctx.lineCap = 'round';
+      for (const [w, dash, alpha] of [[2.2, 6, 0.55], [1.6, 11, 0.3]]) {
+        ctx.lineWidth = w / s;
+        ctx.setLineDash([0.1 / s, dash / s]);
+        ctx.strokeStyle = `rgba(59,38,22,${alpha})`;
+        ctx.stroke(this.landPath);
+      }
+      ctx.setLineDash([]);
+      for (const [px, alpha] of [[14, 0.1], [7, 0.12]]) {
+        ctx.lineWidth = px / s;
+        ctx.strokeStyle = `rgba(122,76,36,${alpha})`;
+        ctx.stroke(this.landPath);
+      }
+    } else if (st.coastMode === 'lines') {
+      // lignes d'eau concentriques le long du rivage (mer unie : on repeint la mer entre deux traits)
+      for (const [w, a] of [[34, 0.25], [24, 0.35], [15, 0.5], [7, 0.65]]) {
+        ctx.lineWidth = w / s;
+        ctx.strokeStyle = `rgba(70,100,130,${a})`;
+        ctx.stroke(this.landPath);
+        ctx.lineWidth = Math.max(0.5, w - 1.3) / s;
+        ctx.strokeStyle = st.sea[0];
+        ctx.stroke(this.landPath);
+      }
+    } else if (st.coastMode === 'shade') {
+      for (const [px, alpha] of [[34, 0.1], [24, 0.13], [15, 0.17], [8, 0.22]]) {
+        ctx.lineWidth = px / s;
+        ctx.strokeStyle = `rgba(88,134,168,${alpha})`;
+        ctx.stroke(this.landPath);
+      }
+    }
+
+    // terres
+    ctx.fillStyle = st.land;
+    ctx.fill(this.landPath, 'evenodd');
+
+    ctx.save();
+    ctx.clip(this.landPath, 'evenodd');
+    // lavis de couleurs par région
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.globalAlpha = st.washAlpha;
+    ctx.drawImage(this.wash, 0, 0, WORLD_W, WORLD_H);
+    // papier
+    screen();
+    ctx.globalAlpha = st.noiseAlpha;
+    ctx.fillStyle = this.noise;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = 1;
+    world();
+
+    if (this.layers.relief) {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      // berges claires puis eau : les fleuves sont larges et lisibles
+      for (const pass of [0, 1]) {
+        if (pass === 0 && !st.river.bank) continue;
+        for (const r of this.rivers) {
+          const px = (r.major ? clamp(2.2 + s * 0.08, 3, 11) : clamp(1.5 + s * 0.045, 2, 6.5)) * st.river.scale;
+          ctx.lineWidth = (pass === 0 ? px + 3.2 : Math.max(1.1, px)) / s;
+          ctx.strokeStyle = pass === 0 ? st.river.bank : st.river.water;
+          ctx.stroke(r.path);
+        }
+      }
+    }
+
+    if (this.layers.territory) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.globalAlpha = st.terrAlpha;
+      ctx.drawImage(this.terrCanvas, 0, 0, WORLD_W, WORLD_H);
+      ctx.globalAlpha = 1;
+      // frontières pointillées
+      ctx.lineJoin = 'round';
+      for (const b of this.borders) {
+        const [hh, sa, l] = POLITIES[b.polity].hsl;
+        ctx.setLineDash([]);
+        if (st.engraved) {
+          ctx.lineWidth = 13 / s;
+          ctx.strokeStyle = `hsla(${hh} ${sa}% ${l}% / 0.32)`;
+          ctx.stroke(b.path);
+          ctx.lineWidth = 6 / s;
+          ctx.strokeStyle = `hsla(${hh} ${sa}% ${l}% / 0.38)`;
+          ctx.stroke(b.path);
+        }
+        ctx.lineWidth = 4.4 / s;
+        ctx.strokeStyle = 'rgba(252,246,228,0.55)';
+        ctx.stroke(b.path);
+        ctx.lineWidth = 2.6 / s;
+        ctx.strokeStyle = `hsl(${hh} ${Math.min(90, sa + 8)}% ${Math.max(16, l - 22)}%)`;
+        ctx.setLineDash([9 / s, 6 / s]);
+        ctx.stroke(b.path);
+      }
+      ctx.setLineDash([]);
+    }
+    ctx.restore(); // fin du clip sur les terres
+
+    // graticule
+    ctx.lineWidth = 1 / s;
+    ctx.strokeStyle = 'rgba(70,55,35,0.13)';
+    ctx.setLineDash([4 / s, 5 / s]);
+    ctx.beginPath();
+    for (let lat = Math.ceil(BBOX.latMin / 5) * 5; lat <= BBOX.latMax; lat += 5) {
+      const [, y] = project(lat, BBOX.lonMin);
+      ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y);
+    }
+    for (let lon = Math.ceil(BBOX.lonMin / 5) * 5; lon <= BBOX.lonMax; lon += 5) {
+      const [x] = project(BBOX.latMin, lon);
+      ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // trait de côte
+    ctx.lineWidth = (st.coastMode === 'dots' ? 1.9 : 1.3) / s;
+    ctx.strokeStyle = st.coast;
+    ctx.stroke(this.landPath);
+    ctx.restore(); // fin du clip du cadre
+
+    screen();
+
+    if (this.layers.relief) { this.drawShips(); this.drawDecor(); }
+
+    // routes
+    if (this.layers.roads) this.drawRoads(world, screen, s);
+
+    // relief
+    if (this.layers.relief) this.drawMountains();
+
+    // noms de régions
+    if (this.layers.labels) this.drawRegionLabels();
+
+    this.drawCompass();
+    this.drawSites();
+    if (this.layers.labels) this.drawSiteLabels();
+    if (this.overlay) this.overlay(ctx);
+    this.drawFrame();
+    if (this.style.vignette) this.drawVignette();
+  }
+
+  drawVignette() {
+    const { ctx, cam } = this;
+    const g = ctx.createRadialGradient(cam.w / 2, cam.h / 2, Math.min(cam.w, cam.h) * 0.35, cam.w / 2, cam.h / 2, Math.hypot(cam.w, cam.h) * 0.62);
+    g.addColorStop(0, 'rgba(110,70,24,0)');
+    g.addColorStop(1, `rgba(96,58,16,${this.style.vignette})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, cam.w, cam.h);
+  }
+
+  /** Lignes de rhumb : faisceaux de 32 directions partant de deux centres en mer, tracés sur l'eau. */
+  drawRhumbs(s) {
+    const { ctx } = this;
+    const hubs = [project(14, 66), project(8, 86), project(22, 62)];
+    ctx.lineWidth = 0.9 / s;
+    ctx.lineCap = 'butt';
+    hubs.forEach(([hx, hy], h) => {
+      for (let i = 0; i < 32; i++) {
+        const a = (i * Math.PI) / 16;
+        const major = i % 4 === 0;
+        ctx.strokeStyle = major ? 'rgba(150,50,34,0.3)' : (i % 2 ? 'rgba(52,110,80,0.2)' : 'rgba(60,70,110,0.2)');
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(hx + Math.cos(a) * 60, hy + Math.sin(a) * 60);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(150,50,34,0.35)';
+      ctx.lineWidth = 1.2 / s;
+      ctx.beginPath(); ctx.arc(hx, hy, 1.6 + h * 0.2, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 0.9 / s;
+    });
+  }
+
+  drawDecor() {
+    const { ctx, cam } = this;
+    const s = cam.scale;
+    const thr = Math.min(clamp((s - 9) / 26, 0.12, 0.85), this.style.decorThr);
+    const base = clamp(s * 0.42, 7, 34) * (this.style.engraved ? 0.62 : 1);
+    const y0 = cam.cy - cam.h / 2 / s - 1, y1 = cam.cy + cam.h / 2 / s + 1;
+    const x0 = cam.cx - cam.w / 2 / s - 1, x1 = cam.cx + cam.w / 2 / s + 1;
+    ctx.globalAlpha = 0.95;
+    for (const d of this.decor) {
+      if (d.y < y0) continue;
+      if (d.y > y1) break;
+      if (d.x < x0 || d.x > x1 || d.fade > thr) continue;
+      const arr = this.sprites[d.kind];
+      if (!arr) continue;
+      const img = arr[d.variant % arr.length];
+      const w = base * d.size;
+      const h = w * (img.height / img.width);
+      const [sx, sy] = cam.toScreen(d.x, d.y);
+      ctx.drawImage(img, sx - w / 2, sy - h * 0.92, w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  drawShips() {
+    const { ctx, cam } = this;
+    const s = cam.scale;
+    const w = clamp(s * 1.5, 26, 78);
+    const img = this.sprites.ship[0];
+    for (const sh of this.ships) {
+      const [sx, sy] = cam.toScreen(sh.x, sh.y);
+      if (sx < -80 || sy < -80 || sx > cam.w + 80 || sy > cam.h + 80) continue;
+      const ww = w * sh.size, hh = ww * (img.height / img.width);
+      ctx.save();
+      ctx.translate(sx, sy);
+      if (sh.flip) ctx.scale(-1, 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath(); ctx.ellipse(0, hh * 0.06, ww * 0.56, hh * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(img, -ww / 2, -hh * 0.85, ww, hh);
+      ctx.restore();
+    }
+  }
+
+  drawCompass() {
+    const { ctx, cam } = this;
+    const s = cam.scale;
+    const [x, y] = project(7.3, 65.5);
+    const [sx, sy] = cam.toScreen(x, y);
+    const R = clamp(s * 1.9, 34, 70);
+    if (sx < -R || sy < -R || sx > cam.w + R || sy > cam.h + R) return;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(70,52,30,0.75)';
+    ctx.fillStyle = 'rgba(252,246,228,0.6)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.62, 0, Math.PI * 2); ctx.lineWidth = 0.9; ctx.stroke();
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4 - Math.PI / 2;
+      const len = i % 2 === 0 ? R : R * 0.62;
+      const w = i % 2 === 0 ? 0.13 : 0.08;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * len, Math.sin(a) * len);
+      ctx.lineTo(Math.cos(a + Math.PI / 2) * R * w, Math.sin(a + Math.PI / 2) * R * w);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(Math.cos(a - Math.PI / 2) * R * w, Math.sin(a - Math.PI / 2) * R * w);
+      ctx.closePath();
+      ctx.fillStyle = i === 0 ? '#b4342a' : i % 2 === 0 ? '#3d2f1c' : '#a98b57';
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = '#3d2f1c';
+    ctx.font = `700 ${Math.round(R * 0.26)}px Georgia, serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('N', 0, -R * 1.18);
+    ctx.restore();
+  }
+
+  drawRoads(world, screen, s) {
+    const { ctx } = this;
+    const vis = visibleLevel(s);
+    world();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const base = clamp(1.1 + s * 0.012, 1.3, 2.6) * (this.style.roadScale || 1);
+    // liseré clair pour détacher le chemin du papier
+    for (const g of this.roadGroups) {
+      if (g.lvl > vis) continue;
+      ctx.lineWidth = (base + 1.8) / s;
+      ctx.strokeStyle = 'rgba(250,244,225,0.7)';
+      ctx.stroke(g.path);
+    }
+    for (const g of this.roadGroups) {
+      const faded = g.lvl > vis;
+      ctx.globalAlpha = faded ? 0.28 : 1;
+      ctx.lineWidth = (faded ? base * 0.6 : base) / s;
+      ctx.strokeStyle = g.color === '-' ? 'rgba(112,86,52,0.85)' : this.darker(g.color);
+      ctx.stroke(g.path);
+    }
+    ctx.globalAlpha = 1;
+    // routes maritimes
+    ctx.lineWidth = clamp(1 + s * 0.01, 1.2, 2.2) / s;
+    ctx.strokeStyle = 'rgba(40,90,150,0.7)';
+    ctx.setLineDash([6 / s, 5 / s]);
+    for (const g of this.seaGroups) {
+      ctx.globalAlpha = g.lvl > vis ? 0.18 : 1;
+      ctx.stroke(g.path);
+    }
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    screen();
+  }
+
+  darker(polity) {
+    const [h, sa, l] = POLITIES[polity].hsl;
+    return `hsl(${h} ${sa}% ${Math.max(18, l - 12)}%)`;
+  }
+
+  drawMountains() {
+    const { ctx, cam } = this;
+    const s = cam.scale;
+    const unit = clamp(s * 0.3, 5, 17);
+    const pad = 30;
+    for (const m of this.mountains) {
+      const [sx, sy] = cam.toScreen(m.x, m.y);
+      if (sx < -pad || sy < -pad || sx > cam.w + pad || sy > cam.h + pad) continue;
+      if (this.style.engraved) drawHill(ctx, sx, sy, unit * m.s * 1.7, m.snow);
+      else drawMountain(ctx, sx, sy, unit * m.s, m.snow);
+    }
+  }
+
+  drawSpaced(text, x, y, spacing) {
+    const { ctx } = this;
+    const widths = [...text].map((ch) => ctx.measureText(ch).width + spacing);
+    const total = widths.reduce((a, b) => a + b, 0) - spacing;
+    let cx = x - total / 2;
+    [...text].forEach((ch, i) => {
+      ctx.fillText(ch, cx, y);
+      cx += widths[i];
+    });
+  }
+
+  drawRegionLabels() {
+    const { ctx, cam } = this;
+    const s = cam.scale;
+    const fade = clamp(1 - (s - 24) / 40, 0, 1);
+    if (fade <= 0) return;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    for (const [text, lat, lon, type] of REGION_LABELS) {
+      const [x, y] = project(lat, lon);
+      const [sx, sy] = cam.toScreen(x, y);
+      if (sx < -200 || sy < -50 || sx > cam.w + 200 || sy > cam.h + 50) continue;
+      if (type === 'sea') {
+        ctx.font = `italic ${clamp(s * 0.62, 11, 20)}px Georgia, 'Times New Roman', serif`;
+        ctx.fillStyle = `rgba(52,100,140,${0.7 * fade})`;
+        this.drawSpaced(text, sx, sy, 5);
+      } else {
+        ctx.font = `600 ${clamp(s * 0.55, 10, 17)}px Georgia, 'Times New Roman', serif`;
+        ctx.fillStyle = `rgba(86,62,34,${0.5 * fade})`;
+        this.drawSpaced(text.toUpperCase(), sx, sy, 4);
+      }
+    }
+  }
+
+  sceneMode() { return this.cam.scale >= SCENE_MIN; }
+
+  sceneSize(site) {
+    const s = this.cam.scale;
+    const rank = BUILDINGS[site.building].rank;
+    const base = clamp(s * this.style.sceneScale, 22, this.style.sceneMax);
+    return base * (rank >= 3 ? 1.12 : rank === 0 ? 0.82 : 1);
+  }
+
+  sceneKey(site) {
+    const b = site.building;
+    if (site.kind === 'pont') return b === 'none' ? 'pont' : b;
+    if (site.kind !== 'ville' && (b === 'none' || b === 'rural1' || b === 'rural2')) return site.kind;
+    return b;
+  }
+
+  markerSize(site) {
+    if (this.sceneMode()) return this.sceneSize(site) * 0.4;
+    const zf = clamp(0.55 + this.cam.scale / 50, 0.78, 1.4);
+    return markerRadius(site) * zf;
+  }
+
+  drawSites() {
+    const { ctx, cam, game } = this;
+    const vis = visibleLevel(cam.scale);
+    const scenes = this.sceneMode();
+    const order = [...game.sites].sort(scenes ? (a, b) => a.y - b.y : (a, b) => BUILDINGS[a.building].rank - BUILDINGS[b.building].rank);
+    for (const site of order) {
+      if (siteLevel(site) > vis && game.selected !== site.index) continue;
+      const [sx, sy] = cam.toScreen(site.x, site.y);
+      if (sx < -30 || sy < -30 || sx > cam.w + 30 || sy > cam.h + 30) continue;
+      const r = this.markerSize(site);
+      const color = site.owner ? POLITIES[site.owner].css : NEUTRAL;
+      const rural = site.kind !== 'ville';
+      const selected = game.selected === site.index;
+
+      if (scenes) {
+        const S = this.sceneSize(site);
+        ctx.save();
+        ctx.translate(sx, sy);
+        if (selected) {
+          ctx.beginPath(); ctx.ellipse(0, S * 0.3, S * 0.66, S * 0.26, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke();
+        }
+        const empty = site.building === 'none';
+        ctx.globalAlpha = rural && empty ? 0.72 : 1;
+        const level = site.building === 'rural2' ? 2 : 1;
+        if (this.style.engraved) {
+          drawEngravedScene(ctx, this.sceneKey(site), S, level, site.index + 1);
+          ctx.globalAlpha = 1;
+          drawPennant(ctx, site.owner, S * 0.36, S * 0.06, S * 0.34, color);
+        } else {
+          drawScene(ctx, this.sceneKey(site), S, color, level);
+          ctx.globalAlpha = 1;
+          drawPennant(ctx, site.owner, S * 0.34, S * 0.04, S * 0.5, color);
+        }
+        ctx.restore();
+        continue;
+      }
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      if (selected) {
+        ctx.beginPath(); ctx.arc(0, 0, r + 7, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke();
+      }
+      ctx.shadowColor = 'rgba(30,20,10,0.45)';
+      ctx.shadowBlur = 3;
+      ctx.shadowOffsetY = 1;
+      ctx.beginPath();
+      if (rural) {
+        const d = r * 1.18;
+        ctx.moveTo(0, -d); ctx.lineTo(d, 0); ctx.lineTo(0, d); ctx.lineTo(-d, 0); ctx.closePath();
+      } else {
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = '#fffaf0';
+      ctx.stroke();
+
+      const glyph = GLYPHS[glyphFor(site)];
+      if (glyph && r >= 6) {
+        const faded = rural && site.building === 'none';
+        ctx.globalAlpha = faded ? 0.6 : 1;
+        ctx.fillStyle = '#fff';
+        ctx.strokeStyle = '#fff';
+        glyph(ctx, r * (rural ? 0.52 : 0.62));
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+  }
+
+  drawSiteLabels() {
+    const { ctx, cam, game } = this;
+    const s = cam.scale;
+    const boxes = [];
+    const candidates = [];
+    const vis = visibleLevel(s);
+    for (const site of game.sites) {
+      const rank = BUILDINGS[site.building].rank;
+      const rural = site.kind !== 'ville';
+      const selected = game.selected === site.index;
+      if (siteLevel(site) > vis && !selected) continue;
+      let priority;
+      if (selected) priority = 100;
+      else if (site.kind === 'pont') priority = s >= 24 ? 20 + rank : -1;
+      else if (rural) priority = s >= 30 ? 1 + rank : -1;
+      else if (site.tier === 1 || rank >= 3) priority = 50 + rank;
+      else if (site.tier === 2 || rank === 2) priority = s >= 16 ? 30 + rank : -1;
+      else priority = s >= 30 ? 10 + rank : -1;
+      if (priority < 0) continue;
+      const [sx, sy] = cam.toScreen(site.x, site.y);
+      if (sx < -60 || sy < -30 || sx > cam.w + 60 || sy > cam.h + 30) continue;
+      candidates.push({ site, sx, sy, priority });
+    }
+    candidates.sort((a, b) => b.priority - a.priority);
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'center';
+    ctx.lineJoin = 'round';
+    for (const c of candidates) {
+      const size = clamp(10 + s * 0.04, 10.5, 13.5);
+      const bold = c.priority >= 50;
+      const L = this.style.label;
+      ctx.font = `${L.italic ? 'italic ' : ''}${bold ? '700' : '500'} ${size}px ${L.font}`;
+      const text = c.site.name;
+      const tw = ctx.measureText(text).width;
+      const r = this.markerSize(c.site);
+      const x = c.sx;
+      const y = c.sy + r + 3;
+      const box = [x - tw / 2 - 2, y - 1, x + tw / 2 + 2, y + size + (c.site.kind !== 'ville' && c.site.kind !== 'pont' && s >= 30 ? size : 0) + 2];
+      if (c.priority < 100 && boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      boxes.push(box);
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = L.halo;
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = bold ? L.major : L.color;
+      ctx.fillText(text, x, y);
+      if (c.site.kind !== 'ville' && c.site.kind !== 'pont' && s >= 30) {
+        const sub = c.site.spec ? SPECIALTIES[c.site.spec].name : KINDS[c.site.kind].name;
+        ctx.font = `italic 500 ${size - 1.5}px Georgia, 'Times New Roman', serif`;
+        ctx.lineWidth = 3;
+        ctx.strokeText(sub, x, y + size + 1);
+        ctx.fillStyle = '#6b5a3c';
+        ctx.fillText(sub, x, y + size + 1);
+      }
+    }
+    // les marqueurs eux-mêmes bloquent les noms voisins : on les ajoute après coup, ce qui reste volontairement léger
+  }
+
+  drawFrame() {
+    const { ctx, cam } = this;
+    const [x0, y0] = cam.toScreen(0, 0);
+    const [x1, y1] = cam.toScreen(WORLD_W, WORLD_H);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = this.style.frame;
+    ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#6d5530';
+    ctx.strokeRect(x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8);
+
+    // graduations en degrés sur le cadre
+    ctx.font = '10px Georgia, serif';
+    ctx.fillStyle = '#d6b66a';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    for (let lat = Math.ceil(BBOX.latMin / 5) * 5; lat <= BBOX.latMax; lat += 5) {
+      const [, y] = project(lat, BBOX.lonMin);
+      const [, sy] = cam.toScreen(0, y);
+      if (sy > 8 && sy < cam.h - 8 && x0 > 28) ctx.fillText(`${lat}°N`, x0 - 8, sy);
+    }
+    ctx.textAlign = 'center';
+    for (let lon = Math.ceil(BBOX.lonMin / 5) * 5; lon <= BBOX.lonMax; lon += 5) {
+      const [x] = project(BBOX.latMin, lon);
+      const [sx] = cam.toScreen(x, 0);
+      if (sx > 20 && sx < cam.w - 20 && y0 > 14) ctx.fillText(`${lon}°E`, sx, y0 - 10);
+    }
+  }
+
+  /** Lieu le plus proche d'un point de l'écran (dans un rayon de pointage confortable). */
+  pick(sx, sy) {
+    let best = null;
+    let bestD = Infinity;
+    const vis = visibleLevel(this.cam.scale);
+    for (const site of this.game.sites) {
+      if (siteLevel(site) > vis) continue;
+      const [px, py] = this.cam.toScreen(site.x, site.y);
+      const d = Math.hypot(px - sx, py - sy);
+      const reach = Math.max(18, this.markerSize(site) + 8);
+      if (d <= reach && d < bestD) { best = site; bestD = d; }
+    }
+    return best;
+  }
+}
