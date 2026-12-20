@@ -178,27 +178,51 @@ async function callApi(prompt, seed) {
 }
 async function cutout(blob, tol, S) {
   const bmp = await createImageBitmap(blob);
-  const W = 512, c = document.createElement('canvas'); c.width = c.height = W;
+  const W = 512, N = W * W, c = document.createElement('canvas'); c.width = c.height = W;
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, W, W);
   const im = x.getImageData(0, 0, W, W), d = im.data;
   let br = 0, bg = 0, bb = 0; for (const [cx, cy] of [[2, 2], [W - 3, 2], [2, W - 3], [W - 3, W - 3]]) { const i = (cy * W + cx) * 4; br += d[i]; bg += d[i + 1]; bb += d[i + 2]; }
   br /= 4; bg /= 4; bb /= 4;
-  const near = (i) => Math.hypot(d[i] - br, d[i + 1] - bg, d[i + 2] - bb) < tol;
-  const mask = new Uint8Array(W * W), stack = [];
-  const push = (px, py) => { if (px < 0 || py < 0 || px >= W || py >= W) return; const p = py * W + px; if (mask[p] || !near(p * 4)) return; mask[p] = 1; stack.push(p); };
+  const dist = (p) => Math.hypot(d[p * 4] - br, d[p * 4 + 1] - bg, d[p * 4 + 2] - bb);
+  const mask = new Uint8Array(N); // 1 = fond
+  // 1) fond relié aux bords
+  let stack = [];
+  const push = (px, py) => { if (px < 0 || py < 0 || px >= W || py >= W) return; const p = py * W + px; if (mask[p] || dist(p) >= tol) return; mask[p] = 1; stack.push(p); };
   for (let i = 0; i < W; i++) { push(i, 0); push(i, W - 1); push(0, i); push(W - 1, i); }
   while (stack.length) { const p = stack.pop(), px = p % W, py = (p / W) | 0; push(px + 1, py); push(px - 1, py); push(px, py + 1); push(px, py - 1); }
-  let x0 = W, y0 = W, x1 = 0, y1 = 0;
-  for (let p = 0; p < W * W; p++) { if (mask[p]) { d[p * 4 + 3] = 0; continue; } const px = p % W, py = (p / W) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
-  for (let p = 0; p < W * W; p++) { if (mask[p]) continue; const px = p % W, py = (p / W) | 0; if ((px > 0 && mask[p - 1]) || (px < W - 1 && mask[p + 1]) || (py > 0 && mask[p - W]) || (py < W - 1 && mask[p + W])) d[p * 4 + 3] = 150; }
-  x.putImageData(im, 0, 0);
+  // 2) poches de fond enfermées (entre jambes, sous un bras…) : petites zones très proches du fond
+  const seen = new Uint8Array(N);
+  for (let s = 0; s < N; s++) {
+    if (mask[s] || seen[s] || dist(s) >= tol * 0.6) continue;
+    const comp = [s]; seen[s] = 1; let hit = 0;
+    for (let q = 0; q < comp.length; q++) {
+      const p = comp[q], px = p % W, py = (p / W) | 0;
+      for (const [nx, ny] of [[px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]]) {
+        if (nx < 0 || ny < 0 || nx >= W || ny >= W) continue; const n = ny * W + nx;
+        if (mask[n] || seen[n] || dist(n) >= tol * 0.6) continue; seen[n] = 1; comp.push(n);
+      }
+    }
+    if (comp.length < 3500) for (const p of comp) mask[p] = 1;
+  }
+  const bbox = () => { let x0 = W, y0 = W, x1 = -1, y1 = -1; for (let p = 0; p < N; p++) { if (mask[p]) continue; const px = p % W, py = (p / W) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; } return [x0, y0, x1, y1]; };
+  const touch = (p) => { const px = p % W, py = (p / W) | 0; return (px > 0 && mask[p - 1]) || (px < W - 1 && mask[p + 1]) || (py > 0 && mask[p - W]) || (py < W - 1 && mask[p + W]); };
+  // 3) ombre au sol : zones claires peu contrastées dans le bas de la silhouette
+  let [x0, y0, x1, y1] = bbox();
+  if (x1 > x0) { const yb = y1 - Math.round((y1 - y0) * 0.16); for (let p = 0; p < N; p++) { if (!mask[p] && ((p / W) | 0) > yb && dist(p) < tol * 1.9) mask[p] = 1; } }
+  // 4) liseré : on ronge 2 px de pixels encore trop proches du fond
+  for (let pass = 0; pass < 2; pass++) { const add = []; for (let p = 0; p < N; p++) if (!mask[p] && touch(p) && dist(p) < tol * 1.6) add.push(p); for (const p of add) mask[p] = 1; }
+  // 5) pixels isolés (poussière) : composantes minuscules supprimées
+  const seen2 = new Uint8Array(N);
+  for (let s = 0; s < N; s++) { if (mask[s] || seen2[s]) continue; const comp = [s]; seen2[s] = 1; for (let q = 0; q < comp.length; q++) { const p = comp[q], px = p % W, py = (p / W) | 0; for (const [nx, ny] of [[px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]]) { if (nx < 0 || ny < 0 || nx >= W || ny >= W) continue; const n = ny * W + nx; if (mask[n] || seen2[n]) continue; seen2[n] = 1; comp.push(n); } } if (comp.length < 120) for (const p of comp) mask[p] = 1; }
+  [x0, y0, x1, y1] = bbox();
   if (x1 <= x0 || y1 <= y0) throw new Error('fond non détecté (augmentez la tolérance)');
+  for (let p = 0; p < N; p++) { if (mask[p]) { d[p * 4 + 3] = 0; continue; } if (touch(p)) d[p * 4 + 3] = 170; }
+  x.putImageData(im, 0, 0);
   const bw = x1 - x0 + 1, bh = y1 - y0 + 1, pad = 6, sc = (S - 2 * pad) / Math.max(bw, bh);
   const o = document.createElement('canvas'); o.width = o.height = S; const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high';
   ox.drawImage(c, x0, y0, bw, bh, (S - bw * sc) / 2, S - pad - bh * sc, bw * sc, bh * sc);
   return await new Promise((res) => o.toBlob(res, 'image/png'));
 }
-
 async function genOne(k) {
   const a = ASSETS.find((x) => x[0] === k);
   setSt(k, 'Génération…');
