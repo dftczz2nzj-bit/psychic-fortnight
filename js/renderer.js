@@ -195,7 +195,8 @@ export class MapRenderer {
   async bake(W) {
     if (!this.dimg) this.dimg = await loadDecorSprites();
     await this.dimg.__ready;
-    return bakeDecor(this, W).toDataURL('image/png');
+    const cv = bakeDecor(this, W); window.__bakeStats = cv.stats;
+    return cv.toDataURL('image/png');
   }
 
   async toggleSprites() {

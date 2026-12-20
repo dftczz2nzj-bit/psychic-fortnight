@@ -89,7 +89,7 @@ var RES={units:'768x768',buildings:'512x512',resources:'512x512',portraits:'576x
 terrain:'768x768',beasts:'768x768',ships:'768x768',sea:'768x768',instr:'768x768'};
 var ZN=40;
 var items=new Array(), done={}, entries={}, have={}, cellst={}, custom=new Array();
-var dl={}, rm={}, nx={}, busy=false, stopped=false, DB=null;
+var mapc={}, dl={}, rm={}, nx={}, busy=false, stopped=false, DB=null;
 var $=function(i){return document.getElementById(i);};
 function lsGet(k,d){
   try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}
@@ -228,6 +228,32 @@ function cellHtml(it,v){
   return '<div class="'+cl+'">'+inner+'<button data-a="re" data-k="'+it.k+'" data-v="'+v+'">↻'+v+
     '</button><button data-a="del" data-k="'+it.k+'" data-v="'+v+'">'+del+'</button></div>';
 }
+function itemProg(it){
+  var N=nOf(it), c=0;
+  for(var v=1;v<=N;v++){var key=vkey(it,v);if(!rm[key]&&(done[key]||haveSrc(it,v)||dl[key]))c++;}
+  return [c,N];
+}
+function progOf(list){
+  var a=0,b=0;
+  list.forEach(function(it){var p=itemProg(it);a+=p[0];b+=p[1];});
+  return a+'/'+b+' = '+(b?Math.round(100*a/b):0)+' %';
+}
+var progT=0, sums={};
+function progSoon(){clearTimeout(progT);progT=setTimeout(updateProg,400);}
+function updateProg(){
+  var opts=$('tab').options;
+  for(var i=0;i<opts.length;i++){
+    var tv=opts[i].value;
+    var l=items.filter(function(it){return !tv||it.f===tv;});
+    var nm=opts[i].getAttribute('data-n');
+    if(nm===null){nm=opts[i].textContent;opts[i].setAttribute('data-n',nm);}
+    opts[i].textContent=nm+' · '+progOf(l);
+  }
+  for(var g in sums){
+    var gl=items.filter(function(it){return inSel(it)&&(it.g||'Divers')===g;});
+    sums[g].textContent=g+' ('+gl.length+') · '+progOf(gl);
+  }
+}
 function drawCard(it){
   var d=$('c_'+it.k);
   if(!d)return;
@@ -237,7 +263,9 @@ function drawCard(it){
     if(!rm[key]&&(done[key]||haveSrc(it,v)||dl[key]))cnt++;
     html+=cellHtml(it,v);
   }
-  html+='</div>'+it.k+' ('+cnt+'/'+N+')<br>'+
+  var mc=(it.f==='beasts'||it.f==='sea'||it.f==='terrain')?mapc[it.k.replace(/^d_/,'')]:undefined;
+  var ms=(mc!==undefined)?' · carte : '+mc+'x':'';
+  html+='</div>'+it.k+' ('+cnt+'/'+N+')'+ms+'<br>'+
     '<button data-a="all" data-k="'+it.k+'">↻ tout</button>'+
     '<button data-a="more" data-k="'+it.k+'">+ version</button>'+
     '<button data-a="edit" data-k="'+it.k+'">✎</button>'+
@@ -246,6 +274,7 @@ function drawCard(it){
     '"></textarea></div>';
   d.className='c'+(it.f==='portraits'?' pt':'');
   d.innerHTML=html;
+  progSoon();
   $('pe_'+it.k).firstChild.value=pfor(it);
 }
 function findItem(k){return items.filter(function(x){return x.k===k;})[0];}
@@ -287,7 +316,7 @@ function renderGroup(det,list){
 }
 function renderGrid(){
   var g=$('grid');
-  g.innerHTML='';
+  g.innerHTML='';sums={};
   var groups={}, order=new Array();
   items.forEach(function(it){
     if(!inSel(it))return;
@@ -299,13 +328,14 @@ function renderGrid(){
     var det=document.createElement('details');
     var sm=document.createElement('summary');
     sm.textContent=n+' ('+groups[n].length+')';
-    det.appendChild(sm);
+    det.appendChild(sm);sums[n]=sm;
     det.addEventListener('toggle',function(){if(det.open)renderGroup(det,groups[n]);});
     g.appendChild(det);
     if(order.length===1){det.open=true;renderGroup(det,groups[n]);}
   });
   var tot=0;
   order.forEach(function(n){tot+=groups[n].length;});
+  progSoon();
   $('st').textContent=tot+' sprites affichés ('+items.length+' au catalogue).';
 }
 function sortItems(arr){
@@ -337,7 +367,9 @@ $('tab').onchange=function(){fillGroups();renderGrid();};
 $('grp').onchange=renderGrid;
 $('nv').onchange=function(){renderGrid();};
 function loadAll(){
-  fetch(HAVE_BASE+'tools/sprites_have.json').then(function(r){return r.json();})
+  fetch(HAVE_BASE+'tools/map_counts.json').then(function(r){return r.json();})
+  .then(function(m){mapc=m;}).catch(function(){})
+  .then(function(){return fetch(HAVE_BASE+'tools/sprites_have.json');}).then(function(r){return r.json();})
   .then(function(m){have=m;}).catch(function(){}).then(function(){
     return fetch(CAT_URL).then(function(r){return r.json();});
   }).then(function(a){
