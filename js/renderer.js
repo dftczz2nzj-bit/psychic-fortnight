@@ -170,7 +170,12 @@ export class MapRenderer {
     this.borders = [];
     this.dimg = null;
     this.useSprites = false;
-    this.fauna = FAUNA.filter((f) => isLandAt(f.lat, f.lon) !== SEA_KINDS.has(f.k));
+    // faune : les marins ne touchent aucune terre, les terrestres restent entièrement sur terre
+    const ring = (lat, lon, R) => [[0, 0], [R, 0], [-R, 0], [0, R], [0, -R], [R * 0.7, R * 0.7], [-R * 0.7, R * 0.7], [R * 0.7, -R * 0.7], [-R * 0.7, -R * 0.7]].map(([a, b]) => isLandAt(lat + a, lon + b * 1.3));
+    this.fauna = FAUNA.filter((f) => {
+      const sea = SEA_KINDS.has(f.k), R = (f.size || 1) * (sea ? 1.7 : 1.0);
+      return ring(f.lat, f.lon, R).every((l) => l !== sea);
+    });
     this.ships = [[12, 60], [16, 64], [8, 70], [10, 90], [15, 86], [6, 96], [9, 104], [14, 112], [20, 114], [3, 112], [-5, 108], [-6, 118],
       [22, 123], [30, 127], [34, 131], [38, 133], [30, 140], [24, 135], [13, 135], [2, 123], [-3, 128], [26, 55], [20, 38], [14, 41], [32, 29], [41, 31], [-3, 45], [4, 60], [-2, 80], [13, 122]]
       .map(([lat, lon], i) => { const [x, y] = project(lat, lon); return { x, y, flip: i % 3 === 0, size: 0.8 + (i % 4) * 0.12, lat, lon }; })
@@ -184,13 +189,14 @@ export class MapRenderer {
     return this.useSprites;
   }
 
-  drawFauna() {
+  drawFauna(sea) {
     const { ctx, cam } = this;
     const s = cam.scale;
     if (s < 3.5) return;
     const base = 68; // taille fixe à l'écran
     let fi = 0;
     for (const f of this.fauna) {
+      if (SEA_KINDS.has(f.k) !== sea) { fi++; continue; }
       const img = decorImg(this.dimg, f.k, fi++);
       if (!img) continue;
       const [sx, sy] = cam.toScreen(f.x, f.y);
@@ -475,14 +481,13 @@ export class MapRenderer {
 
     screen();
 
-    if (this.layers.relief) { this.drawShips(); this.drawDecor(); }
+    // fond de plan : mer (créatures, navires), puis terre (décor, relief, faune) — tout sous les routes et les lieux
+    if (this.layers.relief && this.useSprites) this.drawFauna(true);
+    if (this.layers.relief) { this.drawShips(); this.drawDecor(); this.drawMountains(); }
+    if (this.layers.relief && this.useSprites) this.drawFauna(false);
 
     // routes
     if (this.layers.roads) this.drawRoads(world, screen, s);
-
-    // relief
-    if (this.layers.relief) this.drawMountains();
-    if (this.layers.relief && this.useSprites) this.drawFauna();
 
     // noms de régions
     if (this.layers.labels) this.drawRegionLabels();
