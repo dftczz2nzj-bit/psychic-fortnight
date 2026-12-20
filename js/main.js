@@ -79,7 +79,15 @@ async function boot() {
   document.getElementById('zin').onclick = () => { camera.zoomAt(camera.w / 2, camera.h / 2, 1.6); renderer.requestDraw(); };
   document.getElementById('zout').onclick = () => { camera.zoomAt(camera.w / 2, camera.h / 2, 1 / 1.6); renderer.requestDraw(); };
   document.getElementById('refresh').onclick = async () => {
+    const btn = document.getElementById('refresh'); btn.textContent = '…';
     try { for (const k of await caches.keys()) await caches.delete(k); } catch (_) {}
+    try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (_) {}
+    // force le rechargement réel de tout ce que la page a chargé (scripts, images, données), contournant le cache du navigateur
+    try {
+      const urls = new Set(performance.getEntriesByType('resource').map((r) => r.name.split('?')[0]).filter((u) => u.startsWith(location.origin)));
+      urls.add(location.origin + location.pathname);
+      await Promise.all([...urls].map((u) => fetch(u, { cache: 'reload' }).catch(() => {})));
+    } catch (_) {}
     location.href = location.pathname + '?v=' + Date.now();
   };
   window.addEventListener('resize', () => renderer.resize());
