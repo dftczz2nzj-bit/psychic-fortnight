@@ -227,7 +227,7 @@
 "b_res_1",
 "Exploitation I",
 "Bâtiments : Exploitation",
-"single isolated small tiny plot with a thatched hut and a few crops, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small tiny plot with a thatched hut and a few crops, three-quarter view, centered, no ground, no landscape, colors: earthy brown, green and golden accents",
 "buildings",
 1
 ],
@@ -235,7 +235,7 @@
 "b_res_2",
 "Exploitation II",
 "Bâtiments : Exploitation",
-"single isolated small small farm with fields and a barn, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small farm with fields and a barn, three-quarter view, centered, no ground, no landscape, colors: earthy brown, green and golden accents",
 "buildings",
 1
 ],
@@ -243,7 +243,7 @@
 "b_res_3",
 "Exploitation III",
 "Bâtiments : Exploitation",
-"single isolated small large farm estate with a granary and a mine entrance, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large farm estate with a granary and a mine entrance, three-quarter view, centered, no ground, no landscape, colors: earthy brown, green and golden accents",
 "buildings",
 1
 ],
@@ -251,7 +251,7 @@
 "b_res_4",
 "Exploitation IV",
 "Bâtiments : Exploitation",
-"single isolated small prosperous plantation estate with workers houses, a mine and storehouses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small prosperous plantation estate with workers houses, a mine and storehouses, three-quarter view, centered, no ground, no landscape, colors: earthy brown, green and golden accents",
 "buildings",
 1
 ],
@@ -259,7 +259,7 @@
 "b_res_5",
 "Exploitation V",
 "Bâtiments : Exploitation",
-"single isolated small vast rich estate with a grand manor, irrigated fields, mines and big warehouses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small vast rich estate with a grand manor, irrigated fields, mines and big warehouses, three-quarter view, centered, no ground, no landscape, colors: earthy brown, green and golden accents",
 "buildings",
 1
 ],
@@ -307,7 +307,7 @@
 "b_def_1",
 "Défense I",
 "Bâtiments : Défense",
-"single isolated small wooden palisade with a small watchtower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small wooden palisade with a small watchtower, three-quarter view, centered, no ground, no landscape, colors: grey stone, brown timber, red banners",
 "buildings",
 1
 ],
@@ -315,7 +315,7 @@
 "b_def_2",
 "Défense II",
 "Bâtiments : Défense",
-"single isolated small stone tower with a low wall, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small stone tower with a low wall, three-quarter view, centered, no ground, no landscape, colors: grey stone, brown timber, red banners",
 "buildings",
 1
 ],
@@ -323,7 +323,7 @@
 "b_def_3",
 "Défense III",
 "Bâtiments : Défense",
-"single isolated small stone fort with bastions and a gate, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small stone fort with bastions and a gate, three-quarter view, centered, no ground, no landscape, colors: grey stone, brown timber, red banners",
 "buildings",
 1
 ],
@@ -331,7 +331,7 @@
 "b_def_4",
 "Défense IV",
 "Bâtiments : Défense",
-"single isolated small big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, colors: grey stone, brown timber, red banners",
 "buildings",
 1
 ],
@@ -339,7 +339,7 @@
 "b_def_5",
 "Défense V",
 "Bâtiments : Défense",
-"single isolated small massive star fortress with huge walls, cannons and flags, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small massive star fortress with huge walls, cannons and flags, three-quarter view, centered, no ground, no landscape, colors: grey stone, brown timber, red banners",
 "buildings",
 1
 ],
@@ -347,7 +347,7 @@
 "b_port_1",
 "Port I",
 "Bâtiments : Port",
-"single isolated small wooden jetty with a fishing boat, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small wooden jetty with a fishing boat, three-quarter view, centered, no ground, no landscape, colors: wooden quay, blue water, red and white sails",
 "buildings",
 1
 ],
@@ -355,7 +355,7 @@
 "b_port_2",
 "Port II",
 "Bâtiments : Port",
-"single isolated small small wharf with a few boats and barrels, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small wharf with a few boats and barrels, three-quarter view, centered, no ground, no landscape, colors: wooden quay, blue water, red and white sails",
 "buildings",
 1
 ],
@@ -363,7 +363,7 @@
 "b_port_3",
 "Port III",
 "Bâtiments : Port",
-"single isolated small harbour with a stone quay and warehouses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small harbour with a stone quay and warehouses, three-quarter view, centered, no ground, no landscape, colors: wooden quay, blue water, red and white sails",
 "buildings",
 1
 ],
@@ -371,7 +371,7 @@
 "b_port_4",
 "Port IV",
 "Bâtiments : Port",
-"single isolated small large harbour with several ships and a lighthouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large harbour with several ships and a lighthouse, three-quarter view, centered, no ground, no landscape, colors: wooden quay, blue water, red and white sails",
 "buildings",
 1
 ],
@@ -379,7 +379,7 @@
 "b_port_5",
 "Port V",
 "Bâtiments : Port",
-"single isolated small grand fortified port city with a crowded harbour and many ships, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small grand fortified port city with a crowded harbour and many ships, three-quarter view, centered, no ground, no landscape, colors: wooden quay, blue water, red and white sails",
 "buildings",
 1
 ],
@@ -387,7 +387,7 @@
 "b_rel_eu_1",
 "Culte européen I",
 "Bâtiments : Culte européen",
-"single isolated small small chapel, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small chapel, three-quarter view, centered, no ground, no landscape, colors: cream stone, slate blue roofs, stained glass accents",
 "buildings",
 1
 ],
@@ -395,7 +395,7 @@
 "b_rel_eu_2",
 "Culte européen II",
 "Bâtiments : Culte européen",
-"single isolated small village church with a small bell tower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small village church with a small bell tower, three-quarter view, centered, no ground, no landscape, colors: cream stone, slate blue roofs, stained glass accents",
 "buildings",
 1
 ],
@@ -403,7 +403,7 @@
 "b_rel_eu_3",
 "Culte européen III",
 "Bâtiments : Culte européen",
-"single isolated small stone church with a bell tower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small stone church with a bell tower, three-quarter view, centered, no ground, no landscape, colors: cream stone, slate blue roofs, stained glass accents",
 "buildings",
 1
 ],
@@ -411,7 +411,7 @@
 "b_rel_eu_4",
 "Culte européen IV",
 "Bâtiments : Culte européen",
-"single isolated small large cathedral with two towers, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large cathedral with two towers, three-quarter view, centered, no ground, no landscape, colors: cream stone, slate blue roofs, stained glass accents",
 "buildings",
 1
 ],
@@ -419,7 +419,7 @@
 "b_rel_eu_5",
 "Culte européen V",
 "Bâtiments : Culte européen",
-"single isolated small grand cathedral with spires, buttresses and a rose window, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small grand cathedral with spires, buttresses and a rose window, three-quarter view, centered, no ground, no landscape, colors: cream stone, slate blue roofs, stained glass accents",
 "buildings",
 1
 ],
@@ -427,7 +427,7 @@
 "b_rel_mu_1",
 "Culte musulman I",
 "Bâtiments : Culte musulman",
-"single isolated small tiny prayer hall with a single small dome, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small tiny prayer hall with a single small dome, three-quarter view, centered, no ground, no landscape, colors: white marble, green dome, gold finial",
 "buildings",
 1
 ],
@@ -435,7 +435,7 @@
 "b_rel_mu_2",
 "Culte musulman II",
 "Bâtiments : Culte musulman",
-"single isolated small small mosque with one dome, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small mosque with one dome, three-quarter view, centered, no ground, no landscape, colors: white marble, green dome, gold finial",
 "buildings",
 1
 ],
@@ -443,7 +443,7 @@
 "b_rel_mu_3",
 "Culte musulman III",
 "Bâtiments : Culte musulman",
-"single isolated small mosque with a dome and one minaret, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small mosque with a dome and one minaret, three-quarter view, centered, no ground, no landscape, colors: white marble, green dome, gold finial",
 "buildings",
 1
 ],
@@ -451,7 +451,7 @@
 "b_rel_mu_4",
 "Culte musulman IV",
 "Bâtiments : Culte musulman",
-"single isolated small large mosque with onion domes and two minarets, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large mosque with onion domes and two minarets, three-quarter view, centered, no ground, no landscape, colors: white marble, green dome, gold finial",
 "buildings",
 1
 ],
@@ -459,7 +459,7 @@
 "b_rel_mu_5",
 "Culte musulman V",
 "Bâtiments : Culte musulman",
-"single isolated small grand Mughal mosque with three domes, four minarets and a courtyard, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small grand Mughal mosque with three domes, four minarets and a courtyard, three-quarter view, centered, no ground, no landscape, colors: white marble, green dome, gold finial",
 "buildings",
 1
 ],
@@ -467,7 +467,7 @@
 "b_rel_hi_1",
 "Culte hindou I",
 "Bâtiments : Culte hindou",
-"single isolated small small roadside shrine, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small roadside shrine, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink stone, gold spire",
 "buildings",
 1
 ],
@@ -475,7 +475,7 @@
 "b_rel_hi_2",
 "Culte hindou II",
 "Bâtiments : Culte hindou",
-"single isolated small small temple with a short tower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small temple with a short tower, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink stone, gold spire",
 "buildings",
 1
 ],
@@ -483,7 +483,7 @@
 "b_rel_hi_3",
 "Culte hindou III",
 "Bâtiments : Culte hindou",
-"single isolated small temple with a stepped shikhara tower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small temple with a stepped shikhara tower, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink stone, gold spire",
 "buildings",
 1
 ],
@@ -491,7 +491,7 @@
 "b_rel_hi_4",
 "Culte hindou IV",
 "Bâtiments : Culte hindou",
-"single isolated small large temple with a tall carved tower and a hall, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large temple with a tall carved tower and a hall, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink stone, gold spire",
 "buildings",
 1
 ],
@@ -499,7 +499,7 @@
 "b_rel_hi_5",
 "Culte hindou V",
 "Bâtiments : Culte hindou",
-"single isolated small grand temple complex with a towering gopuram and carved halls, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small grand temple complex with a towering gopuram and carved halls, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink stone, gold spire",
 "buildings",
 1
 ],
@@ -507,7 +507,7 @@
 "b_rel_bu_1",
 "Culte bouddhiste I",
 "Bâtiments : Culte bouddhiste",
-"single isolated small tiny wooden shrine with a Buddha statue, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small tiny wooden shrine with a Buddha statue, three-quarter view, centered, no ground, no landscape, colors: gold stupa, white walls, red and gold roofs",
 "buildings",
 1
 ],
@@ -515,7 +515,7 @@
 "b_rel_bu_2",
 "Culte bouddhiste II",
 "Bâtiments : Culte bouddhiste",
-"single isolated small small white stupa, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small white stupa, three-quarter view, centered, no ground, no landscape, colors: gold stupa, white walls, red and gold roofs",
 "buildings",
 1
 ],
@@ -523,7 +523,7 @@
 "b_rel_bu_3",
 "Culte bouddhiste III",
 "Bâtiments : Culte bouddhiste",
-"single isolated small white stupa with a golden spire, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small white stupa with a golden spire, three-quarter view, centered, no ground, no landscape, colors: gold stupa, white walls, red and gold roofs",
 "buildings",
 1
 ],
@@ -531,7 +531,7 @@
 "b_rel_bu_4",
 "Culte bouddhiste IV",
 "Bâtiments : Culte bouddhiste",
-"single isolated small large pagoda with several tiers, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large pagoda with several tiers, three-quarter view, centered, no ground, no landscape, colors: gold stupa, white walls, red and gold roofs",
 "buildings",
 1
 ],
@@ -539,7 +539,7 @@
 "b_rel_bu_5",
 "Culte bouddhiste V",
 "Bâtiments : Culte bouddhiste",
-"single isolated small grand golden pagoda complex with many stupas, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small grand golden pagoda complex with many stupas, three-quarter view, centered, no ground, no landscape, colors: gold stupa, white walls, red and gold roofs",
 "buildings",
 1
 ],
@@ -547,7 +547,7 @@
 "b_rel_sk_1",
 "Culte sikh I",
 "Bâtiments : Culte sikh",
-"single isolated small small plain prayer hall with a flag, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small plain prayer hall with a flag, three-quarter view, centered, no ground, no landscape, colors: white marble, golden dome, saffron flags",
 "buildings",
 1
 ],
@@ -555,7 +555,7 @@
 "b_rel_sk_2",
 "Culte sikh II",
 "Bâtiments : Culte sikh",
-"single isolated small small gurdwara with a flag, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small gurdwara with a flag, three-quarter view, centered, no ground, no landscape, colors: white marble, golden dome, saffron flags",
 "buildings",
 1
 ],
@@ -563,7 +563,7 @@
 "b_rel_sk_3",
 "Culte sikh III",
 "Bâtiments : Culte sikh",
-"single isolated small gurdwara with a dome and a flag, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small gurdwara with a dome and a flag, three-quarter view, centered, no ground, no landscape, colors: white marble, golden dome, saffron flags",
 "buildings",
 1
 ],
@@ -571,7 +571,7 @@
 "b_rel_sk_4",
 "Culte sikh IV",
 "Bâtiments : Culte sikh",
-"single isolated small large gurdwara with a golden dome and a pool, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large gurdwara with a golden dome and a pool, three-quarter view, centered, no ground, no landscape, colors: white marble, golden dome, saffron flags",
 "buildings",
 1
 ],
@@ -579,7 +579,7 @@
 "b_rel_sk_5",
 "Culte sikh V",
 "Bâtiments : Culte sikh",
-"single isolated small grand golden gurdwara with a gilded dome on a lake with a causeway, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small grand golden gurdwara with a gilded dome on a lake with a causeway, three-quarter view, centered, no ground, no landscape, colors: white marble, golden dome, saffron flags",
 "buildings",
 1
 ],
@@ -587,7 +587,7 @@
 "b_rel_tr_1",
 "Culte tribal I",
 "Bâtiments : Culte tribal",
-"single isolated small sacred stone with offerings, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small sacred stone with offerings, three-quarter view, centered, no ground, no landscape, colors: white walls, red prayer flags, gold roof",
 "buildings",
 1
 ],
@@ -595,7 +595,7 @@
 "b_rel_tr_2",
 "Culte tribal II",
 "Bâtiments : Culte tribal",
-"single isolated small small clay altar with carved wooden posts, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small clay altar with carved wooden posts, three-quarter view, centered, no ground, no landscape, colors: white walls, red prayer flags, gold roof",
 "buildings",
 1
 ],
@@ -603,7 +603,7 @@
 "b_rel_tr_3",
 "Culte tribal III",
 "Bâtiments : Culte tribal",
-"single isolated small sacred grove shrine with carved wooden posts, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small sacred grove shrine with carved wooden posts, three-quarter view, centered, no ground, no landscape, colors: white walls, red prayer flags, gold roof",
 "buildings",
 1
 ],
@@ -611,7 +611,7 @@
 "b_rel_tr_4",
 "Culte tribal IV",
 "Bâtiments : Culte tribal",
-"single isolated small large sacred shrine with totem poles and an altar, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large sacred shrine with totem poles and an altar, three-quarter view, centered, no ground, no landscape, colors: white walls, red prayer flags, gold roof",
 "buildings",
 1
 ],
@@ -619,7 +619,7 @@
 "b_rel_tr_5",
 "Culte tribal V",
 "Bâtiments : Culte tribal",
-"single isolated small grand sacred site with many totem poles, standing stones and an altar, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small grand sacred site with many totem poles, standing stones and an altar, three-quarter view, centered, no ground, no landscape, colors: white walls, red prayer flags, gold roof",
 "buildings",
 1
 ],
@@ -627,7 +627,7 @@
 "b_wall_1",
 "Enceinte I",
 "Bâtiments : Enceinte",
-"single isolated small wooden palisade wall, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small wooden palisade wall, three-quarter view, centered, no ground, no landscape, colors: grey stone, red banners, brown timber",
 "buildings",
 1
 ],
@@ -635,7 +635,7 @@
 "b_wall_2",
 "Enceinte II",
 "Bâtiments : Enceinte",
-"single isolated small stone city wall with battlements, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small stone city wall with battlements, three-quarter view, centered, no ground, no landscape, colors: grey stone, red banners, brown timber",
 "buildings",
 1
 ],
@@ -643,7 +643,7 @@
 "b_wall_3",
 "Enceinte III",
 "Bâtiments : Enceinte",
-"single isolated small massive stone wall with towers and a great gate, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small massive stone wall with towers and a great gate, three-quarter view, centered, no ground, no landscape, colors: grey stone, red banners, brown timber",
 "buildings",
 1
 ],
@@ -3487,7 +3487,7 @@
 "b_ferme_1",
 "Terres agricoles I",
 "Bâtiments : Rural",
-"single isolated small small farm with fields and a hut, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small farm with fields and a hut, three-quarter view, centered, no ground, no landscape, colors: green fields, red barn, golden hay",
 "buildings",
 1
 ],
@@ -3495,7 +3495,7 @@
 "b_ferme_2",
 "Terres agricoles II",
 "Bâtiments : Rural",
-"single isolated small large estate with granary and barns, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large estate with granary and barns, three-quarter view, centered, no ground, no landscape, colors: green fields, red barn, golden hay",
 "buildings",
 1
 ],
@@ -3503,7 +3503,7 @@
 "b_plant_1",
 "Plantation I",
 "Bâtiments : Rural",
-"single isolated small plantation with rows of crops and a hut, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small plantation with rows of crops and a hut, three-quarter view, centered, no ground, no landscape, colors: green plants, red soil, wooden sheds",
 "buildings",
 1
 ],
@@ -3511,7 +3511,7 @@
 "b_plant_2",
 "Plantation II",
 "Bâtiments : Rural",
-"single isolated small great plantation with a manor, workers houses and drying sheds, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small great plantation with a manor, workers houses and drying sheds, three-quarter view, centered, no ground, no landscape, colors: green plants, red soil, wooden sheds",
 "buildings",
 1
 ],
@@ -3519,7 +3519,7 @@
 "b_mine_1",
 "Mine I",
 "Bâtiments : Rural",
-"single isolated small small mine entrance with a wooden frame and a cart, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small mine entrance with a wooden frame and a cart, three-quarter view, centered, no ground, no landscape, colors: grey rock, brown timber supports, orange lantern glow",
 "buildings",
 1
 ],
@@ -3527,7 +3527,7 @@
 "b_mine_2",
 "Mine II",
 "Bâtiments : Rural",
-"single isolated small great mine with several shafts, furnaces and warehouses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small great mine with several shafts, furnaces and warehouses, three-quarter view, centered, no ground, no landscape, colors: grey rock, brown timber supports, orange lantern glow",
 "buildings",
 1
 ],
@@ -3535,7 +3535,7 @@
 "b_saline_1",
 "Saline I",
 "Bâtiments : Rural",
-"single isolated small salt pans with small piles of salt and a hut, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small salt pans with small piles of salt and a hut, three-quarter view, centered, no ground, no landscape, colors: white salt, blue pools, brown timber",
 "buildings",
 1
 ],
@@ -3543,7 +3543,7 @@
 "b_saline_2",
 "Saline II",
 "Bâtiments : Rural",
-"single isolated small great salt works with many pans and storehouses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small great salt works with many pans and storehouses, three-quarter view, centered, no ground, no landscape, colors: white salt, blue pools, brown timber",
 "buildings",
 1
 ],
@@ -3551,7 +3551,7 @@
 "b_perles_1",
 "Pêcherie de perles I",
 "Bâtiments : Rural",
-"single isolated small pearl fishers boat with a hut on a pier, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small pearl fishers boat with a hut on a pier, three-quarter view, centered, no ground, no landscape, colors: pale pink shells, blue water, wooden boats",
 "buildings",
 1
 ],
@@ -3559,7 +3559,7 @@
 "b_perles_2",
 "Pêcherie de perles II",
 "Bâtiments : Rural",
-"single isolated small great pearl fishery with several boats, drying racks and houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small great pearl fishery with several boats, drying racks and houses, three-quarter view, centered, no ground, no landscape, colors: pale pink shells, blue water, wooden boats",
 "buildings",
 1
 ],
@@ -3567,7 +3567,7 @@
 "b_foret_1",
 "Camp forestier I",
 "Bâtiments : Rural",
-"single isolated small woodcutters camp with logs and a hut, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small woodcutters camp with logs and a hut, three-quarter view, centered, no ground, no landscape, colors: green trees, brown timber, brown logs",
 "buildings",
 1
 ],
@@ -3575,7 +3575,7 @@
 "b_foret_2",
 "Camp forestier II",
 "Bâtiments : Rural",
-"single isolated small great logging site with a sawmill and stacks of timber, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small great logging site with a sawmill and stacks of timber, three-quarter view, centered, no ground, no landscape, colors: green trees, brown timber, brown logs",
 "buildings",
 1
 ],
@@ -3583,7 +3583,7 @@
 "b_pont_1",
 "Pont I",
 "Bâtiments : Pont",
-"single isolated small wooden bridge over a river, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small wooden bridge over a river, three-quarter view, centered, no ground, no landscape, colors: grey stone, brown timber, blue water",
 "buildings",
 1
 ],
@@ -3591,7 +3591,7 @@
 "b_pont_2",
 "Pont II",
 "Bâtiments : Pont",
-"single isolated small stone arch bridge with a small tower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small stone arch bridge with a small tower, three-quarter view, centered, no ground, no landscape, colors: grey stone, brown timber, blue water",
 "buildings",
 1
 ],
@@ -3599,7 +3599,7 @@
 "b_pont_3",
 "Pont III",
 "Bâtiments : Pont",
-"single isolated small great fortified stone bridge with gate towers, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small great fortified stone bridge with gate towers, three-quarter view, centered, no ground, no landscape, colors: grey stone, brown timber, blue water",
 "buildings",
 1
 ],
@@ -3607,7 +3607,7 @@
 "b_comptoir_1",
 "Comptoir I",
 "Bâtiments : Commerce",
-"single isolated small small trading post with a flag and a warehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small trading post with a flag and a warehouse, three-quarter view, centered, no ground, no landscape, colors: warm brick, blue and white awnings, stacked crates",
 "buildings",
 1
 ],
@@ -3615,7 +3615,7 @@
 "b_comptoir_2",
 "Comptoir II",
 "Bâtiments : Commerce",
-"single isolated small trading factory with warehouses and a flag, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small trading factory with warehouses and a flag, three-quarter view, centered, no ground, no landscape, colors: warm brick, blue and white awnings, stacked crates",
 "buildings",
 1
 ],
@@ -3623,7 +3623,7 @@
 "b_comptoir_3",
 "Comptoir III",
 "Bâtiments : Commerce",
-"single isolated small fortified European trading company factory with a quay, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small fortified European trading company factory with a quay, three-quarter view, centered, no ground, no landscape, colors: warm brick, blue and white awnings, stacked crates",
 "buildings",
 1
 ],
@@ -3631,7 +3631,7 @@
 "b_comptoir_4",
 "Comptoir IV",
 "Bâtiments : Commerce",
-"single isolated small large company fort-factory with bastions and ships, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large company fort-factory with bastions and ships, three-quarter view, centered, no ground, no landscape, colors: warm brick, blue and white awnings, stacked crates",
 "buildings",
 1
 ],
@@ -3639,7 +3639,7 @@
 "b_comptoir_5",
 "Comptoir V",
 "Bâtiments : Commerce",
-"single isolated small grand company headquarters with governor palace, warehouses and fortifications, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small grand company headquarters with governor palace, warehouses and fortifications, three-quarter view, centered, no ground, no landscape, colors: warm brick, blue and white awnings, stacked crates",
 "buildings",
 1
 ],
@@ -3927,7 +3927,7 @@
 "b_def_eu_1",
 "Défense eu I",
 "Bâtiments : Défense",
-"single isolated small European wooden palisade with a watchtower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small European wooden palisade with a watchtower, three-quarter view, centered, no ground, no landscape, colors: grey stone, blue and red banners, slate roofs",
 "buildings",
 1
 ],
@@ -3935,7 +3935,7 @@
 "b_def_eu_2",
 "Défense eu II",
 "Bâtiments : Défense",
-"single isolated small European stone tower with a low wall, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small European stone tower with a low wall, three-quarter view, centered, no ground, no landscape, colors: grey stone, blue and red banners, slate roofs",
 "buildings",
 1
 ],
@@ -3943,7 +3943,7 @@
 "b_def_eu_3",
 "Défense eu III",
 "Bâtiments : Défense",
-"single isolated small European stone fort with a gate and corner towers, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small European stone fort with a gate and corner towers, three-quarter view, centered, no ground, no landscape, colors: grey stone, blue and red banners, slate roofs",
 "buildings",
 1
 ],
@@ -3951,7 +3951,7 @@
 "b_def_eu_4",
 "Défense eu IV",
 "Bâtiments : Défense",
-"single isolated small European big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small European big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, colors: grey stone, blue and red banners, slate roofs",
 "buildings",
 1
 ],
@@ -3959,7 +3959,7 @@
 "b_def_eu_5",
 "Défense eu V",
 "Bâtiments : Défense",
-"single isolated small European massive fortress with huge walls and flags, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small European massive fortress with huge walls and flags, three-quarter view, centered, no ground, no landscape, colors: grey stone, blue and red banners, slate roofs",
 "buildings",
 1
 ],
@@ -3967,7 +3967,7 @@
 "b_def_zh_1",
 "Défense zh I",
 "Bâtiments : Défense",
-"single isolated small Chinese wooden palisade with a watchtower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Chinese wooden palisade with a watchtower, three-quarter view, centered, no ground, no landscape, colors: grey brick, red pillars, grey tiled roofs",
 "buildings",
 1
 ],
@@ -3975,7 +3975,7 @@
 "b_def_zh_2",
 "Défense zh II",
 "Bâtiments : Défense",
-"single isolated small Chinese stone tower with a low wall, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Chinese stone tower with a low wall, three-quarter view, centered, no ground, no landscape, colors: grey brick, red pillars, grey tiled roofs",
 "buildings",
 1
 ],
@@ -3983,7 +3983,7 @@
 "b_def_zh_3",
 "Défense zh III",
 "Bâtiments : Défense",
-"single isolated small Chinese stone fort with a gate and corner towers, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Chinese stone fort with a gate and corner towers, three-quarter view, centered, no ground, no landscape, colors: grey brick, red pillars, grey tiled roofs",
 "buildings",
 1
 ],
@@ -3991,7 +3991,7 @@
 "b_def_zh_4",
 "Défense zh IV",
 "Bâtiments : Défense",
-"single isolated small Chinese big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Chinese big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, colors: grey brick, red pillars, grey tiled roofs",
 "buildings",
 1
 ],
@@ -3999,7 +3999,7 @@
 "b_def_zh_5",
 "Défense zh V",
 "Bâtiments : Défense",
-"single isolated small Chinese massive fortress with huge walls and flags, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Chinese massive fortress with huge walls and flags, three-quarter view, centered, no ground, no landscape, colors: grey brick, red pillars, grey tiled roofs",
 "buildings",
 1
 ],
@@ -4007,7 +4007,7 @@
 "b_def_ja_1",
 "Défense ja I",
 "Bâtiments : Défense",
-"single isolated small Japanese wooden palisade with a watchtower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Japanese wooden palisade with a watchtower, three-quarter view, centered, no ground, no landscape, colors: white plaster, black timber, grey tiled roofs",
 "buildings",
 1
 ],
@@ -4015,7 +4015,7 @@
 "b_def_ja_2",
 "Défense ja II",
 "Bâtiments : Défense",
-"single isolated small Japanese stone tower with a low wall, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Japanese stone tower with a low wall, three-quarter view, centered, no ground, no landscape, colors: white plaster, black timber, grey tiled roofs",
 "buildings",
 1
 ],
@@ -4023,7 +4023,7 @@
 "b_def_ja_3",
 "Défense ja III",
 "Bâtiments : Défense",
-"single isolated small Japanese stone fort with a gate and corner towers, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Japanese stone fort with a gate and corner towers, three-quarter view, centered, no ground, no landscape, colors: white plaster, black timber, grey tiled roofs",
 "buildings",
 1
 ],
@@ -4031,7 +4031,7 @@
 "b_def_ja_4",
 "Défense ja IV",
 "Bâtiments : Défense",
-"single isolated small Japanese big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Japanese big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, colors: white plaster, black timber, grey tiled roofs",
 "buildings",
 1
 ],
@@ -4039,7 +4039,7 @@
 "b_def_ja_5",
 "Défense ja V",
 "Bâtiments : Défense",
-"single isolated small Japanese massive fortress with huge walls and flags, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Japanese massive fortress with huge walls and flags, three-quarter view, centered, no ground, no landscape, colors: white plaster, black timber, grey tiled roofs",
 "buildings",
 1
 ],
@@ -4047,7 +4047,7 @@
 "b_def_mu_1",
 "Défense mu I",
 "Bâtiments : Défense",
-"single isolated small Mughal wooden palisade with a watchtower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Mughal wooden palisade with a watchtower, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white domes, saffron banners",
 "buildings",
 1
 ],
@@ -4055,7 +4055,7 @@
 "b_def_mu_2",
 "Défense mu II",
 "Bâtiments : Défense",
-"single isolated small Mughal stone tower with a low wall, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Mughal stone tower with a low wall, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white domes, saffron banners",
 "buildings",
 1
 ],
@@ -4063,7 +4063,7 @@
 "b_def_mu_3",
 "Défense mu III",
 "Bâtiments : Défense",
-"single isolated small Mughal stone fort with a gate and corner towers, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Mughal stone fort with a gate and corner towers, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white domes, saffron banners",
 "buildings",
 1
 ],
@@ -4071,7 +4071,7 @@
 "b_def_mu_4",
 "Défense mu IV",
 "Bâtiments : Défense",
-"single isolated small Mughal big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Mughal big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white domes, saffron banners",
 "buildings",
 1
 ],
@@ -4079,7 +4079,7 @@
 "b_def_mu_5",
 "Défense mu V",
 "Bâtiments : Défense",
-"single isolated small Mughal massive fortress with huge walls and flags, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Mughal massive fortress with huge walls and flags, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white domes, saffron banners",
 "buildings",
 1
 ],
@@ -4087,7 +4087,7 @@
 "b_def_ar_1",
 "Défense ar I",
 "Bâtiments : Défense",
-"single isolated small Arab wooden palisade with a watchtower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Arab wooden palisade with a watchtower, three-quarter view, centered, no ground, no landscape, colors: sandy yellow stone, green domes, red banners",
 "buildings",
 1
 ],
@@ -4095,7 +4095,7 @@
 "b_def_ar_2",
 "Défense ar II",
 "Bâtiments : Défense",
-"single isolated small Arab stone tower with a low wall, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Arab stone tower with a low wall, three-quarter view, centered, no ground, no landscape, colors: sandy yellow stone, green domes, red banners",
 "buildings",
 1
 ],
@@ -4103,7 +4103,7 @@
 "b_def_ar_3",
 "Défense ar III",
 "Bâtiments : Défense",
-"single isolated small Arab stone fort with a gate and corner towers, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Arab stone fort with a gate and corner towers, three-quarter view, centered, no ground, no landscape, colors: sandy yellow stone, green domes, red banners",
 "buildings",
 1
 ],
@@ -4111,7 +4111,7 @@
 "b_def_ar_4",
 "Défense ar IV",
 "Bâtiments : Défense",
-"single isolated small Arab big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Arab big fortress with several towers and a moat, three-quarter view, centered, no ground, no landscape, colors: sandy yellow stone, green domes, red banners",
 "buildings",
 1
 ],
@@ -4119,7 +4119,7 @@
 "b_def_ar_5",
 "Défense ar V",
 "Bâtiments : Défense",
-"single isolated small Arab massive fortress with huge walls and flags, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Arab massive fortress with huge walls and flags, three-quarter view, centered, no ground, no landscape, colors: sandy yellow stone, green domes, red banners",
 "buildings",
 1
 ],
@@ -4127,7 +4127,7 @@
 "b_chantier",
 "Chantier naval",
 "Bâtiments : Divers",
-"single isolated small shipyard with a ship under construction on wooden stocks, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small shipyard with a ship under construction on wooden stocks, three-quarter view, centered, no ground, no landscape, colors: light timber, ropes, blue sea accents",
 "buildings",
 1
 ],
@@ -4135,7 +4135,7 @@
 "b_caserne",
 "Caserne",
 "Bâtiments : Divers",
-"single isolated small barracks with a parade yard and flag, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small barracks with a parade yard and flag, three-quarter view, centered, no ground, no landscape, colors: red brick, grey slate roofs, blue banners",
 "buildings",
 1
 ],
@@ -4143,7 +4143,7 @@
 "b_arsenal",
 "Arsenal",
 "Bâtiments : Divers",
-"single isolated small arsenal with cannons, powder store and workshops, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small arsenal with cannons, powder store and workshops, three-quarter view, centered, no ground, no landscape, colors: brown timber, grey stone, blue banners",
 "buildings",
 1
 ],
@@ -4151,7 +4151,7 @@
 "b_marche",
 "Marché",
 "Bâtiments : Divers",
-"single isolated small covered market with stalls and awnings, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small covered market with stalls and awnings, three-quarter view, centered, no ground, no landscape, colors: colorful striped awnings, red and yellow cloth, fruit stalls",
 "buildings",
 1
 ],
@@ -4159,7 +4159,7 @@
 "b_entrepot",
 "Entrepôt",
 "Bâtiments : Divers",
-"single isolated small large warehouse with sacks and barrels, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large warehouse with sacks and barrels, three-quarter view, centered, no ground, no landscape, colors: brown timber, grey stone, stacked barrels",
 "buildings",
 1
 ],
@@ -4167,7 +4167,7 @@
 "b_palais",
 "Palais",
 "Bâtiments : Divers",
-"single isolated small grand palace with courtyards and domes, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small grand palace with courtyards and domes, three-quarter view, centered, no ground, no landscape, colors: white and gold stone, blue domes, red banners",
 "buildings",
 1
 ],
@@ -4175,7 +4175,7 @@
 "b_hopital",
 "Hôpital",
 "Bâtiments : Divers",
-"single isolated small hospital courtyard building, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hospital courtyard building, three-quarter view, centered, no ground, no landscape, colors: white walls, red cross, blue roof",
 "buildings",
 1
 ],
@@ -4183,7 +4183,7 @@
 "b_ecole",
 "Université",
 "Bâtiments : Divers",
-"single isolated small school or university with a courtyard and tower, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small school or university with a courtyard and tower, three-quarter view, centered, no ground, no landscape, colors: cream stone, red tiled roof, green shutters",
 "buildings",
 1
 ],
@@ -4191,7 +4191,7 @@
 "b_phare",
 "Phare",
 "Bâtiments : Divers",
-"single isolated small stone lighthouse on a rock, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small stone lighthouse on a rock, three-quarter view, centered, no ground, no landscape, colors: white tower with red band, grey rock, blue water",
 "buildings",
 1
 ],
@@ -4199,7 +4199,7 @@
 "b_caravanserail",
 "Caravansérail",
 "Bâtiments : Divers",
-"single isolated small caravanserai with a courtyard and camels, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small caravanserai with a courtyard and camels, three-quarter view, centered, no ground, no landscape, colors: sandy stone, terracotta roofs, green palms",
 "buildings",
 1
 ],
@@ -4207,7 +4207,7 @@
 "b_observatoire",
 "Observatoire",
 "Bâtiments : Divers",
-"single isolated small astronomical observatory with instruments and a dome, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small astronomical observatory with instruments and a dome, three-quarter view, centered, no ground, no landscape, colors: cream stone, copper dome, blue sky instruments",
 "buildings",
 1
 ],
