@@ -14,10 +14,13 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     n, lab = cv2.connectedComponents(near, connectivity=4)
     edge = set(lab[0]) | set(lab[-1]) | set(lab[:, 0]) | set(lab[:, -1])
     edge.discard(0)
-    if os.environ.get('HOLES'):
-        areas = np.bincount(lab.ravel())
-        edge |= {i for i in range(1, n) if areas[i] > int(os.environ['HOLES'])}
     bgm = np.isin(lab, list(edge)).astype(np.uint8)
+    if os.environ.get('HOLES'):   # trous intérieurs : uniquement du fond quasi pur (strict), pas les blancs du dessin
+        strict = (d < float(os.environ.get('HTOL', '10'))).astype(np.uint8)
+        strict = cv2.morphologyEx(strict, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        n3, l3, st3, _ = cv2.connectedComponentsWithStats(strict, connectivity=4)
+        for i in range(1, n3):
+            if st3[i, 4] >= int(os.environ['HOLES']): bgm[l3 == i] = 1
     bgm = cv2.dilate(bgm, np.ones((3, 3), np.uint8))          # mange le liseré clair
     alpha = (1 - bgm).astype(np.float32)
     alpha = cv2.GaussianBlur(alpha, (0, 0), 0.9)
