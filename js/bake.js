@@ -106,3 +106,29 @@ export function bakeDecor(r, W = 4096, o = {}) {
   cv.stats = stats;
   return cv;
 }
+
+/** Petits animaux supplémentaires, dessinés en direct seulement quand on zoome (le fond figé n'en contient pas). */
+export function tinyFauna(r, max = 3500) {
+  const MK = 8, mw = Math.ceil(WORLD_W * MK), mh = Math.ceil(WORLD_H * MK);
+  const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh;
+  const mx = mc.getContext('2d'); mx.setTransform(MK, 0, 0, MK, 0, 0); mx.fillStyle = '#000'; mx.fill(r.landPath);
+  const md = mx.getImageData(0, 0, mw, mh).data;
+  const land = (x, y) => { const i = Math.round(x * MK), j = Math.round(y * MK); return i >= 0 && j >= 0 && i < mw && j < mh && md[(j * mw + i) * 4 + 3] > 127; };
+  const rng = mulberry32(23), out = [], G = 1.5, grid = new Map();
+  const key = (x, y) => Math.floor(x / G) + ',' + Math.floor(y / G);
+  for (let n = 0; n < 40000 && out.length < max; n++) {
+    const lat = BBOX.latMin + rng() * (BBOX.latMax - BBOX.latMin), lon = BBOX.lonMin + rng() * (BBOX.lonMax - BBOX.lonMin);
+    const [x, y] = project(lat, lon);
+    if (!land(x, y) || !land(x - 0.4, y - 0.5) || !land(x + 0.4, y - 0.5)) continue;
+    let near = false;
+    const gx = Math.floor(x / G), gy = Math.floor(y / G);
+    for (let a = -1; a <= 1 && !near; a++) for (let b = -1; b <= 1 && !near; b++) {
+      for (const q of grid.get((gx + a) + ',' + (gy + b)) || []) if (Math.hypot(q.x - x, q.y - y) < G) { near = true; break; }
+    }
+    if (near) continue;
+    const t = { k: species(lat, lon, rng), x, y, w: 0.55 + 0.55 * rng(), seed: n };
+    out.push(t);
+    const kk = key(x, y); if (!grid.has(kk)) grid.set(kk, []); grid.get(kk).push(t);
+  }
+  return out.sort((a, b) => a.y - b.y);
+}

@@ -7,7 +7,7 @@ import { WORLD_W, WORLD_H, KX, project, clamp, mulberry32 } from './geo.js';
 import { GLYPHS, glyphFor, drawMountain } from './glyphs.js';
 import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor, isLandAt } from './terrain.js';
-import { bakeDecor } from './bake.js';
+import { bakeDecor, tinyFauna } from './bake.js';
 import { loadDecorSprites, decorImg, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { drawPennant } from './flags.js';
@@ -226,6 +226,28 @@ export class MapRenderer {
       if (sx < -100 || sy < -100 || sx > cam.w + 100 || sy > cam.h + 100) continue;
       const w = base * f.size * (SEA_KINDS.has(f.k) ? SEAK : LANDK) * (0.8 + 0.4 * ((fi * 37) % 10) / 10), h = w * (img.height / img.width);
       ctx.drawImage(img, sx - w / 2, sy - h * 0.85, w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** Petits animaux : seulement quand on zoome, apparition progressive. */
+  drawTiny() {
+    const { ctx, cam } = this, s = cam.scale;
+    if (s < 8 || !this.layers.relief || !this.useSprites || !this.baked) return;
+    if (!this.dimg) {
+      if (!this._dl) this._dl = loadDecorSprites().then(async (d) => { await d.__ready; this.dimg = d; this.requestDraw(); });
+      return;
+    }
+    if (!this.tiny) this.tiny = tinyFauna(this);
+    const a = clamp((s - 8) / 6, 0, 1) * 0.85;
+    const x0 = cam.cx - cam.w / 2 / s - 2, x1 = cam.cx + cam.w / 2 / s + 2, y0 = cam.cy - cam.h / 2 / s - 2, y1 = cam.cy + cam.h / 2 / s + 3;
+    ctx.globalAlpha = a;
+    for (const t of this.tiny) {
+      if (t.y < y0) continue; if (t.y > y1) break;
+      if (t.x < x0 || t.x > x1) continue;
+      const img = decorImg(this.dimg, t.k, t.seed); if (!img) continue;
+      const h = t.w * img.height / img.width;
+      ctx.drawImage(img, t.x - t.w / 2, t.y - h * 0.88, t.w, h);
     }
     ctx.globalAlpha = 1;
   }
@@ -485,6 +507,7 @@ export class MapRenderer {
     if (this.useSprites && this.layers.relief && this.baked) {
       ctx.save(); world(); ctx.globalAlpha = 0.62; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H);
+      this.drawTiny();
       ctx.restore();
     } else if (this.useSprites && this.layers.relief && this.dimg) {
       this.bgA = 0.58;
