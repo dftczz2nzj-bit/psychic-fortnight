@@ -126,7 +126,8 @@ export const economy = {
       }
     }
     const cnt = {}; for (const s of this.sites) if (s.owner && s.kind !== 'pont') cnt[s.owner] = (cnt[s.owner] || 0) + 1;
-    for (const [id, n] of Object.entries(cnt)) if (this.polities[id]) { this.polities[id].nsites = n; this.polities[id].admin = n > 12 ? 0.0125 * n * n : 0; this.polities[id].upkeep += this.polities[id].admin; }
+    for (const [id, n] of Object.entries(cnt)) if (this.polities[id]) { this.polities[id].nsites = n; this.polities[id].admin = n > 12 ? (n <= 60 ? 0.0125 * n * n : 45 + 2.5 * (n - 60)) : 0; this.polities[id].upkeep += this.polities[id].admin; }
+    for (const [id, n] of Object.entries(cnt)) if (this.polities[id] && n <= 8) this.polities[id].income += 8 * n; // dons, tributs et petit commerce : un petit royaume ne s'effondre pas
     for (const u of this.units.values()) if (this.polities[u.owner]) this.polities[u.owner].upkeep += this.unitUpkeep(u);
     for (const g of this.gen.values()) if (g.owner && g.status !== 'dead' && this.polities[g.owner]) this.polities[g.owner].upkeep += this.salaryOf(g);
     for (const pr of this.pairs.values()) for (const d of pr.trade) {
@@ -247,7 +248,7 @@ export const economy = {
     if (s.reserve * cap < men) return 'Réserve d’hommes insuffisante';
     if (s.content < 40 && !forced) return 'Contentement trop bas';
     const cnt = s.queue.filter((q) => q.kind === 'recruit').length;
-    if (cnt >= Math.max(1, Math.floor(Math.max(L.urb, L.def, L.port) / 2))) return 'Capacité de recrutement atteinte ce mois-ci';
+    if (cnt >= Math.max(2, Math.ceil(Math.max(L.urb, L.def, L.port) / 2))) return 'Capacité de recrutement atteinte ce mois-ci';
     if (this.polities[polity].gold < this.recruitCost(polity, cls, s)) return 'Or insuffisant';
     return null;
   },
@@ -402,7 +403,7 @@ export const economy = {
     const popMax = s.kind === 'ville' ? Math.max(POP_MAX[s.lv.urb], [3200, 1500, 600, 250][clamp(s.tier, 1, 4) - 1]) : 150 + 150 * s.lv.res;
     if (s.food < 0) { s.pop = Math.round(s.pop * 0.985); s.content = Math.max(0, s.content - 1.5); s.food = Math.max(s.food, -s.pop / 20); }
     else if (s.pop > popMax) s.pop = Math.round(s.pop * 0.995);
-    else if (s.content >= 40) s.pop = Math.round(s.pop * (1 + 0.0015 * (1 + nat / 100) * (s.content > 70 ? 1.5 : 1)));
+    else if (s.content >= 40) { s.pop = Math.round(s.pop * (1 + 0.0015 * (1 + nat / 100) * (s.content > 70 ? 1.5 : 1))); if (s.pop < popMax * 0.6) s.pop += Math.max(2, Math.round(s.pop * 0.005)); } // un lieu vidé se repeuple
     s.food = Math.min(s.food, s.pop / 100 * 12 + 20);
   },
   techDiffusion(s) {

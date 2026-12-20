@@ -120,12 +120,26 @@ export const ai = {
     // une armée pré-moderne ne dépasse guère 7 % de la population (11 % en mobilisation)
     const popTot = owned.reduce((a, s) => a + s.pop, 0);
     const menTot = units.reduce((a, u) => a + u.men, 0);
+    // les riches louent des mercenaires quand leurs hommes sont épuisés ou leur armée trop mince
+    if (p.gold > 1200 + p.upkeep * 10 && units.length < target * 1.2 && this.t % 2 === 0) {
+      let hired = 0;
+      for (const s of [...owned].sort(() => this.rand() - 0.5).slice(0, 12)) {
+        if (hired >= (mob ? 3 : 2)) break;
+        if (!(s.lv.urb >= 1 || s.lv.def >= 1) || s.kind === 'pont') continue;
+        const cls = s.lv.urb >= 3 && this.rand() < 0.3 ? 'cav' : 'inf';
+        const cost = this.recruitCost(pid, cls, s, true);
+        if (p.gold < cost + 400) continue;
+        p.gold -= cost; this.makeUnit(pid, cls, s, { merc: true }); hired++;
+      }
+      if (hired) { this.recompute(); return; }
+    }
     if (menTot > popTot * (mob ? 0.2 : 0.12)) return;
     if (units.length >= target || p.gold < 80 + p.upkeep || (p.net < 4 && !mob)) return;
     const order = [...owned].sort(() => this.rand() - 0.5).slice(0, 30);
     let done = 0;
     for (const s of order) {
       if (done >= (mob ? 5 : p.gold > 600 ? 4 : 2)) break;
+      if (s.pop < 250) continue;
       const r = this.rand();
       const cls = r < 0.55 ? 'inf' : r < 0.8 ? 'cav' : r < 0.92 && s.tech >= TECH_ART_MIN ? 'art' : 'spe';
       if (this.recruitReq(s.index, cls, pid, mob) === null) { this.recruit(s.index, cls, pid, mob); done++; }
