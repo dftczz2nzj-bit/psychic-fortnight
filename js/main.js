@@ -1,3 +1,4 @@
+import { loadFonts } from './fonts.js';
 import { VERSION, BUILD_DATE } from './version.js';
 import { loadBiomes } from './terrain.js';
 import { Game } from './game.js';
@@ -9,6 +10,7 @@ import { ICON, unitIcon, catIcon } from './icons.js';
 import { computeTerritory, paintTerritory, traceBorders } from './territory.js';
 
 await loadBiomes();
+loadFonts(() => renderer && renderer.requestDraw && renderer.requestDraw());
 const canvas = document.getElementById('map');
 const game = new Game({ era: 1, player: 'pt' });
 const camera = new Camera();

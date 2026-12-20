@@ -8,6 +8,7 @@ import { GLYPHS, glyphFor, drawMountain } from './glyphs.js';
 import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor, isLandAt } from './terrain.js';
 import { bakeDecor, tinyFauna } from './bake.js';
+import { CULT_FONT } from './fonts.js';
 import { loadDecorSprites, decorImg, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { drawPennant } from './flags.js';
@@ -963,7 +964,8 @@ export class MapRenderer {
       const size = clamp(10 + s * 0.04, 10.5, 13.5);
       const bold = c.priority >= 50;
       const L = this.style.label;
-      ctx.font = `${L.italic ? 'italic ' : ''}${bold ? '700' : '500'} ${size}px ${L.font}`;
+      const cf = CULT_FONT[c.site.culture];
+      ctx.font = `${L.italic && !cf ? 'italic ' : ''}${bold ? '700' : '500'} ${size + (cf ? 1 : 0)}px ${cf ? `"${cf}", ` : ''}${L.font}`;
       const text = c.site.name;
       const tw = ctx.measureText(text).width;
       const r = this.markerSize(c.site);
