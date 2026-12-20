@@ -8317,5 +8317,485 @@
 "single isolated small Siamese and Burmese magnificent metropolis with grand palaces, towers and dense streets, teak houses with multi-tiered pavilion roofs and gilded stupas, three-quarter view, centered, no ground, no landscape, sepia ink tones with gold accents",
 "buildings",
 1
+],
+[
+"b_fort_1",
+"Ville fortifiée I",
+"Bâtiments : Ville fortifiée",
+"single isolated small hamlet of a few mud huts, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_2",
+"Ville fortifiée II",
+"Bâtiments : Ville fortifiée",
+"single isolated small village with a small market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_3",
+"Ville fortifiée III",
+"Bâtiments : Ville fortifiée",
+"single isolated small town with houses, a bazaar and a well, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_4",
+"Ville fortifiée IV",
+"Bâtiments : Ville fortifiée",
+"single isolated small large city with a palace, many houses and busy streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_5",
+"Ville fortifiée V",
+"Bâtiments : Ville fortifiée",
+"single isolated small magnificent metropolis with palaces, domes, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_af_1",
+"Ville fortifiée af I",
+"Bâtiments : Ville fortifiée",
+"single isolated small hamlet of a few East African Swahili houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_af_2",
+"Ville fortifiée af II",
+"Bâtiments : Ville fortifiée",
+"single isolated small small East African Swahili village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_af_3",
+"Ville fortifiée af III",
+"Bâtiments : Ville fortifiée",
+"single isolated small East African Swahili town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_af_4",
+"Ville fortifiée af IV",
+"Bâtiments : Ville fortifiée",
+"single isolated small large East African Swahili city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_af_5",
+"Ville fortifiée af V",
+"Bâtiments : Ville fortifiée",
+"single isolated small magnificent East African Swahili metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_ar_1",
+"Ville fortifiée arabo-ottomane I",
+"Bâtiments : Villes fortifiées arabo-ottomane",
+"single isolated small hamlet of adobe and stone houses with domes and a minaret, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: dark yellow stone, green domes, turquoise tiles",
+"buildings",
+1
+],
+[
+"b_fort_ar_2",
+"Ville fortifiée arabo-ottomane II",
+"Bâtiments : Villes fortifiées arabo-ottomane",
+"single isolated small village of adobe and stone houses with domes and a minaret, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: dark yellow stone, green domes, turquoise tiles",
+"buildings",
+1
+],
+[
+"b_fort_ar_3",
+"Ville fortifiée arabo-ottomane III",
+"Bâtiments : Villes fortifiées arabo-ottomane",
+"single isolated small town of adobe and stone houses with domes and a minaret, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: dark yellow stone, green domes, turquoise tiles",
+"buildings",
+1
+],
+[
+"b_fort_ar_4",
+"Ville fortifiée arabo-ottomane IV",
+"Bâtiments : Villes fortifiées arabo-ottomane",
+"single isolated small large city of adobe and stone houses with domes and a minaret, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: dark yellow stone, green domes, turquoise tiles",
+"buildings",
+1
+],
+[
+"b_fort_ar_5",
+"Ville fortifiée arabo-ottomane V",
+"Bâtiments : Villes fortifiées arabo-ottomane",
+"single isolated small magnificent metropolis of adobe and stone houses with domes and a minaret, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: dark yellow stone, green domes, turquoise tiles",
+"buildings",
+1
+],
+[
+"b_fort_as_1",
+"Ville fortifiée asiatique du Sud-Est I",
+"Bâtiments : Villes fortifiées asiatique du Sud-Est",
+"single isolated small hamlet of stilt houses with palm thatch roofs and a temple spire, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: palm green, teak brown, gold spire",
+"buildings",
+1
+],
+[
+"b_fort_as_2",
+"Ville fortifiée asiatique du Sud-Est II",
+"Bâtiments : Villes fortifiées asiatique du Sud-Est",
+"single isolated small village of stilt houses with palm thatch roofs and a temple spire, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: palm green, teak brown, gold spire",
+"buildings",
+1
+],
+[
+"b_fort_as_3",
+"Ville fortifiée asiatique du Sud-Est III",
+"Bâtiments : Villes fortifiées asiatique du Sud-Est",
+"single isolated small town of stilt houses with palm thatch roofs and a temple spire, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: palm green, teak brown, gold spire",
+"buildings",
+1
+],
+[
+"b_fort_as_4",
+"Ville fortifiée asiatique du Sud-Est IV",
+"Bâtiments : Villes fortifiées asiatique du Sud-Est",
+"single isolated small large city of stilt houses with palm thatch roofs and a temple spire, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: palm green, teak brown, gold spire",
+"buildings",
+1
+],
+[
+"b_fort_as_5",
+"Ville fortifiée asiatique du Sud-Est V",
+"Bâtiments : Villes fortifiées asiatique du Sud-Est",
+"single isolated small magnificent metropolis of stilt houses with palm thatch roofs and a temple spire, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: palm green, teak brown, gold spire",
+"buildings",
+1
+],
+[
+"b_fort_eu_1",
+"Ville fortifiée eu I",
+"Bâtiments : Ville fortifiée",
+"single isolated small hamlet of a few European houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_eu_2",
+"Ville fortifiée eu II",
+"Bâtiments : Ville fortifiée",
+"single isolated small small European village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_eu_3",
+"Ville fortifiée eu III",
+"Bâtiments : Ville fortifiée",
+"single isolated small European town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_eu_4",
+"Ville fortifiée eu IV",
+"Bâtiments : Ville fortifiée",
+"single isolated small large European city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_eu_5",
+"Ville fortifiée eu V",
+"Bâtiments : Ville fortifiée",
+"single isolated small magnificent European metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_hi_1",
+"Ville fortifiée hi I",
+"Bâtiments : Ville fortifiée",
+"single isolated small hamlet of a few Hindu Indian houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_hi_2",
+"Ville fortifiée hi II",
+"Bâtiments : Ville fortifiée",
+"single isolated small small Hindu Indian village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_hi_3",
+"Ville fortifiée hi III",
+"Bâtiments : Ville fortifiée",
+"single isolated small Hindu Indian town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_hi_4",
+"Ville fortifiée hi IV",
+"Bâtiments : Ville fortifiée",
+"single isolated small large Hindu Indian city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_hi_5",
+"Ville fortifiée hi V",
+"Bâtiments : Ville fortifiée",
+"single isolated small magnificent Hindu Indian metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_ja_1",
+"Ville fortifiée japonaise I",
+"Bâtiments : Villes fortifiées japonaise",
+"single isolated small hamlet of wooden houses with tiled roofs, narrow streets and a small castle keep, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: dark wood, grey tiles, white plaster",
+"buildings",
+1
+],
+[
+"b_fort_ja_2",
+"Ville fortifiée japonaise II",
+"Bâtiments : Villes fortifiées japonaise",
+"single isolated small village of wooden houses with tiled roofs, narrow streets and a small castle keep, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: dark wood, grey tiles, white plaster",
+"buildings",
+1
+],
+[
+"b_fort_ja_3",
+"Ville fortifiée japonaise III",
+"Bâtiments : Villes fortifiées japonaise",
+"single isolated small town of wooden houses with tiled roofs, narrow streets and a small castle keep, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: dark wood, grey tiles, white plaster",
+"buildings",
+1
+],
+[
+"b_fort_ja_4",
+"Ville fortifiée japonaise IV",
+"Bâtiments : Villes fortifiées japonaise",
+"single isolated small large city of wooden houses with tiled roofs, narrow streets and a small castle keep, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: dark wood, grey tiles, white plaster",
+"buildings",
+1
+],
+[
+"b_fort_ja_5",
+"Ville fortifiée japonaise V",
+"Bâtiments : Villes fortifiées japonaise",
+"single isolated small magnificent metropolis of wooden houses with tiled roofs, narrow streets and a small castle keep, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: dark wood, grey tiles, white plaster",
+"buildings",
+1
+],
+[
+"b_fort_ko_1",
+"Ville fortifiée ko I",
+"Bâtiments : Ville fortifiée",
+"single isolated small hamlet of a few Korean houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_ko_2",
+"Ville fortifiée ko II",
+"Bâtiments : Ville fortifiée",
+"single isolated small small Korean village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_ko_3",
+"Ville fortifiée ko III",
+"Bâtiments : Ville fortifiée",
+"single isolated small Korean town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_ko_4",
+"Ville fortifiée ko IV",
+"Bâtiments : Ville fortifiée",
+"single isolated small large Korean city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_ko_5",
+"Ville fortifiée ko V",
+"Bâtiments : Ville fortifiée",
+"single isolated small magnificent Korean metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_ma_1",
+"Ville fortifiée ma I",
+"Bâtiments : Ville fortifiée",
+"single isolated small hamlet of a few Malay houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_ma_2",
+"Ville fortifiée ma II",
+"Bâtiments : Ville fortifiée",
+"single isolated small small Malay village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_ma_3",
+"Ville fortifiée ma III",
+"Bâtiments : Ville fortifiée",
+"single isolated small Malay town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_ma_4",
+"Ville fortifiée ma IV",
+"Bâtiments : Ville fortifiée",
+"single isolated small large Malay city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_ma_5",
+"Ville fortifiée ma V",
+"Bâtiments : Ville fortifiée",
+"single isolated small magnificent Malay metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_mu_1",
+"Ville fortifiée mu I",
+"Bâtiments : Ville fortifiée",
+"single isolated small hamlet of a few Mughal Indian houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_mu_2",
+"Ville fortifiée mu II",
+"Bâtiments : Ville fortifiée",
+"single isolated small small Mughal Indian village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_mu_3",
+"Ville fortifiée mu III",
+"Bâtiments : Ville fortifiée",
+"single isolated small Mughal Indian town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_mu_4",
+"Ville fortifiée mu IV",
+"Bâtiments : Ville fortifiée",
+"single isolated small large Mughal Indian city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_mu_5",
+"Ville fortifiée mu V",
+"Bâtiments : Ville fortifiée",
+"single isolated small magnificent Mughal Indian metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_no_1",
+"Ville fortifiée no I",
+"Bâtiments : Ville fortifiée",
+"single isolated small hamlet of a few Mongol or Turkic nomad houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_no_2",
+"Ville fortifiée no II",
+"Bâtiments : Ville fortifiée",
+"single isolated small small Mongol or Turkic nomad village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_no_3",
+"Ville fortifiée no III",
+"Bâtiments : Ville fortifiée",
+"single isolated small Mongol or Turkic nomad town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_no_4",
+"Ville fortifiée no IV",
+"Bâtiments : Ville fortifiée",
+"single isolated small large Mongol or Turkic nomad city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_no_5",
+"Ville fortifiée no V",
+"Bâtiments : Ville fortifiée",
+"single isolated small magnificent Mongol or Turkic nomad metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"buildings",
+1
+],
+[
+"b_fort_zh_1",
+"Ville fortifiée chinoise I",
+"Bâtiments : Villes fortifiées chinoise",
+"single isolated small hamlet of courtyard houses with curved tiled roofs and a city gate tower, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red pillars",
+"buildings",
+1
+],
+[
+"b_fort_zh_2",
+"Ville fortifiée chinoise II",
+"Bâtiments : Villes fortifiées chinoise",
+"single isolated small village of courtyard houses with curved tiled roofs and a city gate tower, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red pillars",
+"buildings",
+1
+],
+[
+"b_fort_zh_3",
+"Ville fortifiée chinoise III",
+"Bâtiments : Villes fortifiées chinoise",
+"single isolated small town of courtyard houses with curved tiled roofs and a city gate tower, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red pillars",
+"buildings",
+1
+],
+[
+"b_fort_zh_4",
+"Ville fortifiée chinoise IV",
+"Bâtiments : Villes fortifiées chinoise",
+"single isolated small large city of courtyard houses with curved tiled roofs and a city gate tower, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red pillars",
+"buildings",
+1
+],
+[
+"b_fort_zh_5",
+"Ville fortifiée chinoise V",
+"Bâtiments : Villes fortifiées chinoise",
+"single isolated small magnificent metropolis of courtyard houses with curved tiled roofs and a city gate tower, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red pillars",
+"buildings",
+1
 ]
 ]

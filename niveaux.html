@@ -21,7 +21,7 @@ h3{margin:14px 10px 4px;font-size:14px;color:#d6b66a}h3 small{color:#b8a984;font
 <script>
 const KEY='sprites_marks_v1';let marks={};try{marks=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(marks))}catch(e){}};
-const CAT={urb:'Villes',def:'Défenses',rel:'Religion',res:'Exploitation de ressources',port:'Ports',wall:'Remparts',comptoir:'Comptoirs',foret:'Forêts',mine:'Mines',plant:'Plantations',pont:'Ponts',perles:'Perles'};
+const CAT={urb:'Villes',fort:'Villes fortifiées',def:'Défenses',rel:'Religion',res:'Exploitation de ressources',port:'Ports',wall:'Remparts',comptoir:'Comptoirs',foret:'Forêts',mine:'Mines',plant:'Plantations',pont:'Ponts',perles:'Perles'};
 const SET={'':'neutre',eu:'Europe',ar:'Arabes',as:'Asie du Sud-Est',hi:'Inde',ja:'Japon',ko:'Corée',ma:'Malais',mu:'Moghols',no:'Mongols',zh:'Chine',af:'Afrique',pe:'Perses',sk:'Sikhs',bu:'Siam / Birmanie',sp:'?'};
 const USED={pe:'Perses',sk:'Sikhs',bu:'Siam',hi:'Inde',mu:'Moghols',as:'Asie du Sud-Est'};
 let data={},byCat={},grid=false;
