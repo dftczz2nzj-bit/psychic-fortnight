@@ -60,6 +60,17 @@ function buildSimplePath(tol) {
   return p;
 }
 
+/** Trace une route maritime en lissant sa suite de points [lat, lon] (déjà calculée dans l'eau). */
+function seaCurve(p, path) {
+  const pts = path.map(([lat, lon]) => project(lat, lon));
+  p.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++) {
+    p.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+  }
+  const l = pts[pts.length - 1];
+  p.lineTo(l[0], l[1]);
+}
+
 function smoothPath(points) {
   const p = new Path2D();
   const pts = points.map(([lat, lon]) => project(lat, lon));
@@ -225,6 +236,7 @@ export class MapRenderer {
       if (r.kind === 'ocean') {
         if (!this.oceanPath) this.oceanPath = new Path2D();
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y;
+        if (r.path) { seaCurve(this.oceanPath, r.path); continue; }
         this.oceanPath.moveTo(a.x, a.y);
         this.oceanPath.quadraticCurveTo(mx - dy * 0.1, my + dx * 0.1, b.x, b.y);
         continue;
@@ -232,6 +244,7 @@ export class MapRenderer {
       if (r.kind === 'sea') {
         if (!sea.has(lvl)) sea.set(lvl, new Path2D());
         const p = sea.get(lvl);
+        if (r.path) { seaCurve(p, r.path); continue; }
         const mx = (a.x + b.x) / 2;
         const my = (a.y + b.y) / 2;
         const dx = b.x - a.x;
@@ -597,9 +610,9 @@ export class MapRenderer {
     ctx.globalAlpha = 1;
     // traversées d'un bassin à l'autre : trait plein sombre, longs tirets
     if (this.oceanPath) {
-      ctx.lineWidth = clamp(1.6 + s * 0.012, 1.8, 3) / s;
-      ctx.strokeStyle = 'rgba(150,50,34,0.75)';
-      ctx.setLineDash([14 / s, 6 / s, 2 / s, 6 / s]);
+      ctx.lineWidth = clamp(1.9 + s * 0.012, 2.1, 3.4) / s;
+      ctx.strokeStyle = 'rgba(16,46,112,0.92)';
+      ctx.setLineDash([12 / s, 5 / s]);
       ctx.stroke(this.oceanPath);
     }
     ctx.setLineDash([]);
@@ -699,7 +712,7 @@ export class MapRenderer {
       if (site.kind === 'mer') {
         ctx.save(); ctx.translate(sx, sy);
         ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(235,243,246,0.9)'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(40,90,150,0.9)'; ctx.stroke();
+        ctx.fillStyle = 'rgba(235,243,246,0.9)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(16,46,112,0.95)'; ctx.stroke();
         ctx.beginPath(); ctx.moveTo(0, -6.5); ctx.lineTo(0, 6.5); ctx.moveTo(-6.5, 0); ctx.lineTo(6.5, 0); ctx.stroke();
         ctx.restore();
         continue;

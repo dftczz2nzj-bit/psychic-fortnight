@@ -9,7 +9,7 @@ export class MapGame {
     this.selected = null;
     this.listeners = new Set();
     this.sites = SITES.map((s, index) => { const [x, y] = project(s.lat, s.lon); return { ...s, index, x, y, owner: null }; });
-    this.roads = ROADS.map(([a, b, kind, len]) => ({ a, b, kind, len }));
+    this.roads = ROADS.map(([a, b, kind, len, path]) => ({ a, b, kind, len, path }));
     this.adj = this.sites.map(() => []);
     for (const r of this.roads) { this.adj[r.a].push(r.b); this.adj[r.b].push(r.a); }
     const lands = REGION_LABELS.filter((r) => r[3] === 'land');
