@@ -1,0 +1,42 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Comparer les niveaux</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1b1610;color:#eadfc6;font:15px -apple-system,system-ui,sans-serif;padding-bottom:20px}
+header{position:sticky;top:0;z-index:5;background:#241c13;padding:8px 10px;border-bottom:1px solid #4a3b22}
+select,button{font:inherit;background:#3a2d1a;color:#eadfc6;border:1px solid #6b5630;border-radius:8px;padding:6px 9px}
+h3{margin:14px 10px 4px;font-size:14px;color:#d6b66a}h3 small{color:#b8a984;font-weight:400}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0 8px}
+.c{background:#2b2217;border:2px solid transparent;border-radius:8px;position:relative;text-align:center}
+.c.redo{border-color:#e8a33a}.c.del{border-color:#d0463c;opacity:.55}.c.miss{opacity:.35}
+.c .im{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#3a3022 0 25%,#2e261a 0 50%) 0 0/14px 14px;border-radius:6px 6px 0 0}
+.c img{max-width:100%;max-height:100%;object-fit:contain}
+.c small{display:block;font-size:11px;color:#b8a984;padding:2px}
+.c .b{display:flex}.c .b button{flex:1;border:0;border-top:1px solid #4a3b22;border-radius:0 0 6px 6px;padding:4px 0}
+.mode{display:flex;gap:6px;margin-top:6px}.mode button.on{background:#d6b66a;color:#241c13}
+</style></head><body>
+<header><b>Comparer les niveaux</b>
+<div class="mode"><select id="cat"></select><button id="same">Même niveau côte à côte</button></div></header>
+<div id="out"></div>
+<script>
+const KEY='sprites_marks_v1';let marks={};try{marks=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(marks))}catch(e){}};
+const CAT={urb:'Villes',def:'Défenses',rel:'Religion',res:'Exploitation de ressources',port:'Ports',wall:'Remparts',comptoir:'Comptoirs',foret:'Forêts',mine:'Mines',plant:'Plantations',pont:'Ponts',perles:'Perles'};
+const SET={'':'neutre',eu:'Europe',ar:'Arabes',as:'Asie du Sud-Est',hi:'Inde',ja:'Japon',ko:'Corée',ma:'Malais',mu:'Moghols',no:'Mongols',zh:'Chine',af:'Afrique',pe:'Perses',sk:'Sikhs',bu:'Siam / Birmanie',sp:'?'};
+const USED={pe:'Perses',sk:'Sikhs',bu:'Siam',hi:'Inde',mu:'Moghols',as:'Asie du Sud-Est'};
+let data={},byCat={},grid=false;
+const $=id=>document.getElementById(id);
+fetch('tools/sprites_have.json').then(r=>r.json()).then(h=>{
+  for(const k of Object.keys(h)){const m=k.match(/^b_([a-z]+?)_(?:([a-z]{2})_)?(\d)_1$/);if(!m)continue;
+    (byCat[m[1]]=byCat[m[1]]||{});(byCat[m[1]][m[2]||'']=byCat[m[1]][m[2]||'']||{})[m[3]]=[k,h[k]];}
+  $('cat').innerHTML=Object.keys(byCat).sort((a,b)=>(a==='urb'?-1:b==='urb'?1:a<b?-1:1)).map(c=>`<option value="${c}">${CAT[c]||c} (${Object.keys(byCat[c]).length})</option>`).join('');
+  render();});
+$('cat').onchange=render;$('same').onclick=()=>{grid=!grid;$('same').classList.toggle('on',grid);render()};
+function cell(set,l,e,cat){if(!e)return `<div class="c miss"><div class="im"></div><small>${grid?(SET[set]||set):'niv. '+l} · à venir</small></div>`;
+  const k=e[0];return `<div class="c ${marks[k]||''}"><div class="im"><img loading="lazy" src="${e[1]}?v=2"></div><small>${grid?(SET[set]||set||'neutre'):'niv. '+l}</small><div class="b"><button data-k="${k}" data-m="redo">↻</button><button data-k="${k}" data-m="del">🗑</button></div></div>`}
+function render(){const cat=$('cat').value,d=byCat[cat]||{};if(cat==='urb')for(const x of ['pe','sk','bu'])d[x]=d[x]||{};const sets=Object.keys(d).sort();let h='';
+  if(!grid){for(const s of sets){h+=`<h3>${SET[s]||s||'neutre'} <small>${Object.keys(d[s]).length}/5 niveaux</small></h3><div class="row">`;for(let l=1;l<=5;l++)h+=cell(s,l,d[s][l],cat);h+='</div>'}}
+  else{for(let l=1;l<=5;l++){h+=`<h3>Niveau ${l}</h3><div class="row" style="grid-template-columns:repeat(4,1fr)">`;for(const s of sets)h+=cell(s,l,d[s][l],cat);h+='</div>'}}
+  $('out').innerHTML=h}
+$('out').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,m=b.dataset.m;marks[k]=marks[k]===m?'':m;if(!marks[k])delete marks[k];save();render()};
+</script></body></html>

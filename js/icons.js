@@ -36,13 +36,14 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export const CAT_COLOR = { res: '#6f9a3c', urb: '#c9822b', def: '#b8483c', rel: '#8a5fb0', port: '#3f86b8', wall: '#8b8b86' };
 // jeu d'images à utiliser selon la culture
 const SETS = {
-  urb: { eu: 'eu', ar: 'ar', pe: 'mu', hi: 'hi', sk: 'hi', zh: 'zh', ko: 'ko', ja: 'ja', no: 'no', bu: 'as', ma: 'ma', af: 'af' },
+  urb: { eu: 'eu', ar: 'ar', pe: 'pe', hi: 'hi', sk: 'sk', zh: 'zh', ko: 'ko', ja: 'ja', no: 'no', bu: 'bu', ma: 'ma', af: 'af' },
   def: { eu: 'eu', ar: 'ar', pe: 'mu', hi: 'mu', sk: 'mu', zh: 'zh', ko: 'zh', ja: 'ja', no: 'zh', bu: 'zh', ma: 'ar', af: 'ar' },
   rel: { eu: 'eu', ar: 'mu', pe: 'mu', hi: 'hi', sk: 'sk', zh: 'zh', ko: 'zh', ja: 'ja', no: 'no', bu: 'bu', ma: 'mu', af: 'af' },
 };
 export const buildingKey = (cat, culture, lv) => {
   const set = SETS[cat] && SETS[cat][culture];
-  const bases = set ? [`b_${cat}_${set}`, `b_${cat}`] : [`b_${cat}`];
+  const alt = cat === 'urb' ? { pe: 'mu', sk: 'hi', bu: 'as' }[culture] : null;   // jeu voisin tant que le propre jeu n'est pas livré
+  const bases = set ? [`b_${cat}_${set}`, ...(alt ? [`b_${cat}_${alt}`] : []), `b_${cat}`] : [`b_${cat}`];
   for (const base of bases) for (let l = Math.max(1, lv || 1); l >= 1; l--) if (BIMG.has(`${base}_${l}`)) return `${base}_${l}`;
   return null;
 };
