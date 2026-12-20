@@ -127,3 +127,5 @@ select { background: #3a2f22; border: 1px solid var(--glass-line); border-radius
 
 
 .bicw{position:relative;display:inline-block;width:28px;height:28px;vertical-align:middle;border:2px solid var(--bc);border-radius:6px;background:#f3e8cd;overflow:hidden}.bicw .bic{width:100%;height:100%;object-fit:contain;display:block}.bicw .rn{position:absolute;left:1px;bottom:0;font:700 10px/1 Georgia,serif;color:#fff;background:var(--bc);padding:1px 3px;border-radius:0 4px 0 0;font-style:normal}.tile .ti .bicw{width:44px;height:44px}.tile .ti .rn{font-size:12px}
+
+details.eco{border-top:1px solid #4a3f2a;margin-top:6px}details.eco>summary{list-style:none;cursor:pointer;padding:9px 2px;color:#d6b66a;font:600 14px Georgia,serif}details.eco>summary::before{content:'▸ '}details.eco[open]>summary::before{content:'▾ '}details.eco a{color:inherit;text-decoration:underline dotted}

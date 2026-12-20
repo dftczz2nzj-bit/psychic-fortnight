@@ -87,22 +87,41 @@ export const economy = {
   ecoReport(pid) {
     const p = this.polities[pid];
     const R = { taxCity: 0, taxRural: 0, port: 0, resGold: 0, resBase: 0, comptoir: 0, relCost: 0, up: 0, farm: 0, base: 0, need: 0, relFood: 0 };
-    let pop = 0, popD = 0, grow = 0, famine = 0, starving = 0, unhappy = 0, capped = 0, n = 0;
-    const bad = [];
+    let pop = 0, grow = 0, famine = 0, starving = 0, unhappy = 0, capped = 0, n = 0, men = 0;
+    const bad = [], sitesGold = [], perRes = {}, regions = {};
     for (const s of this.sites) {
-      if (s.owner !== pid || s.kind === 'pont') continue;
+      if (s.owner !== pid) continue;
+      if (s.kind === 'pont') { R.up += this.siteParts(s).up; continue; } // entretien des ponts
       n++; const P = this.siteParts(s);
       for (const k in R) R[k] += P[k];
-      pop += s.pop; const d = s.popD || 0; popD += d;
+      const g = P.taxCity + P.taxRural + P.port + P.resGold + P.resBase + P.comptoir - P.relCost - P.up;
+      sitesGold.push({ i: s.index, name: s.name, g, food: P.farm + P.base - P.need - P.relFood });
+      if (s.res && s.lv.res > 0) { const r = (perRes[s.res] ||= { name: RESOURCES[s.res].name, food: !!RESOURCES[s.res].food, n: 0, gold: 0, farm: 0 }); r.n++; r.gold += P.resGold + P.resBase; r.farm += P.farm; }
+      const rg = (regions[s.region] ||= { id: s.region, n: 0, pop: 0, d: 0, gold: 0 }); rg.n++; rg.pop += s.pop; rg.d += s.popD || 0; rg.gold += g;
+      pop += s.pop; const d = s.popD || 0;
       if (d > 0) grow += d; else famine += d;
       let why = '';
       if (s.food < 0 || (s.foodNet < 0 && d < 0)) { starving++; why = 'famine'; } else if (s.content < 40) { unhappy++; why = 'mécontentement'; } else if (s.popCap) { capped++; why = 'plafond'; }
       if (why === 'famine' || (why === 'mécontentement' && d <= 0) || d < -2) bad.push({ i: s.index, name: s.name, pop: s.pop, d, why: why || 'levées / pertes', food: s.foodNet });
     }
-    bad.sort((a, b) => a.d - b.d);
-    let units = 0; for (const u of this.units.values()) if (u.owner === pid) units += this.unitUpkeep(u);
-    let gens = 0; for (const g of this.gen.values()) if (g.owner === pid && g.status !== 'dead') gens += this.salaryOf(g);
-    return { sites: n, natTech: this.natTech(pid), gold: { ...R, trade: p.trade || 0, admin: p.admin || 0, units, gens, grant: n <= 8 ? 8 * n : 0, income: p.income, upkeep: p.upkeep }, food: { farm: R.farm, base: R.base, need: R.need, relFood: R.relFood, net: p.foodNet, granary: p.granary || 0 }, pop: { total: pop, delta: popD, grow, famine, starving, unhappy, capped }, bad: bad.slice(0, 10) };
+    bad.sort((a, b) => a.d - b.d); sitesGold.sort((a, b) => b.g - a.g);
+    const byCls = {}; let units = 0;
+    for (const u of this.units.values()) if (u.owner === pid) { const c = (byCls[u.cls] ||= { n: 0, men: 0, up: 0, merc: 0 }); const up = this.unitUpkeep(u); c.n++; c.men += u.men; c.up += up; if (u.merc) c.merc++; units += up; men += u.men; }
+    let gens = 0, ng = 0; for (const g of this.gen.values()) if (g.owner === pid && g.status !== 'dead') { gens += this.salaryOf(g); ng++; }
+    let tribIn = 0, tribOut = 0;
+    for (const pr of this.pairs.values()) if (pr.lord && this.polities[pr.vassal]) { const tr = Math.max(0, this.polities[pr.vassal].income) * 0.1; if (pr.lord === pid) tribIn += tr; if (pr.vassal === pid) tribOut += tr; }
+    const grant = n <= 8 ? 8 * n : 0;
+    const listed = R.taxCity + R.taxRural + R.port + R.resGold + R.resBase + R.comptoir - R.relCost - R.up + grant;
+    const trade = (p.trade || 0) - tribIn;
+    return {
+      sites: n, natTech: this.natTech(pid), men,
+      gold: { ...R, trade, tribIn, tribOut, admin: p.admin || 0, units, gens, ng, grant, income: p.income, upkeep: p.upkeep, other: p.income - listed, net: p.income - p.upkeep + (p.trade || 0) },
+      byCls, perRes: Object.values(perRes).sort((a, b) => b.gold + b.farm - a.gold - a.farm),
+      top: sitesGold.slice(0, 5), worst: sitesGold.slice(-3).reverse(), regions: Object.values(regions).sort((a, b) => b.pop - a.pop),
+      food: { farm: R.farm, base: R.base, need: R.need, relFood: R.relFood, net: p.foodNet, granary: p.granary || 0, cap: 150 + 40 * n },
+      pop: { total: pop, delta: [...this.sites].filter((s) => s.owner === pid && s.kind !== 'pont').reduce((a, s) => a + (s.popD || 0), 0), grow, famine, starving, unhappy, capped },
+      bad: bad.slice(0, 10),
+    };
   },
   // ---------- économie d'un lieu ----------
   siteEco(s) {
