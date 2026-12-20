@@ -156,11 +156,55 @@ export const war = {
   // ---------- itinéraires ----------
   edgeKm(from, to, e) { const a = this.sites[from]; const b = this.sites[to]; return e.kind === 'sea' ? e.km : e.km * (ROUGH(a) || ROUGH(b) ? 1.5 : 1); },
   /** Plus court chemin (en km) : { path, km } ou null. */
-  seaKm(a, b) { const A = this.sites[a], B = this.sites[b]; return Math.hypot(A.x - B.x, A.y - B.y) * KM * 1.25; },
-  coastIdx() { return this._coast || (this._coast = this.sites.filter((s) => s.coastal && s.kind !== 'pont').map((s) => s.index)); },
-  seaEdges(u) {
+  // ---------- réseau maritime : cabotage ouvert à tous, grandes traversées réservées aux grandes puissances ----------
+  coastIdx() { return this._coast || (this._coast = this.sites.filter((s) => s.coastal && s.kind !== 'pont' && s.kind !== 'mer').map((s) => s.index)); },
+  /** Peut-on franchir les liaisons « ocean » (haute mer) ? Européens, ou grande puissance (110 points ou plus) ayant au moins trois lieux côtiers. */
+  oceanCapable(pid) {
+    if (!pid) return true;
+    if (this._ocT !== this.t) { this._ocT = this.t; this._oc = new Map(); }
+    if (this._oc.has(pid)) return this._oc.get(pid);
+    const P = POLITIES;
+    let ok = !!P[pid] && P[pid].culture === 'eu';
+    if (!ok && P[pid]) { let coast = 0; for (const s of this.sites) if (s.owner === pid && s.coastal && s.kind !== 'pont') coast++; ok = coast >= 3 && this.points(pid, true) >= 110; }
+    this._oc.set(pid, ok);
+    return ok;
+  },
+  seaNet() {
+    if (this._sn) return this._sn;
+    const n = this.sites.length, adj = Array.from({ length: n }, () => []);
+    for (const r of this.roads) if (r.kind === 'sea' || r.kind === 'ocean') { adj[r.a].push({ to: r.b, ocean: r.kind === 'ocean', km: r.km }); adj[r.b].push({ to: r.a, ocean: r.kind === 'ocean', km: r.km }); }
+    // cabotage : deux ports distants de moins de ~450 km sont reliés le long de la côte, même sans liaison dessinée
+    const co = this.coastIdx(), has = adj.map((l) => new Set(l.map((e) => e.to)));
+    for (let a = 0; a < co.length; a++) for (let b = a + 1; b < co.length; b++) {
+      const i = co[a], j = co[b];
+      if (has[i].has(j)) continue;
+      const d = Math.hypot(this.sites[i].x - this.sites[j].x, this.sites[i].y - this.sites[j].y);
+      if (d <= 4) { const km = d * KM * 1.25; adj[i].push({ to: j, ocean: false, km }); adj[j].push({ to: i, ocean: false, km }); has[i].add(j); has[j].add(i); }
+    }
+    return (this._sn = adj);
+  },
+  /** Distances maritimes (km) depuis un port, selon que la haute mer est permise ou non. */
+  seaDist(src, cap) {
+    const key = src * 2 + (cap ? 1 : 0);
+    const c = this._sd || (this._sd = new Map());
+    if (c.has(key)) return c.get(key);
+    const adj = this.seaNet(), n = this.sites.length, dist = new Float64Array(n).fill(Infinity), done = new Uint8Array(n);
+    dist[src] = 0;
+    for (;;) {
+      let u = -1, best = Infinity;
+      for (let i = 0; i < n; i++) if (!done[i] && dist[i] < best) { best = dist[i]; u = i; }
+      if (u < 0) break;
+      done[u] = 1;
+      for (const e of adj[u]) { if (e.ocean && !cap) continue; const d = dist[u] + e.km; if (d < dist[e.to]) dist[e.to] = d; }
+    }
+    c.set(key, dist);
+    return dist;
+  },
+  seaKm(a, b, pol) { return this.seaDist(a, this.oceanCapable(pol))[b]; },
+  seaEdges(u, pol) {
     if (!this.sites[u].coastal) return [];
-    return this.coastIdx().filter((v) => v !== u && this.seaKm(u, v) <= 1000).map((v) => ({ to: v, kind: 'sea', km: this.seaKm(u, v) }));
+    const d = this.seaDist(u, this.oceanCapable(pol));
+    return this.coastIdx().filter((v) => v !== u && d[v] < Infinity).map((v) => ({ to: v, kind: 'sea', km: d[v] }));
   },
   route(from, to, polity, sea = false, allow = null) {
     const n = this.sites.length;
@@ -171,8 +215,8 @@ export const war = {
       for (let i = 0; i < n; i++) if (!done[i] && dist[i] < best) { best = dist[i]; u = i; }
       if (u < 0 || u === to) break;
       done[u] = true;
-      for (const e of sea ? this.seaEdges(u) : this.adj[u]) {
-        if ((e.kind === 'sea') !== sea) continue;
+      for (const e of sea ? this.seaEdges(u, polity) : this.adj[u]) {
+        if (sea ? e.kind !== 'sea' : e.kind !== 'land') continue;
         const t = this.sites[e.to];
         if (!this.canEnter(polity, t.owner) && t.owner !== allow) continue;
         const d = dist[u] + this.edgeKm(u, e.to, e);
@@ -206,7 +250,7 @@ export const war = {
       while (budget > 1e-6 && (f.route.length || f.edge)) {
         if (!f.edge) {
           const next = f.route[0];
-          const e = sea ? { to: next, kind: 'sea', km: this.seaKm(f.at, next) } : this.adj[f.at].find((x) => x.to === next && x.kind === 'land');
+          const e = sea ? { to: next, kind: 'sea', km: this.seaKm(f.at, next, f.owner) } : this.adj[f.at].find((x) => x.to === next && x.kind === 'land');
           if (!e || !this.canEnter(f.owner, this.sites[next].owner)) {
             if (f.owner === this.player) notes.push({ type: 'move', text: `${f.name} : route fermée vers ${this.sites[next].name}` });
             f.route = []; f.mode = 'hold'; break;
@@ -491,7 +535,7 @@ export const war = {
     const start = f.at != null ? f.at : (f.edge.done < f.edge.km / 2 ? f.edge.from : f.edge.to);
     f.edge = null; f.at = start; f.route = []; f.mode = 'hold';
     if (this.isFleet(f)) {
-      const ports = this.coastIdx().filter((i) => this.sites[i].owner && this.friendly(f.owner, this.sites[i].owner) && i !== start).sort((a, b) => this.seaKm(start, a) - this.seaKm(start, b));
+      const ports = this.coastIdx().filter((i) => this.sites[i].owner && this.friendly(f.owner, this.sites[i].owner) && i !== start).sort((a, b) => this.seaKm(start, a, f.owner) - this.seaKm(start, b, f.owner));
       if (ports.length) { const r = this.route(start, ports[0], f.owner, true); if (r) { f.route = r.path; f.mode = 'move'; return; } }
       return;
     }
@@ -501,7 +545,7 @@ export const war = {
     for (let d = 0; d < 5; d++) {
       const next = [];
       for (const [u, first] of frontier) for (const e of this.adj[u]) {
-        if ((e.kind === 'sea') !== sea || seen.has(e.to)) continue;
+        if ((sea ? e.kind !== 'sea' : e.kind !== 'land') || seen.has(e.to)) continue;
         seen.add(e.to);
         const n = this.sites[e.to];
         const fr = first == null ? e.to : first;
