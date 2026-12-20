@@ -615,6 +615,7 @@ export const war = {
   },
   /** Prise d'un lieu par une force. */
   capture(f, s, notes, assault) {
+    this.lastCapT = this.t;
     const was = s.owner;
     if (was) { this.pair(f.owner, was).act = this.t; this.addScore(f.owner, was, 3 * this.weight(s) + (assault ? 2 : 0)); }
     for (const id of [...s.garrison]) this.removeUnit(id);

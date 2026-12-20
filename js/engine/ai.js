@@ -183,6 +183,7 @@ export const ai = {
     }
     // guerre : l'agresseur choisit sa meilleure cible parmi tous ses voisins (la plus faible, à portée)
     const aggr = { expansionniste: 1, opportuniste: 1, religieux: 0.8, marchand: 0.35, defensif: 0.3 }[prof] || 0.1;
+    const stag = clamp((this.t - (this.lastCapT || 0)) / 24 - 1, 0, 3); // le monde s'endort : l'appétit des conquérants grandit
     // coalition : un voisin dépasse 28 % de l'Inde ; les autres, seuls ou alliés, osent le défier
     if (wars.length < 2 && this.t >= 12 && this.rand() < 0.06) {
       const total = this.totalPoints();
@@ -194,10 +195,10 @@ export const ai = {
         }
       }
     }
-    if (wars.length >= (prof === 'expansionniste' ? 3 : 2) || this.t < 6 || this.rand() > 0.3 * aggr) return;
+    if (wars.length >= (prof === 'expansionniste' ? 3 : 2) || this.t < 6 || this.rand() > 0.3 * aggr * (1 + stag)) return;
     const myArmy = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f)).reduce((a, f) => a + this.forcePower(f), 0);
     if (myArmy < 20) return;
-    const need = prof === 'expansionniste' ? 1.0 : prof === 'opportuniste' ? 1.05 : 1.25;
+    const need = (prof === 'expansionniste' ? 1.0 : prof === 'opportuniste' ? 1.05 : 1.25) * (1 - 0.1 * stag);
     const myPow = this.power(pid);
     const cands = neigh.filter((o) => { const pr2 = this.pair(pid, o); return !pr2.war && !(pr2.truce > 0) && !this.canDeclare(pid, o) && !(o === this.player && this.t < 12) && this.countOwned(o) > 3; })
       .map((o) => ({ o, ratio: myPow / Math.max(1, this.power(o)) })).filter((c) => c.ratio > need).sort((x, y) => y.ratio - x.ratio);
