@@ -38,7 +38,7 @@ names = {r["name"] for r in rows}
 for line in C.ADD.splitlines():
     nm, la, lo, t, o = line.split("|")
     la, lo = float(la), float(lo)
-    if (la == 0 and lo == 0) or in_v1(lo, la) or nm in names: continue
+    if (la == 0 and lo == 0) or nm in names or (in_v1(lo, la) and near(la, lo, 0.45)): continue
     opts = o.split()
     if nm in C.FORTS and not any(x in opts for x in ("F", "FF")): opts.append("F")
     rows.append(dict(name=nm, lat=la, lon=lo, tier=int(t), opts=opts, src="add")); names.add(nm)
@@ -112,7 +112,8 @@ tries = 0; added = 0
 while added < TARGET and tries < 200000:
     tries += 1
     lat = random.uniform(BBOX["latMin"], BBOX["latMax"]); lon = random.uniform(BBOX["lonMin"], BBOX["lonMax"])
-    if in_v1(lon, lat) or not on_land(lat, lon): continue
+    if lon > 143 and lat < 30: continue
+    if (in_v1(lon, lat) and not (lat > 27.5 or lon > 93)) or not on_land(lat, lon): continue
     b = biome(lat, lon)
     if b not in PROFILE: continue
     w, kind, specs = PROFILE[b]
@@ -122,6 +123,30 @@ while added < TARGET and tries < 200000:
     nm = {"FA": "Ferme", "PL": "Plantation", "MI": "Mine", "FO": "Forêt", "SE": "Saline"}[kind]
     rows.append(dict(name=f"{nm} #{added+1}", lat=round(lat, 3), lon=round(lon, 3), tier=4, opts=[kind, random.choice(specs)], src="proc"))
     added += 1
+
+# 5b. noms : chaque site rural porte le nom d'une localité existante proche
+import unicodedata
+allp = []
+for f in pp:
+    p = f["properties"]; lo, la = f["geometry"]["coordinates"]
+    nm = p["NAME_FR"] or p["NAME"]
+    if not nm or any(ord(ch) > 0x24F for ch in nm): nm = p["NAMEASCII"]
+    allp.append((la, lo, nm))
+PLA = np.array([[a, b] for a, b, _ in allp])
+used = {r["name"] for r in rows if r["src"] != "proc"}
+def de(nm):
+    return "d’" if unicodedata.normalize("NFKD", nm[:1]).lower() in "aeiouyh" else "de "
+LABEL = {"FA": "Ferme", "PL": "Plantation", "MI": "Mine", "FO": "Forêt", "SE": "Saline"}
+for r in rows:
+    if r["src"] != "proc": continue
+    d = np.hypot((PLA[:, 0] - r["lat"]), (PLA[:, 1] - r["lon"]) * KX)
+    for k in np.argsort(d)[:60]:
+        nm = allp[k][2]
+        full = f"{LABEL[r['opts'][0]]} {de(nm)}{nm}"
+        if nm in used or full in used: continue
+        used.add(full); r["name"] = full; break
+    else:
+        r["name"] = f"{LABEL[r['opts'][0]]} {de(r['name'])}{r['name']}"
 
 # 6. noms uniques et écriture
 seen = set()

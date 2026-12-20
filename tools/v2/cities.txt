@@ -418,6 +418,7 @@ Aden|12.780|45.030|1|-|B F ca
 Sanaa|15.350|44.200|1|-|ca
 Chibam|15.930|48.630|4|-|
 Sohar|24.350|56.700|3|-|B co
+Mascate|23.610|58.590|2|-|B F en
 Ormuz|27.050|56.460|2|-|B FF pe
 Bahreïn|26.196|50.477|3|-|B PE pe
 Bassorah|30.500|47.800|2|-|B
@@ -460,6 +461,13 @@ Sukhothai|17.010|99.700|3|-|te
 Lopburi|14.800|100.620|3|-|ri
 Chiang Mai|18.790|98.990|2|-|
 Lampang|18.290|99.490|4|-|
+Pegu|17.330|96.480|1|-|B F ge
+Martaban|16.500|97.729|3|-|B co
+Bagan|21.170|94.860|2|-|co
+Ava|21.870|95.980|2|-|F ge
+Prome|18.820|95.220|3|-|B co
+Arakan|20.740|93.230|3|-|B ri
+Toungoo|18.940|96.430|3|-|ri
 Tavoy|14.080|98.200|4|-|B
 Luang Prabang|19.890|102.130|2|-|sp
 Vientiane|17.970|102.600|2|-|ri
@@ -481,21 +489,24 @@ Patani|6.870|101.250|3|-|B ri
 Ligor|8.430|99.960|3|-|B ri
 Kedah|6.120|100.370|3|-|B ri
 Penang|5.410|100.330|4|-|B
-Jambi|-1.600|103.620|3|-|B ri
+Aceh|5.550|95.320|2|-|B pe sp
+Pasai|5.180|97.050|3|-|B ri
+Pedir|5.300|96.000|4|-|B
+Jambi|-1.600|103.620|3|-|B
 Palembang|-2.980|104.760|2|-|B ri
 Bengkulu|-3.800|102.260|4|-|B pe
 Banten|-6.030|106.150|2|-|B pe sp
 Batavia|-6.130|106.820|3|-|B ri
 Cirebon|-6.710|108.560|3|-|B ri
 Demak|-6.890|110.640|3|-|B ri
-Trowulan|-7.560|112.380|3|-|ri
+Trowulan|-7.560|112.380|3|-|
 Surabaya|-7.186|112.834|3|-|B
 Gresik|-7.160|112.650|4|-|B
 Mataram|-7.800|110.400|3|-|ri
 Pajang|-7.550|110.770|4|-|
 Blambangan|-8.280|114.370|4|-|B
 Badung|-8.650|115.220|4|-|B
-Makassar|-5.140|119.410|2|-|B ri
+Makassar|-5.140|119.410|2|-|B
 Banjarmasin|-3.320|114.590|3|-|B ri
 Brunei|4.890|114.940|2|-|B ri
 Sambas|1.360|109.300|4|-|B
@@ -505,13 +516,13 @@ Ambon|-3.700|128.180|3|-|B cl
 Kupang|-10.170|123.689|4|-|B sw
 Manille|14.600|120.980|2|-|B sp
 Cebu|10.310|123.890|3|-|B
-Jolo|6.050|121.000|3|-|B
+Jolo|6.050|121.000|3|-|B ri
 Cotabato|7.200|124.250|4|-|B
 Macao|22.224|113.643|3|-|B F ri
 Canton|23.130|113.260|1|-|B po
 Quanzhou|24.870|118.670|2|-|B si
 Fuzhou|26.070|119.409|2|-|B th
-Ningbo|29.870|121.550|2|-|B
+Ningbo|29.870|121.550|2|-|B ri
 Hangzhou|30.250|120.170|1|-|B si F
 Suzhou|31.300|120.620|1|-|si
 Yangzhou|32.390|119.410|1|-|sl
@@ -520,22 +531,27 @@ Shanghai|31.230|121.470|3|-|B co
 Jingdezhen|29.300|117.200|3|-|po
 Kaifeng|34.800|114.310|1|-|F ho
 Luoyang|34.620|112.450|2|-|co
-Chang'an|34.270|108.950|1|-|ho
-Pékin|39.900|116.400|1|-|F
+Chang'an|34.270|108.950|1|-|
+Pékin|39.900|116.400|1|-|F co
 Datong|40.080|113.300|2|-|F ho
-Shanhaiguan|40.000|119.770|3|-|FF co
+Shanhaiguan|40.000|119.770|3|-|FF
 Jiayuguan|39.800|98.290|3|-|FF me
+Dunhuang|40.140|94.660|3|-|
 Turfan|42.950|89.180|3|-|co
 Hami|42.830|93.510|3|-|me
+Aksu|41.170|80.260|3|-|me
+Lhassa|29.650|91.120|2|-|sf
+Shigatsé|29.270|88.880|3|-|ho
+Gyantsé|28.920|89.600|4|-|
 Dali|25.600|100.270|2|-|me
 Lijiang|26.870|100.230|4|-|
 Yunnan-fu|25.040|102.710|2|-|me
 Zigong|29.350|104.780|4|-|sl
 Hanzhong|33.070|107.030|3|-|
 Ourga|47.920|106.920|3|-|ho
-Karakorum|47.200|102.840|3|-|me
+Karakorum|47.200|102.840|3|-|
 Kara-Khoto|41.950|101.070|4|-|
-Kuku-khoto|40.840|111.750|3|-|
+Kuku-khoto|40.840|111.750|3|-|me
 Moukden|41.800|123.430|2|-|F fu
 Kirin|43.840|126.550|3|-|F fu
 Ningouta|44.350|129.500|4|-|fu
@@ -546,16 +562,16 @@ Kaesong|37.970|126.550|3|-|co
 Séoul|37.570|126.980|1|-|F ri
 Pusan|35.100|129.040|3|-|B co
 Jeju|33.500|126.530|4|-|B
-Nara|34.690|135.800|2|-|co
+Nara|34.690|135.800|2|-|
 Kyoto|35.010|135.770|1|-|si
 Ōsaka|34.690|135.500|1|-|B F ri
 Sakai|34.570|135.480|3|-|B co
 Edo|35.690|139.690|1|-|B F ri
-Kamakura|35.320|139.550|3|-|B co
+Kamakura|35.320|139.550|3|-|B
 Odawara|35.260|139.150|4|-|F
 Nagoya|35.180|136.900|2|-|F
 Kanazawa|36.560|136.660|2|-|ri
-Sendai|38.270|140.870|2|-|
+Sendai|38.270|140.870|2|-|co
 Hiraizumi|39.000|141.100|4|-|
 Hakodate|41.770|140.730|4|-|B
 Matsumae|41.430|140.110|4|-|B fu F
@@ -564,12 +580,39 @@ Hagi|34.410|131.509|3|-|B co
 Hakata|33.590|130.400|2|-|B co
 Nagasaki|32.750|129.880|2|-|B me
 Kagoshima|31.600|130.560|2|-|B ri
-Shuri|26.210|127.720|2|-|B
+Shuri|26.210|127.720|2|-|B co
 Iwami|35.110|132.440|4|-|MI me
 Sado|38.050|138.250|4|-|MI me
 Tainan|22.990|120.210|3|-|B ri
 Tamsui|25.170|121.440|4|-|B
 Keelung|25.130|121.740|4|-|B
+Tsetang|29.260|91.770|4|-|
+Nagchu|31.480|92.050|4|-|ho
+Chamdo|31.140|97.170|3|-|ho
+Gartok|31.500|80.400|4|-|ho
+Dartsedo|30.050|102.000|3|-|th
+Batang|30.000|99.100|4|-|
+Litang|30.000|100.270|4|-|
+Xining|36.620|101.770|3|-|F ho
+Khorog|37.490|71.550|4|-|ge
+Taxkorgan|37.770|75.230|4|-|
+Lo Manthang|29.180|83.950|4|-|ho
+Thimphu|27.470|89.640|3|-|te
+Tawang|27.590|91.860|4|-|
+Kyirong|28.400|85.300|4|-|
+Dingri|28.650|87.100|4|-|
+Zhongdian|27.820|99.700|4|-|
+Baoshan|25.120|99.170|4|-|
+Tengchong|25.020|98.500|4|-|
+Guiyang|26.650|106.630|3|-|
+Zunyi|27.700|106.930|4|-|
+Anshun|26.250|105.950|4|-|
+Kaili|26.580|107.980|4|-|
+Lalibela|12.030|39.040|3|-|me
+Gondar|12.600|37.470|2|-|me
+Debre Markos|10.330|37.720|4|-|
+Aksoum|14.130|38.720|3|-|me
+Adwa|14.170|38.900|4|-|
 Perlières de Bahreïn|26.637|50.289|4|-|PE pe
 Mines de cuivre de Yunnan|26.100|103.000|4|-|MI me
 Mines d'argent d'Iwami|35.100|132.400|4|-|MI me
@@ -602,63 +645,62 @@ Forêts de Hokkaïdo|43.200|142.500|4|-|FO fu
 Forêts de Kiso|35.800|137.600|4|-|FO te
 Le Caire|30.052|31.248|1|-|co F
 Wuchang|30.582|114.268|2|-|
-Hong Kong|22.307|114.183|3|-|B
+Hong Kong|22.307|114.183|3|-|ri B
 Tianjin|39.083|117.197|2|-|co
 Bangkok|13.752|100.515|1|-|ri
-Tchongking|29.567|106.593|2|-|te
+Tchongking|29.567|106.593|2|-|
 Khartoum|15.590|32.532|2|-|
 Riyad|24.634|46.720|2|-|
 Tchengtou|30.672|104.068|2|-|si
-Hechi|24.695|108.083|3|-|te
-Ankara|39.929|32.862|2|-|me
-Guiyang|26.582|106.718|2|-|te
+Hechi|24.695|108.083|3|-|
+Ankara|39.929|32.862|2|-|
 Dihua|43.807|87.573|2|-|ho
 Zhangzhou|24.520|117.670|3|-|ri
-Port-Arthur|38.925|121.628|3|-|B
-Tel Aviv|32.082|34.768|3|-|co B
-Zibo|36.821|117.996|3|-|co
+Port-Arthur|38.925|121.628|3|-|co B
+Tel Aviv|32.082|34.768|3|-|B
+Zibo|36.821|117.996|3|-|
 Djeddah|21.519|39.217|2|-|B
 Dar es Salam|-6.798|39.266|3|-|te B
-Taiyuan|37.877|112.543|2|-|F
+Taiyuan|37.877|112.543|2|-|me F
 Jiaozhou|36.092|120.328|3|-|co B
 Jinan|36.677|116.993|2|-|co
 Alep|36.232|37.168|1|-|si F
 Changsha|28.202|112.968|2|-|ri
-Xiangtan|27.850|112.900|3|-|
+Xiangtan|27.850|112.900|3|-|ri
 Lanzhou|36.058|103.790|2|-|ho
-Amoy|24.452|118.078|3|-|B
+Amoy|24.452|118.078|3|-|ri B
 Damas|33.502|36.298|1|-|si F
-Daegu|35.869|128.605|3|-|
+Daegu|35.869|128.605|3|-|co
 Lianshan|40.752|120.828|3|-|co B
 Zhending|38.052|114.478|3|-|co
 Bandung|-6.948|107.568|3|-|sp
 Wenzhou|28.022|120.648|3|-|
-Nanchang|28.682|115.878|2|-|
+Nanchang|28.682|115.878|2|-|co
 Nanchong|30.782|106.128|3|-|te
 Yongzhou|22.822|108.318|3|-|ri
 Zaozhuang|34.882|117.568|3|-|co
 Bakou|40.397|49.860|2|-|co B F
-Yantai|37.532|121.398|3|-|co B
-Deli|3.582|98.648|3|-|ri
-Xuzhou|34.282|117.178|3|-|co
-Linyi|35.082|118.328|3|-|co
+Yantai|37.532|121.398|3|-|B
+Deli|3.582|98.648|3|-|
+Xuzhou|34.282|117.178|3|-|
+Linyi|35.082|118.328|3|-|
 Koweït|29.372|48.086|2|-|co
 Qiongzhou|20.050|110.320|3|-|ri B
 Baotou|40.654|109.820|3|-|me
-Luzhou|31.852|117.278|3|-|
+Luzhou|31.852|117.278|3|-|ri
 Nanyang|33.002|112.528|3|-|co
 Beyrouth|33.874|35.508|2|-|co B
 Shuyang|34.130|118.773|3|-|co
 Shangqiu|34.413|115.650|3|-|co
 Jingmen|30.652|113.158|3|-|ri
-Lu'an|31.752|116.478|3|-|
-Wanzhou|30.820|108.400|3|-|
-Qiqihar|47.347|123.988|3|-|
-Handan|36.582|114.478|3|-|
+Lu'an|31.752|116.478|3|-|ri
+Wanzhou|30.820|108.400|3|-|te
+Qiqihar|47.347|123.988|3|-|co
+Handan|36.582|114.478|3|-|co
 Tai'an|36.202|117.118|3|-|co
 Ispahan|32.702|51.698|1|-|si
 Swatow|23.372|116.668|3|-|ri B
-Weifang|36.702|119.156|3|-|co
+Weifang|36.702|119.156|3|-|
 Xinyang|32.132|114.068|3|-|ri
 Ganzhou|25.920|114.950|3|-|ri
 Liuzhou|24.321|109.414|3|-|ri
@@ -666,60 +708,58 @@ Bursa|40.202|29.068|2|-|si
 Changde|29.032|111.678|3|-|ri
 Daejeon|36.337|127.423|3|-|co
 Huainan|32.632|116.978|3|-|co
-Gwangju|35.173|126.908|3|-|co
-Suining|30.535|105.531|3|-|te
+Gwangju|35.173|126.908|3|-|
+Suining|30.535|105.531|3|-|
 Tabriz|38.088|46.299|1|-|si
 Davao|7.112|125.628|3|-|ri B
 Mianyang|31.465|104.690|3|-|te
 Ma'anshan|31.673|118.485|3|-|ri
 Yiyang|28.602|112.328|3|-|ri
-Heze|35.232|115.448|3|-|
+Heze|35.232|115.448|3|-|co
 Changzhou|31.782|119.968|3|-|ri
 Mossoul|36.347|43.143|2|-|co F
-Adana|36.997|35.318|2|-|co
+Adana|36.997|35.318|2|-|
 Chifeng|42.272|118.948|3|-|me
 Huai'an|33.585|119.066|3|-|co B
-Tianshui|34.602|105.918|3|-|me
+Tianshui|34.602|105.918|3|-|
 Liupanshui|26.596|104.831|3|-|te
-Maoming|21.920|110.870|3|-|
-Almaty|43.327|76.913|3|-|
+Maoming|21.920|110.870|3|-|ri
+Almaty|43.327|76.913|3|-|te
 Jining|35.402|116.548|3|-|co
 Cilacap|-7.719|109.015|3|-|ri B
-Leshan|29.569|103.731|3|-|te
-Shangrao|28.470|117.970|3|-|ri
+Leshan|29.569|103.731|3|-|
+Shangrao|28.470|117.970|3|-|
 Yulin|22.632|110.148|3|-|ri
 Cagayán de Oro|8.451|124.685|3|-|sp B
-Cần Thơ|10.050|105.770|3|-|
+Cần Thơ|10.050|105.770|3|-|ri
 Baoding|38.858|115.469|3|-|co
-Erevan|40.183|44.512|2|-|me F
-Tbilissi|41.727|44.789|2|-|F
-Ankang|32.680|109.020|3|-|te
+Erevan|40.183|44.512|2|-|F
+Tbilissi|41.727|44.789|2|-|te F
+Ankang|32.680|109.020|3|-|
 Jinhua|29.120|119.650|3|-|ri
 Changwon|35.219|128.584|3|-|co B
-Xiangfan|32.022|112.128|3|-|co
-Ulsan|35.549|129.315|3|-|co B
+Xiangfan|32.022|112.128|3|-|
+Ulsan|35.549|129.315|3|-|B
 Zhucheng|35.990|119.380|3|-|
-Xining|36.622|101.768|3|-|
-Zhangjiakou|40.805|114.852|3|-|me
-Gaziantep|37.077|37.383|2|-|me
-Jérusalem|31.778|35.207|1|-|co F
+Zhangjiakou|40.805|114.852|3|-|
+Gaziantep|37.077|37.383|2|-|
+Jérusalem|31.778|35.207|1|-|F
 Jiamusi|46.832|130.348|3|-|co
-Hengyang|26.882|112.588|3|-|
+Hengyang|26.882|112.588|3|-|ri
 Homs|34.732|36.718|2|-|
-Baoshan|25.120|99.150|3|-|te
-Kitakyūshū|33.870|130.820|3|-|B
+Kitakyūshū|33.870|130.820|3|-|co B
 Ahvaz|31.282|48.718|3|-|
 Yinchuan|38.470|106.271|3|-|ho
 Odessa|46.492|30.708|3|-|co B
-Jiaxing|30.772|120.748|3|-|
-Guilin|25.282|110.278|2|-|
-Yichun|27.835|114.398|3|-|
+Jiaxing|30.772|120.748|3|-|ri
+Guilin|25.282|110.278|2|-|te
+Yichun|27.835|114.398|3|-|ri
 Yangquan|37.870|113.570|3|-|
 Qom|34.652|50.948|2|-|
-Jixi|45.302|130.968|3|-|
+Jixi|45.302|130.968|3|-|te
 Xinyi|34.380|118.350|3|-|
-Pingxiang|27.622|113.848|3|-|ri
-Kelang|3.043|101.447|3|-|ri B
+Pingxiang|27.622|113.848|3|-|
+Kelang|3.043|101.447|3|-|B
 Jinzhou|41.122|121.098|3|-|co
 General Santos|6.111|125.175|3|-|ri B
 Bacolod|10.632|123.091|3|-|ri B
@@ -728,55 +768,53 @@ Erbil|36.181|44.007|2|-|
 Konya|37.877|32.473|2|-|me
 Xinyu|27.802|114.928|3|-|ri
 Huaibei|33.952|116.748|3|-|
-Xinxiang|35.302|113.909|3|-|co
-Yibin|28.772|104.568|3|-|
-Tarse|36.920|34.880|2|-|B
+Xinxiang|35.302|113.909|3|-|
+Yibin|28.772|104.568|3|-|te
+Tarse|36.920|34.880|2|-|co B
 Tongliao|43.622|122.268|3|-|
 Bandar Lampung|-5.450|105.300|3|-|ri B
 Yichang|30.702|111.278|3|-|ri
-Yangjiang|21.850|111.970|3|-|ri B
-Dandong|40.146|124.392|3|-|co B
-Okayama|34.672|133.917|3|-|co B
+Yangjiang|21.850|111.970|3|-|B
+Dandong|40.146|124.392|3|-|B
+Okayama|34.672|133.917|3|-|B
 Xuancheng|30.954|118.753|3|-|ri
-Rizhao|35.430|119.450|3|-|B
+Rizhao|35.430|119.450|3|-|co B
 Kigali|-1.952|30.059|3|-|
 Jiaozuo|35.201|113.260|3|-|co
-Padang|-0.958|100.358|3|-|ri B
-Zunyi|27.702|106.918|3|-|
-Pingdingshan|33.732|113.298|3|-|co
-Anshun|26.252|105.928|3|-|te
-Yancheng|33.338|120.168|3|-|
-Bichkek|42.875|74.583|3|-|
+Padang|-0.958|100.358|3|-|B
+Pingdingshan|33.732|113.298|3|-|
+Yancheng|33.338|120.168|3|-|co
+Bichkek|42.875|74.583|3|-|te
 Linfen|36.082|111.518|3|-|
-Kermanshah|34.382|47.058|2|-|me F
+Kermanshah|34.382|47.058|2|-|F
 Yueyang|29.382|113.098|3|-|ri
-Xingyi|25.092|104.888|3|-|
+Xingyi|25.092|104.888|3|-|te
 Langfang|39.522|116.678|3|-|co
 Zhaotong|27.322|103.718|3|-|
 Lingyuan|41.242|119.399|3|-|
 Malang|-7.978|112.608|3|-|sp
-Baoji|34.380|107.150|3|-|te
+Baoji|34.380|107.150|3|-|
 Pekanbaru|0.567|101.423|3|-|
-Yingkou|40.672|122.278|3|-|B
+Yingkou|40.672|122.278|3|-|co B
 Liaoyang|41.282|123.178|3|-|co
 Antalya|36.892|30.698|2|-|co
 Al Hudaydah|14.800|42.951|3|-|co B
-Shaoxing|30.002|120.568|3|-|
+Shaoxing|30.002|120.568|3|-|ri
 Zamboanga|6.922|122.078|3|-|B
 Hamhŭng|39.912|127.543|3|-|co
-Shiyan|32.570|110.780|3|-|
+Shiyan|32.570|110.780|3|-|te
 Fuxin|42.012|121.658|3|-|
 Jincheng|35.500|112.830|3|-|te
-Ta'izz|13.606|44.037|3|-|me
-Changhua|24.073|120.513|3|-|ri B
+Ta'izz|13.606|44.037|3|-|
+Changhua|24.073|120.513|3|-|B
 Naga|13.619|123.181|3|-|ri B
 Beihai|21.480|109.100|3|-|ri B
-Souleimaniye|35.561|45.431|3|-|
+Souleimaniye|35.561|45.431|3|-|me
 Shaoguan|24.800|113.580|3|-|ri
 Kumamoto|32.801|130.701|3|-|co F
-Jeonju|35.831|127.140|3|-|
+Jeonju|35.831|127.140|3|-|co
 Qingyuan|23.700|113.030|3|-|ri
-Changzhi|36.184|113.105|3|-|
+Changzhi|36.184|113.105|3|-|ho
 Shizuoka|34.986|138.385|3|-|B
 Chișinău|47.005|28.858|4|-|
 Huangshi|30.220|115.100|4|-|
@@ -793,7 +831,7 @@ Asmara|15.333|38.933|2|-|me
 Palu|-0.907|119.833|4|-|B
 Taizhou|32.490|119.900|4|-|
 Xingtai|37.050|114.500|4|-|
-Samsun|41.280|36.344|2|-|co B
+Samsun|41.280|36.344|2|-|B
 Pontianak|-0.030|109.320|4|-|B
 Kirkouk|35.472|44.392|2|-|F
 Sohag|26.550|31.700|4|-|
@@ -801,7 +839,7 @@ Mansourah|31.050|31.380|2|-|co
 Racht|37.300|49.630|2|-|si B
 Nagano|36.650|138.170|4|-|
 Vinh|18.700|105.680|4|-|B
-Kayseri|38.735|35.490|2|-|me
+Kayseri|38.735|35.490|2|-|
 Samarinda|-0.500|117.150|4|-|
 Anqing|30.500|117.050|4|-|
 Khabarovsk|48.455|135.120|4|-|
@@ -818,7 +856,7 @@ Yining|43.900|81.350|4|-|
 Lattaquié|35.540|35.780|2|-|co B
 Linxia|35.600|103.200|4|-|
 Matsuyama|33.846|132.766|4|-|B
-Hamadan|34.796|48.515|2|-|F
+Hamadan|34.796|48.515|2|-|me F
 Cangzhou|38.320|116.870|4|-|
 Jesselton|5.980|116.110|4|-|B
 Ji'an|27.130|115.000|4|-|
@@ -937,7 +975,7 @@ Tawau|4.271|117.896|4|-|B
 Kôm Ombo|24.470|32.950|4|-|
 Constanța|44.203|28.610|4|-|B
 Mengzi|23.362|103.406|4|-|
-Gandja|40.685|46.350|2|-|
+Gandja|40.685|46.350|2|-|te
 Qena|26.150|32.720|4|-|
 Sóc Trăng|9.604|105.980|4|-|B
 Rạch Giá|10.015|105.091|4|-|B
@@ -967,7 +1005,7 @@ Tebing Tinggi|3.330|99.130|4|-|B
 Yanbu|24.094|38.049|4|-|B
 Padang Sidempuan|1.389|99.273|4|-|
 Mergui|12.454|98.611|4|-|B
-Sivas|39.745|37.035|2|-|me
+Sivas|39.745|37.035|2|-|
 Zhuanghe|39.682|122.962|4|-|B
 Al Mukalla|14.541|49.126|4|-|B
 Mendefera|14.886|38.816|4|-|
@@ -1002,333 +1040,333 @@ Hailar|49.200|119.700|4|-|
 Zhangye|38.930|100.450|4|-|
 Noukous|42.470|59.615|4|-|
 Nicosie|35.167|33.367|4|-|B
-Ferme #1|46.473|59.151|4|-|FA co
-Ferme #2|43.719|46.534|4|-|FA in
-Ferme #3|2.646|112.759|4|-|FA ri
-Ferme #4|48.273|40.574|4|-|FA co
-Ferme #5|43.612|60.271|4|-|FA co
-Ferme #6|-6.936|131.533|4|-|FA ri
-Mine #7|48.661|89.708|4|-|MI ge
-Plantation #8|10.201|34.527|4|-|PL sp
-Plantation #9|5.411|28.435|4|-|PL te
-Ferme #10|47.906|65.146|4|-|FA co
-Mine #11|9.455|38.067|4|-|MI me
-Ferme #12|28.216|38.211|4|-|FA sl
-Plantation #13|-7.902|30.261|4|-|PL sp
-Forêt #14|48.520|87.274|4|-|FO fu
-Ferme #15|44.538|62.478|4|-|FA in
-Ferme #16|23.633|29.496|4|-|FA sl
-Plantation #17|6.665|37.176|4|-|PL te
-Ferme #18|16.386|121.973|4|-|FA ri
-Ferme #19|-8.588|121.876|4|-|FA ri
-Ferme #20|17.994|56.172|4|-|FA ri
-Plantation #21|2.834|32.092|4|-|PL te
-Mine #22|-4.094|37.523|4|-|MI me
-Plantation #23|-0.675|28.344|4|-|PL te
-Ferme #24|12.188|120.248|4|-|FA ri
-Ferme #25|47.180|33.230|4|-|FA in
-Ferme #26|47.189|74.382|4|-|FA ho
-Plantation #27|0.483|35.776|4|-|PL sp
-Ferme #28|26.817|54.117|4|-|FA co
-Ferme #29|-8.306|147.985|4|-|FA ri
-Ferme #30|11.680|102.522|4|-|FA ri
-Ferme #31|17.115|47.505|4|-|FA sl
-Forêt #32|48.508|85.928|4|-|FO fu
-Ferme #33|-8.456|140.626|4|-|FA ri
-Ferme #34|45.114|52.999|4|-|FA in
-Forêt #35|41.253|116.551|4|-|FO fu
-Mine #36|-10.891|32.055|4|-|MI ge
-Mine #37|39.537|47.035|4|-|MI me
-Ferme #38|19.064|47.812|4|-|FA sl
-Ferme #39|46.396|45.072|4|-|FA in
-Forêt #40|28.204|105.712|4|-|FO te
-Ferme #41|-3.481|134.953|4|-|FA ri
-Ferme #42|42.690|67.426|4|-|FA in
-Mine #43|48.622|112.089|4|-|MI me
-Ferme #44|-4.295|104.384|4|-|FA ri
-Ferme #45|46.826|53.211|4|-|FA ri
-Ferme #46|47.612|83.454|4|-|FA ho
-Ferme #47|14.992|50.307|4|-|FA in
-Ferme #48|22.459|104.391|4|-|FA ri
-Ferme #49|3.285|44.721|4|-|FA co
-Forêt #50|49.997|109.114|4|-|FO fu
-Forêt #51|32.809|103.033|4|-|FO fu
-Mine #52|19.024|42.151|4|-|MI ge
-Ferme #53|13.307|41.020|4|-|FA ri
-Mine #54|45.036|81.577|4|-|MI ge
-Forêt #55|49.186|131.016|4|-|FO te
-Plantation #56|3.778|116.027|4|-|PL sp
-Ferme #57|-3.881|142.467|4|-|FA ri
-Ferme #58|18.095|121.371|4|-|FA ri
-Ferme #59|44.739|69.622|4|-|FA in
-Plantation #60|7.878|34.907|4|-|PL sp
-Mine #61|45.486|98.367|4|-|MI ge
-Ferme #62|20.550|45.881|4|-|FA sl
-Mine #63|47.772|58.479|4|-|MI me
-Ferme #64|49.671|73.384|4|-|FA ho
-Ferme #65|49.495|54.607|4|-|FA ri
-Ferme #66|46.411|35.113|4|-|FA co
-Ferme #67|-5.084|139.453|4|-|FA ri
-Ferme #68|45.430|39.708|4|-|FA co
-Ferme #69|44.631|54.192|4|-|FA co
-Ferme #70|49.129|32.400|4|-|FA in
-Mine #71|38.846|31.609|4|-|MI me
-Mine #72|10.393|39.269|4|-|MI ge
-Ferme #73|42.947|134.157|4|-|FA in
-Saline #74|10.201|48.037|4|-|SE sl
-Ferme #75|43.400|64.444|4|-|FA ri
-Mine #76|2.185|34.829|4|-|MI me
-Ferme #77|24.807|48.824|4|-|FA sl
-Ferme #78|-3.012|112.777|4|-|FA ri
-Ferme #79|42.216|42.735|4|-|FA in
-Plantation #80|0.762|114.246|4|-|PL te
-Ferme #81|14.167|107.088|4|-|FA ri
-Mine #82|48.422|109.728|4|-|MI ge
-Ferme #83|-5.514|141.563|4|-|FA ri
-Ferme #84|46.086|70.175|4|-|FA ho
-Mine #85|46.414|109.243|4|-|MI ge
-Ferme #86|47.736|47.358|4|-|FA in
-Mine #87|48.793|95.638|4|-|MI ge
-Mine #88|-2.267|36.639|4|-|MI ge
-Ferme #89|-0.247|114.970|4|-|FA ri
-Ferme #90|49.430|114.592|4|-|FA ho
-Plantation #91|-2.729|137.024|4|-|PL sp
-Mine #92|-4.072|30.515|4|-|MI ge
-Plantation #93|-0.696|35.959|4|-|PL te
-Forêt #94|45.239|128.630|4|-|FO te
-Mine #95|47.752|100.123|4|-|MI ge
-Ferme #96|48.588|46.071|4|-|FA ri
-Plantation #97|19.435|104.335|4|-|PL te
-Ferme #98|-1.440|131.568|4|-|FA ri
-Mine #99|43.594|98.233|4|-|MI me
-Ferme #100|5.144|36.270|4|-|FA co
-Forêt #101|49.815|111.402|4|-|FO fu
-Ferme #102|-8.453|118.371|4|-|FA ri
-Mine #103|45.082|94.735|4|-|MI ge
-Ferme #104|-0.012|130.975|4|-|FA ri
-Ferme #105|19.391|108.862|4|-|FA ri
-Ferme #106|1.299|38.984|4|-|FA co
-Mine #107|48.786|74.980|4|-|MI ge
-Ferme #108|20.982|36.752|4|-|FA co
-Ferme #109|19.337|121.511|4|-|FA ri
-Ferme #110|-3.934|144.215|4|-|FA ri
-Ferme #111|46.835|55.402|4|-|FA ri
-Mine #112|46.842|85.897|4|-|MI ge
-Ferme #113|47.690|50.458|4|-|FA ri
-Forêt #114|31.930|101.482|4|-|FO te
-Mine #115|47.848|91.683|4|-|MI me
-Ferme #116|47.226|60.848|4|-|FA co
-Ferme #117|49.480|64.690|4|-|FA co
-Mine #118|42.940|86.322|4|-|MI me
-Ferme #119|2.056|98.242|4|-|FA ri
-Saline #120|44.388|52.016|4|-|SE sl
-Ferme #121|5.040|46.409|4|-|FA co
-Forêt #122|40.624|31.402|4|-|FO te
-Mine #123|37.975|108.486|4|-|MI me
-Mine #124|40.049|34.868|4|-|MI me
-Ferme #125|2.567|117.307|4|-|FA ri
-Ferme #126|-4.287|141.243|4|-|FA ri
-Mine #127|36.126|107.734|4|-|MI ge
-Mine #128|20.281|41.992|4|-|MI ge
-Forêt #129|5.228|32.280|4|-|FO fu
-Mine #130|40.063|38.294|4|-|MI me
-Ferme #131|4.770|34.598|4|-|FA co
-Plantation #132|7.004|29.995|4|-|PL sp
-Ferme #133|0.669|112.932|4|-|FA ri
-Forêt #134|43.813|43.747|4|-|FO fu
-Mine #135|45.969|102.249|4|-|MI ge
-Ferme #136|29.239|34.766|4|-|FA sl
-Ferme #137|-2.516|140.590|4|-|FA ri
-Forêt #138|46.716|84.426|4|-|FO te
-Ferme #139|49.922|50.057|4|-|FA in
-Plantation #140|-5.366|28.681|4|-|PL sp
-Ferme #141|47.987|76.408|4|-|FA ho
-Ferme #142|46.215|41.950|4|-|FA in
-Ferme #143|44.691|92.673|4|-|FA ho
-Ferme #144|46.297|73.271|4|-|FA ho
-Ferme #145|0.769|117.766|4|-|FA ri
-Ferme #146|48.421|67.419|4|-|FA ho
-Ferme #147|48.881|44.841|4|-|FA ri
-Plantation #148|-10.892|33.909|4|-|PL te
-Ferme #149|4.559|45.000|4|-|FA co
-Mine #150|33.375|56.341|4|-|MI me
-Ferme #151|3.757|126.877|4|-|FA ri
-Forêt #152|6.379|32.755|4|-|FO te
-Ferme #153|49.625|68.196|4|-|FA ho
-Forêt #154|49.427|138.394|4|-|FO fu
-Ferme #155|-1.667|132.893|4|-|FA ri
-Mine #156|33.735|52.885|4|-|MI ge
-Ferme #157|44.466|56.001|4|-|FA in
-Ferme #158|46.269|133.357|4|-|FA co
-Ferme #159|-0.489|112.539|4|-|FA ri
-Ferme #160|-3.297|130.330|4|-|FA ri
-Ferme #161|48.295|115.371|4|-|FA ho
-Mine #162|43.812|68.659|4|-|MI ge
-Saline #163|22.737|28.660|4|-|SE sl
-Plantation #164|-3.348|121.267|4|-|PL sp
-Mine #165|4.153|38.088|4|-|MI me
-Ferme #166|12.681|106.165|4|-|FA ri
-Ferme #167|32.475|115.399|4|-|FA ri
-Ferme #168|-6.844|140.352|4|-|FA ri
-Ferme #169|15.907|98.317|4|-|FA ri
-Ferme #170|2.106|128.599|4|-|FA ri
-Ferme #171|45.057|141.899|4|-|FA ri
-Ferme #172|38.347|57.787|4|-|FA in
-Mine #173|36.566|98.354|4|-|MI ge
-Ferme #174|49.967|115.760|4|-|FA ho
-Saline #175|23.348|52.839|4|-|SE sl
-Ferme #176|49.058|60.039|4|-|FA co
-Plantation #177|-8.768|120.543|4|-|PL te
-Mine #178|46.411|107.279|4|-|MI me
-Plantation #179|5.959|38.201|4|-|PL te
-Ferme #180|48.654|42.198|4|-|FA co
-Mine #181|46.575|97.445|4|-|MI me
-Ferme #182|46.279|62.310|4|-|FA ri
-Mine #183|46.135|119.773|4|-|MI me
-Mine #184|45.649|115.632|4|-|MI me
-Ferme #185|42.461|115.021|4|-|FA ho
-Mine #186|42.980|106.470|4|-|MI me
-Forêt #187|24.038|106.513|4|-|FO fu
-Ferme #188|4.113|47.753|4|-|FA in
-Plantation #189|16.868|106.309|4|-|PL te
-Ferme #190|48.505|142.737|4|-|FA ri
-Plantation #191|23.224|99.682|4|-|PL sp
-Ferme #192|-2.075|138.640|4|-|FA ri
-Mine #193|45.853|104.732|4|-|MI me
-Ferme #194|49.684|94.814|4|-|FA ho
-Ferme #195|48.024|133.537|4|-|FA ri
-Ferme #196|14.468|41.391|4|-|FA co
-Mine #197|7.991|42.798|4|-|MI me
-Forêt #198|33.613|101.893|4|-|FO te
-Forêt #199|43.935|82.867|4|-|FO fu
-Forêt #200|49.933|123.993|4|-|FO fu
-Ferme #201|47.179|44.043|4|-|FA co
-Ferme #202|49.079|36.272|4|-|FA ri
-Ferme #203|49.722|47.232|4|-|FA co
-Plantation #204|2.881|33.721|4|-|PL sp
-Ferme #205|7.871|98.391|4|-|FA ri
-Mine #206|32.599|55.412|4|-|MI ge
-Forêt #207|49.038|106.463|4|-|FO te
-Ferme #208|47.375|119.492|4|-|FA ho
-Mine #209|32.925|100.124|4|-|MI me
-Forêt #210|27.373|108.265|4|-|FO fu
-Plantation #211|11.288|36.301|4|-|PL te
-Ferme #212|49.977|52.701|4|-|FA co
-Ferme #213|45.562|64.015|4|-|FA ri
-Ferme #214|20.262|51.270|4|-|FA sl
-Mine #215|-9.955|30.621|4|-|MI me
-Ferme #216|46.979|63.443|4|-|FA ri
-Mine #217|40.161|102.541|4|-|MI me
-Ferme #218|21.343|43.304|4|-|FA sl
-Ferme #219|48.738|57.003|4|-|FA ri
-Ferme #220|-8.716|142.633|4|-|FA ri
-Plantation #221|-9.522|36.142|4|-|PL te
-Mine #222|33.012|98.103|4|-|MI ge
-Ferme #223|10.094|29.288|4|-|FA co
-Mine #224|44.034|115.156|4|-|MI me
-Ferme #225|17.977|29.731|4|-|FA sl
-Plantation #226|20.215|100.293|4|-|PL te
-Ferme #227|45.315|44.472|4|-|FA in
-Plantation #228|2.034|28.591|4|-|PL sp
-Ferme #229|20.456|122.095|4|-|FA ri
-Ferme #230|11.095|119.302|4|-|FA ri
-Mine #231|44.910|119.964|4|-|MI ge
-Mine #232|43.209|117.859|4|-|MI me
-Mine #233|38.333|41.734|4|-|MI ge
-Forêt #234|47.593|121.317|4|-|FO fu
-Ferme #235|-3.753|133.348|4|-|FA ri
-Ferme #236|2.311|42.631|4|-|FA in
-Plantation #237|-0.179|30.898|4|-|PL te
-Ferme #238|-3.898|126.677|4|-|FA ri
-Forêt #239|42.988|44.816|4|-|FO te
-Forêt #240|49.899|102.465|4|-|FO fu
-Plantation #241|-7.115|37.024|4|-|PL sp
-Ferme #242|-1.492|39.809|4|-|FA in
-Mine #243|30.344|54.546|4|-|MI ge
-Ferme #244|-5.634|132.627|4|-|FA ri
-Mine #245|49.893|96.087|4|-|MI me
-Mine #246|10.876|40.955|4|-|MI ge
-Ferme #247|25.590|34.529|4|-|FA ri
-Ferme #248|-0.461|98.695|4|-|FA ri
-Mine #249|32.178|49.947|4|-|MI me
-Forêt #250|48.963|28.298|4|-|FO fu
-Forêt #251|28.531|110.266|4|-|FO fu
-Mine #252|30.317|99.829|4|-|MI ge
-Ferme #253|39.893|106.445|4|-|FA sl
-Ferme #254|-1.909|129.943|4|-|FA ri
-Ferme #255|49.119|80.391|4|-|FA ho
-Ferme #256|46.427|125.142|4|-|FA co
-Ferme #257|18.187|53.553|4|-|FA sl
-Ferme #258|-3.060|106.066|4|-|FA ri
-Forêt #259|49.802|134.002|4|-|FO fu
-Plantation #260|1.282|33.524|4|-|PL te
-Forêt #261|49.385|84.470|4|-|FO te
-Mine #262|-6.606|34.747|4|-|MI me
-Ferme #263|9.946|33.140|4|-|FA co
-Ferme #264|42.289|107.815|4|-|FA sl
-Ferme #265|-0.545|104.463|4|-|FA ri
-Ferme #266|12.454|53.348|4|-|FA in
-Plantation #267|17.155|101.331|4|-|PL te
-Ferme #268|-2.976|116.021|4|-|FA ri
-Ferme #269|39.650|105.017|4|-|FA sl
-Ferme #270|24.100|50.095|4|-|FA sl
-Ferme #271|46.223|68.343|4|-|FA ri
-Ferme #272|24.403|124.321|4|-|FA ri
-Ferme #273|24.975|51.696|4|-|FA co
-Ferme #274|39.522|57.130|4|-|FA ri
-Ferme #275|4.183|42.666|4|-|FA co
-Ferme #276|-0.850|135.516|4|-|FA ri
-Ferme #277|44.967|46.474|4|-|FA co
-Ferme #278|-0.342|102.976|4|-|FA ri
-Ferme #279|49.393|31.081|4|-|FA co
-Ferme #280|30.862|38.089|4|-|FA sl
-Mine #281|46.225|92.023|4|-|MI ge
-Ferme #282|42.589|65.453|4|-|FA co
-Forêt #283|27.494|98.736|4|-|FO fu
-Mine #284|43.139|92.214|4|-|MI ge
-Ferme #285|49.807|118.215|4|-|FA ho
-Ferme #286|8.428|32.491|4|-|FA co
-Ferme #287|14.724|103.666|4|-|FA in
-Ferme #288|-0.759|127.605|4|-|FA ri
-Ferme #289|44.708|86.115|4|-|FA ho
-Mine #290|28.565|57.774|4|-|MI me
-Forêt #291|49.284|121.976|4|-|FO te
-Mine #292|26.192|57.763|4|-|MI me
-Forêt #293|46.147|135.337|4|-|FO fu
-Forêt #294|47.062|136.695|4|-|FO te
-Ferme #295|-7.368|141.918|4|-|FA ri
-Ferme #296|21.572|53.866|4|-|FA sl
-Plantation #297|-10.695|37.742|4|-|PL sp
-Ferme #298|13.843|35.316|4|-|FA co
-Mine #299|48.243|98.859|4|-|MI me
-Ferme #300|45.312|71.375|4|-|FA ho
-Ferme #301|46.953|77.792|4|-|FA ho
-Ferme #302|9.726|99.120|4|-|FA ri
-Ferme #303|47.255|72.315|4|-|FA ho
-Ferme #304|13.700|102.408|4|-|FA ri
-Ferme #305|8.451|29.377|4|-|FA co
-Plantation #306|-2.131|101.437|4|-|PL sp
-Mine #307|39.572|108.729|4|-|MI ge
-Mine #308|31.557|51.021|4|-|MI ge
-Mine #309|-8.870|28.155|4|-|MI ge
-Ferme #310|34.711|56.153|4|-|FA ho
-Ferme #311|46.705|49.762|4|-|FA in
-Ferme #312|49.902|42.493|4|-|FA in
-Plantation #313|6.585|31.432|4|-|PL te
-Ferme #314|45.139|77.075|4|-|FA ho
-Ferme #315|47.218|67.447|4|-|FA ho
-Forêt #316|30.622|101.648|4|-|FO fu
-Mine #317|4.466|40.868|4|-|MI ge
-Ferme #318|-4.836|123.249|4|-|FA ri
-Forêt #319|25.847|108.872|4|-|FO fu
-Ferme #320|0.098|111.082|4|-|FA ri
-Mine #321|48.348|105.017|4|-|MI me
-Ferme #322|21.566|44.695|4|-|FA sl
-Mine #323|44.914|114.079|4|-|MI ge
-Ferme #324|46.154|82.695|4|-|FA ho
-Ferme #325|16.130|31.126|4|-|FA sl
-Plantation #326|1.498|31.663|4|-|PL te
-Mine #327|44.548|108.942|4|-|MI me
-Plantation #328|21.185|101.883|4|-|PL te
-Ferme #329|0.818|40.147|4|-|FA in
-Ferme #330|47.291|94.803|4|-|FA sl
+Ferme de Chalkar|46.473|59.151|4|-|FA co
+Ferme de Grozny|43.719|46.534|4|-|FA in
+Ferme de Bintulu|2.646|112.759|4|-|FA ri
+Ferme de Biak|-1.889|138.301|4|-|FA ri
+Ferme de Kota Masohi|-6.936|131.533|4|-|FA ri
+Ferme de Tcherkassy|49.664|32.434|4|-|FA in
+Plantation d’Asosa|10.201|34.527|4|-|PL sp
+Plantation d’Yambio|5.411|28.435|4|-|PL te
+Ferme de Turgay|47.906|65.146|4|-|FA co
+Ferme de Dawmat Al Jandal|28.216|38.211|4|-|FA sl
+Plantation de Kipili|-7.902|30.261|4|-|PL sp
+Forêt d’Altay|48.520|87.274|4|-|FO fu
+Ferme de Kazaly|44.538|62.478|4|-|FA in
+Ferme d’el-Kharga Town|23.633|29.496|4|-|FA sl
+Ferme de Kamensk-Chakhtinski|48.323|39.942|4|-|FA ri
+Ferme de Nabire|-3.771|135.240|4|-|FA ri
+Ferme de Dongola|18.655|30.980|4|-|FA sl
+Ferme de Tuguegarao|16.386|121.973|4|-|FA ri
+Ferme de Maumere|-8.588|121.876|4|-|FA ri
+Mine de Chaman|28.376|64.454|4|-|MI ge
+Ferme de raïon de Dombarovsky|49.779|61.432|4|-|FA co
+Ferme de Mirbat|17.994|56.172|4|-|FA ri
+Ferme d’Haikou|19.397|108.936|4|-|FA ri
+Plantation de Morogoro|-6.227|37.692|4|-|PL sp
+Ferme de San Pablo|12.188|120.248|4|-|FA ri
+Ferme de Kryvyï Rih|47.180|33.230|4|-|FA in
+Ferme de Balkhash|47.189|74.382|4|-|FA ho
+Plantation d’Eldama Ravine|0.483|35.776|4|-|PL sp
+Ferme d’Oumm al Qaïwaïn|26.817|54.117|4|-|FA co
+Mine d’Al Wajh|26.882|37.352|4|-|MI ge
+Ferme de Say'un|17.115|47.505|4|-|FA sl
+Forêt de Zaïssan|48.508|85.928|4|-|FO fu
+Ferme d’Akhtoubinsk|46.251|46.777|4|-|FA co
+Forêt de Jumla|29.189|81.615|4|-|FO te
+Mine de Karamay|44.209|82.768|4|-|MI ge
+Ferme de Wau|8.072|28.215|4|-|FA co
+Mine de Stepanakert|39.537|47.035|4|-|MI me
+Mine de Gar|32.156|82.102|4|-|MI me
+Ferme d’Elista|46.396|45.072|4|-|FA in
+Forêt de Neijiang|28.204|105.712|4|-|FO te
+Ferme d’Al Khardj|23.477|48.586|4|-|FA sl
+Plantation de Jayapura|-4.493|139.474|4|-|PL sp
+Ferme de Daru|-8.935|141.910|4|-|FA ri
+Forêt de Vinnytsia|48.650|28.523|4|-|FO fu
+Mine de Taunggyi|20.424|97.361|4|-|MI me
+Ferme de Beïnéou|46.236|55.783|4|-|FA in
+Ferme de Zhanybek|49.690|47.752|4|-|FA co
+Ferme de Kropyvnytsky|48.452|32.577|4|-|FA co
+Ferme de Kucha|40.677|82.814|4|-|FA ho
+Ferme de Koulsary|46.826|53.211|4|-|FA ri
+Ferme de Tacheng|47.612|83.454|4|-|FA ho
+Ferme de Bannière gauche d'Alxa|39.711|103.979|4|-|FA sl
+Mine de Maralal|1.795|36.640|4|-|MI me
+Ferme de Lào Cai|22.459|104.391|4|-|FA ri
+Ferme de Buur Hakaba|3.285|44.721|4|-|FA co
+Forêt de Petrovsk-Zabaïkalski|49.997|109.114|4|-|FO fu
+Forêt de Xian de Min|32.809|103.033|4|-|FO fu
+Mine d’Abha|19.024|42.151|4|-|MI ge
+Ferme de Mekele|13.307|41.020|4|-|FA ri
+Mine de Golmud|36.979|95.452|4|-|MI ge
+Plantation de Mityana|0.271|32.109|4|-|PL sp
+Forêt d’Obloutchie|49.186|131.016|4|-|FO te
+Plantation de Bandar Seri Begawan|3.778|116.027|4|-|PL sp
+Ferme de Wewak|-3.881|142.467|4|-|FA ri
+Ferme de Laoag|18.095|121.371|4|-|FA ri
+Ferme de Kentau|44.739|69.622|4|-|FA in
+Plantation de Gore|7.878|34.907|4|-|PL sp
+Mine d’Altay|45.486|98.367|4|-|MI ge
+Ferme de Karaganda|49.826|72.885|4|-|FA ho
+Mine de Chalkar|47.772|58.479|4|-|MI me
+Ferme de Timika|-5.523|138.506|4|-|FA ri
+Ferme de Bayganin|49.495|54.607|4|-|FA ri
+Ferme de Melitopol|46.411|35.113|4|-|FA co
+Ferme de Djizak|40.213|68.141|4|-|FA ho
+Mine d’Ayaguz|48.213|79.847|4|-|MI me
+Ferme de Tikhoretsk|45.430|39.708|4|-|FA co
+Ferme de Sibolga|2.314|96.561|4|-|FA ri
+Ferme de Kramatorsk|48.093|36.561|4|-|FA co
+Mine de Polatlı|38.846|31.609|4|-|MI me
+Saline d’Erigavo|10.201|48.037|4|-|SE sl
+Ferme de Zeravchan|43.400|64.444|4|-|FA ri
+Mine de Moroto|2.185|34.829|4|-|MI me
+Ferme de Puerto Princesa|10.601|119.541|4|-|FA ri
+Ferme d’Al-Hufuf|24.807|48.824|4|-|FA sl
+Ferme de Sampit|-3.012|112.777|4|-|FA ri
+Ferme de Koutaïssi|42.216|42.735|4|-|FA in
+Plantation de Bintulu|0.762|114.246|4|-|PL te
+Ferme de Kendari|-4.218|122.973|4|-|FA ri
+Ferme de Qarajal|46.086|70.175|4|-|FA ho
+Mine de Öndörkhaan|46.414|109.243|4|-|MI ge
+Ferme de Pallassovka|47.736|47.358|4|-|FA in
+Mine d’Hödrögö|48.793|95.638|4|-|MI ge
+Ferme d’Achgabat|40.107|58.426|4|-|FA sl
+Ferme de Palopo|-2.655|121.140|4|-|FA ri
+Plantation de Nabire|-2.729|137.024|4|-|PL sp
+Ferme d’Al Quwaiiyah|24.464|41.629|4|-|FA sl
+Ferme de Dalnegorsk|44.818|136.317|4|-|FA co
+Plantation de Nakuru|-0.696|35.959|4|-|PL te
+Forêt de Shangzhi|45.239|128.630|4|-|FO te
+Mine de Tsetserleg|47.752|100.123|4|-|MI ge
+Ferme de Qiemo|38.621|85.307|4|-|FA sl
+Ferme de Voljski|48.588|46.071|4|-|FA ri
+Plantation de Sam Neua|19.435|104.335|4|-|PL te
+Ferme de Sorong|-1.440|131.568|4|-|FA ri
+Mine de Bayankhongor khot|43.594|98.233|4|-|MI me
+Ferme d’Arba Minch|5.144|36.270|4|-|FA co
+Ferme d’Alga|49.680|56.132|4|-|FA in
+Ferme d’Emba|48.532|59.969|4|-|FA ri
+Mine de Zahedan|29.397|61.002|4|-|MI ge
+Mine de ville-préfecture de Xigazê|32.375|85.935|4|-|MI me
+Ferme de Shapai|48.916|50.338|4|-|FA in
+Mine d’Yizhou|45.082|94.735|4|-|MI ge
+Ferme de Manokwari|-0.012|130.975|4|-|FA ri
+Ferme de Changaösen|44.989|52.829|4|-|FA co
+Ferme de Wajir|1.299|38.984|4|-|FA co
+Mine de Qarqaraly|48.786|74.980|4|-|MI ge
+Ferme d’Haiya|20.982|36.752|4|-|FA co
+Ferme de Bouchehr|27.820|51.885|4|-|FA ri
+Ferme de Jinchang|40.517|102.313|4|-|FA ho
+Mine de Zaïssan|46.842|85.897|4|-|MI ge
+Ferme de Makhambet|47.690|50.458|4|-|FA ri
+Mine de Fuyun|44.967|91.521|4|-|MI me
+Ferme d’Ende|-8.479|127.198|4|-|FA ri
+Mine de Xian de Shangdu|41.766|113.459|4|-|MI ge
+Ferme de Kluang|2.693|103.534|4|-|FA ri
+Ferme d’Aral|47.226|60.848|4|-|FA co
+Ferme de Sibu|1.060|112.448|4|-|FA ri
+Ferme de Bontang|1.272|118.665|4|-|FA ri
+Ferme d’Arkalyk|49.480|64.690|4|-|FA co
+Mine de préfecture de Nyingchi|33.401|91.752|4|-|MI me
+Ferme de Dhuusamareeb|5.040|46.409|4|-|FA co
+Forêt de préfecture de Nyingchi|29.913|95.188|4|-|FO te
+Mine d’Anxi|37.471|91.842|4|-|MI ge
+Saline de Salalah|16.940|53.381|4|-|SE sl
+Ferme de Garissa|-0.149|40.011|4|-|FA ri
+Ferme d’Hassaké|36.854|40.789|4|-|FA ho
+Ferme de Kratie|12.364|106.267|4|-|FA ri
+Forêt de Vanino|49.994|139.410|4|-|FO te
+Mine de Khovd|46.565|90.981|4|-|MI me
+Mine de Pingliang|36.126|107.734|4|-|MI ge
+Mine de Kasulu|-4.650|30.101|4|-|MI ge
+Forêt de Kucha|43.276|83.861|4|-|FO te
+Mine de Giresun|40.063|38.294|4|-|MI me
+Ferme de Kapoeta|4.770|34.598|4|-|FA co
+Mine d’Aksou|40.175|78.738|4|-|MI me
+Mine de Gonbad-e Qabus|37.267|55.749|4|-|MI ge
+Ferme de Bam|29.414|59.294|4|-|FA co
+Plantation de Moyo|3.956|31.627|4|-|PL te
+Mine de Tarin Kôt|33.207|65.761|4|-|MI me
+Ferme de Palangkaraya|-2.165|111.694|4|-|FA ri
+Ferme de Butuan|8.276|126.224|4|-|FA ri
+Ferme de Volgodonsk|48.277|42.038|4|-|FA in
+Ferme d’Aqaba|29.239|34.766|4|-|FA sl
+Mine de Bati|12.073|41.229|4|-|MI ge
+Ferme de Miri|3.628|113.590|4|-|FA ri
+Ferme de Jayapura|-2.516|140.590|4|-|FA ri
+Forêt de Karamay|46.716|84.426|4|-|FO te
+Forêt de Dibrugarh|28.942|96.204|4|-|FO fu
+Ferme de Choybalsan|46.471|116.507|4|-|FA ho
+Plantation de Kalemie|-5.366|28.681|4|-|PL sp
+Ferme de Merauke|-7.794|141.295|4|-|FA ri
+Ferme de Zahedan|28.705|62.279|4|-|FA co
+Ferme de Baïkonour|43.367|62.553|4|-|FA in
+Plantation de Tarakan|1.792|116.407|4|-|PL te
+Ferme de Njombe|-8.676|34.714|4|-|FA co
+Ferme de Türkmenabat|38.490|63.420|4|-|FA in
+Ferme de Djezkazgan|48.421|67.419|4|-|FA ho
+Ferme de Volgograd|48.881|44.841|4|-|FA ri
+Plantation de Mzuzu|-10.892|33.909|4|-|PL te
+Forêt d’Imphāl|24.040|95.256|4|-|FO te
+Mine de Kachmar|33.375|56.341|4|-|MI me
+Ferme de Kota Ternate|3.757|126.877|4|-|FA ri
+Forêt de Bor|6.379|32.755|4|-|FO te
+Ferme d’Atbasar|49.625|68.196|4|-|FA ho
+Saline d’El-Alamein|29.961|28.435|4|-|SE sl
+Plantation d’Hakha|22.095|93.285|4|-|PL sp
+Mine de Khomeynishahr|33.735|52.885|4|-|MI ge
+Ferme de Shonzhy|43.334|79.267|4|-|FA ho
+Mine d’Al Qunfudhah|20.063|41.364|4|-|MI ge
+Mine de Djidjiga|8.585|43.209|4|-|MI me
+Forêt d’Amoursk|49.584|137.818|4|-|FO te
+Plantation de Wamba|1.963|28.257|4|-|PL sp
+Ferme de Kuching|-0.489|112.539|4|-|FA ri
+Ferme de Shieli|43.133|66.489|4|-|FA co
+Ferme de Manzhouli|48.295|115.371|4|-|FA ho
+Mine d’Hotan|36.950|82.712|4|-|MI me
+Mine de Moyale|4.153|38.088|4|-|MI me
+Plantation d’Ifakara|-8.039|37.479|4|-|PL te
+Ferme de Mendi|-6.844|140.352|4|-|FA ri
+Forêt de Cao Bang|24.764|106.201|4|-|FO te
+Ferme de Tagum|2.106|128.599|4|-|FA ri
+Ferme de Dera Ismail Khan|31.915|71.244|4|-|FA co
+Mine de Tourfan|41.754|90.954|4|-|MI me
+Mine de Sodo|6.605|37.857|4|-|MI me
+Plantation de Wabag|-5.271|141.449|4|-|PL sp
+Mine de Chaghcharan|35.338|66.125|4|-|MI me
+Ferme de Bojnourd|38.347|57.787|4|-|FA in
+Mine de Dulan|36.566|98.354|4|-|MI ge
+Mine d’Uliastay|45.767|93.014|4|-|MI me
+Ferme de Sherlovaya Gora|49.967|115.760|4|-|FA ho
+Saline d’Abou Dabi|23.348|52.839|4|-|SE sl
+Mine de Bannière gauche de Bairin|43.958|119.087|4|-|MI ge
+Ferme de Kaka|37.649|59.555|4|-|FA in
+Ferme de Chimbay|43.881|60.678|4|-|FA co
+Mine de Mandalgovĭ|46.411|107.279|4|-|MI me
+Ferme de Sarychagan|45.573|71.674|4|-|FA ho
+Ferme de Zhosaly|46.279|62.310|4|-|FA ri
+Ferme de Seremban|1.975|100.978|4|-|FA ri
+Mine de Dalanzadgad|42.980|106.470|4|-|MI me
+Mine d’Eskişehir|40.038|31.080|4|-|MI me
+Ferme de Makarov|48.505|142.737|4|-|FA ri
+Plantation de Simao|23.224|99.682|4|-|PL sp
+Ferme d’Hödrögö|49.684|94.814|4|-|FA ho
+Ferme de Makat|48.829|52.723|4|-|FA co
+Forêt de Guide|33.613|101.893|4|-|FO te
+Mine de Qiemo|34.033|87.148|4|-|MI me
+Ferme d’Aktaou|44.238|54.985|4|-|FA co
+Plantation de Kaabong|2.881|33.721|4|-|PL sp
+Mine de Shimla|31.785|78.520|4|-|MI me
+Mine de Sirdjan|32.599|55.412|4|-|MI ge
+Mine de Korla|35.518|85.417|4|-|MI me
+Forêt de préfecture de Tongren|29.015|109.081|4|-|FO fu
+Ferme d’Arxan|47.375|119.492|4|-|FA ho
+Mine de Xian de Danba|32.925|100.124|4|-|MI me
+Ferme de Poltava|49.627|35.096|4|-|FA ri
+Mine de Gyêgu|33.447|97.417|4|-|MI ge
+Plantation de Baher Dar|11.288|36.301|4|-|PL te
+Ferme d’Al Ghaydah|20.262|51.270|4|-|FA sl
+Ferme de Derzhavinsk|46.979|63.443|4|-|FA ri
+Ferme de Kandyagach|48.625|56.888|4|-|FA in
+Mine de Dessie|10.560|39.719|4|-|MI me
+Ferme de Korla|39.563|87.732|4|-|FA sl
+Mine de Ürümqi|40.925|90.069|4|-|MI ge
+Ferme de Turkestan|44.982|66.880|4|-|FA co
+Mine de préfecture de Qamdo|34.133|95.571|4|-|MI me
+Ferme de Novorossiisk|44.854|37.608|4|-|FA co
+Forêt de Blagodarny|45.091|43.107|4|-|FO fu
+Mine d’Addis-Abeba|9.146|38.905|4|-|MI me
+Mine de Mansa|-10.577|29.017|4|-|MI ge
+Ferme de Pangkal Pinang|-2.959|106.364|4|-|FA ri
+Ferme de Martapura|-3.309|116.374|4|-|FA ri
+Mine de Bitlis|38.333|41.734|4|-|MI ge
+Ferme de Krementchouk|49.972|33.750|4|-|FA co
+Mine d’Yumen|38.919|97.063|4|-|MI ge
+Mine d’Arusha|-3.392|36.956|4|-|MI me
+Mine de Wuyuan|39.094|109.573|4|-|MI ge
+Ferme de Lyssytchansk|49.065|38.549|4|-|FA ri
+Ferme de Garbahaareey|2.311|42.631|4|-|FA in
+Plantation de Mbarara|-0.179|30.898|4|-|PL te
+Ferme de Bau-Bau|-3.898|126.677|4|-|FA ri
+Forêt de Vladikavkaz|42.988|44.816|4|-|FO te
+Ferme d’Atasu|48.089|71.804|4|-|FA ho
+Plantation de Rumbek|7.916|30.556|4|-|PL sp
+Ferme d’Hafar Al-Batin|29.861|46.040|4|-|FA sl
+Mine de Fasa|30.344|54.546|4|-|MI ge
+Ferme de Darwin|-5.634|132.627|4|-|FA ri
+Plantation de Namtu|22.154|98.022|4|-|PL sp
+Plantation de Pakwach|2.389|31.396|4|-|PL sp
+Forêt de Zonguldak|41.149|31.979|4|-|FO te
+Mine de Baruun-Urt|46.240|111.529|4|-|MI ge
+Ferme de Vanimo|-1.850|133.742|4|-|FA ri
+Ferme de Pougatchev|49.736|49.164|4|-|FA in
+Mine de Ngorongoro|-2.221|35.692|4|-|MI me
+Mine de Qala-I-Naw|34.367|63.781|4|-|MI ge
+Ferme de Wuhai|39.893|106.445|4|-|FA sl
+Ferme de Baruun-Urt|48.715|114.160|4|-|FA ho
+Ferme d’Anda|46.427|125.142|4|-|FA co
+Ferme de Waingapu|-10.123|120.296|4|-|FA ri
+Ferme de Sabzevar|35.916|56.717|4|-|FA sl
+Mine de Goba|6.449|40.848|4|-|MI ge
+Forêt d’Altaï|49.385|84.470|4|-|FO te
+Mine d’Hancheng|37.459|109.559|4|-|MI ge
+Plantation de Phongsali|21.225|102.732|4|-|PL sp
+Mine de Manyoni|-6.606|34.747|4|-|MI me
+Ferme de Mareeg|5.019|48.018|4|-|FA ri
+Ferme de Wuyuan|42.289|107.815|4|-|FA sl
+Ferme de Tanjungpinang|-0.545|104.463|4|-|FA ri
+Ferme d’Hadiboh|12.454|53.348|4|-|FA in
+Ferme de Millerovo|49.411|41.253|4|-|FA in
+Forêt de Bugt|48.298|122.114|4|-|FO te
+Mine de Punakha|36.019|91.424|4|-|MI me
+Mine de Jinchang|41.603|96.305|4|-|MI ge
+Ferme de Ruteng|-8.522|119.906|4|-|FA ri
+Ferme de Kualakapuas|-1.933|114.623|4|-|FA ri
+Ferme de Poronaïsk|49.607|143.892|4|-|FA in
+Plantation de Mangbalu|2.415|29.886|4|-|PL te
+Mine de Zuunmod|47.919|108.895|4|-|MI ge
+Ferme de Lodwar|3.962|35.867|4|-|FA ri
+Ferme de Partizansk|43.198|134.083|4|-|FA in
+Ferme d’Yilan|24.403|124.321|4|-|FA ri
+Ferme de Doha|24.975|51.696|4|-|FA co
+Ferme de Xilinhot|43.984|115.765|4|-|FA ho
+Saline d’Al-Jubayl|27.497|48.466|4|-|SE sl
+Ferme d’Ieïsk|46.149|38.569|4|-|FA co
+Mine de Shihezi|41.462|87.269|4|-|MI me
+Mine de Birjand|32.291|59.183|4|-|MI ge
+Ferme de Mozdok|44.967|46.474|4|-|FA co
+Ferme de Johor Bahru|-0.342|102.976|4|-|FA ri
+Mine de Moba|-7.004|29.213|4|-|MI ge
+Ferme de Karatau|46.653|68.819|4|-|FA ho
+Ferme de Phang Nga|8.664|98.233|4|-|FA ri
+Forêt de Kiakhta|49.667|107.798|4|-|FO te
+Ferme de Kushiro|44.819|147.316|4|-|FA co
+Forêt de Deyang|33.845|103.829|4|-|FO te
+Ferme d’Amoursk|49.927|136.558|4|-|FA in
+Ferme de Watampone|-5.357|123.537|4|-|FA ri
+Mine d’Ulaangom|49.893|91.494|4|-|MI ge
+Ferme d’Abha|17.677|42.060|4|-|FA ri
+Plantation de Jimma|7.615|36.927|4|-|PL te
+Ferme de Krasnokamensk|49.807|118.215|4|-|FA ho
+Ferme de Nasir|8.428|32.491|4|-|FA co
+Ferme de Surin|14.724|103.666|4|-|FA in
+Ferme de Zarandj|31.010|63.241|4|-|FA sl
+Ferme de Salsk|46.087|41.181|4|-|FA co
+Mine de Fujaïrah|26.192|57.763|4|-|MI me
+Forêt de Bikine|46.147|135.337|4|-|FO fu
+Forêt de Shaoyang|26.807|111.162|4|-|FO fu
+Ferme de Qunghirot|43.310|57.971|4|-|FA in
+Ferme de Bannière arrière de Hanggin|39.986|108.259|4|-|FA ho
+Mine de Bam|27.924|59.924|4|-|MI me
+Ferme d’Abou Dabi|21.572|53.866|4|-|FA sl
+Plantation de Tunduru|-10.695|37.742|4|-|PL sp
+Ferme d’Al-Qadarif|13.843|35.316|4|-|FA co
+Mine de Mörön|48.243|98.859|4|-|MI me
+Plantation de Songea|-10.341|35.715|4|-|PL te
+Ferme d’Ushtobe|46.953|77.792|4|-|FA ho
+Mine d’Arvayheer|46.075|104.116|4|-|MI ge
+Mine de Bulgan|44.952|100.632|4|-|MI me
+Ferme de Moynaq|45.171|56.329|4|-|FA sl
+Ferme de Tarakan|2.771|117.561|4|-|FA ri

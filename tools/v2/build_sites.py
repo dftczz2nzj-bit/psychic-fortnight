@@ -142,6 +142,51 @@ for (u, v) in edges:
     if d > 9: continue
     if land_fraction(u, v) >= 0.88: cand[(u, v)] = d
 
+# ---- régions enclavées : reliées de l'intérieur, avec seulement quelques accès vers l'extérieur
+ENCLAVES = [
+    ("Tibet", [(36.5, 79.5), (36.5, 96), (31, 99), (28.2, 97), (28.0, 92), (28.4, 86), (30, 80.5)], [(27.6, 88.8), (30.8, 98.2), (36, 96.3)]),
+    ("Cachemire", [(36.2, 73.3), (36.2, 79), (32.6, 79), (32.6, 75.5), (33.5, 73.3)], [(34.3, 73.4), (33.2, 75.3)]),
+    ("Népal", [(30.2, 80), (30.2, 88.3), (27.0, 88.3), (27.0, 80)], [(26.9, 83.8), (26.9, 86.6)]),
+    ("Bhoutan", [(28.6, 88.5), (28.6, 92.8), (26.6, 92.8), (26.6, 88.5)], [(26.7, 90.2), (28.1, 89.6)]),
+    ("Pamir", [(39.8, 70), (39.8, 75.6), (36.4, 75.6), (36.4, 70)], [(36.8, 69.9), (38.9, 75.4)]),
+    ("Guizhou", [(28.8, 104.6), (28.8, 109.2), (25.2, 109.2), (25.2, 104.6)], [(27.6, 109.3), (28.7, 106.0)]),
+    ("Sichuan", [(32.8, 102.2), (32.8, 108.6), (28.2, 108.6), (28.2, 102.2)], [(33.0, 106.8), (30.8, 109.0), (27.8, 103.2)]),
+    ("Yunnan", [(27.6, 98.2), (27.6, 103.6), (21.8, 103.6), (21.8, 98.2)], [(27.2, 102.0), (24.0, 104.5), (22.3, 103.3)]),
+    ("Haut plateau éthiopien", [(14.5, 36.2), (14.5, 40.8), (7.8, 40.8), (7.8, 36.2)], [(14.6, 39.0), (9.2, 41.2)]),
+]
+
+
+def in_poly(lat, lon, poly):
+    c = False
+    for i in range(len(poly)):
+        (y1, x1), (y2, x2) = poly[i], poly[(i + 1) % len(poly)]
+        if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1: c = not c
+    return c
+
+
+enclave_of = [set() for _ in range(n)]
+for ei, (nm, poly, _) in enumerate(ENCLAVES):
+    for i, s in enumerate(sites):
+        if in_poly(s["lat"], s["lon"], poly): enclave_of[i].add(ei)
+forbidden = set()
+for ei, (nm, poly, passes) in enumerate(ENCLAVES):
+    cross = [e for e in cand if (ei in enclave_of[e[0]]) != (ei in enclave_of[e[1]])]
+    keep_e = set()
+    for la, lo in passes:
+        pp = np.array(project(la, lo))
+        best = min((e for e in cross if e not in keep_e), key=lambda e: np.hypot(*((P[e[0]] + P[e[1]]) / 2 - pp)), default=None)
+        if best: keep_e.add(best)
+    for e in cross:
+        if e not in keep_e: forbidden.add(e)
+    print(f"{nm}: {sum(1 for i in range(n) if ei in enclave_of[i])} lieux, {len(keep_e)} accès sur {len(cross)} liaisons possibles")
+for e in forbidden: cand.pop(e, None)
+
+
+def is_forbidden(u, v):
+    a = enclave_of[u] ^ enclave_of[v]
+    if not a: return False
+    return (min(u, v), max(u, v)) not in cand
+
 
 def blocked(u, v, rng):
     d = D[u, v]
@@ -368,7 +413,7 @@ for rnd in range(4):
                 o2 = sorted((DA[u, j], j) for j in range(N) if j != u and j not in links and (j >= n or (sites[j]["coastal"] and sites[j]["kind"] == "ville")) and DA[u, j] <= 8 and clear(u, j, 0.1, 0.12))
                 if o2: pick = ("sea", (min(u, o2[0][1]), max(u, o2[0][1])))
             if pick is None:
-                o3 = sorted((DA[u, j], j) for j in range(n) if j != u and j not in links and DA[u, j] <= 7 and land_fraction(u, j) >= 0.6)
+                o3 = sorted((DA[u, j], j) for j in range(n) if j != u and j not in links and DA[u, j] <= 7 and not is_forbidden(u, j) and land_fraction(u, j) >= 0.6)
                 if o3: pick = ("land", (min(u, o3[0][1]), max(u, o3[0][1])))
         else:
             o2 = sorted((DA[u, j], j) for j in hid if j != u and j not in links and DA[u, j] <= 22 and clear(u, j))
@@ -426,12 +471,40 @@ def rlen(a, b):
 
 
 roads = []
-for u, v in land_roads:
+def add_land(u, v):
     chain = [u] + [bridge_at(ri, pt) for ri, t, pt in river_hits(tuple(P[u]), tuple(P[v]))] + [v]
     clean = [chain[0]]
     for x in chain[1:]:
         if x != clean[-1]: clean.append(x)
     for a, b in zip(clean, clean[1:]): roads.append([a, b, "land", rlen(a, b)])
+for u, v in land_roads: add_land(u, v)
+# deux voisins distincts au minimum pour chaque lieu (les ponts partagés comptaient pour un seul)
+for rnd in range(3):
+    nb = collections.defaultdict(set)
+    for a, b, t, l in roads: nb[a].add(b); nb[b].add(a)
+    for u, v in sea: nb[u].add(v); nb[v].add(u)
+    fixed = 0
+    for u in range(n):
+        if len(nb[u]) >= 2: continue
+        pool = sorted((DA[u, j], j) for j in range(n) if j != u and j not in nb[u] and DA[u, j] < 12 and sites[j]["kind"] != "mer" and not is_forbidden(u, j))
+        pool = [(d, j) for d, j in pool if land_fraction(u, j) > 0.7]
+        pick = None
+        for d, j in pool:
+            hits = river_hits(tuple(P[u]), tuple(P[j]))
+            if hits:
+                ri, t, pt = hits[0]
+                hop = next((bi for rj, bx, by, bi in bridges if rj == ri and math.hypot(bx - pt[0], by - pt[1]) < 0.7), None)
+            else:
+                hop = j
+            if hop is None or hop not in nb[u]:
+                pick = j; break
+        if pick is None:
+            # dernier recours : liaison directe sans pont (fleuve longeant le lieu) vers le plus proche voisin différent
+            far = sorted((DA[u, j], j) for j in range(n) if j != u and j not in nb[u] and DA[u, j] < 15 and sites[j]["kind"] != "mer" and land_fraction(u, j) > 0.3)
+            if not far: print("pas de solution pour", sites[u]["name"]); continue
+            j = far[0][1]; roads.append([u, j, "land", rlen(u, j)]); fixed += 1; continue
+        add_land(u, pick); fixed += 1
+    if not fixed: break
 hub_base = len(out_sites)
 for nm, la, lo in hubs:
     out_sites.append(dict(id="mer_" + slug(nm), name=nm, lat=la, lon=lo, kind="mer", coastal=False, port=False, spec=None, polity=None, building="none", tier=4))

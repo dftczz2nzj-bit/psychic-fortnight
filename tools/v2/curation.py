@@ -236,7 +236,45 @@ Iwami|35.11|132.44|4|MI me
 Sado|38.05|138.25|4|MI me
 Tainan|22.99|120.21|3|B
 Tamsui|25.17|121.44|4|B
-Keelung|25.13|121.74|4|B"""
+Keelung|25.13|121.74|4|B
+Lhassa|29.65|91.12|2|sf
+Shigatsé|29.27|88.88|3|
+Gyantsé|28.92|89.6|4|
+Tsetang|29.26|91.77|4|
+Nagchu|31.48|92.05|4|ho
+Chamdo|31.14|97.17|3|
+Gartok|31.5|80.4|4|ho
+Dartsedo|30.05|102.0|3|th
+Batang|30.0|99.1|4|
+Litang|30.0|100.27|4|
+Xining|36.62|101.77|3|F ho
+Leh|34.17|77.58|3|
+Skardu|35.3|75.63|4|
+Gilgit|35.92|74.31|4|F
+Khorog|37.49|71.55|4|ge
+Faizabad|37.12|70.57|4|ge
+Taxkorgan|37.77|75.23|4|
+Pokhara|28.21|83.99|4|
+Lo Manthang|29.18|83.95|4|ho
+Thimphu|27.47|89.64|3|
+Paro|27.43|89.41|4|F
+Gangtok|27.33|88.61|4|
+Tawang|27.59|91.86|4|
+Kyirong|28.4|85.3|4|
+Dingri|28.65|87.1|4|
+Lijiang|26.87|100.23|4|
+Zhongdian|27.82|99.7|4|
+Baoshan|25.12|99.17|4|
+Tengchong|25.02|98.5|4|
+Guiyang|26.65|106.63|3|
+Zunyi|27.7|106.93|4|
+Anshun|26.25|105.95|4|
+Kaili|26.58|107.98|4|
+Lalibela|12.03|39.04|3|
+Gondar|12.6|37.47|2|
+Debre Markos|10.33|37.72|4|
+Aksoum|14.13|38.72|3|
+Adwa|14.17|38.9|4|"""
 
 # Sites ruraux nommés : (nom, latitude, longitude, type, options)  ; type FA ferme, PL plantation, MI mine, SE saline, PE perlière, FO forêt
 RURAL = """Perlières de Bahreïn|26.5|50.7|PE|pe
