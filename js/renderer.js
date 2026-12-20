@@ -213,6 +213,7 @@ export class MapRenderer {
   // ---------- routes ----------
   buildRoads() {
     const g = this.game;
+    this.oceanPath = null;
     const groups = new Map(); // "niveau|couleur" -> chemin
     const sea = new Map();    // niveau -> chemin
     for (const r of g.roads) {
@@ -221,6 +222,13 @@ export class MapRenderer {
       const lvl = a.kind === 'pont' && b.kind !== 'pont' ? siteLevel(b)
         : b.kind === 'pont' && a.kind !== 'pont' ? siteLevel(a)
         : Math.max(siteLevel(a), siteLevel(b));
+      if (r.kind === 'ocean') {
+        if (!this.oceanPath) this.oceanPath = new Path2D();
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y;
+        this.oceanPath.moveTo(a.x, a.y);
+        this.oceanPath.quadraticCurveTo(mx - dy * 0.1, my + dx * 0.1, b.x, b.y);
+        continue;
+      }
       if (r.kind === 'sea') {
         if (!sea.has(lvl)) sea.set(lvl, new Path2D());
         const p = sea.get(lvl);
@@ -587,6 +595,13 @@ export class MapRenderer {
       ctx.stroke(g.path);
     }
     ctx.globalAlpha = 1;
+    // traversées d'un bassin à l'autre : trait plein sombre, longs tirets
+    if (this.oceanPath) {
+      ctx.lineWidth = clamp(1.6 + s * 0.012, 1.8, 3) / s;
+      ctx.strokeStyle = 'rgba(150,50,34,0.75)';
+      ctx.setLineDash([14 / s, 6 / s, 2 / s, 6 / s]);
+      ctx.stroke(this.oceanPath);
+    }
     ctx.setLineDash([]);
     screen();
   }

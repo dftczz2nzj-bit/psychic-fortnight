@@ -251,92 +251,23 @@ kept = chosen
 print("liaisons avec fleuve :", sum(1 for e in kept if HITS.get(e)))
 land_roads = sorted(kept)
 
-# ---- réseau maritime : nœuds de navigation + cabotage
-HUBS = """Delta du Nil|32.2|30.6
-Levant|33.6|34.0
-Mer Rouge nord|27.8|34.2
-Mer Rouge centre|21.0|38.0
-Mer Rouge sud|14.5|42.2
-Bab el-Mandeb|12.6|43.4
-Golfe d'Aden|12.2|48.5
-Socotra|12.3|55.0
-Cap Gardafui|11.9|51.6
-Côte des Somalis|3.5|47.5
-Côte swahilie nord|-3.0|41.5
-Côte swahilie sud|-8.0|40.5
-Zanzibar|-6.0|40.2
-Détroit d'Ormuz|26.3|56.6
-Golfe Persique centre|27.0|51.5
-Golfe Persique nord|29.0|49.3
-Golfe d'Oman|24.0|59.5
-Mer d'Arabie ouest|18.0|60.0
-Mer d'Arabie centre|15.0|66.5
-Côte du Gujarat|21.5|68.5
-Côte du Konkan|16.0|71.8
-Côte de Malabar|9.5|74.5
-Maldives|5.0|73.5
-Sud de Ceylan|5.5|80.5
-Côte de Coromandel|11.5|81.5
-Golfe du Bengale ouest|17.0|85.5
-Golfe du Bengale nord|20.0|89.5
-Golfe du Bengale centre|12.0|88.5
-Mer d'Andaman|11.5|95.0
-Pointe d'Aceh|6.5|94.5
-Détroit de Malacca nord|5.0|98.5
-Détroit de Malacca sud|2.0|102.0
-Détroit de Singapour|1.1|104.2
-Golfe de Siam|9.5|101.5
-Mer de Natuna|4.0|108.0
-Delta du Mékong|9.0|106.5
-Côte d'Annam|14.5|109.7
-Golfe du Tonkin|19.5|107.5
-Mer de Chine sud|15.0|114.0
-Détroit de Luçon|20.5|121.0
-Mer de Sulu|9.0|119.0
-Mer de Chine centre|21.0|115.0
-Canton|21.8|113.7
-Détroit de Taïwan|24.5|119.5
-Mer de Chine orientale|29.0|124.5
-Embouchure du Yangzi|31.0|122.3
-Mer Jaune|35.5|123.5
-Golfe de Bohai|38.5|120.0
-Détroit de Corée|34.2|129.2
-Mer du Japon sud|38.0|132.5
-Mer du Japon nord|42.5|136.5
-Détroit de Tsugaru|41.5|140.5
-Pacifique japonais|33.5|137.5
-Mer intérieure|34.1|133.0
-Ryukyu|27.5|128.5
-Mer des Philippines|17.0|128.0
-Mer de Java ouest|-5.0|106.5
-Mer de Java est|-6.0|113.5
-Détroit de la Sonde|-6.0|105.8
-Détroit de Makassar|-2.0|117.5
-Mer de Célèbes|3.0|122.5
-Mer de Banda|-5.5|127.0
-Moluques|0.5|128.5
-Mer Noire est|43.0|38.5
-Mer Noire ouest|43.5|31.5
-Bosphore|41.2|29.1
-Égée|38.0|25.5
-Méditerranée orientale|34.3|30.5""".splitlines()
-hubs = []
-for h in HUBS:
-    nm, la, lo = h.split("|"); la, lo = float(la), float(lo)
-    if is_land([[lo, la]])[0]:
-        done = False
-        for d in np.arange(0.1, 2.5, 0.1):
-            for a in range(0, 360, 30):
-                la2 = la + d * math.sin(math.radians(a)); lo2 = lo + d * math.cos(math.radians(a))
-                if not is_land([[lo2, la2]])[0]: la, lo, done = la2, lo2, True; break
-            if done: break
-        print("nœud déplacé :", nm)
-    hubs.append((nm, round(la, 3), round(lo, 3)))
-H = len(hubs)
-NA = np.vstack([P, np.array([project(la, lo) for _, la, lo in hubs])])
-LL = [(s["lat"], s["lon"]) for s in sites] + [(la, lo) for _, la, lo in hubs]
-N = n + H
-DA = np.hypot(NA[:, None, 0] - NA[None, :, 0], NA[:, None, 1] - NA[None, :, 1])
+# ---- réseau maritime : grands ports reliés entre eux + cabotage
+HUBS = ["Constantinople", "Trébizonde", "Alexandrie", "Djeddah", "Aden", "Mogadiscio", "Mombasa", "Kilwa", "Bassorah", "Ormuz", "Mascate",
+        "Surat", "Goa", "Calicut", "Colombo", "Pulicat", "Satgaon", "Pegu", "Aceh", "Malacca", "Ayutthaya", "Saïgon", "Hué", "Banten", "Surabaya",
+        "Makassar", "Ternate", "Brunei", "Manille", "Canton", "Quanzhou", "Ningbo", "Pusan", "Hakata", "Nagasaki", "Ōsaka", "Edo"]
+# liaisons « de région à région » (traversées) ; les autres liaisons entre grands ports restent régionales
+OCEAN = """Alexandrie-Constantinople Aden-Mogadiscio Aden-Mascate Aden-Calicut Mombasa-Calicut Mascate-Goa Ormuz-Surat Colombo-Aceh Colombo-Pegu Pulicat-Satgaon
+Pegu-Malacca Satgaon-Pegu Malacca-Ayutthaya Malacca-Saïgon Malacca-Banten Surabaya-Makassar Makassar-Ternate Makassar-Brunei Brunei-Manille Hué-Canton
+Canton-Manille Ternate-Manille Ningbo-Hakata Ningbo-Pusan Manille-Nagasaki Saïgon-Brunei""".split()
+REGIONAL = """Constantinople-Trébizonde Djeddah-Aden Mogadiscio-Mombasa Mombasa-Kilwa Bassorah-Ormuz Ormuz-Mascate Surat-Goa Goa-Calicut Calicut-Colombo Colombo-Pulicat
+Aceh-Malacca Saïgon-Hué Banten-Surabaya Canton-Quanzhou Quanzhou-Ningbo Pusan-Hakata Hakata-Nagasaki Hakata-Ōsaka Ōsaka-Edo""".split()
+H = 0; hubs = []; hid = []; N = n
+NA = P; DA = D
+LL = [(s["lat"], s["lon"]) for s in sites]
+idx = {s["name"]: i for i, s in enumerate(sites) if s["kind"] == "ville"}
+hub_idx = [idx[h] for h in HUBS if h in idx]
+print("grands ports :", len(hub_idx), "/", len(HUBS), [h for h in HUBS if h not in idx])
+for h in hub_idx: sites[h]["hub"] = True
 
 
 def clear(i, j, thr=0.03, a=0.06):
@@ -347,34 +278,45 @@ def clear(i, j, thr=0.03, a=0.06):
     return float(is_land(ll).mean()) <= thr
 
 
-sea = set()
-def add_sea(i, j): sea.add((min(i, j), max(i, j)))
+sea = set(); seakind = {}
+def add_sea(i, j, kind="sea"):
+    e = (min(i, j), max(i, j)); sea.add(e)
+    if seakind.get(e) != "ocean": seakind[e] = kind
 
-# A. réseau des nœuds (voisinage relatif)
-hid = list(range(n, N))
-hh = {}
-for i in hid:
-    for j in hid:
-        if i < j and DA[i, j] <= 16 and clear(i, j): hh[(i, j)] = DA[i, j]
-for (i, j), d in hh.items():
-    if not any(k not in (i, j) and max(DA[i, k], DA[j, k]) < d * 0.999 and (min(i, k), max(i, k)) in hh and (min(j, k), max(j, k)) in hh for k in hid):
-        add_sea(i, j)
-# B. chaque port rejoint ses deux nœuds les plus proches
-ports = [i for i, s in enumerate(sites) if s["coastal"] and s["kind"] == "ville" and (s["port"] or s["post"] or s["tier"] <= 3)]
-for i in ports:
-    opts = sorted((DA[i, j], j) for j in hid if DA[i, j] <= 11 and clear(i, j, 0.06, 0.1))
-    for d, j in opts[:2]: add_sea(i, j)
-# C. cabotage entre ports voisins
-cab = {}
-for i in ports:
-    for j in ports:
-        if i < j and DA[i, j] <= 4.5 and (i, j) not in kept and clear(i, j, 0.05, 0.12): cab[(i, j)] = DA[i, j]
-cnt = collections.Counter()
-for (i, j), d in sorted(cab.items(), key=lambda kv: kv[1]):
-    if cnt[i] >= 3 or cnt[j] >= 3: continue
-    if any(k not in (i, j) and max(DA[i, k], DA[j, k]) < d * 0.999 and (min(i, k), max(i, k)) in cab and (min(j, k), max(j, k)) in cab for k in ports): continue
-    add_sea(i, j); cnt[i] += 1; cnt[j] += 1
-print("nœuds", H, "| liaisons maritimes", len(sea))
+for pair, kind in [(p, "ocean") for p in OCEAN] + [(p, "sea") for p in REGIONAL]:
+    x, y = pair.split("-")
+    if x in idx and y in idx: add_sea(idx[x], idx[y], kind)
+    else: print("liaison ignorée", pair)
+
+# cabotage : chaque ville côtière rejoint ses deux voisines côtières les plus proches (accessibles par mer)
+coastal = [i for i, s in enumerate(sites) if s["coastal"] and s["kind"] == "ville"]
+for i in coastal:
+    got = 0
+    for d, j in sorted((DA[i, j], j) for j in coastal if j != i and DA[i, j] <= 5.5):
+        if (min(i, j), max(i, j)) in sea: continue
+        if not clear(i, j, 0.22, 0.12): continue
+        add_sea(i, j); got += 1
+        if got >= 2: break
+    if got == 0:
+        for d, j in sorted((DA[i, j], j) for j in coastal if j != i and DA[i, j] <= 7):
+            if clear(i, j, 0.4, 0.12): add_sea(i, j); break
+ports = coastal
+print("liaisons maritimes", len(sea), "dont traversées", sum(1 for k in seakind.values() if k == "ocean"))
+
+# chaque tronçon de côte doit toucher un grand port : sinon on le rattache au plus proche
+hubset = set(hub_idx)
+while True:
+    f = components(sea, n)
+    comp = collections.defaultdict(set)
+    for i in {x for e in sea for x in e}: comp[f(i)].add(i)
+    lone = [c for c in comp.values() if not (c & hubset)]
+    if not lone: break
+    c = min(lone, key=len)
+    best = min(((DA[i, j], i, j) for i in c for j in range(n) if j not in c and (j in hubset or any(j in cc for cc in comp.values())) and sites[j]["coastal"] and clear(i, j, 0.4)), default=None)
+    if best is None:
+        best = min(((DA[i, j], i, j) for i in c for j in hub_idx if clear(i, j, 0.6)), default=None) or min((DA[i, j], i, j) for i in c for j in hub_idx)
+        print('rattachement forcé', [sites[i]['name'] for i in c][:3], '->', sites[best[2]]['name'])
+    add_sea(best[1], best[2], "ocean" if best[0] > 6 else "sea")
 
 # D. connexité de l'ensemble
 cand_land = dict(cand)
@@ -440,7 +382,7 @@ def start_building(s):
 
 
 out_sites = [dict(id=s["id"], name=s["name"], lat=round(s["lat"], 3), lon=round(s["lon"], 3), kind=s["kind"], coastal=bool(s["coastal"]),
-                  port=bool(s["port"] or s["post"]), spec=s["spec"], polity=None, building=start_building(s), tier=s["tier"]) for s in sites]
+                  port=bool(s["port"] or s["post"]), spec=s["spec"], polity=None, building=start_building(s), tier=s["tier"], **({"hub": True} if s.get("hub") else {})) for s in sites]
 
 bridges = []
 used = {s["name"] for s in out_sites}
@@ -505,11 +447,20 @@ for rnd in range(3):
             j = far[0][1]; roads.append([u, j, "land", rlen(u, j)]); fixed += 1; continue
         add_land(u, pick); fixed += 1
     if not fixed: break
-hub_base = len(out_sites)
 for nm, la, lo in hubs:
     out_sites.append(dict(id="mer_" + slug(nm), name=nm, lat=la, lon=lo, kind="mer", coastal=False, port=False, spec=None, polity=None, building="none", tier=4))
 def remap(i): return i if i < n else hub_base + (i - n)
-roads += [[remap(u), remap(v), "sea", rlen(remap(u), remap(v))] for u, v in sorted(sea)]
+def skind(e): return seakind.get(e) or ("ocean" if D[e[0], e[1]] > 6 else "sea")
+roads += [[u, v, skind((u, v)), round(rlen(u, v) * (2.0 if skind((u, v)) == "ocean" else 1.0), 3)] for u, v in sorted(sea)]
+# garde-fou : tout tronçon maritime sans grand port est rattaché au grand port le plus proche
+f = components(sea, n); comp = collections.defaultdict(set)
+for i in {x for e in sea for x in e}: comp[f(i)].add(i)
+for c in comp.values():
+    if not (c & hubset):
+        d, i, j = min((DA[i, j], i, j) for i in c for j in hub_idx)
+        e = (min(i, j), max(i, j)); sea.add(e); seakind[e] = "ocean" if d > 6 else "sea"
+        roads.append([remap(e[0]), remap(e[1]), seakind[e], round(rlen(e[0], e[1]) * (2.0 if seakind[e] == "ocean" else 1.0), 3)])
+        print("tronçon rattaché :", [sites[x]["name"] for x in c][:3], "->", sites[j]["name"])
 print(len(bridges), "ponts")
 
 js = ("// Généré par tools/v2/build_sites.py à partir de tools/v2/cities.txt — ne pas modifier à la main.\n"
