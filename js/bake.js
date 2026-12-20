@@ -39,7 +39,7 @@ function placeAnimals(r, dimg, sea, landTest, ctx, KA, KM) {
     return topok / top >= 0.85 && ok / tot >= 0.6 ? [x0, y0, x0 + w, y0 + h] : false;
   };
   const tryPlace = (k, x, y, w, idx) => {
-    const img = decorImg(dimg, k, idx); if (!img) return;
+    const img = decorImg(dimg, k, idx, x, y); if (!img) return;
     const anchor = sea ? 0.85 : 0.88;
     for (const rad of [0, 0.8, 1.6, 2.4, 3.4, 4.6, 6.2, 8, 10]) for (let a = 0; a < (rad ? 10 : 1); a++) {
       const ang = a * 0.628 + rad;
@@ -73,7 +73,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   const SS = placeAnimals(r, dimg, true, landTest, c, KA, KM);
   fa.filter(({ f }) => SEA_KINDS.has(f.k)).sort((a, b) => b.f.size - a.f.size).forEach(({ f, i }) => {
     const w = KM * 5.2 * f.size * (f.size >= 2 ? 1 : 0.6 + 0.9 * rnd(i + 7));
-    if (f.inland) { const img = decorImg(dimg, f.k, i); if (img) { put(img, f.x, f.y, w * 0.6, 0.85); cnt(f.k); } return; }
+    if (f.inland) { const img = decorImg(dimg, f.k, i, f.x, f.y); if (img) { put(img, f.x, f.y, w * 0.6, 0.85); cnt(f.k); } return; }
     SS.tryPlace(f.k, f.x, f.y, w, i);
   });
   for (const q of SS.placed) { put(q.img, q.x, q.y, q.w, q.anchor); cnt(q.k); }
@@ -81,8 +81,8 @@ export function bakeDecor(r, W = 4096, o = {}) {
   // terre
   c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.clip(r.landPath);
   const items = [];
-  if (!o.noRelief) r.decor.forEach((d, i) => { if (d.fade > 0.11 || !DECOR_MAP[d.kind]) return; const ks = DECOR_MAP[d.kind]; const img = decorImg(dimg, ks[d.variant % ks.length], d.variant * 7 + (d.x * 131 | 0)); if (img) cnt(ks[d.variant % ks.length]), items.push({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }); });
-  if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % 5) return; const img = decorImg(dimg, m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond')), i); if (img) items.push({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }); });
+  if (!o.noRelief) r.decor.forEach((d, i) => { if (d.fade > 0.11 || !DECOR_MAP[d.kind]) return; const ks = DECOR_MAP[d.kind]; const img = decorImg(dimg, ks[d.variant % ks.length], d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(ks[d.variant % ks.length]), items.push({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }); });
+  if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % 5) return; const img = decorImg(dimg, m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond')), i, m.x, m.y); if (img) items.push({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }); });
   const SL = placeAnimals(r, dimg, false, landTest, c, KA, KM);
   const rng = mulberry32(11), centers = [];
   fa.filter(({ f }) => !SEA_KINDS.has(f.k)).forEach(({ f, i }) => {

@@ -74,12 +74,17 @@ export const FAUNA = RAW_FAUNA.map(([k, lat, lon, size]) => { const [x, y] = pro
 /** Une des 4 versions d'un sprite de décor, choisie de façon stable par `seed`. */
 let USED = null;   // compteur d'emploi des variantes pendant la cuisson de la carte : on prend d'abord les moins utilisées
 export function setVariantUsage(on) { USED = on ? {} : null; }
-export function decorImg(dimg, k, seed = 0) {
+export function decorImg(dimg, k, seed = 0, x, y) {
   const v = dimg.__var && dimg.__var[k];
   if (v && v.length && USED) {
-    const u = USED[k] || (USED[k] = v.map(() => 0)), n = v.length, s0 = Math.abs(seed | 0) % n;
-    let bi = s0; for (let j = 0; j < n; j++) { const i = (s0 + j) % n; if (u[i] < u[bi]) bi = i; }
-    u[bi]++; return v[bi];
+    const n = v.length, s0 = Math.abs(seed | 0) % n, h = USED[k] || (USED[k] = { n: v.map(() => 0), pts: [] });
+    let bi = s0, bs = Infinity;
+    for (let j = 0; j < n; j++) {
+      const i = (s0 + j) % n; let sc = h.n[i] * 0.02;
+      if (x !== undefined) for (const p of h.pts) if (p.i === i) { const d2 = (p.x - x) ** 2 + (p.y - y) ** 2; if (d2 < 400) sc += 1 / (1 + d2 / 25); }   // les voisins (≈20 unités) comptent
+      if (sc < bs - 1e-9) { bs = sc; bi = i; }
+    }
+    h.n[bi]++; if (x !== undefined) h.pts.push({ x, y, i: bi }); return v[bi];
   }
   if (v && v.length) return v[Math.abs(seed | 0) % v.length];
   return dimg[k];
