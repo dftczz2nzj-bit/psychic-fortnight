@@ -194,7 +194,8 @@ export class Game {
   newId(prefix) { return `${prefix}${this.nextId++}`; }
   select(index) { this.selected = index; this.emit(false); }
   setPlayer(polity) { this.player = polity; this.recompute(); this.emit(false); }
-  recompute() { this.economyPreview(); this.refreshFog(); this.buildAlerts(); }
+  /** Pendant la fin de tour (this.busy) les recalculs sont différés : endTurn les fait une seule fois à la fin. */
+  recompute() { if (this.busy) return; this.economyPreview(); this.refreshFog(); this.buildAlerts(); }
 }
 
 Object.assign(Game.prototype, economy, war, diplo, ai, fog, events);
