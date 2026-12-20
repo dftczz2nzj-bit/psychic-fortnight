@@ -31,7 +31,7 @@ const BASE = {
 // Images de bâtiments (v2) : assets/v2/buildings/manifest.json liste les clés livrées (<clé>_1.webp).
 // Une image par niveau ; à défaut le niveau inférieur, puis la version générique, puis le dessin SVG.
 const BIMG = new Set();
-if (typeof fetch === 'function') fetch('assets/v2/buildings/manifest.json?v=2').then((r) => (r.ok ? r.json() : [])).then((n) => n.forEach((k) => BIMG.add(k.replace(/_1$/, '')))).catch(() => {});
+if (typeof fetch === 'function') fetch('assets/v2/buildings/manifest.json?v=3').then((r) => (r.ok ? r.json() : [])).then((n) => n.forEach((k) => BIMG.add(k.replace(/_1$/, '')))).catch(() => {});
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export const CAT_COLOR = { res: '#6f9a3c', urb: '#c9822b', def: '#b8483c', rel: '#8a5fb0', port: '#3f86b8', wall: '#8b8b86' };
 // jeu d'images à utiliser selon la culture
@@ -64,7 +64,7 @@ export const catIcon = (cat, culture = 'hi', lv = 0) => {
   const key = buildingKey(cat, culture, lv);
   if (!key) return cat === 'rel' ? REL[culture] || REL.hi : BASE[cat] || BASE.res;
   const num = lv > 0 ? `<i class="rn">${ROMAN[Math.min(lv, 5)]}</i>` : '';
-  return `<span class="bicw" style="--bc:${CAT_COLOR[cat] || '#888'}"><img class="bic" src="assets/v2/buildings/${key}_1.webp?v=2" alt="">${num}</span>`;
+  return `<span class="bicw" style="--bc:${CAT_COLOR[cat] || '#888'}"><img class="bic" src="assets/v2/buildings/${key}_1.webp?v=3" alt="">${num}</span>`;
 };
 
 

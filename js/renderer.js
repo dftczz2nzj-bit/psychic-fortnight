@@ -10,7 +10,7 @@ import { paintWash, scatterDecor, isLandAt } from './terrain.js';
 import { bakeDecor, tinyFauna } from './bake.js';
 import { CULT_FONT } from './fonts.js';
 import { siteBuildingKey } from './icons.js';
-import { loadDecorSprites, decorImg, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
+import { loadDecorSprites, decorImg, assignVariants, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { drawPennant } from './flags.js';
 import { STYLES, STYLE_ORDER } from './styles.js';
@@ -216,7 +216,22 @@ export class MapRenderer {
     return this.useSprites;
   }
 
+  ensureVariants() {
+    if (!this.dimg || !this.dimg.__varReady) return;
+    const mk = (m, i) => (m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond')));
+    if (!this._va) {
+      this._va = true;
+      assignVariants(this.dimg, [
+        { items: this.decor, key: (d) => (DECOR_MAP[d.kind] ? DECOR_MAP[d.kind][d.variant % DECOR_MAP[d.kind].length] : null), pos: (d) => [d.x, d.y], seed: (d) => d.variant * 7 + (d.x * 131 | 0) },
+        { items: this.mountains, key: mk, pos: (m) => [m.x, m.y], seed: (m, i) => i },
+        { items: this.fauna, key: (f) => f.k, pos: (f) => [f.x, f.y], seed: (f, i) => i },
+      ]);
+    }
+    if (!this._vaT && this.tiny) { this._vaT = true; assignVariants(this.dimg, [{ items: this.tiny, key: (t) => t.k, pos: (t) => [t.x, t.y], seed: (t) => t.seed }]); }
+  }
+
   drawFauna(sea) {
+    this.ensureVariants();
     const { ctx, cam } = this;
     const s = cam.scale;
     if (s < 3.5) return;
@@ -227,7 +242,7 @@ export class MapRenderer {
     ctx.globalAlpha = this.bgA || 1;
     for (const f of this.fauna) {
       if (SEA_KINDS.has(f.k) !== sea) { fi++; continue; }
-      const img = decorImg(this.dimg, f.k, fi++);
+      const img = f._img || decorImg(this.dimg, f.k, fi++);
       if (!img) continue;
       const [sx, sy] = cam.toScreen(f.x, f.y);
       if (sx < -100 || sy < -100 || sx > cam.w + 100 || sy > cam.h + 100) continue;
@@ -246,13 +261,14 @@ export class MapRenderer {
       return;
     }
     if (!this.tiny) this.tiny = tinyFauna(this);
+    this.ensureVariants();
     const a = clamp((s - 8) / 6, 0, 1) * 0.85;
     const x0 = cam.cx - cam.w / 2 / s - 2, x1 = cam.cx + cam.w / 2 / s + 2, y0 = cam.cy - cam.h / 2 / s - 2, y1 = cam.cy + cam.h / 2 / s + 3;
     ctx.globalAlpha = a;
     for (const t of this.tiny) {
       if (t.y < y0) continue; if (t.y > y1) break;
       if (t.x < x0 || t.x > x1) continue;
-      const img = decorImg(this.dimg, t.k, t.seed); if (!img) continue;
+      const img = t._img || decorImg(this.dimg, t.k, t.seed); if (!img) continue;
       const h = t.w * img.height / img.width;
       ctx.drawImage(img, t.x - t.w / 2, t.y - h * 0.88, t.w, h);
     }
@@ -630,6 +646,7 @@ export class MapRenderer {
   }
 
   drawDecor() {
+    this.ensureVariants();
     const { ctx, cam } = this;
     const s = cam.scale;
     const thr = Math.min(clamp((s - 9) / 26, 0.12, 0.85), this.style.decorThr) * (this.useSprites ? 0.4 : 1);
@@ -644,7 +661,7 @@ export class MapRenderer {
       let img;
       if (this.useSprites && DECOR_MAP[d.kind]) {
         const ks = DECOR_MAP[d.kind];
-        img = decorImg(this.dimg, ks[d.variant % ks.length], d.variant * 7 + (d.x * 131 | 0));
+        img = d._img || decorImg(this.dimg, ks[d.variant % ks.length], d.variant * 7 + (d.x * 131 | 0));
         if (!img) continue;
       } else {
         const arr = this.sprites[d.kind];
@@ -767,6 +784,7 @@ export class MapRenderer {
   }
 
   drawMountains() {
+    this.ensureVariants();
     const { ctx, cam } = this;
     const s = cam.scale;
     const unit = clamp(s * 0.3, 3.4, 17);
@@ -784,7 +802,7 @@ export class MapRenderer {
       const [sx, sy] = cam.toScreen(m.x, m.y);
       if (sx < -pad || sx > cam.w + pad) continue;
       if (this.useSprites) {
-        const img = decorImg(this.dimg, m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond')), i);
+        const img = m._img || decorImg(this.dimg, mountKey(m, i), i);
         if (img) {
           const w = 38 * Math.pow(clamp(s / 10, 0.3, 2.0), 0.65) * m.s * (0.85 + 0.3 * ((i * 29) % 10) / 10), h = w * (img.height / img.width);
           ctx.drawImage(img, sx - w / 2, sy - h * 0.9, w, h);
@@ -879,7 +897,7 @@ export class MapRenderer {
       const bk = (scenes || cam.scale >= 14 || (cam.scale >= 16 && site.tier <= 2) || (cam.scale >= 9 && site.tier <= 1)) ? siteBuildingKey(site) : null;
       if (bk) {
         let im = this.bimgs.get(bk);
-        if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp?v=2`; this.bimgs.set(bk, im); }
+        if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp?v=3`; this.bimgs.set(bk, im); }
         if (im.complete && im.naturalWidth) {
           const w = (scenes ? clamp(this.sceneSize(site) * 1.5, 56, 150) : clamp(16 + cam.scale * 1.15, 28, 76)) * (this.citySize || 1) * ({ 1: 1.3, 2: 1.1, 3: 0.9, 4: 0.75 }[site.tier] || 1), h = w * im.naturalHeight / im.naturalWidth;
           ctx.save(); ctx.translate(sx, sy);

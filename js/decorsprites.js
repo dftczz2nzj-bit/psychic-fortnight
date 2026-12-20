@@ -24,6 +24,7 @@ export async function loadDecorSprites() {
   out.__var = {};
   out.__ready = Promise.all(ALL.flatMap((k) => (out[k] ? [2, 3, 4] : []).map((n) => load(`d_${k}_${n}`, `${k}_${n}`)))).then(() => {
     for (const k of ALL) out.__var[k] = [out[k], out[`${k}_2`], out[`${k}_3`], out[`${k}_4`]].filter(Boolean);
+    out.__varReady = true;
   });
   return out;
 }
@@ -88,4 +89,15 @@ export function decorImg(dimg, k, seed = 0, x, y) {
   }
   if (v && v.length) return v[Math.abs(seed | 0) % v.length];
   return dimg[k];
+}
+
+/** Attribue une fois pour toutes une variante à chaque élément (selon ses voisins) : l'affichage de près suit ainsi la même règle que le fond figé. */
+export function assignVariants(dimg, groups) {
+  const saved = USED; USED = {};
+  for (const { items, key, pos, seed } of groups) items.forEach((it, i) => {
+    const k = key(it, i); if (!k) return; const [x, y] = pos(it);
+    const v = dimg.__var && dimg.__var[k]; if (!v || !v.length) return;
+    const img = decorImg(dimg, k, seed(it, i), x, y); it._img = img;
+  });
+  USED = saved;
 }
