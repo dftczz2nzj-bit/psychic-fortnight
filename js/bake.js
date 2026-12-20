@@ -1,7 +1,7 @@
 // Fige tous les décors illustrés en UNE image (fond de carte) : tailles très variées, découpe par la côte.
 import { WORLD_W, WORLD_H, clamp, project, mulberry32 } from './geo.js';
 import { BBOX } from './data/land.js';
-import { FAUNE, ALIAS, SIZE } from './data/faune_regions.js';
+import { FAUNE, ALIAS, SIZE, RARETE } from './data/faune_regions.js';
 import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage } from './decorsprites.js';
 
 const rnd = (i) => { const x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453; return x - Math.floor(x); };
@@ -94,6 +94,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   // faune par province : chaque espèce au plus une fois par province (espèce sans sprite -> équivalent, sinon ignorée)
   { const reg = new Map();
     for (const s of r.game.sites) if (s.region != null && s.kind !== 'mer') { if (!reg.has(s.region)) reg.set(s.region, []); reg.get(s.region).push(s); }
+    const tasks = [];
     for (const [id, list] of Object.entries(FAUNE)) {
       const ss = reg.get(+id); if (!ss) continue;
       const cx = ss.reduce((q, s) => q + s.x, 0) / ss.length, cy = ss.reduce((q, s) => q + s.y, 0) / ss.length;
@@ -106,10 +107,15 @@ export function bakeDecor(r, W = 4096, o = {}) {
         const x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad * 0.85;
         const w = KA * 3.0 * (SIZE[k] || 1) * (0.85 + 0.3 * rnd(+id * 5 + j));
         const cand = [[x, y]]; for (let q = 0; q < 24; q++) { const s2 = ss[Math.floor(rnd(+id * 97 + j * 13 + q) * ss.length)]; cand.push([s2.x + (rnd(q + j) - 0.5) * 3, s2.y + (rnd(q * 3 + j) - 0.5) * 3]); }
-        let okp = false;
-        for (const f of [1, 0.75, 0.55, 0.4, 0.3, 0.22]) { for (const [cx2, cy2] of cand) { const n0 = SL.placed.length; SL.tryPlace(k, cx2, cy2, w * f, +id * 31 + j); if (SL.placed.length > n0) { okp = true; break; } } if (okp) break; }
-        if (!okp) cnt('ECHEC_' + k + '_r' + id);
+        tasks.push({ k, id, j, w, cand, rare: RARETE[k0] || 99 });
       });
+    }
+    // les espèces les plus rares d'abord : elles ont la meilleure place
+    tasks.sort((p, q) => p.rare - q.rare);
+    for (const { k, id, j, w, cand } of tasks) {
+      let okp = false;
+      for (const f of [1, 0.75, 0.55, 0.4, 0.3, 0.22]) { for (const [cx2, cy2] of cand) { const n0 = SL.placed.length; SL.tryPlace(k, cx2, cy2, w * f, +id * 31 + j); if (SL.placed.length > n0) { okp = true; break; } } if (okp) break; }
+      if (!okp) cnt('ECHEC_' + k + '_r' + id);
     } }
   for (const q of SL.placed) cnt(q.k);
   for (const q of SL.placed) items.push({ y: q.y, img: q.img, x: q.x, w: q.w, a: q.anchor });
@@ -122,6 +128,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
 
 /** Petits animaux supplémentaires, dessinés en direct seulement quand on zoome (le fond figé n'en contient pas). */
 export function tinyFauna(r, max = 3500) {
+  tinyFauna._c = {};
   const MK = 8, mw = Math.ceil(WORLD_W * MK), mh = Math.ceil(WORLD_H * MK);
   const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh;
   const mx = mc.getContext('2d'); mx.setTransform(MK, 0, 0, MK, 0, 0); mx.fillStyle = '#000'; mx.fill(r.landPath);
@@ -143,8 +150,11 @@ export function tinyFauna(r, max = 3500) {
     // province du point = celle du lieu le plus proche ; espèce tirée (de façon fixe) dans la liste de la province
     let bs = null, bd = 1e9; for (const s of sites) { const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; bs = s; } }
     const list = bs && FAUNE[bs.region]; if (!list) continue;
-    const k0 = list[Math.floor(rng() * list.length)], dm = r.dimg, has = (q) => dm && ((dm.__var && dm.__var[q] && dm.__var[q].length) || dm[q]);
+    const cands = list.filter((q, ii) => list.indexOf(q) === ii), cntT = tinyFauna._c || (tinyFauna._c = {});
+    cands.sort((p, q) => ((cntT[p] || 0) + 3 * (RARETE[p] || 9)) - ((cntT[q] || 0) + 3 * (RARETE[q] || 9)) + (rng() - 0.5) * 3);
+    const k0 = cands[0], dm = r.dimg, has = (q) => dm && ((dm.__var && dm.__var[q] && dm.__var[q].length) || dm[q]);
     const k = has(k0) ? k0 : ALIAS[k0]; if (!k || !has(k)) { rng(); continue; }
+    cntT[k0] = (cntT[k0] || 0) + 1;
     const t = { k, x, y, w: (0.55 + 0.55 * rng()) * 0.9 * (SIZE[k] || 1), seed: n };
     out.push(t);
     const kk = key(x, y); if (!grid.has(kk)) grid.set(kk, []); grid.get(kk).push(t);

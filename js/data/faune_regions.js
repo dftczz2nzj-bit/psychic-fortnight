@@ -24,3 +24,6 @@ export const FAUNE = {
   57: ['markhor', 'loup', 'cheval', 'leopard_neiges', 'chameau'], 58: ['chameau', 'onagre', 'leopard', 'chevre_montagne', 'lion'], 59: ['rhino', 'tigre', 'yack', 'leopard_neiges', 'elephant'],
   60: ['elephant', 'leopard', 'singe', 'paon', 'crocodile'], 61: ['yack', 'leopard_neiges', 'markhor', 'ours', 'argali'],
 };
+
+/** Nombre de provinces où vit chaque espèce : sert à placer d'abord les plus rares. */
+export const RARETE = {}; for (const l of Object.values(FAUNE)) for (const k of new Set(l)) RARETE[k] = (RARETE[k] || 0) + 1;
