@@ -11,8 +11,7 @@ const WALL_TECH = [0, 2, 6, 12];
 
 export const economy = {
   inIndia(s) {
-    if (s._india == null) s._india = !(s.lon < 67 || s.lat > 35.3 || AFG.has(s.id) || s.lon > 96.2);
-    return s._india;
+    return true; // v2 : toute la carte compte (de Suez au Japon)
   },
   weight(s) { return s.kind === 'pont' ? 1 : TIER_W[clamp(s.tier, 1, 4) - 1]; },
   /** Points de domination : lieux de l'Inde (tous les lieux si `all`), la moitié pour les protectorats. */

@@ -8,29 +8,62 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Orient">
   <meta name="theme-color" content="#2a2118">
-  <title>Orient — de Suez au Japon (v2)</title>
+  <title>Orient — de Suez au Japon</title>
   <link rel="icon" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    #vhud { position: fixed; top: calc(var(--safe-top) + 6px); left: 8px; right: 8px; display: flex; align-items: center; gap: 8px; background: var(--glass); border: 1px solid var(--glass-line); border-radius: 14px; padding: 6px 10px; }
-    #vhud b { font-family: Georgia, serif; color: var(--gold); font-size: 16px; }
-    #vhud small { color: var(--muted); }
-    #vhud .sp { flex: 1; }
-    #vsheet { position: fixed; left: 8px; right: 8px; bottom: calc(var(--safe-bottom) + 10px); background: rgba(30,24,17,0.96); border: 1px solid var(--glass-line); border-radius: 14px; padding: 10px 12px; transform: translateY(130%); transition: transform .2s; }
-    #vsheet.on { transform: none; }
-    #vsheet h3 { margin: 0; font: 18px Georgia, serif; color: var(--gold); }
-    #vsheet p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-    #zoom { position: fixed; right: 8px; bottom: calc(var(--safe-bottom) + 120px); display: flex; flex-direction: column; gap: 6px; }
-    #zoom button { width: 40px; font-size: 20px; }
-  </style>
 </head>
 <body>
   <canvas id="map"></canvas>
-  <header id="vhud"><b>Orient</b><small>de Suez au Japon · v2</small><span class="sp"></span><small id="count"></small><button id="spr" class="mini">🎨</button><button id="refresh" class="mini">↻</button></header>
-  <div id="zoom"><button id="zin">+</button><button id="zout">−</button></div>
-  <section id="vsheet"><h3 id="vt"></h3><p id="vp"></p></section>
+
+  <header id="hud">
+    <div class="row1">
+      <i id="dot" class="dot"></i><b id="who"></b>
+      <span class="date"><span id="date"></span><small id="turnno"></small></span>
+    </div>
+    <div class="row2">
+      <span class="st"><em>Or</em><b id="gold"></b><small id="net"></small></span>
+      <span class="st"><em>Vivres</em><small id="foodnet"></small></span>
+      <span class="st"><em>Poids</em><b id="pct"></b></span>
+      <button id="alertBtn" data-act="alertes" aria-label="À traiter"><span id="bell"></span><i id="alertBadge" hidden></i></button>
+      <button id="layerBtn" data-act="layers" aria-label="Calques">☰</button>
+    </div>
+  </header>
+
+  <div id="layerMenu" hidden>
+    <button data-act="layer" data-l="politique">Politique</button>
+    <button data-act="layer" data-l="food">Nourriture</button>
+    <button data-act="layer" data-l="content">Contentement</button>
+    <button data-act="layer" data-l="tech">Technologie</button>
+    <button data-act="layer" data-l="ressources">Ressources</button>
+    <button data-act="layer" data-l="fog">Brouillard on/off</button>
+    <button data-act="refresh" id="refresh">↻ Forcer la dernière version</button>
+    <button id="spr">🎨 Décor illustré on/off</button>
+    <button id="cfg">⚙ Taille du décor</button>
+    <small id="ver" style="display:block;text-align:center;opacity:.6;padding:4px"></small>
+  </div>
+
+  <div id="bulk" hidden></div>
+
+  <section id="sheet">
+    <div class="grab"></div>
+    <div class="sh-head"><div id="sheetTitle" class="sh-title"></div><button class="x" data-act="close">✕</button></div>
+    <div id="sheetSub" class="sh-sub"></div>
+    <div id="sheetBody" class="sh-body"></div>
+  </section>
+
+  <nav id="nav">
+    <button data-act="view" data-view="royaume"><span class="ni" id="n1"></span>Royaume</button>
+    <button data-act="view" data-view="armees"><span class="ni" id="n2"></span>Armées</button>
+    <button id="endTurn" data-act="endTurn"><span class="ni" id="n3"></span>Fin de tour</button>
+    <button data-act="view" data-view="diplo"><span class="ni" id="n4"></span>Diplomatie</button>
+    <button data-act="multiMode"><span class="ni" id="n5"></span>Sélection</button>
+  </nav>
+
+  <div id="toast"></div>
+  <div id="modal" hidden></div>
+
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

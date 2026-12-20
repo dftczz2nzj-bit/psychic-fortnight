@@ -619,13 +619,13 @@ export class UI {
   }
   showOver() {
     const g = this.g; const o = g.over; const md = $('modal'); md.hidden = false;
-    md.innerHTML = `<div class="dlg over"><h2 class="${o.win ? 'pos' : 'neg'}">${esc(o.title)}</h2><p>${o.rank}</p><p>${Math.round(o.pct * 100)} % de l’Inde · ${g.date.year}</p><div class="btns"><button class="primary" data-act="newGame">Nouvelle partie</button></div></div>`;
+    md.innerHTML = `<div class="dlg over"><h2 class="${o.win ? 'pos' : 'neg'}">${esc(o.title)}</h2><p>${o.rank}</p><p>${Math.round(o.pct * 100)} % du pouvoir de l’Orient · ${g.date.year}</p><div class="btns"><button class="primary" data-act="newGame">Nouvelle partie</button></div></div>`;
   }
 
   // ---------- écran de départ ----------
   showStart(canContinue) {
     const md = $('modal'); md.hidden = false; this.view = null; $('sheet').classList.remove('on');
-    md.innerHTML = `<div class="dlg start"><h1>Indes</h1><p class="muted">De Vasco de Gama au Grand Jeu · 1498–1907</p>
+    md.innerHTML = `<div class="dlg start"><h1>Orient</h1><p class="muted">De Suez au Japon · 1498–1914</p>
       <h3>Choisissez une époque</h3><div class="eras">${ERAS.map((e) => `<button data-act="pickEra" data-e="${e.id}"><b>${e.name}</b><small>${e.span}</small></button>`).join('')}</div>
       ${canContinue ? '<div class="btns"><button data-act="continueSave">Reprendre la partie</button></div>' : ''}
       <div class="btns"><button data-act="refresh">↻ Forcer la dernière version</button></div></div>`;

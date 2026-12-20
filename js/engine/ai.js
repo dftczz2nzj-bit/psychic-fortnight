@@ -212,10 +212,10 @@ export const ai = {
     const euro = POLITIES[pid].culture === 'eu';
     const aggr = euro ? 0.75 : { expansionniste: 1, opportuniste: 1, religieux: 0.8, marchand: 0.35, defensif: 0.3 }[prof] || 0.1;
     const stag = clamp((this.t - (this.lastCapT || 0)) / 24 - 1, 0, 3); // le monde s'endort : l'appétit des conquérants grandit
-    // coalition : un voisin dépasse 28 % de l'Inde ; les autres, seuls ou alliés, osent le défier
+    // coalition : un voisin dépasse 16 % de la carte ; les autres, seuls ou alliés, osent le défier
     if (wars.length < 2 && this.t >= 12 && this.rand() < 0.06) {
       const total = this.totalPoints();
-      const giant = neigh.find((q) => q !== pid && this.points(q) / Math.max(1, total) > 0.28);
+      const giant = neigh.find((q) => q !== pid && this.points(q) / Math.max(1, total) > 0.16);
       if (giant && !this.pair(pid, giant).war && !(this.pair(pid, giant).truce > 0) && !this.canDeclare(pid, giant) && !(giant === this.player && this.t < 12)) {
         const bloc = this.power(pid) + this.alliesOf(pid).filter((q) => !this.pair(q, giant).alliance).reduce((a, q) => a + this.power(q), 0);
         if (bloc > this.power(giant) * 0.35 && this.canReach(pid, giant)) {
@@ -454,16 +454,13 @@ export const ai = {
     const total = this.totalPoints();
     const pts = this.points(me);
     const pct = pts / total;
-    const core = this.sites.filter((s) => this.inIndia(s) && s.tier <= 2 && s.kind !== 'pont');
-    const coreOwned = core.filter((s) => s.owner === me || (s.owner && this.lordOf(s.owner) === me)).length;
     const mine = this.countOwned(me);
-    const rank = pct >= 0.9 ? 'Empereur' : pct >= 0.5 ? 'Grande puissance' : pct >= 0.25 ? 'Puissance régionale' : 'Royaume local';
-    if (coreOwned === core.length && pct >= 0.9) { this.over = { win: true, title: 'Maître de l’Inde', pct, rank, t: this.t }; return; }
-    if (this.startedCore == null) this.startedCore = this.t === 0 || true;
+    const rank = pct >= 0.4 ? 'Empereur' : pct >= 0.2 ? 'Grande puissance' : pct >= 0.08 ? 'Puissance régionale' : 'Royaume local';
+    if (pct >= 0.4) { this.over = { win: true, title: 'Maître de l’Orient', pct, rank, t: this.t }; return; }
     const hasCore = this.sites.some((s) => s.owner === me && s.tier <= 2 && s.kind !== 'pont');
     this.noCore = hasCore || !this.hadCore ? 0 : (this.noCore || 0) + 1;
     if (!mine || this.noCore >= 12) { this.over = { win: false, title: 'Défaite', pct, rank: 'Royaume effacé', t: this.t }; this.polities[me].alive = false; return; }
-    if (this.t >= GAME_MONTHS_CONST) this.over = { win: pct >= 0.5, title: 'Fin du règne', pct, rank, t: this.t };
+    if (this.t >= GAME_MONTHS_CONST) this.over = { win: pct >= 0.2, title: 'Fin du règne', pct, rank, t: this.t };
   },
 
   // ---------- sauvegarde ----------
