@@ -1,5 +1,6 @@
 // Sprites de décor illustrés (assets/v2/decor/*.png, fond transparent) — chargés à la demande.
 import { project } from './geo.js';
+import { FAUNE } from './data/faune_regions.js';
 
 const KEYS = ['mont_neige', 'mont_rocs', 'mont_rond', 'colline', 'foret_feuillus', 'foret_coniferes', 'palmiers', 'jungle', 'bambous',
   'cedres', 'dunes', 'oasis', 'rochers', 'roseaux', 'terrasses', 'herbes', 'volcan', 'mesa', 'mangrove',
@@ -18,7 +19,7 @@ export async function loadDecorSprites() {
     im.onerror = () => res();
     im.src = `assets/v2/decor/${name}.webp?v=12`;
   });
-  const ALL = KEYS.concat(MYTH);
+  const ALL = [...new Set([...KEYS, ...MYTH, ...Object.values(FAUNE).flat()])];
   await Promise.all(ALL.map((k) => load(`d_${k}`, k).then(() => (out[k] ? null : load(`d_${k}_1`, k)))));
   // variantes 2 à 4 : chargées ensuite, utilisées dès qu'elles sont là
   out.__var = {};

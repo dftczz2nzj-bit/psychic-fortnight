@@ -105,8 +105,10 @@ export function bakeDecor(r, W = 4096, o = {}) {
         const ang = (j / list.length) * 6.283 + rnd(+id * 7 + 1) * 6, rad = sp * (0.35 + 0.45 * rnd(+id * 13 + j));
         const x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad * 0.85;
         const w = KA * 3.0 * (SIZE[k] || 1) * (0.85 + 0.3 * rnd(+id * 5 + j));
-        const cand = [[x, y]]; for (let q = 0; q < 8; q++) { const s2 = ss[Math.floor(rnd(+id * 97 + j * 13 + q) * ss.length)]; cand.push([s2.x + (rnd(q + j) - 0.5) * 3, s2.y + (rnd(q * 3 + j) - 0.5) * 3]); }
-        for (const [cx2, cy2] of cand) { const n0 = SL.placed.length; SL.tryPlace(k, cx2, cy2, w, +id * 31 + j); if (SL.placed.length > n0) break; }
+        const cand = [[x, y]]; for (let q = 0; q < 24; q++) { const s2 = ss[Math.floor(rnd(+id * 97 + j * 13 + q) * ss.length)]; cand.push([s2.x + (rnd(q + j) - 0.5) * 3, s2.y + (rnd(q * 3 + j) - 0.5) * 3]); }
+        let okp = false;
+        for (const f of [1, 0.75, 0.55, 0.4, 0.3, 0.22]) { for (const [cx2, cy2] of cand) { const n0 = SL.placed.length; SL.tryPlace(k, cx2, cy2, w * f, +id * 31 + j); if (SL.placed.length > n0) { okp = true; break; } } if (okp) break; }
+        if (!okp) cnt('ECHEC_' + k + '_r' + id);
       });
     } }
   for (const q of SL.placed) cnt(q.k);
@@ -119,13 +121,13 @@ export function bakeDecor(r, W = 4096, o = {}) {
 }
 
 /** Petits animaux supplémentaires, dessinés en direct seulement quand on zoome (le fond figé n'en contient pas). */
-export function tinyFauna(r, max = 0) {
-  if (!max) return [];
+export function tinyFauna(r, max = 3500) {
   const MK = 8, mw = Math.ceil(WORLD_W * MK), mh = Math.ceil(WORLD_H * MK);
   const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh;
   const mx = mc.getContext('2d'); mx.setTransform(MK, 0, 0, MK, 0, 0); mx.fillStyle = '#000'; mx.fill(r.landPath);
   const md = mx.getImageData(0, 0, mw, mh).data;
   const land = (x, y) => { const i = Math.round(x * MK), j = Math.round(y * MK); return i >= 0 && j >= 0 && i < mw && j < mh && md[(j * mw + i) * 4 + 3] > 127; };
+  const sites = r.game.sites.filter((s) => s.region != null && s.kind !== 'mer');
   const rng = mulberry32(23), out = [], G = 1.5, grid = new Map();
   const key = (x, y) => Math.floor(x / G) + ',' + Math.floor(y / G);
   for (let n = 0; n < 40000 && out.length < max; n++) {
@@ -138,7 +140,12 @@ export function tinyFauna(r, max = 0) {
       for (const q of grid.get((gx + a) + ',' + (gy + b)) || []) if (Math.hypot(q.x - x, q.y - y) < G) { near = true; break; }
     }
     if (near) continue;
-    const t = { k: species(lat, lon, rng), x, y, w: 0.55 + 0.55 * rng(), seed: n };
+    // province du point = celle du lieu le plus proche ; espèce tirée (de façon fixe) dans la liste de la province
+    let bs = null, bd = 1e9; for (const s of sites) { const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; bs = s; } }
+    const list = bs && FAUNE[bs.region]; if (!list) continue;
+    const k0 = list[Math.floor(rng() * list.length)], dm = r.dimg, has = (q) => dm && ((dm.__var && dm.__var[q] && dm.__var[q].length) || dm[q]);
+    const k = has(k0) ? k0 : ALIAS[k0]; if (!k || !has(k)) { rng(); continue; }
+    const t = { k, x, y, w: (0.55 + 0.55 * rng()) * 0.9 * (SIZE[k] || 1), seed: n };
     out.push(t);
     const kk = key(x, y); if (!grid.has(kk)) grid.set(kk, []); grid.get(kk).push(t);
   }
