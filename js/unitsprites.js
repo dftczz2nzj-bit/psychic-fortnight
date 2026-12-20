@@ -61,13 +61,41 @@ if (typeof fetch === 'function' && typeof Image === 'function') {
     for (const n of names) { const im = new Image(); im.onload = () => { IMGS[n] = im; }; im.src = `assets/units/${n}.png`; }
   }).catch(() => {});
 }
+// Sprites v2 illustrés : assets/v2/units/<classe>_<culture>_<n>.webp (13 cultures ; navires jusqu'au niveau 5).
+const CULTS = ['eu', 'ar', 'zh', 'ja', 'ko', 'no', 'ma', 'af', 'mu', 'hi', 'bu', 'sk', 'tr'];
+const V2 = {};
+if (typeof Image === 'function') {
+  for (const cls of ['inf', 'cav', 'art', 'spe', 'ship']) for (const c of CULTS) for (let n = 1; n <= (cls === 'ship' ? 5 : 1); n++) {
+    const im = new Image(); const k = `${cls}_${c}_${n}`;
+    im.onload = () => { V2[k] = im; }; im.src = `assets/v2/units/${k}.webp`;
+  }
+}
 const group = (cult) => (cult === 'eu' ? 'eu' : 'ind');
-const pick = (cls, cult) => IMGS[`${cls}_${cult}`] || IMGS[`${cls}_${group(cult)}`];
+const pick = (cls, cult, lvl = 1) => V2[`${cls}_${cult}_${lvl}`] || V2[`${cls}_${cult}_1`] || IMGS[`${cls}_${cult}`] || IMGS[`${cls}_${group(cult)}`];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+
+/** Pastille de niveau (chiffre romain) en bas à gauche de la boîte (x0, y0, w, h). */
+export function drawLevelBadge(ctx, lvl, x0, y0, w, h) {
+  if (!lvl) return;
+  const t = ROMAN[Math.min(5, lvl) - 1], bh = Math.max(11, h * 0.22);
+  ctx.save(); ctx.font = `bold ${bh * 0.78}px Georgia, serif`;
+  const bw = Math.max(bh, ctx.measureText(t).width + bh * 0.55), x = x0 + w * 0.02, y = y0 + h - bh - h * 0.02;
+  ctx.beginPath(); ctx.roundRect(x, y, bw, bh, bh / 4); ctx.fillStyle = '#342210'; ctx.fill();
+  ctx.lineWidth = Math.max(1, bh / 14); ctx.strokeStyle = '#f5e1aa'; ctx.stroke();
+  ctx.fillStyle = '#faecc4'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x + bw / 2, y + bh * 0.54);
+  ctx.restore();
+}
 
 /** Dessine le sprite de la classe cls ; (x, y) = pied, s = hauteur en pixels ; tint = couleur du royaume. */
-export function drawUnitSprite(ctx, cls, x, y, s, { cult = 'hi', tint = '#c44' } = {}) {
-  const im = pick(cls, cult);
-  if (im) { ctx.drawImage(im, x - s * 0.62, y - s * 1.2, s * 1.24, s * 1.24); return; }
+export function drawUnitSprite(ctx, cls, x, y, s, { cult = 'hi', tint = '#c44', lvl = 0 } = {}) {
+  const im = pick(cls, cult, lvl || 1);
+  if (im) {
+    const box = s * 1.24, k = Math.min(box / im.naturalWidth, box / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    const x0 = x - box / 2, y0 = y - s * 1.2;
+    ctx.drawImage(im, x - w / 2, y0 + box - h, w, h);
+    if (lvl) drawLevelBadge(ctx, lvl, x0, y0, box, box);
+    return;
+  }
   ctx.save(); ctx.translate(x, y); line(ctx, Math.max(0.8, s * 0.045));
   ctx.beginPath(); ctx.ellipse(0, s * 0.02, s * 0.38, s * 0.07, 0, 0, 7); ctx.fillStyle = 'rgba(43,29,18,.22)'; ctx.fill();
   line(ctx, Math.max(0.8, s * 0.045));
@@ -81,8 +109,8 @@ export function drawUnitSprite(ctx, cls, x, y, s, { cult = 'hi', tint = '#c44' }
 
 const cache = {};
 /** Sprite en data URL pour les listes HTML. */
-export function unitSpriteURL(cls, cult = 'hi', tint = '#b9462f') {
-  const im = pick(cls, cult); if (im) return im.src;
+export function unitSpriteURL(cls, cult = 'hi', tint = '#b9462f', lvl = 0) {
+  const im = pick(cls, cult, lvl || 1); if (im) return im.src;
   const k = cls + cult + tint; if (cache[k]) return cache[k];
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
   const c = cv.getContext('2d'); drawUnitSprite(c, cls, 32, 58, 48, { cult, tint });
@@ -90,4 +118,4 @@ export function unitSpriteURL(cls, cult = 'hi', tint = '#b9462f') {
 }
 export const spriteImg = (cls, cult, tint) => `<img class="usp" src="${unitSpriteURL(cls, cult, tint)}" alt="">`;
 
-export const hasUnitImage = (cls, cult) => !!pick(cls, cult);
+export const hasUnitImage = (cls, cult, lvl) => !!pick(cls, cult, lvl);
