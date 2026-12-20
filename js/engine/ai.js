@@ -468,18 +468,18 @@ export const ai = {
   saveData() {
     const SF = ['owner', 'lv', 'wall', 'pop', 'content', 'food', 'reserve', 'vets', 'tech', 'techPts', 'queue', 'garrison', 'conquered', 'comptoir', 'siege', 'building', 'pillaged'];
     return {
-      v: 1, era: this.era, player: this.player, seed: this.seed, t: this.t, nextId: this.nextId, noCore: this.noCore || 0, hadCore: this.hadCore,
+      v: 1, era: this.era, player: this.player, seed: this.seed, t: this.t, nextId: this.nextId, noCore: this.noCore || 0, hadCore: this.hadCore, evDone: [...(this.evDone || [])],
       sites: this.sites.map((s) => { const o = {}; for (const k of SF) o[k] = s[k]; return o; }),
       polities: this.polities, units: [...this.units.values()], forces: [...this.forces.values()],
       gen: [...this.gen.values()], gov: [...this.gov.values()], pairs: [...this.pairs.values()],
       vis: this.vis ? [...this.vis] : null, known: this.known, history: this.history, reports: this.reports.slice(0, 10), over: this.over,
     };
   },
-  save() { try { if (typeof localStorage !== 'undefined') localStorage.setItem('inde_save', JSON.stringify(this.saveData())); } catch (e) { /* plein */ } },
+  save() { try { if (typeof localStorage !== 'undefined') localStorage.setItem('inde2_save', JSON.stringify(this.saveData())); } catch (e) { /* plein */ } },
   loadData(d) {
     this.start(d.era, d.player, d.seed);
     d.sites.forEach((o, i) => Object.assign(this.sites[i], o));
-    this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.hadCore = d.hadCore; this.t = d.t;
+    this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []);
     this.units = new Map(d.units.map((u) => [u.id, u])); this.forces = new Map(d.forces.map((f) => [f.id, f]));
     this.gen = new Map(d.gen.map((g) => [g.id, g])); this.gov = new Map(d.gov.map((g) => [g.id, g]));
     this._lc = null; this._pw = null;

@@ -119,7 +119,7 @@ export const war = {
   mergeForces(a, b) {
     const fa = this.forces.get(a); const fb = this.forces.get(b);
     if (!fa || !fb || fa.at == null || fa.at !== fb.at || fa.owner !== fb.owner) return false;
-    for (const uid of fb.units) { this.units.get(uid).force = a; fa.units.push(uid); }
+    for (const uid of fb.units) { const u = this.units.get(uid); if (!u) continue; u.force = a; fa.units.push(uid); }
     fb.units = []; this.removeForce(b); this.emit(false); return true;
   },
   garrisonForce(fid) {

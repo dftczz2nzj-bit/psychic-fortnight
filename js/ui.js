@@ -39,16 +39,27 @@ export class UI {
       const el = e.target.closest('[data-act]');
       if (!el) return;
       const a = el.dataset.act;
-      if (this.acts[a]) this.acts[a].call(this, el.dataset, el, e);
+      this.guard(() => { if (this.acts[a]) this.acts[a].call(this, el.dataset, el, e); });
     });
     document.addEventListener('change', (e) => {
       const el = e.target.closest('[data-chg]');
-      if (el && this.chg[el.dataset.chg]) this.chg[el.dataset.chg].call(this, el.dataset, el.value, el);
+      if (el && this.chg[el.dataset.chg]) this.guard(() => this.chg[el.dataset.chg].call(this, el.dataset, el.value, el));
     });
     document.addEventListener('input', (e) => {
       const el = e.target.closest('[data-inp]');
-      if (el && this.inp[el.dataset.inp]) this.inp[el.dataset.inp].call(this, el.dataset, el.value, el);
+      if (el && this.inp[el.dataset.inp]) this.guard(() => this.inp[el.dataset.inp].call(this, el.dataset, el.value, el));
     });
+  }
+
+  /** Une action sur un élément disparu (force détruite, lieu perdu…) ne doit pas figer l'interface : on referme la fiche et on prévient. */
+  guard(fn) {
+    const g = this.g;
+    if (this.selForce && !g.forces.has(this.selForce)) { this.selForce = null; this.preview = null; }
+    try { fn(); } catch (err) {
+      console.warn('action ignorée :', err);
+      this.selForce = null; this.preview = null;
+      try { this.toast('Cet élément n’existe plus'); this.open('armees'); } catch (_) { /* ignoré */ }
+    }
   }
 
   get g() { return this.game; }

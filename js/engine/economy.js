@@ -354,6 +354,7 @@ export const economy = {
     return null;
   },
   recruit(i, cls, polity = this.player, forced = false) {
+    if (!this.sites[i]) return false;
     if (this.recruitReq(i, cls, polity, forced)) return false;
     const s = this.sites[i]; const c = CLASSES[cls];
     const cost = this.recruitCost(polity, cls, s);
