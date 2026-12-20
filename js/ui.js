@@ -10,6 +10,7 @@ import { MONTHS } from './engine/util.js';
 import { GAME_MONTHS } from './game.js';
 import { Game } from './game.js';
 import { unitIcon, catIcon, ICON } from './icons.js';
+import { portraitUrl } from './portraits.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -101,7 +102,7 @@ export class UI {
     const v = this.view;
     if (!v) { sh.classList.remove('on'); return; }
     const scroll = $('sheetBody').scrollTop;
-    const R = { site: () => this.vSite(), royaume: () => this.vRoyaume(), armees: () => this.vArmees(), force: () => this.vForce(), diplo: () => this.vDiplo(), alertes: () => this.vAlertes() }[v];
+    const R = { site: () => this.vSite(), royaume: () => this.vRoyaume(), armees: () => this.vArmees(), force: () => this.vForce(), person: () => this.vPerson(), diplo: () => this.vDiplo(), alertes: () => this.vAlertes() }[v];
     if (!R) return;
     const { title, body, sub } = R();
     $('sheetTitle').innerHTML = title; $('sheetSub').innerHTML = sub || '';
@@ -287,19 +288,48 @@ export class UI {
     const st = f.mode === 'siege' ? 'Siège' : f.route.length || f.edge ? `En marche (${f.route.length + (f.edge ? 1 : 0)} étapes)` : 'En place';
     return `<div class="row link force" data-act="openForce" data-f="${f.id}"><span class="fi">${g.isFleet(f) ? spriteImg('ship', POLITIES[f.owner].culture, POLITIES[f.owner].css) : spriteImg(this.g.forceUnits(f).length ? (this.mainClassOf(f)) : 'inf', POLITIES[f.owner].culture, POLITIES[f.owner].css)}</span><span class="grow"><b>${esc(f.name)}</b> · ${n0(g.forceMen(f))} h<small>${esc(gen ? gen.name : 'sans général')} · ${esc(g.forceSite(f).name)} · ${st}</small></span><span class="meters"><i style="--v:${f.morale}%" title="moral"></i><i class="p" style="--v:${f.provisions * 33}%" title="vivres"></i></span></div>`;
   }
+  pf(kind, x, big) {
+    const u = portraitUrl(kind, x), c = x.k && POLITIES[x.k] ? POLITIES[x.k].css : '#888';
+    return u ? `<img class="pf${big ? ' big' : ''}" style="--c:${c}" src="${u}" alt="">` : `<span class="pf${big ? ' big' : ''} none" style="--c:${c}">${kind === 'v' ? '✒' : '⚔'}</span>`;
+  }
+  vPerson() {
+    const g = this.g; const me = g.player; const kind = this.pKind; const x = (kind === 'v' ? g.gov : g.gen).get(this.pId);
+    if (!x) return { title: 'Introuvable', body: '<p class="muted">Cette personne n’existe plus.</p>' };
+    const pol = x.k && POLITIES[x.k];
+    const mine = x.owner === me, free = x.status === 'free';
+    const stat = (k, n) => `<span>${n} <b>${x[k]}</b>${kind === 'g' && mine && x.points ? `<button class="mini" data-act="spend" data-g="${x.id}" data-k="${k}">+</button>` : ''}</span>`;
+    const attrs = kind === 'g' ? [['tact', 'Tactique'], ['siege', 'Siège'], ['march', 'Marche'], ['cha', 'Charisme']] : [['admin', 'Administration'], ['build', 'Construction'], ['order', 'Ordre public']];
+    let where = free ? 'Disponible' : (mine ? 'À votre service' : `Au service de ${esc(g.polityName(x.owner))}`);
+    if (kind === 'g' && x.force && g.forces.get(x.force)) where += ` · <a data-act="openForce" data-f="${x.force}" class="lnk">${esc(g.forces.get(x.force).name)} ›</a>`;
+    if (kind === 'v' && x.region != null && g.regions[x.region]) where += ` · ${esc(g.regions[x.region].name)}`;
+    const conf = kind === 'g' ? (() => { const c = g.confidence({ general: x.id }); return c > 1.2 ? 'audacieux' : c < 0.85 ? 'prudent' : 'posé'; })() : '';
+    let b = `<button class="mini" data-act="backGens">‹ Généraux</button><div class="person" style="margin-top:8px">${this.pf(kind, x, true)}<div class="pinfo">
+      <div class="muted small">${kind === 'v' ? 'Gouverneur' : (x.female ? 'Générale' : 'Général')}${x.fictional ? '' : ' historique'} · niveau ${x.lvl}${x.points ? ` · <b class="pos">+${x.points} pts</b>` : ''}</div>
+      <div>${pol ? `<span class="dotp" style="background:${pol.css}"></span>${esc(pol.name)}` : ''}</div>
+      <div class="small">${esc(x.trait || '')}${conf ? ' · ' + conf : ''}${x.dates ? ' · ' + esc(x.dates) : ''}</div>
+      <div class="small muted">${where}</div></div></div>
+      <div class="attrs big">${attrs.map(([k, n]) => stat(k, n)).join('')}</div>`;
+    if (x.wounds) b += `<p class="small neg">Blessé (${x.wounds})</p>`;
+    if (free) b += `<div class="row"><span class="grow small muted">Coût d’engagement</span><button class="mini" data-act="${kind === 'v' ? 'hireV' : 'hireG'}" data-g="${x.id}">${g.hireCost(x, me)} or</button></div>`;
+    return { title: esc(x.name), body: b, sub: '' };
+  }
   tGens() {
     const g = this.g; const me = g.player; let b = '<h4>Vos généraux</h4>';
     for (const x of g.generalsOf(me)) {
-      b += `<div class="card"><div class="row"><b>${esc(x.name)}</b><span>niv. ${x.lvl}${x.points ? ` · <b class="pos">+${x.points} pts</b>` : ''}</span></div>
+      b += `<div class="card"><div class="row link" data-act="openPerson" data-k="g" data-g="${x.id}">${this.pf('g', x)}<b class="grow">${esc(x.name)}</b><span>niv. ${x.lvl}${x.points ? ` · <b class="pos">+${x.points} pts</b>` : ''}</span></div>
         <div class="attrs">${['tact:Tactique', 'siege:Siège', 'march:Marche', 'cha:Charisme'].map((t) => { const [k, n] = t.split(':'); return `<span>${n} <b>${x[k]}</b>${x.points ? `<button class="mini" data-act="spend" data-g="${x.id}" data-k="${k}">+</button>` : ''}</span>`; }).join('')}</div>
         <small class="muted">${esc(x.trait)} · ${(() => { const c = g.confidence({ general: x.id }); return c > 1.2 ? 'audacieux' : c < 0.85 ? 'prudent' : 'posé'; })()} ${x.dates ? '· ' + esc(x.dates) : ''} · ${x.force ? esc(g.forces.get(x.force)?.name || '') : 'sans affectation'}</small></div>`;
     }
+    b += '<h4>Vos gouverneurs</h4>';
+    const mv = g.governorsOf(me);
+    for (const x of mv) b += `<div class="row link" data-act="openPerson" data-k="v" data-g="${x.id}">${this.pf('v', x)}<span class="grow"><b>${esc(x.name)}</b> <small>niv. ${x.lvl} · A${x.admin} B${x.build} O${x.order}${x.region != null && g.regions[x.region] ? ' · ' + esc(g.regions[x.region].name) : ''}</small></span><span>›</span></div>`;
+    if (!mv.length) b += '<p class="muted small">Aucun gouverneur engagé.</p>';
     b += '<h4>Mercenaires disponibles</h4>';
     const free = [...g.gen.values()].filter((x) => x.status === 'free').sort((a, c) => (a.k === me ? -1 : 0) - (c.k === me ? -1 : 0) || c.lvl - a.lvl).slice(0, 12);
-    for (const x of free) b += `<div class="row"><span class="grow"><b>${esc(x.name)}</b> <small>${esc(g.polityName(x.k))} · niv. ${x.lvl} · T${x.tact} S${x.siege} M${x.march} C${x.cha}</small></span><button class="mini" data-act="hireG" data-g="${x.id}">${g.hireCost(x, me)} or</button></div>`;
+    for (const x of free) b += `<div class="row link" data-act="openPerson" data-k="g" data-g="${x.id}">${this.pf('g', x)}<span class="grow"><b>${esc(x.name)}</b> <small>${esc(g.polityName(x.k))} · niv. ${x.lvl} · T${x.tact} S${x.siege} M${x.march} C${x.cha}</small></span><button class="mini" data-act="hireG" data-g="${x.id}">${g.hireCost(x, me)} or</button></div>`;
     b += '<h4>Gouverneurs disponibles</h4>';
     const fv = [...g.gov.values()].filter((x) => x.status === 'free').sort((a, c) => (a.k === me ? -1 : 0) - (c.k === me ? -1 : 0) || c.lvl - a.lvl).slice(0, 10);
-    for (const x of fv) b += `<div class="row"><span class="grow"><b>${esc(x.name)}</b> <small>${esc(g.polityName(x.k))} · A${x.admin} B${x.build} O${x.order}</small></span><button class="mini" data-act="hireV" data-g="${x.id}">${g.hireCost(x, me)} or</button></div>`;
+    for (const x of fv) b += `<div class="row link" data-act="openPerson" data-k="v" data-g="${x.id}">${this.pf('v', x)}<span class="grow"><b>${esc(x.name)}</b> <small>${esc(g.polityName(x.k))} · A${x.admin} B${x.build} O${x.order}</small></span><button class="mini" data-act="hireV" data-g="${x.id}">${g.hireCost(x, me)} or</button></div>`;
     return b;
   }
   tRegions() {
@@ -470,6 +500,8 @@ export class UI {
       embark(d) { if (g.embark(this.selForce, d.o)) { this.selForce = d.o; this.renderSheet(); } else this.toast('Embarquement impossible'); },
       merge(d) { g.mergeForces(this.selForce, d.o); this.renderSheet(); },
       negotiate() { if (!g.negotiate(this.selForce)) this.toast('La place refuse de se rendre'); },
+      backGens() { this.tab = 'gens'; this.open('royaume'); },
+      openPerson(d) { this.open('person', { pKind: d.k, pId: d.g }); },
       spend(d) { g.spendPoint(d.g, d.k); },
       hireG(d) { if (!g.hireGeneral(d.g)) this.toast('Or insuffisant'); },
       hireV(d) { if (!g.hireGovernor(d.g)) this.toast('Or insuffisant'); },

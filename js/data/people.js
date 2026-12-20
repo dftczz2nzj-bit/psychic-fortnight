@@ -102,7 +102,24 @@ const FIRST = {
 };
 const LAST = ['le Hardi', 'le Sage', 'de la Frontière', 'du Fleuve', 'des Montagnes', 'le Juste', 'le Prudent', 'du Levant', 'le Vétéran', 'de la Côte'];
 /** Général ou gouverneur fictif, déterministe selon une graine (pour les royaumes sans figure libre). */
+// prénoms féminins : une personne sur quatre est une femme
+const FEM = {
+  eu: ['Isabel', 'Marguerite', 'Catherine', 'Anne', 'Maria'], ar: ['Fatima', 'Zaynab', 'Khadija', 'Aisha', 'Hurrem'],
+  pe: ['Shirin', 'Mahin', 'Roxana', 'Pari', 'Gulnar'], mu: ['Nur', 'Mumtaz', 'Chand', 'Gulbadan', 'Razia'],
+  hi: ['Rani', 'Durgavati', 'Ahilya', 'Padmini', 'Tarabai'], sk: ['Jind', 'Sada', 'Mai', 'Raj', 'Sharan'],
+  zh: ['Mei', 'Lan', 'Xiu', 'Ling', 'Yun'], ja: ['Tomoe', 'Masako', 'Hōjō', 'Ichi', 'Kaguya'], ko: ['Min', 'Soo', 'Hye', 'Yeon', 'Jin'],
+  no: ['Khutulun', 'Orghana', 'Sorghaghtani', 'Manduhai', 'Börte'], bu: ['Shin', 'Mae', 'Suriyothai', 'Phra Nang', 'Thida'],
+  ma: ['Ratu', 'Cut', 'Tun Fatimah', 'Nyai', 'Dewi'], af: ['Mentewab', 'Eleni', 'Sabla', 'Zewditu', 'Amina'], tr: ['Rani', 'Naga', 'Mahar', 'Lalung', 'Dev'],
+};
 export function fictional(kind, culture, seed) {
+  const f = fictionalBase(kind, culture, seed);
+  if (seed % 4 === 0) {
+    const fl = FEM[culture] || FEM.hi; f.female = true;
+    f.name = `${fl[seed % fl.length]} ${f.name.split(' ').slice(1).join(' ')}`.trim();
+  }
+  return f;
+}
+function fictionalBase(kind, culture, seed) {
   if (!FIRST[culture] || culture === 'tr') return fictional2(kind, culture, seed);
   const f = FIRST[culture] || FIRST.hi;
   const name = `${f[seed % f.length]} ${LAST[(seed * 7 + 3) % LAST.length]}`;
