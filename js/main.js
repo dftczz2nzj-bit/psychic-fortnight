@@ -153,6 +153,15 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
   box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:rgba(30,22,12,.92);color:#f1e2b8;border:1px solid #8a7240;border-radius:12px;padding:10px 12px;font:13px system-ui;display:none';
   box.innerHTML = defs.map(([k, l]) => `<div style="margin:6px 0"><label>${l} : <b id="sz_${k}">${vals[k].toFixed(2)}</b>×</label><input id="rg_${k}" type="range" min="0.3" max="2.5" step="0.05" value="${vals[k]}" style="width:100%"></div>`).join('') + '<div style="opacity:.7;font-size:11px">Le fond se refait au relâchement (la 1re fois, charge les sprites).</div>';
   document.body.appendChild(box);
+  { // taille des villes et villages (immédiat, sans régénérer la carte)
+    let cs = 1; try { cs = +localStorage.getItem('inde2_city') || 1; } catch (_) {}
+    renderer.citySize = cs;
+    const row = document.createElement('div'); row.style.margin = '6px 0 10px';
+    row.innerHTML = `<label>Villes et villages : <b id="sz_city">${cs.toFixed(2)}</b>×</label><input id="rg_city" type="range" min="0.3" max="1.5" step="0.05" value="${cs}" style="width:100%">`;
+    box.insertBefore(row, box.firstChild);
+    const el = row.querySelector('input');
+    el.oninput = () => { renderer.citySize = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_city', el.value); } catch (_) {} };
+  }
   document.getElementById('cfg').onclick = () => { box.style.display = box.style.display === 'none' ? 'block' : 'none'; };
   for (const [k] of defs) {
     const el = box.querySelector('#rg_' + k);
