@@ -6,5 +6,5 @@ export const CULT_FONT = {
 export function loadFonts(done) {
   if (!document.fonts) return;
   const fams = [...new Set(Object.values(CULT_FONT))];
-  Promise.all(fams.flatMap((f) => [`500 12px "${f}"`, `700 12px "${f}"`].map((d) => document.fonts.load(d).catch(() => null)))).then(() => done && done());
+  Promise.all(fams.flatMap((f) => [`500 12px "${f}"`, `700 12px "${f}"`].map((d) => document.fonts.load(d, 'Ōầéçŭ').catch(() => null)))).then(() => done && done());
 }

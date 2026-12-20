@@ -9,6 +9,7 @@ import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor, isLandAt } from './terrain.js';
 import { bakeDecor, tinyFauna } from './bake.js';
 import { CULT_FONT } from './fonts.js';
+import { siteBuildingKey } from './icons.js';
 import { loadDecorSprites, decorImg, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { drawPennant } from './flags.js';
@@ -158,6 +159,7 @@ export class MapRenderer {
     this.noise = this.ctx.createPattern(makeNoise(), 'repeat');
     this.terrCanvas = document.createElement('canvas');
     this.roadVersion = -1;
+    this.bimgs = new Map();
     this.roadGroups = null;
     this.seaPath = null;
     this.dpr = 1;
@@ -894,6 +896,22 @@ export class MapRenderer {
         continue;
       }
 
+      const bk = (cam.scale >= 30 || (cam.scale >= 16 && site.tier <= 2) || (cam.scale >= 9 && site.tier <= 1)) ? siteBuildingKey(site) : null;
+      if (bk) {
+        let im = this.bimgs.get(bk);
+        if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp`; this.bimgs.set(bk, im); }
+        if (im.complete && im.naturalWidth) {
+          const w = clamp(16 + cam.scale * 1.15, 28, 76), h = w * im.naturalHeight / im.naturalWidth;
+          ctx.save(); ctx.translate(sx, sy);
+          if (selected) { ctx.beginPath(); ctx.ellipse(0, 0, w * 0.55, w * 0.22, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke(); }
+          ctx.shadowColor = 'rgba(30,20,10,0.45)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+          ctx.drawImage(im, -w / 2, -h * 0.86, w, h);
+          ctx.shadowColor = 'transparent';
+          ctx.beginPath(); ctx.arc(w * 0.34, -h * 0.08, 4.5, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#fffaf0'; ctx.stroke();
+          ctx.restore();
+          continue;
+        }
+      }
       ctx.save();
       ctx.translate(sx, sy);
       if (selected) {

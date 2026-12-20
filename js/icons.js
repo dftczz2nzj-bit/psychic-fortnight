@@ -46,6 +46,13 @@ export const buildingKey = (cat, culture, lv) => {
   for (const base of bases) for (let l = Math.max(1, lv || 1); l >= 1; l--) if (BIMG.has(`${base}_${l}`)) return `${base}_${l}`;
   return null;
 };
+/** Image de bâtiment représentant un lieu sur la carte (urbain d'abord, sinon défense), ou null. */
+export function siteBuildingKey(site) {
+  if (site.kind !== 'ville') return null;
+  const lv = site.lv || {};
+  const cult = site.culture || 'hi';
+  return (lv.urb > 0 && buildingKey('urb', cult, lv.urb)) || (lv.def > 0 && buildingKey('def', cult, lv.def)) || null;
+}
 export const catIcon = (cat, culture = 'hi', lv = 0) => {
   const key = buildingKey(cat, culture, lv);
   if (!key) return cat === 'rel' ? REL[culture] || REL.hi : BASE[cat] || BASE.res;
