@@ -5,8 +5,8 @@ export class Camera {
   constructor() {
     this.w = 800;
     this.h = 600;
-    [this.cx, this.cy] = project(21, 77);
-    this.scale = 20;
+    [this.cx, this.cy] = project(26, 72);
+    this.scale = 7;
     this.initialised = false;
   }
 
@@ -20,7 +20,7 @@ export class Camera {
     this.w = w;
     this.h = h;
     if (!this.initialised) {
-      this.scale = clamp(Math.max(Math.min(w, h) / 15, h / WORLD_H), this.minScale, this.maxScale);
+      this.scale = clamp(Math.max(w / 55, h / WORLD_H), this.minScale, this.maxScale);
       this.initialised = true;
     }
     this.clampPosition();

@@ -1,12 +1,12 @@
 import { LAND_RINGS, BBOX } from './data/land.js';
-import { RIVERS, RANGES, REGION_LABELS } from './data/relief.js';
+import { RIVERS, MOUNTS } from './data/relief.js';
+import { REGION_LABELS } from './data/labels.js';
 import { POLITIES } from './data/polities.js';
 import { BUILDINGS, KINDS, SPECIALTIES } from './data/buildings.js';
 import { WORLD_W, WORLD_H, KX, project, clamp, mulberry32 } from './geo.js';
 import { GLYPHS, glyphFor, drawMountain } from './glyphs.js';
-import { TW, TH, getLandMask } from './territory.js';
 import { buildSprites } from './sprites.js';
-import { paintWash, scatterDecor } from './terrain.js';
+import { paintWash, scatterDecor, isLandAt } from './terrain.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { drawPennant } from './flags.js';
 import { STYLES, STYLE_ORDER } from './styles.js';
@@ -25,6 +25,36 @@ function buildLandPath() {
       const [x, y] = project(lat, lon);
       if (i === 0) p.moveTo(x, y); else p.lineTo(x, y);
     });
+    p.closePath();
+  }
+  return p;
+}
+
+/** Simplification de Douglas-Peucker d'un anneau (coordonnées de la carte). */
+function simplifyRing(pts, tol) {
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    let md = 0, mi = -1;
+    const [ax, ay] = pts[a], [bx, by] = pts[b];
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1e-9;
+    for (let i = a + 1; i < b; i++) {
+      const d = Math.abs((pts[i][0] - ax) * dy - (pts[i][1] - ay) * dx) / L;
+      if (d > md) { md = d; mi = i; }
+    }
+    if (md > tol && mi > 0) { keep[mi] = 1; stack.push([a, mi], [mi, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+function buildSimplePath(tol) {
+  const p = new Path2D();
+  for (const ring of LAND_RINGS) {
+    const pts = simplifyRing(ring.map(([lon, lat]) => project(lat, lon)), tol);
+    if (pts.length < 3) continue;
+    pts.forEach(([x, y], i) => { if (i === 0) p.moveTo(x, y); else p.lineTo(x, y); });
     p.closePath();
   }
   return p;
@@ -59,40 +89,21 @@ function makeNoise() {
 }
 
 function generateMountains() {
-  const mask = getLandMask();
-  const rnd = mulberry32(2026);
-  const out = [];
-  for (const range of RANGES) {
-    const pts = range.pts.map(([lat, lon]) => project(lat, lon));
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [x0, y0] = pts[i];
-      const [x1, y1] = pts[i + 1];
-      const len = Math.hypot(x1 - x0, y1 - y0);
-      const nx = -(y1 - y0) / len;
-      const ny = (x1 - x0) / len;
-      const step = 0.34 / Math.sqrt(range.size);
-      const count = Math.max(1, Math.floor(len / step));
-      for (let k = 0; k <= count; k++) {
-        const t = k / count;
-        for (let r = 0; r < range.rows; r++) {
-          const side = (r - (range.rows - 1) / 2) * 0.42 + (rnd() - 0.5) * 0.22;
-          const x = x0 + (x1 - x0) * t + nx * side + (rnd() - 0.5) * 0.18;
-          const y = y0 + (y1 - y0) * t + ny * side + (rnd() - 0.5) * 0.18;
-          const gx = Math.floor((x / WORLD_W) * TW);
-          const gy = Math.floor((y / WORLD_H) * TH);
-          if (gx < 0 || gy < 0 || gx >= TW || gy >= TH || !mask[gy * TW + gx]) continue;
-          const big = range.rows === 1 ? 1 : (r === Math.floor(range.rows / 2) ? 1.25 : 0.9);
-          out.push({ x, y, s: range.size * big * (0.8 + rnd() * 0.45), snow: range.snow && rnd() < 0.8 });
-        }
-      }
-    }
-  }
+  // MOUNTS : [lon, lat, taille, neige], déjà triés du nord au sud
+  const out = MOUNTS.map(([lon, lat, size, snow]) => { const [x, y] = project(lat, lon); return { x, y, s: size, snow: !!snow }; });
   out.sort((a, b) => a.y - b.y);
   return out;
 }
 
+/** Indice du premier élément (trié par y) dont y >= v. */
+function lowerBound(arr, v) {
+  let lo = 0, hi = arr.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].y < v) lo = m + 1; else hi = m; }
+  return lo;
+}
+
 // Niveaux de détail : plus on zoome, plus de lieux apparaissent.
-const LOD_STEPS = [0, 12, 20, 30, 40];
+const LOD_STEPS = [0, 8, 14, 22, 34];
 const SCENE_MIN = 19; // échelle à partir de laquelle les lieux sont dessinés en petites scènes
 
 export function visibleLevel(scale) {
@@ -124,8 +135,9 @@ export class MapRenderer {
     this.ctx = canvas.getContext('2d');
     this.game = game;
     this.cam = camera;
-    this.layers = { territory: true, roads: true, relief: true, labels: true };
+    this.layers = { territory: false, roads: true, relief: true, labels: true };
     this.landPath = buildLandPath();
+    this.simple = {};
     this.rivers = RIVERS.map((r) => ({ path: smoothPath(r.pts), major: !!r.major }));
     this.mountains = generateMountains();
     this.noise = this.ctx.createPattern(makeNoise(), 'repeat');
@@ -143,10 +155,10 @@ export class MapRenderer {
     this.wash = paintWash();
     this.decor = scatterDecor(game.sites);
     this.borders = [];
-    const mask = getLandMask();
-    this.ships = [[14.5, 66], [18.5, 63], [11, 70.5], [20, 67.5], [8.2, 75], [5.5, 70], [7, 83], [13.5, 86.5], [10, 90.5], [17, 89.5], [20.5, 88], [5.5, 91], [23, 59.5], [16, 59.5], [12.8, 81.8], [6, 62]]
-      .map(([lat, lon], i) => { const [x, y] = project(lat, lon); return { x, y, flip: i % 3 === 0, size: 0.8 + (i % 4) * 0.12 }; })
-      .filter((sh) => !mask[Math.floor((sh.y / WORLD_H) * TH) * TW + Math.floor((sh.x / WORLD_W) * TW)]);
+    this.ships = [[12, 60], [16, 64], [8, 70], [10, 90], [15, 86], [6, 96], [9, 104], [14, 112], [20, 114], [3, 112], [-5, 108], [-6, 118],
+      [22, 123], [30, 127], [34, 131], [38, 133], [30, 140], [24, 135], [13, 135], [2, 123], [-3, 128], [26, 55], [20, 38], [14, 41], [32, 29], [41, 31], [-3, 45], [4, 60], [-2, 80], [13, 122]]
+      .map(([lat, lon], i) => { const [x, y] = project(lat, lon); return { x, y, flip: i % 3 === 0, size: 0.8 + (i % 4) * 0.12, lat, lon }; })
+      .filter((sh) => !isLandAt(sh.lat, sh.lon));
   }
 
   setStyle(id) {
@@ -281,13 +293,16 @@ export class MapRenderer {
     ctx.fillRect(0, 0, WORLD_W, WORLD_H);
     if (st.rhumbs) this.drawRhumbs(s);
 
-    // halo des côtes
+    // halo des côtes : les bandes larges se tracent sur un contour simplifié (bien plus rapide)
     ctx.lineJoin = 'round';
+    const tol = s < 6 ? 0.3 : s < 12 ? 0.14 : s < 24 ? 0.06 : 0;
+    if (tol && !this.simple[tol]) this.simple[tol] = buildSimplePath(tol);
+    const bandPath = tol ? this.simple[tol] : this.landPath;
     if (st.coastMode === 'halo') {
       for (const [px, alpha] of [[26, 0.1], [17, 0.14], [9, 0.2]]) {
         ctx.lineWidth = px / s;
         ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
-        ctx.stroke(this.landPath);
+        ctx.stroke(bandPath);
       }
     } else if (st.coastMode === 'dots') {
       // frange de points le long du rivage, comme les portulans
@@ -296,29 +311,29 @@ export class MapRenderer {
         ctx.lineWidth = w / s;
         ctx.setLineDash([0.1 / s, dash / s]);
         ctx.strokeStyle = `rgba(59,38,22,${alpha})`;
-        ctx.stroke(this.landPath);
+        ctx.stroke(bandPath);
       }
       ctx.setLineDash([]);
       for (const [px, alpha] of [[14, 0.1], [7, 0.12]]) {
         ctx.lineWidth = px / s;
         ctx.strokeStyle = `rgba(122,76,36,${alpha})`;
-        ctx.stroke(this.landPath);
+        ctx.stroke(bandPath);
       }
     } else if (st.coastMode === 'lines') {
       // lignes d'eau concentriques le long du rivage (mer unie : on repeint la mer entre deux traits)
       for (const [w, a] of [[34, 0.25], [24, 0.35], [15, 0.5], [7, 0.65]]) {
         ctx.lineWidth = w / s;
         ctx.strokeStyle = `rgba(70,100,130,${a})`;
-        ctx.stroke(this.landPath);
+        ctx.stroke(bandPath);
         ctx.lineWidth = Math.max(0.5, w - 1.3) / s;
         ctx.strokeStyle = st.sea[0];
-        ctx.stroke(this.landPath);
+        ctx.stroke(bandPath);
       }
     } else if (st.coastMode === 'shade') {
       for (const [px, alpha] of [[34, 0.1], [24, 0.13], [15, 0.17], [8, 0.22]]) {
         ctx.lineWidth = px / s;
         ctx.strokeStyle = `rgba(88,134,168,${alpha})`;
-        ctx.stroke(this.landPath);
+        ctx.stroke(bandPath);
       }
     }
 
@@ -442,7 +457,7 @@ export class MapRenderer {
   /** Lignes de rhumb : faisceaux de 32 directions partant de deux centres en mer, tracés sur l'eau. */
   drawRhumbs(s) {
     const { ctx } = this;
-    const hubs = [project(14, 66), project(8, 86), project(22, 62)];
+    const hubs = [project(14, 66), project(8, 86), project(22, 118), project(2, 60), project(34, 134)];
     ctx.lineWidth = 0.9 / s;
     ctx.lineCap = 'butt';
     hubs.forEach(([hx, hy], h) => {
@@ -452,7 +467,7 @@ export class MapRenderer {
         ctx.strokeStyle = major ? 'rgba(150,50,34,0.3)' : (i % 2 ? 'rgba(52,110,80,0.2)' : 'rgba(60,70,110,0.2)');
         ctx.beginPath();
         ctx.moveTo(hx, hy);
-        ctx.lineTo(hx + Math.cos(a) * 60, hy + Math.sin(a) * 60);
+        ctx.lineTo(hx + Math.cos(a) * 150, hy + Math.sin(a) * 150);
         ctx.stroke();
       }
       ctx.strokeStyle = 'rgba(150,50,34,0.35)';
@@ -466,12 +481,12 @@ export class MapRenderer {
     const { ctx, cam } = this;
     const s = cam.scale;
     const thr = Math.min(clamp((s - 9) / 26, 0.12, 0.85), this.style.decorThr);
-    const base = clamp(s * 0.42, 7, 34) * (this.style.engraved ? 0.62 : 1);
+    const base = clamp(s * 0.42, 5, 34) * (this.style.engraved ? 0.62 : 1);
     const y0 = cam.cy - cam.h / 2 / s - 1, y1 = cam.cy + cam.h / 2 / s + 1;
     const x0 = cam.cx - cam.w / 2 / s - 1, x1 = cam.cx + cam.w / 2 / s + 1;
     ctx.globalAlpha = 0.95;
-    for (const d of this.decor) {
-      if (d.y < y0) continue;
+    for (let di = lowerBound(this.decor, y0); di < this.decor.length; di++) {
+      const d = this.decor[di];
       if (d.y > y1) break;
       if (d.x < x0 || d.x > x1 || d.fade > thr) continue;
       const arr = this.sprites[d.kind];
@@ -507,7 +522,7 @@ export class MapRenderer {
   drawCompass() {
     const { ctx, cam } = this;
     const s = cam.scale;
-    const [x, y] = project(7.3, 65.5);
+    const [x, y] = project(-3, 48);
     const [sx, sy] = cam.toScreen(x, y);
     const R = clamp(s * 1.9, 34, 70);
     if (sx < -R || sy < -R || sx > cam.w + R || sy > cam.h + R) return;
@@ -583,12 +598,19 @@ export class MapRenderer {
   drawMountains() {
     const { ctx, cam } = this;
     const s = cam.scale;
-    const unit = clamp(s * 0.3, 5, 17);
+    const unit = clamp(s * 0.3, 3.4, 17);
     const pad = 30;
-    for (const m of this.mountains) {
+    const ms = this.mountains;
+    const y0 = cam.cy - (cam.h / 2 + pad) / s;
+    const y1 = cam.cy + (cam.h / 2 + pad) / s;
+    const thin = s < 4 ? 8 : s < 6 ? 5 : s < 8 ? 3 : s < 11 ? 2 : 1; // en vue d'ensemble on n'en dessine qu'une partie
+    for (let i = lowerBound(ms, y0); i < ms.length; i++) {
+      const m = ms[i];
+      if (m.y > y1) break;
+      if (thin > 1 && i % thin) continue;
       const [sx, sy] = cam.toScreen(m.x, m.y);
-      if (sx < -pad || sy < -pad || sx > cam.w + pad || sy > cam.h + pad) continue;
-      if (this.style.engraved) drawHill(ctx, sx, sy, unit * m.s * 1.7, m.snow);
+      if (sx < -pad || sx > cam.w + pad) continue;
+      if (this.style.engraved) drawHill(ctx, sx, sy, unit * m.s * 1.45, m.snow);
       else drawMountain(ctx, sx, sy, unit * m.s, m.snow);
     }
   }

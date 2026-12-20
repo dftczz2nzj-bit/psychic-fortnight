@@ -36,6 +36,9 @@ export const SPECIALTIES = {
   cs: { name: 'Canne à sucre', bonus: 3 }, op: { name: 'Opium', bonus: 3 },   me: { name: 'Métaux', bonus: 3 },
   te: { name: 'Teck', bonus: 3 },     el: { name: 'Éléphants', bonus: 3 },    sl: { name: 'Sel', bonus: 3 },
   ri: { name: 'Riz', bonus: 2 },      ho: { name: 'Chevaux', bonus: 2 },
+  th: { name: 'Thé', bonus: 3 },      po: { name: 'Porcelaine', bonus: 4 }, ca: { name: 'Café', bonus: 3 },
+  ja: { name: 'Jade', bonus: 4 },      fu: { name: 'Fourrures', bonus: 3 },   en: { name: 'Encens', bonus: 4 },
+  nm: { name: 'Noix muscade', bonus: 4 }, cl: { name: 'Girofle', bonus: 4 },    sw: { name: 'Bois de santal', bonus: 3 },
 };
 
 export function buildingName(site, buildingId = site.building) {

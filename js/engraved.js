@@ -148,16 +148,17 @@ export function drawHill(c, x, y, w, snow) {
   c.fillStyle = snow ? '#f1ece0' : '#e8d9b4';
   c.fill();
   c.lineWidth = 1.1; c.strokeStyle = INK; c.stroke();
+  if (w < 5) return;
   c.lineWidth = 0.9; c.strokeStyle = 'rgba(61,44,28,0.6)';
-  const n = Math.max(4, Math.round(w / 3));
+  const n = Math.max(3, Math.round(w / 3));
+  c.beginPath();
   for (let i = 1; i <= n; i++) {
     const t = i / (n + 1);
     const x0 = x + w * 0.02 + t * w * 0.46;
-    c.beginPath();
     c.moveTo(x0 - w * 0.03, y - h * 0.4 + t * h * 0.55);
     c.lineTo(x0, y + h / 2 - 1);
-    c.stroke();
   }
+  c.stroke();
 }
 
 // ---------- bâtiments ----------

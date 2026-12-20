@@ -1,12 +1,22 @@
-// Repère de la carte : x = longitude (corrigée par cos 24°), y = latitude vers le bas. Unité : degré.
+// Repère de la carte (v2, Suez -> Japon) : projection de Mercator.
+// x = longitude × cos 24°, y = ordonnée de Mercator vers le bas × cos 24°. À 24° de latitude, 1 unité ≈ 1° (comme la v1).
 import { BBOX } from './data/land.js';
 
 export const KX = Math.cos((24 * Math.PI) / 180);
+const DEG = Math.PI / 180;
+export function merc(lat) { return Math.log(Math.tan(Math.PI / 4 + (lat * DEG) / 2)) / DEG; }
+const Y_TOP = merc(BBOX.latMax);
+
 export const WORLD_W = (BBOX.lonMax - BBOX.lonMin) * KX;
-export const WORLD_H = BBOX.latMax - BBOX.latMin;
+export const WORLD_H = (Y_TOP - merc(BBOX.latMin)) * KX;
 
 export function project(lat, lon) {
-  return [(lon - BBOX.lonMin) * KX, BBOX.latMax - lat];
+  return [(lon - BBOX.lonMin) * KX, (Y_TOP - merc(lat)) * KX];
+}
+
+export function unproject(x, y) {
+  const m = Y_TOP - y / KX;
+  return [(2 * Math.atan(Math.exp(m * DEG)) - Math.PI / 2) / DEG, BBOX.lonMin + x / KX];
 }
 
 export function clamp(v, lo, hi) {
