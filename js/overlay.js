@@ -210,6 +210,30 @@ export class Overlay {
     c.putImageData(im, 0, 0);
     this.fiVer = g.fogVer; return (this.fi = this.fiCv);
   }
+  /** Cases (cycles de routes terrestres) dont tous les sommets sont à nous ou à nos alliés : la carte entre les routes est dégagée. */
+  heldFaces() {
+    const g = this.game, key = `${g.version}|${g.fogVer || 0}|${g.fogN || 0}|${g.t}`;
+    if (this._hf && this._hfKey === key) return this._hf;
+    const mine = new Set(g.allies(g.player)), S = g.sites, n = S.length;
+    const held = (i) => S[i].owner && mine.has(S[i].owner);
+    const nb = Array.from({ length: n }, () => []);
+    for (const r of g.roads) if (r.kind !== 'sea' && r.kind !== 'ocean' && S[r.a].kind !== 'mer' && S[r.b].kind !== 'mer') { nb[r.a].push(r.b); nb[r.b].push(r.a); }
+    for (let i = 0; i < n; i++) nb[i].sort((p, q) => Math.atan2(S[p].y - S[i].y, S[p].x - S[i].x) - Math.atan2(S[q].y - S[i].y, S[q].x - S[i].x));
+    const seen = new Set(), out = [];
+    for (let u = 0; u < n; u++) for (const v0 of nb[u]) {
+      const k0 = u * 100000 + v0; if (seen.has(k0)) continue;
+      const poly = []; let a = u, b = v0, ok = true, guard = 0;
+      while (!seen.has(a * 100000 + b) && guard++ < 60) {
+        seen.add(a * 100000 + b); poly.push(a); if (!held(a)) ok = false;
+        const l = nb[b], j = l.indexOf(a); const c = l[(j - 1 + l.length) % l.length]; a = b; b = c;
+      }
+      if (!ok || guard >= 60 || poly.length < 3 || a !== u) continue;
+      let ar = 0; for (let i = 0; i < poly.length; i++) { const p = S[poly[i]], q = S[poly[(i + 1) % poly.length]]; ar += p.x * q.y - q.x * p.y; }
+      if (ar < 0 || ar / 2 > 150) continue;   // face extérieure ou trop vaste
+      out.push(poly);
+    }
+    this._hfKey = key; return (this._hf = out);
+  }
   drawFog(ctx) {
     const g = this.game, cam = this.cam, dpr = this.r.dpr || 1;
     const W = Math.round(cam.w * dpr), H = Math.round(cam.h * dpr);
@@ -232,6 +256,31 @@ export class Overlay {
       const gr = f.createRadialGradient(x, y, kr * 0.35, x, y, kr);
       gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       f.fillStyle = gr; f.beginPath(); f.arc(x, y, kr, 0, 7); f.fill();
+    }
+    // routes entre lieux connus : le brouillard s'ouvre le long du chemin ; les cases fermées par des routes toutes tenues sont dégagées
+    {
+      const R = kr * 1.5, vis = g.vis, S = g.sites, K = cam.scale;
+      const onS = (a, b) => !((a.x < -R && b.x < -R) || (a.y < -R && b.y < -R) || (a.x > cam.w + R && b.x > cam.w + R) || (a.y > cam.h + R && b.y > cam.h + R));
+      f.lineCap = 'round'; f.lineJoin = 'round';
+      const segs = [];
+      for (const r of g.roads) {
+        if (r.kind === 'sea' || r.kind === 'ocean') continue;
+        if (vis[r.a] < 1 || vis[r.b] < 1) continue;
+        const A = cam.toScreen(S[r.a].x, S[r.a].y), B = cam.toScreen(S[r.b].x, S[r.b].y);
+        const a = { x: A[0], y: A[1] }, b = { x: B[0], y: B[1] }; if (onS(a, b)) segs.push([a, b]);
+      }
+      for (const [w, al] of [[R * 1.25, 0.32], [R * 0.8, 0.7], [R * 0.5, 1]]) {
+        f.lineWidth = w; f.strokeStyle = `rgba(0,0,0,${al})`; f.beginPath();
+        for (const [a, b] of segs) { f.moveTo(a.x, a.y); f.lineTo(b.x, b.y); }
+        f.stroke();
+      }
+      f.fillStyle = 'rgba(0,0,0,1)';
+      for (const poly of this.heldFaces()) {
+        let xs = 1e9, xe = -1e9, ys = 1e9, ye = -1e9; const pts = poly.map((i) => cam.toScreen(S[i].x, S[i].y));
+        for (const [x, y] of pts) { xs = Math.min(xs, x); xe = Math.max(xe, x); ys = Math.min(ys, y); ye = Math.max(ye, y); }
+        if (xe < 0 || ye < 0 || xs > cam.w || ys > cam.h) continue;
+        f.beginPath(); pts.forEach(([x, y], i) => (i ? f.lineTo(x, y) : f.moveTo(x, y))); f.closePath(); f.fill();
+      }
     }
     d.globalCompositeOperation = 'destination-out';
     for (const [sx, sy, r] of g.sources || []) {
