@@ -83,8 +83,8 @@ async function boot() {
   // réglage de la taille des décors (curseurs)
   {
     const defs = [['animaux', 'Animaux de terre'], ['relief', 'Montagnes et arbres'], ['mer', 'Créatures marines']];
-    let vals = { animaux: 1, relief: 1, mer: 1 };
-    try { Object.assign(vals, JSON.parse(localStorage.getItem('inde2_sz') || '{}')); } catch (_) {}
+    let vals = { animaux: 2.3, relief: 0.6, mer: 1.15 };
+    try { Object.assign(vals, JSON.parse(localStorage.getItem('inde2_sz2') || '{}')); } catch (_) {}
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:rgba(30,22,12,.92);color:#f1e2b8;border:1px solid #8a7240;border-radius:12px;padding:10px 12px;font:13px system-ui;display:none';
     box.innerHTML = defs.map(([k, l]) => `<div style="margin:6px 0"><label>${l} : <b id="sz_${k}">${vals[k].toFixed(2)}</b>×</label><input id="rg_${k}" type="range" min="0.3" max="2.5" step="0.05" value="${vals[k]}" style="width:100%"></div>`).join('') + '<div style="opacity:.7;font-size:11px">Le fond se refait au relâchement (la 1re fois, charge les sprites).</div>';
@@ -94,7 +94,7 @@ async function boot() {
     for (const [k] of defs) {
       const el = box.querySelector('#rg_' + k);
       el.oninput = () => { vals[k] = +el.value; box.querySelector('#sz_' + k).textContent = vals[k].toFixed(2); };
-      el.onchange = async () => { try { localStorage.setItem('inde2_sz', JSON.stringify(vals)); } catch (_) {} if (!renderer.useSprites) await renderer.toggleSprites(); await renderer.rebake(vals); };
+      el.onchange = async () => { try { localStorage.setItem('inde2_sz2', JSON.stringify(vals)); } catch (_) {} if (!renderer.useSprites) await renderer.toggleSprites(); await renderer.rebake(vals); };
     }
   }
   document.getElementById('refresh').onclick = async () => {

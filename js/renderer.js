@@ -188,7 +188,7 @@ export class MapRenderer {
   async rebake(o) {
     if (!this.dimg) this.dimg = await loadDecorSprites();
     await this.dimg.__ready;
-    this.baked = bakeDecor(this, 2048, o);
+    this.baked = bakeDecor(this, 4096, o);
     this.requestDraw();
   }
 
@@ -200,7 +200,7 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=2'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=3'; });
     }
     if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;

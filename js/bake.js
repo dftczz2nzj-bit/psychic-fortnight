@@ -6,7 +6,7 @@ const rnd = (i) => { const x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453; retu
 const vary = (i) => 0.4 + 1.7 * Math.pow(rnd(i), 1.8); // 0.4 … 2.1, surtout du petit
 
 export function bakeDecor(r, W = 4096, o = {}) {
-  const KA = o.animaux ?? 1, KR = o.relief ?? 1, KM = o.mer ?? 1; // facteurs de taille réglables
+  const KA = o.animaux ?? 2.3, KR = o.relief ?? 0.6, KM = o.mer ?? 1.15; // facteurs de taille réglables
   const H = Math.round(W * WORLD_H / WORLD_W), k = W / WORLD_W;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
