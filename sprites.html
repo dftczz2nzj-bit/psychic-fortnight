@@ -1,0 +1,77 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Revue des sprites</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1b1610;color:#eadfc6;font:15px -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:#241c13;padding:8px 10px;border-bottom:1px solid #4a3b22}
+header .r{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+select,button,input{font:inherit;background:#3a2d1a;color:#eadfc6;border:1px solid #6b5630;border-radius:8px;padding:6px 9px}
+button.on{background:#d6b66a;color:#241c13;font-weight:600}
+h2{margin:14px 10px 4px;font-size:14px;color:#d6b66a;text-transform:uppercase;letter-spacing:.05em}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;padding:0 8px}
+.c{background:#2b2217;border:2px solid transparent;border-radius:10px;overflow:hidden;position:relative}
+.c.redo{border-color:#e8a33a}.c.del{border-color:#d0463c;opacity:.55}
+.c .im{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#3a3022 0 25%,#2e261a 0 50%) 0 0/16px 16px}
+.c img{max-width:100%;max-height:100%;object-fit:contain}
+.c small{display:block;padding:2px 5px;font-size:10px;line-height:1.2;word-break:break-all;color:#b8a984}
+.c .b{display:flex}.c .b button{flex:1;border-radius:0;border:0;border-top:1px solid #4a3b22;padding:5px 0;font-size:14px}
+#m{position:fixed;inset:0;background:#000d;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}
+#m img{max-width:96vw;max-height:68vh;background:#2e261a;border-radius:8px}
+#m .r{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#241c13;border-top:1px solid #4a3b22;padding:8px;display:flex;gap:8px;align-items:center;z-index:6}
+body{padding-bottom:58px}
+</style></head><body>
+<header><b>Revue des sprites</b> <span id="cnt" style="color:#b8a984"></span>
+<div class="r"><select id="fg"></select><select id="fs"><option value="">Tous</option><option value="todo">Non marqués</option><option value="redo">À refaire</option><option value="del">À supprimer</option></select>
+<input id="q" placeholder="Rechercher" style="flex:1;min-width:90px"></div></header>
+<div id="list"></div>
+<div id="bar"><span id="sum" style="flex:1;font-size:13px"></span><button id="exp">Exporter</button><button id="clr">Vider</button></div>
+<div id="m"><img id="mi"><div id="mn"></div><div class="r"><button id="pv">◀</button><button id="mr">↻ Refaire</button><button id="md">🗑 Supprimer</button><button id="mo">OK</button><button id="nx">▶</button><button id="mx">Fermer</button></div></div>
+<script>
+const KEY='sprites_marks_v1';let marks={};try{marks=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(marks))}catch(e){}};
+let items=[],view=[],cur=-1;
+const $=id=>document.getElementById(id);
+const FOLD={buildings:'Bâtiments',resources:'Ressources',portraits:'Portraits',decor:'Décor',units:'Unités'};
+Promise.all([fetch('tools/sprites_have.json').then(r=>r.json()),fetch('tools/sprites.json').then(r=>r.json())]).then(([have,cat])=>{
+  const lab={};for(const e of cat){lab[e[0]]=[e[1],e[2]]}
+  for(const [k,p] of Object.entries(have)){
+    const base=k.replace(/_\d+$/,'');const l=lab[k]||lab[base];
+    const fold=(p.match(/v2\/([a-z]+)\//)||[])[1]||'?';
+    items.push({k,p,label:l?l[0]:k,group:l?l[1]:(FOLD[fold]||fold)});
+  }
+  const gs=[...new Set(items.map(i=>i.group))].sort();
+  $('fg').innerHTML='<option value="">Tous les groupes ('+items.length+')</option>'+gs.map(g=>`<option>${g}</option>`).join('');
+  render();
+});
+const st=k=>marks[k]||'';
+function render(){
+  const g=$('fg').value,s=$('fs').value,q=$('q').value.toLowerCase();
+  view=items.filter(i=>(!g||i.group===g)&&(!s||(s==='todo'?!st(i.k):st(i.k)===s))&&(!q||(i.k+i.label).toLowerCase().includes(q)));
+  let h='',last='';
+  view.forEach((i,n)=>{ if(i.group!==last){ if(last)h+='</div>';h+=`<h2>${i.group}</h2><div class="g">`;last=i.group}
+    h+=card(i,n)});
+  $('list').innerHTML=h+'</div>';upd();
+}
+function card(i,n){return `<div class="c ${st(i.k)}" id="c${n}"><div class="im" data-n="${n}"><img loading="lazy" src="${i.p}"></div><small>${i.label}<br>${i.k}</small><div class="b"><button data-m="redo" data-n="${n}">↻</button><button data-m="del" data-n="${n}">🗑</button></div></div>`}
+function set(n,m){const i=view[n];marks[i.k]=(st(i.k)===m?'':m);if(!marks[i.k])delete marks[i.k];save();
+  const e=$('c'+n);if(e)e.outerHTML=card(i,n);upd()}
+function upd(){const r=Object.values(marks).filter(v=>v==='redo').length,d=Object.values(marks).filter(v=>v==='del').length;
+  $('sum').textContent=`↻ ${r} · 🗑 ${d} · ${view.length} affichés`;$('cnt').textContent=''}
+$('list').onclick=e=>{const b=e.target.closest('button[data-m]');if(b)return set(+b.dataset.n,b.dataset.m);
+  const im=e.target.closest('.im');if(im)show(+im.dataset.n)};
+['fg','fs'].forEach(x=>$(x).onchange=render);$('q').oninput=render;
+function show(n){cur=n;const i=view[n];if(!i){$('m').style.display='none';return}
+  $('m').style.display='flex';$('mi').src=i.p;$('mn').textContent=`${i.label} — ${i.k} (${n+1}/${view.length}) ${st(i.k)==='redo'?'· ↻':st(i.k)==='del'?'· 🗑':''}`}
+$('pv').onclick=()=>show(Math.max(0,cur-1));$('nx').onclick=()=>show(Math.min(view.length-1,cur+1));
+$('mx').onclick=()=>{$('m').style.display='none';render()};
+$('mr').onclick=()=>{set(cur,'redo');show(Math.min(view.length-1,cur+1))};
+$('md').onclick=()=>{set(cur,'del');show(Math.min(view.length-1,cur+1))};
+$('mo').onclick=()=>{const i=view[cur];delete marks[i.k];save();const e=$('c'+cur);if(e)e.outerHTML=card(i,cur);upd();show(Math.min(view.length-1,cur+1))};
+$('exp').onclick=async()=>{
+  const out={redo:[],del:[]};for(const [k,v] of Object.entries(marks))out[v].push(k);
+  const t=JSON.stringify(out);
+  try{await navigator.clipboard.writeText(t);alert('Copié ! Collez-le dans le chat.\n↻ '+out.redo.length+' · 🗑 '+out.del.length)}
+  catch(e){prompt('Copiez ce texte et collez-le dans le chat :',t)}};
+$('clr').onclick=()=>{if(confirm('Effacer tous les marquages ?')){marks={};save();render()}};
+</script></body></html>
