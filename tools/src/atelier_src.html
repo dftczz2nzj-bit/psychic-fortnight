@@ -44,7 +44,7 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 <input id="par" value="8">
 <label>Versions par sprite (défaut)</label>
 <input id="nv" value="4">
-<label>Taille (auto : décors et unités 768, bâtiments et ressources 512, portraits 576x768)</label>
+<label>Taille (auto : décors et unités 768, bâtiments et ressources 512, portraits 512x768)</label>
 <input id="res" value="auto">
 <label>Sujet</label>
 <select id="tab"></select>
@@ -85,7 +85,7 @@ var CAT_URL=HAVE_BASE+'tools/sprites.json';
 var TABS=[['units','Unités'],['buildings','Bâtiments'],['resources','Ressources'],
 ['portraits','Portraits'],['terrain','Décor : terrains'],['beasts','Décor : bêtes'],
 ['ships','Décor : navires'],['sea','Décor : mer'],['instr','Décor : instruments']];
-var RES={units:'768x768',buildings:'512x512',resources:'512x512',portraits:'576x768',
+var RES={units:'768x768',buildings:'512x512',resources:'512x512',portraits:'512x768',
 terrain:'768x768',beasts:'768x768',ships:'768x768',sea:'768x768',instr:'768x768'};
 var ZN=40;
 var items=new Array(), done={}, entries={}, have={}, cellst={}, custom=new Array();
