@@ -54,8 +54,19 @@ function ship(c, s, cult, tint) {
   c.beginPath(); c.moveTo(-s * 0.2, -s * 0.98); c.lineTo(-s * 0.2, -s * 1.12); c.lineTo(-s * 0.02, -s * 1.07); c.lineTo(-s * 0.2, -s * 1.02); c.fillStyle = tint; c.fill(); c.stroke();
 }
 
+// Images optionnelles : assets/units/manifest.json liste les fichiers disponibles (ex. ["inf_eu","cav_ind"]).
+const IMGS = {};
+if (typeof fetch === 'function' && typeof Image === 'function') {
+  fetch('assets/units/manifest.json').then((r) => (r.ok ? r.json() : [])).then((names) => {
+    for (const n of names) { const im = new Image(); im.onload = () => { IMGS[n] = im; }; im.src = `assets/units/${n}.png`; }
+  }).catch(() => {});
+}
+const group = (cult) => (cult === 'eu' ? 'eu' : 'ind');
+
 /** Dessine le sprite de la classe cls ; (x, y) = pied, s = hauteur en pixels ; tint = couleur du royaume. */
 export function drawUnitSprite(ctx, cls, x, y, s, { cult = 'hi', tint = '#c44' } = {}) {
+  const im = IMGS[`${cls}_${group(cult)}`];
+  if (im) { ctx.drawImage(im, x - s * 0.62, y - s * 1.2, s * 1.24, s * 1.24); return; }
   ctx.save(); ctx.translate(x, y); line(ctx, Math.max(0.8, s * 0.045));
   ctx.beginPath(); ctx.ellipse(0, s * 0.02, s * 0.38, s * 0.07, 0, 0, 7); ctx.fillStyle = 'rgba(43,29,18,.22)'; ctx.fill();
   line(ctx, Math.max(0.8, s * 0.045));

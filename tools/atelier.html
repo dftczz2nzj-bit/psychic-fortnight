@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier de sprites</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;font:15px -apple-system,system-ui,sans-serif;background:#1d1a15;color:#f1e7d0;padding:14px calc(14px + env(safe-area-inset-right)) 80px 14px}
+h1{font:600 22px Georgia,serif;color:#d6b66a;margin:4px 0 10px}
+label{display:block;font-size:12px;opacity:.75;margin:10px 0 3px}
+input,textarea,button{font:inherit;border-radius:10px;border:1px solid #5b4d33;background:#2a251c;color:inherit;padding:9px;width:100%;box-sizing:border-box}
+textarea{min-height:64px}
+button{background:#3a3122;cursor:pointer;width:auto}button.main{background:#d6b66a;color:#241c0e;font-weight:600;border:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:#2a251c;border:1px solid #4a3f2a;border-radius:12px;padding:8px}
+.card h3{font-size:13px;margin:0 0 6px}.card small{opacity:.7;font-size:11px}
+.pv{width:100%;aspect-ratio:1;border-radius:8px;display:block;object-fit:contain;background:repeating-conic-gradient(#3b3428 0 25%,#2d281f 0 50%) 0 0/16px 16px}
+.st{font-size:12px;margin-top:4px;min-height:16px}.err{color:#f19a8e}.ok{color:#a8d8a0}
+details{margin:8px 0}summary{cursor:pointer;color:#d6b66a}
+</style></head><body>
+<h1>Atelier de sprites</h1>
+<p style="opacity:.8;font-size:13px;margin:0 0 6px">Génère les images avec votre worker Cloudflare, retire le fond, puis partage-les. L'adresse et la clé restent dans ce navigateur (jamais envoyées au dépôt).</p>
+
+<label>Adresse du worker</label><input id="url" placeholder="https://mon-worker.mon-compte.workers.dev" autocapitalize="off" autocorrect="off">
+<label>Clé API</label><input id="key" type="password" placeholder="votre secret API_KEY" autocapitalize="off">
+<details><summary>Style (modifiable)</summary>
+<label>Préfixe du prompt</label><textarea id="pre">18th century copperplate engraving with soft sepia watercolor wash, antique atlas illustration, single figure centered, full body, isolated on a plain pure white background, no text, no border, no ground shadow,</textarea>
+<label>Prompt négatif</label><textarea id="neg">text, letters, watermark, frame, border, multiple figures, crowd, landscape, scenery, photo, 3d render, blurry, modern</textarea>
+<label>Taille de fond retiré (tolérance)</label><input id="tol" type="number" value="46" min="10" max="120">
+</details>
+<div class="row"><button class="main" id="all">Tout générer</button><button id="miss">Seulement les manquants</button><button id="share">Partager les PNG</button></div>
+<div id="log" class="st"></div>
+<div class="grid" id="grid"></div>
+
+<script>
+const ASSETS = [
+  ['inf_eu','Infanterie européenne','a European musketeer soldier in tricorn hat and long coat, holding a musket with bayonet'],
+  ['inf_ind','Infanterie indienne','an Indian foot soldier with a turban, tunic and sash, holding a matchlock musket and a round shield'],
+  ['cav_eu','Cavalerie européenne','a European dragoon cavalryman on a horse, side view, sabre raised'],
+  ['cav_ind','Cavalerie indienne','an Indian horseman with turban on a decorated horse, side view, holding a spear'],
+  ['art_eu','Artillerie européenne','an 18th century field cannon on a wooden carriage with two big wheels, side view'],
+  ['art_ind','Artillerie indienne','a large bronze Indian cannon on a wooden carriage with spoked wheels, side view'],
+  ['spe_ind','Éléphant de guerre','a war elephant with an ornate howdah and a mahout, side view'],
+  ['ship_eu','Navire européen','an 18th century European three-masted sailing ship with white sails, side view'],
+  ['ship_ind','Navire indien','an Indian dhow sailing ship with one large triangular lateen sail, side view'],
+];
+const $ = (id) => document.getElementById(id);
+const store = { get: (k) => { try { return localStorage.getItem('atelier_' + k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem('atelier_' + k, v); } catch {} } };
+for (const k of ['url', 'key', 'pre', 'neg', 'tol']) { const el = $(k); const v = store.get(k); if (v) el.value = v; el.addEventListener('input', () => store.set(k, el.value)); }
+const results = {}; // key -> Blob PNG
+
+const grid = $('grid');
+for (const [k, name] of ASSETS) {
+  grid.insertAdjacentHTML('beforeend', `<div class="card"><h3>${name}<br><small>${k}.png</small></h3><img class="pv" id="img_${k}" alt=""><div class="st" id="st_${k}"></div><div class="row" style="margin:6px 0 0"><button onclick="gen('${k}')">Générer</button></div></div>`);
+}
+const setSt = (k, t, cls = '') => { const e = $('st_' + k); e.textContent = t; e.className = 'st ' + cls; };
+
+async function callApi(prompt, seed) {
+  const url = $('url').value.trim(), key = $('key').value.trim();
+  if (!url || !key) throw new Error('Renseignez l’adresse et la clé');
+  const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, negative_prompt: $('neg').value, width: 768, height: 768, num_steps: 20, seed }) });
+  if (!r.ok) { let m = r.status; try { m += ' ' + (await r.json()).error; } catch {} throw new Error(m); }
+  return await r.blob();
+}
+
+// Retire le fond uni : remplissage depuis les bords, puis recadrage et mise à l'échelle.
+async function cutout(blob, tol) {
+  const bmp = await createImageBitmap(blob);
+  const W = 512, c = document.createElement('canvas'); c.width = c.height = W;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, W, W);
+  const im = x.getImageData(0, 0, W, W), d = im.data;
+  // couleur de fond = moyenne des 4 coins
+  let br = 0, bg = 0, bb = 0; for (const [cx, cy] of [[2, 2], [W - 3, 2], [2, W - 3], [W - 3, W - 3]]) { const i = (cy * W + cx) * 4; br += d[i]; bg += d[i + 1]; bb += d[i + 2]; }
+  br /= 4; bg /= 4; bb /= 4;
+  const near = (i) => Math.hypot(d[i] - br, d[i + 1] - bg, d[i + 2] - bb) < tol;
+  const bgMask = new Uint8Array(W * W), stack = [];
+  const push = (px, py) => { if (px < 0 || py < 0 || px >= W || py >= W) return; const p = py * W + px; if (bgMask[p] || !near(p * 4)) return; bgMask[p] = 1; stack.push(p); };
+  for (let i = 0; i < W; i++) { push(i, 0); push(i, W - 1); push(0, i); push(W - 1, i); }
+  while (stack.length) { const p = stack.pop(), px = p % W, py = (p / W) | 0; push(px + 1, py); push(px - 1, py); push(px, py + 1); push(px, py - 1); }
+  // alpha + bord adouci
+  let x0 = W, y0 = W, x1 = 0, y1 = 0;
+  for (let p = 0; p < W * W; p++) {
+    if (bgMask[p]) { d[p * 4 + 3] = 0; continue; }
+    const px = p % W, py = (p / W) | 0;
+    if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+  }
+  for (let p = 0; p < W * W; p++) { // liseré : pixels de bord à moitié transparents
+    if (bgMask[p]) continue; const px = p % W, py = (p / W) | 0;
+    if ((px > 0 && bgMask[p - 1]) || (px < W - 1 && bgMask[p + 1]) || (py > 0 && bgMask[p - W]) || (py < W - 1 && bgMask[p + W])) d[p * 4 + 3] = 150;
+  }
+  x.putImageData(im, 0, 0);
+  if (x1 <= x0 || y1 <= y0) throw new Error('fond non détecté');
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, S = 192, pad = 6, sc = (S - 2 * pad) / Math.max(bw, bh);
+  const o = document.createElement('canvas'); o.width = o.height = S; const ox = o.getContext('2d');
+  ox.imageSmoothingQuality = 'high';
+  ox.drawImage(c, x0, y0, bw, bh, (S - bw * sc) / 2, S - pad - bh * sc, bw * sc, bh * sc); // pieds en bas
+  return await new Promise((res) => o.toBlob(res, 'image/png'));
+}
+
+async function gen(k) {
+  const a = ASSETS.find((x) => x[0] === k);
+  setSt(k, 'Génération…');
+  try {
+    const raw = await callApi($('pre').value + ' ' + a[2], Math.floor(Math.random() * 1e9));
+    setSt(k, 'Détourage…');
+    const png = await cutout(raw, Number($('tol').value) || 46);
+    results[k] = png; $('img_' + k).src = URL.createObjectURL(png);
+    setSt(k, 'Prêt', 'ok');
+  } catch (e) { setSt(k, String(e.message || e), 'err'); }
+}
+async function run(onlyMissing) {
+  for (const [k] of ASSETS) { if (onlyMissing && results[k]) continue; $('log').textContent = 'Travail en cours…'; await gen(k); }
+  $('log').textContent = 'Terminé. Touchez « Partager les PNG ».';
+}
+$('all').onclick = () => run(false);
+$('miss').onclick = () => run(true);
+$('share').onclick = async () => {
+  const files = Object.entries(results).map(([k, b]) => new File([b], k + '.png', { type: 'image/png' }));
+  if (!files.length) return ($('log').textContent = 'Rien à partager pour l’instant.');
+  try { if (navigator.canShare && navigator.canShare({ files })) await navigator.share({ files, title: 'Sprites' }); else $('log').textContent = 'Partage impossible ici : touchez une image longuement pour l’enregistrer.'; }
+  catch (e) { $('log').textContent = String(e.message || e); }
+};
+</script></body></html>
