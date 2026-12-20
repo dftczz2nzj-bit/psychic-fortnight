@@ -1,0 +1,54 @@
+// Sprites de décor illustrés (assets/v2/decor/*.png, fond transparent) — chargés à la demande.
+import { project } from './geo.js';
+
+const KEYS = ['mont_neige', 'mont_rocs', 'mont_rond', 'colline', 'foret_feuillus', 'foret_coniferes', 'palmiers', 'jungle', 'bambous',
+  'cedres', 'dunes', 'oasis', 'rochers', 'roseaux', 'terrasses', 'herbes', 'volcan', 'mesa', 'mangrove',
+  'boutre', 'jonque', 'caraque', 'galion', 'pirogue', 'sampan', 'felouque', 'galere', 'barque_peche', 'radeau',
+  'baleine', 'serpent_mer', 'kraken', 'dauphins', 'tortue', 'poisson_volant', 'sirene', 'leviathan', 'requin', 'raie',
+  'elephant', 'tigre', 'chameau', 'yack', 'panda', 'rhino', 'lion', 'crocodile', 'singe', 'grues', 'antilope', 'ours', 'cheval',
+  'ours_polaire', 'dragon', 'phenix', 'astrolabe', 'boussole', 'sextant', 'rose_1', 'rose_2', 'cartouche', 'ancre', 'lanterne'];
+
+export async function loadDecorSprites() {
+  const out = {};
+  await Promise.all(KEYS.map((k) => new Promise((res) => {
+    const im = new Image();
+    im.onload = () => { out[k] = im; res(); };
+    im.onerror = () => res();
+    im.src = `assets/v2/decor/d_${k}.png`;
+  })));
+  return out;
+}
+
+// décor par type (kind du terrain) -> sprites
+export const DECOR_MAP = {
+  broad: ['foret_feuillus'], palm: ['palmiers'], pine: ['foret_coniferes', 'cedres'], dune: ['dunes'],
+  bush: ['herbes', 'rochers'], tuft: ['herbes', 'roseaux'], field: null,
+};
+
+export const SHIP_BY = (lat, lon, i) => {
+  if (lon < 78 || (lat > 8 && lon < 100 && i % 2)) return ['boutre', 'felouque', 'galere'][i % 3];
+  if (lon > 105) return ['jonque', 'sampan', 'radeau', 'pirogue'][i % 4];
+  return ['caraque', 'galion', 'boutre', 'barque_peche'][i % 4];
+};
+
+// [sprite, lat, lon, taille]
+const RAW_FAUNA = [
+  ['elephant', 22, 84, 1], ['elephant', 12, 76, 1], ['elephant', 17, 98, 1], ['elephant', 8, 80.5, 0.9], ['elephant', 25, 92, 1],
+  ['tigre', 22.5, 88.5, 1], ['tigre', 21, 80, 1], ['tigre', 45, 130, 1], ['tigre', 17, 106, 0.9],
+  ['chameau', 24, 46, 1], ['chameau', 31, 56, 1], ['chameau', 40, 90, 1], ['chameau', 38, 64, 1], ['chameau', 30, 36, 1],
+  ['yack', 31, 90, 1], ['yack', 33, 98, 1], ['panda', 30.5, 103, 1], ['rhino', 26.5, 93.5, 1], ['rhino', -7.5, 110, 0.9],
+  ['lion', 28, 71, 1], ['lion', 8, 38, 1], ['lion', 33, 44, 1], ['crocodile', 24, 87, 0.9], ['crocodile', 11, 105, 0.9],
+  ['singe', 15, 100, 0.9], ['singe', 3, 102, 0.9], ['singe', 11, 77, 0.9], ['grues', 36, 140, 0.9], ['grues', 31, 114, 0.9],
+  ['antilope', 27, 74, 1], ['antilope', 12, 42, 1], ['antilope', 47, 100, 1], ['ours', 48, 131, 1], ['ours', 42, 143, 1], ['ours', 49, 95, 1],
+  ['cheval', 45, 110, 1], ['cheval', 42, 70, 1], ['cheval', 38, 34, 1], ['phenix', 28, 122, 1],
+  // mer
+  ['baleine', 6, 66, 1.1], ['baleine', 28, 135, 1.1], ['baleine', 30, 123, 1.1], ['dauphins', 12, 69, 1], ['dauphins', 4, 105, 1],
+  ['tortue', -2, 74, 1], ['tortue', 10, 117, 1], ['poisson_volant', 9, 85, 1], ['poisson_volant', 0, 110, 1], ['poisson_volant', -7, 64, 1],
+  ['serpent_mer', 7, 92, 1.2], ['kraken', -9, 100, 1.2], ['kraken', 25, 145, 1.2], ['leviathan', -9, 128, 1.2], ['leviathan', 16, 138, 1.2],
+  ['sirene', 18, 62, 1], ['requin', 15, 52, 1], ['requin', 22, 117, 1], ['raie', 13, 91, 1], ['raie', 4, 120, 1], ['dragon', 20, 128, 1.5],
+  // cartes
+  ['rose_2', 37, 61, 1.6], ['astrolabe', -9, 55, 1.2], ['sextant', 40, 146, 1.2], ['ancre', -9.5, 135, 1], ['boussole', -9, 82, 1.1],
+  ['cartouche', -9.5, 70, 1.8]
+];
+export const SEA_KINDS = new Set(['baleine', 'dauphins', 'tortue', 'poisson_volant', 'serpent_mer', 'kraken', 'leviathan', 'sirene', 'requin', 'raie', 'dragon', 'rose_2', 'astrolabe', 'sextant', 'ancre', 'boussole', 'cartouche']);
+export const FAUNA = RAW_FAUNA.map(([k, lat, lon, size]) => { const [x, y] = project(lat, lon); return { k, lat, lon, x, y, size }; }).sort((a, b) => a.y - b.y);

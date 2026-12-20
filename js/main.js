@@ -75,6 +75,7 @@ async function boot() {
   canvas.addEventListener('gesturestart', (e) => e.preventDefault());
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); camera.zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0016)); renderer.requestDraw(); }, { passive: false });
+  document.getElementById('spr').onclick = async (e) => { const on = await renderer.toggleSprites(); e.target.classList.toggle('on', on); };
   document.getElementById('zin').onclick = () => { camera.zoomAt(camera.w / 2, camera.h / 2, 1.6); renderer.requestDraw(); };
   document.getElementById('zout').onclick = () => { camera.zoomAt(camera.w / 2, camera.h / 2, 1 / 1.6); renderer.requestDraw(); };
   document.getElementById('refresh').onclick = async () => {

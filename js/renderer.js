@@ -7,6 +7,7 @@ import { WORLD_W, WORLD_H, KX, project, clamp, mulberry32 } from './geo.js';
 import { GLYPHS, glyphFor, drawMountain } from './glyphs.js';
 import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor, isLandAt } from './terrain.js';
+import { loadDecorSprites, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { drawPennant } from './flags.js';
 import { STYLES, STYLE_ORDER } from './styles.js';
@@ -167,10 +168,35 @@ export class MapRenderer {
     this.wash = paintWash();
     this.decor = scatterDecor(game.sites);
     this.borders = [];
+    this.dimg = null;
+    this.useSprites = false;
+    this.fauna = FAUNA.filter((f) => isLandAt(f.lat, f.lon) !== SEA_KINDS.has(f.k));
     this.ships = [[12, 60], [16, 64], [8, 70], [10, 90], [15, 86], [6, 96], [9, 104], [14, 112], [20, 114], [3, 112], [-5, 108], [-6, 118],
       [22, 123], [30, 127], [34, 131], [38, 133], [30, 140], [24, 135], [13, 135], [2, 123], [-3, 128], [26, 55], [20, 38], [14, 41], [32, 29], [41, 31], [-3, 45], [4, 60], [-2, 80], [13, 122]]
       .map(([lat, lon], i) => { const [x, y] = project(lat, lon); return { x, y, flip: i % 3 === 0, size: 0.8 + (i % 4) * 0.12, lat, lon }; })
       .filter((sh) => !isLandAt(sh.lat, sh.lon));
+  }
+
+  async toggleSprites() {
+    if (!this.dimg) this.dimg = await loadDecorSprites();
+    this.useSprites = !this.useSprites;
+    this.requestDraw();
+    return this.useSprites;
+  }
+
+  drawFauna() {
+    const { ctx, cam } = this;
+    const s = cam.scale;
+    if (s < 6) return;
+    const base = clamp(s * 0.9, 24, 84);
+    for (const f of this.fauna) {
+      const img = this.dimg[f.k];
+      if (!img) continue;
+      const [sx, sy] = cam.toScreen(f.x, f.y);
+      if (sx < -100 || sy < -100 || sx > cam.w + 100 || sy > cam.h + 100) continue;
+      const w = base * f.size, h = w * (img.height / img.width);
+      ctx.drawImage(img, sx - w / 2, sy - h * 0.85, w, h);
+    }
   }
 
   setStyle(id) {
@@ -455,6 +481,7 @@ export class MapRenderer {
 
     // relief
     if (this.layers.relief) this.drawMountains();
+    if (this.layers.relief && this.useSprites) this.drawFauna();
 
     // noms de régions
     if (this.layers.labels) this.drawRegionLabels();
@@ -511,10 +538,17 @@ export class MapRenderer {
       const d = this.decor[di];
       if (d.y > y1) break;
       if (d.x < x0 || d.x > x1 || d.fade > thr) continue;
-      const arr = this.sprites[d.kind];
-      if (!arr) continue;
-      const img = arr[d.variant % arr.length];
-      const w = base * d.size;
+      let img;
+      if (this.useSprites && DECOR_MAP[d.kind]) {
+        const ks = DECOR_MAP[d.kind];
+        img = this.dimg[ks[d.variant % ks.length]];
+        if (!img) continue;
+      } else {
+        const arr = this.sprites[d.kind];
+        if (!arr) continue;
+        img = arr[d.variant % arr.length];
+      }
+      const w = base * d.size * (this.useSprites ? 1.5 : 1);
       const h = w * (img.height / img.width);
       const [sx, sy] = cam.toScreen(d.x, d.y);
       ctx.drawImage(img, sx - w / 2, sy - h * 0.92, w, h);
@@ -526,8 +560,11 @@ export class MapRenderer {
     const { ctx, cam } = this;
     const s = cam.scale;
     const w = clamp(s * 1.5, 26, 78);
-    const img = this.sprites.ship[0];
+    let img = this.sprites.ship[0];
+    let si = 0;
     for (const sh of this.ships) {
+      si++;
+      if (this.useSprites) { img = this.dimg[SHIP_BY(sh.lat, sh.lon, si)] || img; }
       const [sx, sy] = cam.toScreen(sh.x, sh.y);
       if (sx < -80 || sy < -80 || sx > cam.w + 80 || sy > cam.h + 80) continue;
       const ww = w * sh.size, hh = ww * (img.height / img.width);
@@ -639,6 +676,14 @@ export class MapRenderer {
       if (thin > 1 && i % thin) continue;
       const [sx, sy] = cam.toScreen(m.x, m.y);
       if (sx < -pad || sx > cam.w + pad) continue;
+      if (this.useSprites) {
+        const img = this.dimg[m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond'))];
+        if (img) {
+          const w = unit * m.s * 3.2, h = w * (img.height / img.width);
+          ctx.drawImage(img, sx - w / 2, sy - h * 0.9, w, h);
+          continue;
+        }
+      }
       if (this.style.engraved) drawHill(ctx, sx, sy, unit * m.s * 1.45, m.snow);
       else drawMountain(ctx, sx, sy, unit * m.s, m.snow);
     }

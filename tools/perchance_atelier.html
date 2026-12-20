@@ -35,6 +35,8 @@ no landscape, no map, no text, no border, no shadow</textarea>
 <label>Prompt n&#233;gatif</label>
 <textarea id="neg" rows="2">map, parchment, terrain, ground patch, frame, border, circle, text, letters, caption, shadow,
 background scenery, photo, multiple subjects, 3d render, blurry, modern</textarea>
+<label>G&#233;n&#233;rations en parall&#232;le</label>
+<input id="par" value="8">
 <label>Versions par sprite</label>
 <input id="nv" value="4">
 <label>Taille</label>
@@ -306,9 +308,10 @@ $('useman').onclick=function(){
 };
 
 // ---------- generation ----------
+function ok_count(){return Object.keys(entries).length;}
 async function genOne(it,v){
   var key=vkey(it,v);
-  $('st').textContent='G\u00e9n\u00e9ration : '+key+'\u2026';
+  $('st').textContent='G\u00e9n\u00e9ration : '+key+'\u2026 ('+ok_count()+' faites)';
   cellst[key]='gen';
   drawCard(it);
   var res=await root.generateImage({
@@ -333,23 +336,29 @@ async function run(list){
   }
   busy=true;
   stopped=false;
-  var ok=0, fails=0, last='';
-  for(var i=0;i<list.length;i++){
-    if(stopped)break;
-    var it=list[i][0], v=list[i][1];
-    try{
-      await genOne(it,v);
-      ok++;
-      fails=0;
-    }catch(e){
-      last='Erreur '+vkey(it,v)+' : '+(e.message||e);
-      cellst[vkey(it,v)]='err';
-      drawCard(it);
-      $('st').textContent=last;
-      fails++;
-      if(fails>=3)break;
+  var ok=0, fails=0, last='', next=0;
+  var P=parseInt($('par').value,10);
+  if(!(P>0&&P<17))P=8;
+  async function worker(){
+    while(next<list.length&&!stopped&&fails<3*P){
+      var it=list[next][0], v=list[next][1];
+      next++;
+      try{
+        await genOne(it,v);
+        ok++;
+        fails=0;
+      }catch(e){
+        last='Erreur '+vkey(it,v)+' : '+(e.message||e);
+        cellst[vkey(it,v)]='err';
+        drawCard(it);
+        $('st').textContent=last;
+        fails++;
+      }
     }
   }
+  var ws=new Array();
+  for(var w=0;w<P;w++)ws.push(worker());
+  await Promise.all(ws);
   for(var c in cellst){if(cellst[c]==='gen')cellst[c]='';}
   busy=false;
   var msg='Termin\u00e9 : '+ok+' image(s).';
