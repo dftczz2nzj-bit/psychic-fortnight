@@ -29,7 +29,7 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     rgba = np.dstack([a, (alpha * 255).astype(np.uint8)])[y0:y1, x0:x1]
     im = Image.fromarray(rgba, "RGBA")
-    s = 256 / max(im.size)
+    s = int(os.environ.get("MAXPX", "256")) / max(im.size)
     if s < 1: im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
     im.save(os.path.join(dst, os.path.basename(f)[:-4] + ".png"))
 print("ok")
