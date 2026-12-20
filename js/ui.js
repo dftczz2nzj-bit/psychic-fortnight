@@ -9,7 +9,7 @@ import { ERAS } from './data/eras.js';
 import { MONTHS } from './engine/util.js';
 import { GAME_MONTHS } from './game.js';
 import { Game } from './game.js';
-import { unitIcon, catIcon, ICON } from './icons.js';
+import { unitIcon, catIcon, ICON, resImg } from './icons.js';
 import { portraitUrl } from './portraits.js';
 
 const $ = (id) => document.getElementById(id);
@@ -142,7 +142,7 @@ export class UI {
       <div><i>Réserve</i><b>${n0(s.reserve)}</b></div></div>`;
     if (s.res) {
       const r = RESOURCES[s.res];
-      b += `<div class="res c${r.cat}"><b>${r.name}</b> <small>catégorie ${r.cat}</small><br><span class="muted">${s.lv.res ? 'Exploitée' : 'Non exploitée'} · avantage national : ${esc(r.text)}</span></div>`;
+      b += `<div class="res c${r.cat}">${resImg(s.res, 'big')}<b>${r.name}</b> <small>catégorie ${r.cat}</small><br><span class="muted">${s.lv.res ? 'Exploitée' : 'Non exploitée'} · avantage national : ${esc(r.text)}</span></div>`;
     }
     if (s.siege) b += `<div class="warn">Siège en cours — brèche ${Math.round(s.siege.breach)}/${g.siegeNeed(s)}</div>`;
     if (s.conquered > 0) b += `<div class="muted">Conquête récente : ${s.conquered} mois d’agitation.</div>`;
@@ -350,7 +350,7 @@ export class UI {
     const g = this.g; const me = g.player; g.refreshNat();
     let b = '<h4>Avantages nationaux</h4>';
     const have = [...(g.nat[me]?._have || [])];
-    b += have.map((r) => `<div class="row"><span><b>${RESOURCES[r].name}</b></span><small>${esc(RESOURCES[r].text)}</small></div>`).join('') || '<p class="muted">Aucun : exploitez des ressources.</p>';
+    b += have.map((r) => `<div class="row"><span>${resImg(r)}<b>${RESOURCES[r].name}</b></span><small>${esc(RESOURCES[r].text)}</small></div>`).join('') || '<p class="muted">Aucun : exploitez des ressources.</p>';
     b += '<h4>Accords commerciaux</h4>';
     for (const pr of g.pairs.values()) for (const d of pr.trade) if (d.exp === me || d.imp === me) {
       const other = d.exp === me ? d.imp : d.exp;

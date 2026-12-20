@@ -75,6 +75,8 @@ export const ICON = {
   eye: S('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
 };
 export const resIcon = (res) => BASE.res;
+/** Vignette illustrée d'une ressource (v2) ; disparaît si l'image manque. */
+export const resImg = (id, cls = '') => `<img class="rimg ${cls}" src="assets/v2/resources/r_${id}_1.webp?v=1" alt="" onerror="this.remove()">`;
 
 /** Dessine un petit étendard de force sur le canvas (provisoire). */
 export function drawBanner(ctx, x, y, color, men, opts = {}) {
