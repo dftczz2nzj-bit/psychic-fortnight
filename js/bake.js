@@ -1,6 +1,7 @@
 // Fige tous les décors illustrés en UNE image (fond de carte) : tailles très variées, découpe par la côte.
 import { WORLD_W, WORLD_H, clamp, project, mulberry32 } from './geo.js';
 import { BBOX } from './data/land.js';
+import { FAUNE, ALIAS, SIZE } from './data/faune_regions.js';
 import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage } from './decorsprites.js';
 
 const rnd = (i) => { const x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453; return x - Math.floor(x); };
@@ -90,15 +91,24 @@ export function bakeDecor(r, W = 4096, o = {}) {
     SL.tryPlace(f.k, f.x, f.y, KA * 3.0 * f.size * (0.55 + 1.0 * rnd(i + 3)), i);
     if (SL.placed.length > before) centers.push([f.x, f.y]);
   });
-  // compléments : répartition régulière sur toute la terre (disque de Poisson), espèce selon la région
-  for (let n = 0; n < 6000; n++) {
-    const lat = BBOX.latMin + rng() * (BBOX.latMax - BBOX.latMin), lon = BBOX.lonMin + rng() * (BBOX.lonMax - BBOX.lonMin);
-    const [x, y] = project(lat, lon);
-    if (!landTest(x, y) || centers.some(([cx, cy]) => Math.hypot(cx - x, cy - y) < 8.5)) continue;
-    const before = SL.placed.length;
-    SL.tryPlace(species(lat, lon, rng), x, y, KA * 3.0 * (0.55 + 1.0 * rng()), n);
-    if (SL.placed.length > before) centers.push([x, y]);
-  }
+  // faune par province : chaque espèce au plus une fois par province (espèce sans sprite -> équivalent, sinon ignorée)
+  { const reg = new Map();
+    for (const s of r.game.sites) if (s.region != null && s.kind !== 'mer') { if (!reg.has(s.region)) reg.set(s.region, []); reg.get(s.region).push(s); }
+    for (const [id, list] of Object.entries(FAUNE)) {
+      const ss = reg.get(+id); if (!ss) continue;
+      const cx = ss.reduce((q, s) => q + s.x, 0) / ss.length, cy = ss.reduce((q, s) => q + s.y, 0) / ss.length;
+      const sp = Math.sqrt(ss.reduce((q, s) => q + (s.x - cx) ** 2 + (s.y - cy) ** 2, 0) / ss.length);
+      const used = new Set();
+      list.forEach((k0, j) => {
+        let k = k0; const v = dimg.__var && dimg.__var[k]; if (!(v && v.length)) k = ALIAS[k0]; if (!k || used.has(k)) return;
+        const v2 = dimg.__var && dimg.__var[k]; if (!(v2 && v2.length)) return; used.add(k);
+        const ang = (j / list.length) * 6.283 + rnd(+id * 7 + 1) * 6, rad = sp * (0.35 + 0.45 * rnd(+id * 13 + j));
+        const x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad * 0.85;
+        const w = KA * 3.0 * (SIZE[k] || 1) * (0.85 + 0.3 * rnd(+id * 5 + j));
+        const cand = [[x, y]]; for (let q = 0; q < 8; q++) { const s2 = ss[Math.floor(rnd(+id * 97 + j * 13 + q) * ss.length)]; cand.push([s2.x + (rnd(q + j) - 0.5) * 3, s2.y + (rnd(q * 3 + j) - 0.5) * 3]); }
+        for (const [cx2, cy2] of cand) { const n0 = SL.placed.length; SL.tryPlace(k, cx2, cy2, w, +id * 31 + j); if (SL.placed.length > n0) break; }
+      });
+    } }
   for (const q of SL.placed) cnt(q.k);
   for (const q of SL.placed) items.push({ y: q.y, img: q.img, x: q.x, w: q.w, a: q.anchor });
   items.sort((a, b) => a.y - b.y);
@@ -109,7 +119,8 @@ export function bakeDecor(r, W = 4096, o = {}) {
 }
 
 /** Petits animaux supplémentaires, dessinés en direct seulement quand on zoome (le fond figé n'en contient pas). */
-export function tinyFauna(r, max = 3500) {
+export function tinyFauna(r, max = 0) {
+  if (!max) return [];
   const MK = 8, mw = Math.ceil(WORLD_W * MK), mh = Math.ceil(WORLD_H * MK);
   const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh;
   const mx = mc.getContext('2d'); mx.setTransform(MK, 0, 0, MK, 0, 0); mx.fillStyle = '#000'; mx.fill(r.landPath);
