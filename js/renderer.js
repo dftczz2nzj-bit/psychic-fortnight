@@ -194,7 +194,7 @@ export class MapRenderer {
     const { ctx, cam } = this;
     const s = cam.scale;
     if (s < 3.5) return;
-    const zk = Math.pow(clamp(s / 10, 0.3, 3.5), 0.65); // taille liée à la carte : le décor grandit avec le zoom
+    const zk = Math.pow(clamp(s / 10, 0.3, 2.0), 0.65); // taille liée à la carte : le décor grandit avec le zoom
     const base = 68 * zk;
     const SEAK = 1.35, LANDK = 1.7; // la faune de fond couvre une région ; plus grande en mer
     let fi = 0;
@@ -574,7 +574,7 @@ export class MapRenderer {
         if (!arr) continue;
         img = arr[d.variant % arr.length];
       }
-      const w = this.useSprites ? 30 * Math.pow(clamp(s / 10, 0.3, 3.5), 0.65) * d.size * (0.8 + 0.5 * ((d.variant * 53 + ((d.x * 97) | 0)) % 10) / 10) : base * d.size;
+      const w = this.useSprites ? 30 * Math.pow(clamp(s / 10, 0.3, 2.0), 0.65) * d.size * (0.8 + 0.5 * ((d.variant * 53 + ((d.x * 97) | 0)) % 10) / 10) : base * d.size;
       const h = w * (img.height / img.width);
       const [sx, sy] = cam.toScreen(d.x, d.y);
       ctx.drawImage(img, sx - w / 2, sy - h * 0.92, w, h);
@@ -585,7 +585,7 @@ export class MapRenderer {
   drawShips() {
     const { ctx, cam } = this;
     const s = cam.scale;
-    const w = this.useSprites ? 84 * Math.pow(clamp(s / 10, 0.3, 3.5), 0.65) : clamp(s * 1.5, 26, 78);
+    const w = this.useSprites ? 84 * Math.pow(clamp(s / 10, 0.3, 2.0), 0.65) : clamp(s * 1.5, 26, 78);
     ctx.globalAlpha = this.bgA || 1;
     let img = this.sprites.ship[0];
     let si = 0;
@@ -709,7 +709,7 @@ export class MapRenderer {
       if (this.useSprites) {
         const img = decorImg(this.dimg, m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond')), i);
         if (img) {
-          const w = 38 * Math.pow(clamp(s / 10, 0.3, 3.5), 0.65) * m.s * (0.85 + 0.3 * ((i * 29) % 10) / 10), h = w * (img.height / img.width);
+          const w = 38 * Math.pow(clamp(s / 10, 0.3, 2.0), 0.65) * m.s * (0.85 + 0.3 * ((i * 29) % 10) / 10), h = w * (img.height / img.width);
           ctx.drawImage(img, sx - w / 2, sy - h * 0.9, w, h);
           continue;
         }
