@@ -41,7 +41,7 @@ function placeAnimals(r, dimg, sea, landTest, ctx, KA, KM) {
   const tryPlace = (k, x, y, w, idx) => {
     const img = decorImg(dimg, k, idx); if (!img) return;
     const anchor = sea ? 0.85 : 0.88;
-    for (const rad of [0, 0.8, 1.6, 2.4, 3.4, 4.6]) for (let a = 0; a < (rad ? 10 : 1); a++) {
+    for (const rad of [0, 0.8, 1.6, 2.4, 3.4, 4.6, 6.2, 8, 10]) for (let a = 0; a < (rad ? 10 : 1); a++) {
       const ang = a * 0.628 + rad;
       const px = x + Math.cos(ang) * rad, py = y + Math.sin(ang) * rad * 0.8;
       const b = fits(img, px, py, w, anchor, !sea);
