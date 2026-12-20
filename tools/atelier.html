@@ -33,10 +33,10 @@ button:disabled{opacity:.4}
 details{margin:8px 0}summary{cursor:pointer;color:#d6b66a}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#171410f2;border-top:1px solid #4a3f2a;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center;backdrop-filter:blur(6px);z-index:5}
 .bar .info{flex:1 1 100%;font-size:12px;opacity:.85;min-height:15px}.bar button{padding:6px 9px;font-size:13px}.bar{gap:6px;padding-top:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tabs{display:flex;gap:6px;margin:12px 0 0;position:sticky;top:0;background:#1d1a15;padding:6px 0;z-index:4}.tabs button{flex:1;padding:8px 4px;font-size:13px}.tabs button.on{background:#d6b66a;color:#241c0e;font-weight:600}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 </style></head><body>
 <h1>Atelier de sprites</h1>
-<p style="opacity:.8;font-size:13px;margin:0 0 6px"><b>Touchez une image pour la marquer « à refaire »</b> (rouge), puis « Refaire ». Les images générées restent dans ce navigateur jusqu'à ce que vous les partagiez.</p>
+<p style="opacity:.8;font-size:13px;margin:0 0 6px"><b>Onglets en haut. Touchez une image pour la marquer « à refaire »</b> (rouge), puis « Refaire ». Les images générées restent dans ce navigateur jusqu'à ce que vous les partagiez.</p>
 
 <label>Adresse du worker</label><input id="url" placeholder="https://mon-worker.mon-compte.workers.dev" autocapitalize="off" autocorrect="off">
 <label>Clé API</label><input id="key" type="password" placeholder="votre API_KEY" autocapitalize="off">
@@ -45,6 +45,7 @@ details{margin:8px 0}summary{cursor:pointer;color:#d6b66a}
 <label>Prompt négatif</label><textarea id="neg">text, letters, caption, signature, watermark, frame, border, multiple figures, crowd, landscape, scenery, photo, 3d render, blurry, modern</textarea>
 <label>Tolérance du détourage</label><input id="tol" type="number" value="46" min="10" max="120">
 </details>
+<div class="tabs" id="tabs"></div>
 <div id="groups"></div>
 
 <div class="bar">
@@ -119,6 +120,12 @@ const BLD = {
 const ASSETS = [];
 for (const cls of ['inf', 'cav', 'art', 'spe', 'ship']) for (const c of Object.keys(DESC[cls])) ASSETS.push([`${cls}_${c}`, `${CLASSN[cls]} ${CNAME[c].toLowerCase()}`, `Unités : ${CLASSN[cls]}`, `single ${DESC[cls][c]}, full body, centered`, 'units']);
 for (const [k, [n, d]] of Object.entries(BLD)) ASSETS.push([k, n, 'Bâtiments', `single small vignette of ${d}, three-quarter view, centered`, 'buildings']);
+const TABS = [['units', 'Unités'], ['buildings', 'Bâtiments'], ['resources', 'Ressources'], ['portraits', 'Portraits']];
+let tab = 'units';
+function addCatalog(c) {
+  for (const [id, name, noun, food] of c.resources) ASSETS.push(['r_' + id, name, 'Ressources', `single small vignette icon of ${noun.toLowerCase()} showing ${name.toLowerCase()} (${food ? 'crop' : 'trade good'}), centered`, 'resources']);
+  for (const [id, name, pol, dates, kind] of c.portraits) ASSETS.push(['p_' + id, name, kind === 'g' ? 'Généraux' : 'Gouverneurs', `head and shoulders portrait of a ${pol} ${kind === 'g' ? 'military commander in uniform or armour' : 'governor or administrator in official dress'}, period ${dates}, dignified, facing slightly left`, 'portraits']);
+}
 
 const $ = (id) => document.getElementById(id);
 const store = { get: (k) => { try { return localStorage.getItem('atelier_' + k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem('atelier_' + k, v); } catch {} } };
@@ -129,17 +136,19 @@ const dbp = new Promise((res) => { try { const r = indexedDB.open('atelier2', 1)
 const idb = async (mode, fn) => { const db = await dbp; if (!db) return null; return new Promise((res) => { const tx = db.transaction('img', mode); const r = fn(tx.objectStore('img')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => res(null); }); };
 const newImgs = {}; // clé -> Blob
 const selected = new Set();
-let manifestU = [], manifestB = [], running = false, stopFlag = false;
+let MAN = {}, running = false, stopFlag = false;
 
 const folderOf = (k) => (ASSETS.find((a) => a[0] === k) || [])[4];
-const curSrc = (k) => { const f = folderOf(k); const m = f === 'units' ? manifestU : manifestB; return m.includes(k) ? `../assets/${f}/${k}.png?v=${Date.now() >> 14}` : null; };
-const fbKey = (k) => { if (folderOf(k) !== 'units') return null; const [cls, c] = k.split('_'); const g = c === 'eu' ? 'eu' : 'ind'; const fk = `${cls}_${g}`; return manifestU.includes(fk) && fk !== k ? fk : null; };
+const curSrc = (k) => { const f = folderOf(k); const m = MAN[f] || []; return m.includes(k) ? `../assets/${f}/${k}.png?v=${Date.now() >> 14}` : null; };
+const fbKey = (k) => { if (folderOf(k) !== 'units') return null; const [cls, c] = k.split('_'); const g = c === 'eu' ? 'eu' : 'ind'; const fk = `${cls}_${g}`; return (MAN.units || []).includes(fk) && fk !== k ? fk : null; };
 
 function render() {
-  const groups = {}; for (const a of ASSETS) (groups[a[2]] ||= []).push(a);
+  $('tabs').innerHTML = TABS.map(([f, n]) => { const tot = ASSETS.filter((a) => a[4] === f).length, s = ASSETS.filter((a) => a[4] === f && selected.has(a[0])).length; return `<button class="${f === tab ? 'on' : ''}" onclick="setTab('${f}')">${n}${s ? ' <small>(' + s + ')</small>' : ''}</button>`; }).join('');
+  const groups = {}; for (const a of ASSETS) if (a[4] === tab) (groups[a[2]] ||= []).push(a);
   $('groups').innerHTML = Object.entries(groups).map(([g, items]) => `<h2>${g}<span class="sp"></span><button class="sm" onclick="selGroup('${g}')">Sélectionner</button></h2><div class="grid">${items.map((a) => card(a)).join('')}</div>`).join('');
   updateBar();
 }
+function setTab(f) { tab = f; render(); window.scrollTo(0, 0); }
 function card([k, title]) {
   const nw = newImgs[k], cur = curSrc(k), fb = fbKey(k);
   let src = '', badge = '', cls = '';
@@ -150,9 +159,9 @@ function card([k, title]) {
 }
 function tog(k) { if (running) return; selected.has(k) ? selected.delete(k) : selected.add(k); $('c_' + k).classList.toggle('sel', selected.has(k)); updateBar(); }
 function selGroup(g) { for (const a of ASSETS) if (a[2] === g) selected.add(a[0]); render(); }
-$('selAll').onclick = () => { ASSETS.forEach((a) => selected.add(a[0])); render(); };
-$('selNone').onclick = () => { selected.clear(); render(); };
-$('selEmpty').onclick = () => { selected.clear(); for (const a of ASSETS) if (!newImgs[a[0]] && !curSrc(a[0])) selected.add(a[0]); render(); };
+$('selAll').onclick = () => { ASSETS.forEach((a) => a[4] === tab && selected.add(a[0])); render(); };
+$('selNone').onclick = () => { for (const a of ASSETS) if (a[4] === tab) selected.delete(a[0]); render(); };
+$('selEmpty').onclick = () => { for (const a of ASSETS) if (a[4] === tab && !newImgs[a[0]] && !curSrc(a[0])) selected.add(a[0]); render(); };
 function updateBar() {
   $('redo').textContent = `Refaire (${selected.size})`; $('redo').disabled = running || !selected.size;
   const n = Object.keys(newImgs).length; $('share').textContent = `Partager (${n})`; $('share').disabled = running || !n; $('clear').disabled = running || !n;
@@ -195,7 +204,7 @@ async function genOne(k) {
   setSt(k, 'Génération…');
   const raw = await callApi($('pre').value + ' ' + a[3], Math.floor(Math.random() * 1e9));
   setSt(k, 'Détourage…');
-  const png = await cutout(raw, Number($('tol').value) || 46, a[4] === 'units' ? 192 : 160);
+  const png = await cutout(raw, Number($('tol').value) || 46, { units: 192, portraits: 192, buildings: 160, resources: 128 }[a[4]]);
   newImgs[k] = png; await idb('readwrite', (s) => s.put(png, k));
   const el = $('c_' + k); if (el) el.outerHTML = card(a);
   setSt(k, 'Prêt', 'ok');
@@ -221,7 +230,8 @@ $('share').onclick = async () => {
 $('clear').onclick = async () => { if (!confirm('Effacer toutes les nouvelles images de ce navigateur ?')) return; for (const k of Object.keys(newImgs)) delete newImgs[k]; await idb('readwrite', (s) => s.clear()); render(); };
 
 (async () => {
-  for (const [f, set] of [['units', (m) => (manifestU = m)], ['buildings', (m) => (manifestB = m)]]) { try { const r = await fetch(`../assets/${f}/manifest.json?v=${Date.now()}`); if (r.ok) set(await r.json()); } catch {} }
+  try { const r = await fetch('catalog.json'); if (r.ok) addCatalog(await r.json()); } catch {}
+  for (const [f] of TABS) { try { const r = await fetch(`../assets/${f}/manifest.json?v=${Date.now()}`); if (r.ok) MAN[f] = await r.json(); } catch {} }
   const db = await dbp;
   if (db) await new Promise((res) => { const tx = db.transaction('img'); const st = tx.objectStore('img'); const rq = st.openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { newImgs[c.key] = c.value; c.continue(); } }; tx.oncomplete = res; tx.onerror = res; });
   render();
