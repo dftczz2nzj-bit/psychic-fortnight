@@ -372,7 +372,17 @@ async function genOne(it,v){
   drawCard(it);
   refreshZip();
 }
+function genOk(){
+  try{return typeof root!=='undefined'&&typeof root.generateImage==='function';}catch(e){return false;}
+}
+var GEN_MSG='Le g\u00e9n\u00e9rateur d\u2019images n\u2019est pas branch\u00e9. Dans le panneau GAUCHE de '+
+'Perchance (la liste), ajoutez la ligne :  generateImage = {import:text-to-image-plugin}  '+
+'puis rechargez la page. Les images d\u00e9j\u00e0 faites ne sont pas perdues si vous avez t\u00e9l\u00e9charg\u00e9 le zip.';
 async function run(list){
+  if(!genOk()){
+    $('st').textContent=GEN_MSG;
+    return;
+  }
   if(busy){
     $('st').textContent='Une g\u00e9n\u00e9ration est d\u00e9j\u00e0 en cours.';
     return;
