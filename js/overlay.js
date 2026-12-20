@@ -115,8 +115,8 @@ export class Overlay {
     if (!this.fiCv) { this.fiCv = document.createElement('canvas'); this.fiCv.width = W; this.fiCv.height = H; }
     const c = this.fiCv.getContext('2d'), im = c.createImageData(W, H);
     for (let i = 0; i < W * H; i++) {
-      const a = land[i] ? Math.min(1, near[i] * 1.15) * 0.97 : Math.min(0.8, Math.max(0, far[i] * 1.5 - 0.12));
-      im.data[i * 4] = 206; im.data[i * 4 + 1] = 188; im.data[i * 4 + 2] = 150; im.data[i * 4 + 3] = Math.round(a * 255);
+      const a = land[i] ? Math.min(1, near[i] * 1.15) * 0.68 : Math.min(0.55, Math.max(0, far[i] * 1.5 - 0.12));
+      im.data[i * 4] = 178; im.data[i * 4 + 1] = 174; im.data[i * 4 + 2] = 166; im.data[i * 4 + 3] = Math.round(a * 255);
     }
     c.putImageData(im, 0, 0);
     this.fiVer = g.fogVer; return (this.fi = this.fiCv);
