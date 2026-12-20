@@ -1,0 +1,37 @@
+// v2 Orient : 25 ressources de plus (cat 1 courant, 2 précieux, 3 rare). Mêmes clés d'effets que resources.js.
+export const RESOURCES2 = {
+  girofle:    { name: 'Girofle', cat: 2, noun: 'Plantation de girofliers', nat: { portGold: 10 }, text: 'Revenu des ports +10 %' },
+  muscade:    { name: 'Muscade', cat: 3, noun: 'Verger de muscadiers', nat: { trade: 20 }, text: 'Commerce +20 %' },
+  benjoin:    { name: 'Benjoin', cat: 2, noun: 'Récolte de benjoin', nat: { content: 2 }, text: 'Contentement +2' },
+  camphre:    { name: 'Camphre', cat: 2, noun: 'Forêt à camphre', nat: { techPts: 5 }, text: 'Points de technologie +5 %' },
+  encens:     { name: 'Encens et myrrhe', cat: 2, noun: 'Récolte d’encens', nat: { content: 3 }, text: 'Contentement +3' },
+  bois_aigle: { name: 'Bois d’aigle', cat: 3, noun: 'Forêt d’agar', nat: { cityGold: 15 }, text: 'Or des villes +15 %' },
+  musc:       { name: 'Musc', cat: 3, noun: 'Chasse au musc', nat: { trade: 15 }, text: 'Commerce +15 %' },
+  argent:     { name: 'Argent', cat: 3, noun: 'Mine d’argent', nat: { cityGold: 20 }, text: 'Or des villes +20 %' },
+  cuivre:     { name: 'Cuivre', cat: 2, noun: 'Mine de cuivre', nat: { artCost: -10 }, text: 'Artillerie −10 %' },
+  or:         { name: 'Or', cat: 3, noun: 'Mine d’or', nat: { portGold: 25 }, text: 'Revenu des ports +25 %' },
+  etain:      { name: 'Étain', cat: 2, noun: 'Mine d’étain', nat: { buildCost: -8 }, text: 'Construction −8 %' },
+  fer:        { name: 'Fer', cat: 2, noun: 'Mine de fer', nat: { infPower: 5 }, text: 'Infanterie +5 %' },
+  jade:       { name: 'Jade', cat: 3, noun: 'Carrière de jade', nat: { content: 8 }, text: 'Contentement +8' },
+  lapis:      { name: 'Lapis-lazuli', cat: 3, noun: 'Mine de lapis-lazuli', nat: { techPts: 15 }, text: 'Points de technologie +15 %' },
+  turquoise:  { name: 'Turquoise', cat: 2, noun: 'Mine de turquoise', nat: { content: 3 }, text: 'Contentement +3' },
+  porcelaine: { name: 'Porcelaine', cat: 3, noun: 'Manufacture de porcelaine', nat: { cityGold: 15 }, text: 'Or des villes +15 %' },
+  laque:      { name: 'Laque', cat: 2, noun: 'Atelier de laque', nat: { trade: 8 }, text: 'Commerce +8 %' },
+  papier:     { name: 'Papier', cat: 2, noun: 'Moulin à papier', nat: { techPts: 8 }, text: 'Points de technologie +8 %' },
+  ivoire:     { name: 'Ivoire', cat: 2, noun: 'Comptoir d’ivoire', nat: { cityGold: 6 }, text: 'Or des villes +6 %' },
+  trepang:    { name: 'Trépang et nids d’hirondelle', cat: 2, noun: 'Pêcherie de trépang', nat: { trade: 6 }, text: 'Commerce +6 %' },
+  fourrures:  { name: 'Fourrures', cat: 2, noun: 'Poste de traite des fourrures', nat: { upkeep: -6 }, text: 'Entretien des armées −6 %' },
+  ginseng:    { name: 'Ginseng', cat: 3, noun: 'Champ de ginseng', nat: { popGrowth: 8 }, text: 'Croissance +8 %' },
+  dattes:     { name: 'Dattes', cat: 1, food: true, noun: 'Palmeraie', nat: { popGrowth: 5 }, text: 'Croissance +5 %' },
+  petrole:    { name: 'Pétrole', cat: 3, noun: 'Puits de pétrole', minEra: 5, nat: { techPts: 10, shipCost: -15 }, text: 'Technologie +10 %, navires −15 %' },
+  caoutchouc: { name: 'Caoutchouc', cat: 2, noun: 'Plantation d’hévéas', minEra: 5, nat: { shipCost: -5, upkeep: -5 }, text: 'Navires −5 %, entretien −5 %' },
+};
+// familles de ressources (v1 + v2)
+export const RES_FAMILIES = {
+  vivres: ['riz', 'millet', 'ble', 'legumineuses', 'canne', 'dattes'],
+  epices: ['poivre', 'cardamome', 'cannelle', 'safran', 'girofle', 'muscade', 'benjoin', 'camphre', 'encens', 'bois_aigle', 'musc'],
+  metaux: ['sel', 'argent', 'cuivre', 'or', 'etain', 'fer', 'wootz'],
+  luxe: ['soie', 'perles', 'diamants', 'rubis', 'jade', 'lapis', 'turquoise', 'porcelaine', 'laque', 'ivoire', 'trepang', 'ginseng'],
+  militaire: ['salpetre', 'chevaux', 'elephants', 'teck', 'fourrures', 'petrole', 'caoutchouc'],
+  manufacture: ['coton', 'indigo', 'opium', 'santal', 'cafe', 'the', 'papier'],
+};
