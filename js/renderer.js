@@ -195,6 +195,7 @@ export class MapRenderer {
     if (s < 3.5) return;
     const base = 68; // taille fixe à l'écran
     let fi = 0;
+    ctx.globalAlpha = this.bgA || 1;
     for (const f of this.fauna) {
       if (SEA_KINDS.has(f.k) !== sea) { fi++; continue; }
       const img = decorImg(this.dimg, f.k, fi++);
@@ -204,6 +205,7 @@ export class MapRenderer {
       const w = base * f.size, h = w * (img.height / img.width);
       ctx.drawImage(img, sx - w / 2, sy - h * 0.85, w, h);
     }
+    ctx.globalAlpha = 1;
   }
 
   setStyle(id) {
@@ -457,6 +459,15 @@ export class MapRenderer {
     }
     ctx.restore(); // fin du clip sur les terres
 
+    // décors illustrés : tout au fond, pâlis, sous méridiens, côtes, routes et lieux
+    if (this.useSprites && this.layers.relief) {
+      screen();
+      this.bgA = 0.6;
+      this.drawFauna(true); this.drawShips(); this.drawDecor(); this.drawMountains(); this.drawFauna(false);
+      this.bgA = 1;
+      world();
+    }
+
     // graticule
     ctx.lineWidth = 1 / s;
     ctx.strokeStyle = 'rgba(70,55,35,0.13)';
@@ -482,9 +493,7 @@ export class MapRenderer {
     screen();
 
     // fond de plan : mer (créatures, navires), puis terre (décor, relief, faune) — tout sous les routes et les lieux
-    if (this.layers.relief && this.useSprites) this.drawFauna(true);
-    if (this.layers.relief) { this.drawShips(); this.drawDecor(); this.drawMountains(); }
-    if (this.layers.relief && this.useSprites) this.drawFauna(false);
+    if (this.layers.relief && !this.useSprites) { this.drawShips(); this.drawDecor(); this.drawMountains(); }
 
     // routes
     if (this.layers.roads) this.drawRoads(world, screen, s);
@@ -539,7 +548,7 @@ export class MapRenderer {
     const base = clamp(s * 0.42, 5, 34) * (this.style.engraved ? 0.62 : 1);
     const y0 = cam.cy - cam.h / 2 / s - 1, y1 = cam.cy + cam.h / 2 / s + 1;
     const x0 = cam.cx - cam.w / 2 / s - 1, x1 = cam.cx + cam.w / 2 / s + 1;
-    ctx.globalAlpha = 0.95;
+    ctx.globalAlpha = 0.95 * (this.bgA || 1);
     for (let di = lowerBound(this.decor, y0); di < this.decor.length; di++) {
       const d = this.decor[di];
       if (d.y > y1) break;
@@ -566,6 +575,7 @@ export class MapRenderer {
     const { ctx, cam } = this;
     const s = cam.scale;
     const w = this.useSprites ? 66 : clamp(s * 1.5, 26, 78);
+    ctx.globalAlpha = this.bgA || 1;
     let img = this.sprites.ship[0];
     let si = 0;
     for (const sh of this.ships) {
@@ -582,6 +592,7 @@ export class MapRenderer {
       ctx.drawImage(img, -ww / 2, -hh * 0.85, ww, hh);
       ctx.restore();
     }
+    ctx.globalAlpha = 1;
   }
 
   drawCompass() {
@@ -675,7 +686,9 @@ export class MapRenderer {
     const ms = this.mountains;
     const y0 = cam.cy - (cam.h / 2 + pad) / s;
     const y1 = cam.cy + (cam.h / 2 + pad) / s;
-    const thin = s < 4 ? 8 : s < 6 ? 5 : s < 8 ? 3 : s < 11 ? 2 : 1; // en vue d'ensemble on n'en dessine qu'une partie
+    let thin = s < 4 ? 8 : s < 6 ? 5 : s < 8 ? 3 : s < 11 ? 2 : 1;
+    if (this.useSprites) thin = Math.max(2, thin * 2);
+    ctx.globalAlpha = this.bgA || 1; // en vue d'ensemble on n'en dessine qu'une partie
     for (let i = lowerBound(ms, y0); i < ms.length; i++) {
       const m = ms[i];
       if (m.y > y1) break;
@@ -693,6 +706,7 @@ export class MapRenderer {
       if (this.style.engraved) drawHill(ctx, sx, sy, unit * m.s * 1.45, m.snow);
       else drawMountain(ctx, sx, sy, unit * m.s, m.snow);
     }
+    ctx.globalAlpha = 1;
   }
 
   drawSpaced(text, x, y, spacing) {
