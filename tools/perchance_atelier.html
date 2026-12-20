@@ -19,6 +19,8 @@ button.main{background:#c9822b;color:#fff}
 <textarea id="pre" rows="2">engraved atlas map style, sepia ink, white background, no shadow</textarea>
 <label>Prompt négatif</label>
 <textarea id="neg" rows="2">photo, text, letters, caption, signature, watermark, frame, border, multiple figures, crowd, landscape, scenery, 3d render, blurry, modern</textarea>
+<label>Taille</label>
+<input id="res" value="724x724">
 <select id="tab"><option value="">Tout</option><option value="units">Unités</option><option value="buildings">Bâtiments</option><option value="resources">Ressources</option><option value="portraits">Portraits</option></select>
 <div>
 <button class="main" id="all">Tout lancer</button>
@@ -31,7 +33,6 @@ button.main{background:#c9822b;color:#fff}
 <div id="grid"></div>
 <script>
 var CAT_URL='https://dftczz2nzj-bit.github.io/psychic-fortnight/tools/sprites.json';
-var RES='724x724';
 var items=new Array(), done={}, entries={}, busy=false, stopped=false, zurl=null;
 var $=function(i){return document.getElementById(i);};
 try{ if(localStorage.getItem('pa_pre')) $('pre').value=localStorage.getItem('pa_pre'); if(localStorage.getItem('pa_neg')) $('neg').value=localStorage.getItem('pa_neg'); }catch(e){}
@@ -92,7 +93,7 @@ async function genOne(it){
   var res=await root.generateImage({
     prompt:$('pre').value.trim()+', '+it.p,
     negativePrompt:$('neg').value.trim(),
-    resolution:RES
+    resolution:$('res').value.trim()
   });
   var url=res.dataUrl||res;
   var blob=await (await fetch(url)).blob();
@@ -107,14 +108,14 @@ async function genOne(it){
 }
 async function run(list){
   if(busy){$('st').textContent='Une génération est déjà en cours.';return;}
-  busy=true; stopped=false; var ok=0, fails=0;
+  busy=true; stopped=false; var ok=0, fails=0, last='';
   for(var i=0;i<list.length;i++){
     if(stopped)break;
     try{ await genOne(list[i]); ok++; fails=0; }
-    catch(e){ $('st').textContent='Erreur '+list[i].k+' : '+e; fails++; if(fails>=3)break; }
+    catch(e){ last='Erreur '+list[i].k+' : '+(e&&e.message?e.message:e); $('st').textContent=last; fails++; if(fails>=3)break; }
   }
   busy=false;
-  $('st').textContent='Terminé : '+ok+' image(s). Touchez « Zip » pour télécharger.';
+  $('st').textContent='Terminé : '+ok+' image(s).'+(last?' Dernière '+last:' Touchez « Zip » pour télécharger.');
 }
 function todo(){ var f=$('tab').value; return items.filter(function(it){return !done[it.k]&&(!f||it.f===f);}); }
 function redo(k){ var it=items.filter(function(x){return x.k===k;})[0]; if(it)run([it]); }
