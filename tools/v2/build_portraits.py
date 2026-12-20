@@ -107,6 +107,7 @@ CULT = {
    ['woman in a white shamma with a gold cross', 'woman in a long wrap and a head scarf with gold earrings', 'woman in a kanga with beaded jewelry',
     'woman in a silk robe and a turban with a pendant'])
 }
+BG = {'eu':'deep navy blue','ar':'deep emerald green','pe':'turquoise blue','hi':'saffron orange','sk':'royal blue and gold','zh':'imperial red','ja':'indigo and pale grey','ko':'jade green','no':'steppe ochre brown','bu':'deep burgundy','ma':'tropical teal','af':'terracotta brown'}
 MF = ['young man, clean shaven', 'middle aged with a thick moustache', 'elderly with a long white beard', 'stern scarred face, short beard',
       'trimmed pointed beard, calm gaze', 'shaved head and a sharp gaze', 'sideburns and a calm face', 'mature, grey beard, wise look']
 FF = ['young woman, serene face', 'middle aged woman with a proud look', 'elderly woman with a wise face', 'severe expression, hair tied back',
@@ -128,7 +129,7 @@ for c, (nm, adj, gm, gf, am, af) in CULT.items():
                                   ('am', am, MF, f'{adj} governor or administrator'), ('af', af, FF, f'{adj} female governor or administrator')):
         for i in range(16 if c in BIG else 8):
             new.append([f'p_{c}_{pre}{i+1:02d}', f'{nm} {pre}{i+1}', grp,
-                        f'head and shoulders portrait of a {role}, {feats[i]}, wearing {lst[i % 4]}, dignified, facing slightly sideways, period 1500-1900',
+                        f'head and shoulders portrait of a {role}, {feats[i]}, wearing {lst[i % 4]}, dignified, facing slightly sideways, period 1500-1900, plain flat '+BG[c]+' background, no scenery',
                         'portraits', 1])
 cat += new
 json.dump(cat, open(CAT, 'w'), ensure_ascii=False, separators=(',', ':'))
