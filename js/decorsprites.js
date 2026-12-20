@@ -10,12 +10,18 @@ const KEYS = ['mont_neige', 'mont_rocs', 'mont_rond', 'colline', 'foret_feuillus
 
 export async function loadDecorSprites() {
   const out = {};
-  await Promise.all(KEYS.map((k) => new Promise((res) => {
+  const load = (name, key) => new Promise((res) => {
     const im = new Image();
-    im.onload = () => { out[k] = im; res(); };
+    im.onload = () => { out[key] = im; res(); };
     im.onerror = () => res();
-    im.src = `assets/v2/decor/d_${k}.webp`;
-  })));
+    im.src = `assets/v2/decor/${name}.webp?v=4`;
+  });
+  await Promise.all(KEYS.map((k) => load(`d_${k}`, k)));
+  // variantes 2 à 4 : chargées ensuite, utilisées dès qu'elles sont là
+  out.__var = {};
+  Promise.all(KEYS.flatMap((k) => [2, 3, 4].map((n) => load(`d_${k}_${n}`, `${k}_${n}`)))).then(() => {
+    for (const k of KEYS) out.__var[k] = [out[k], out[`${k}_2`], out[`${k}_3`], out[`${k}_4`]].filter(Boolean);
+  });
   return out;
 }
 
@@ -52,3 +58,10 @@ const RAW_FAUNA = [
 ];
 export const SEA_KINDS = new Set(['baleine', 'dauphins', 'tortue', 'poisson_volant', 'serpent_mer', 'kraken', 'leviathan', 'sirene', 'requin', 'raie', 'dragon', 'rose_2', 'astrolabe', 'sextant', 'ancre', 'boussole', 'cartouche']);
 export const FAUNA = RAW_FAUNA.map(([k, lat, lon, size]) => { const [x, y] = project(lat, lon); return { k, lat, lon, x, y, size }; }).sort((a, b) => a.y - b.y);
+
+/** Une des 4 versions d'un sprite de décor, choisie de façon stable par `seed`. */
+export function decorImg(dimg, k, seed = 0) {
+  const v = dimg.__var && dimg.__var[k];
+  if (v && v.length) return v[Math.abs(seed | 0) % v.length];
+  return dimg[k];
+}

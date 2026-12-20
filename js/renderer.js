@@ -7,7 +7,7 @@ import { WORLD_W, WORLD_H, KX, project, clamp, mulberry32 } from './geo.js';
 import { GLYPHS, glyphFor, drawMountain } from './glyphs.js';
 import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor, isLandAt } from './terrain.js';
-import { loadDecorSprites, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
+import { loadDecorSprites, decorImg, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { drawPennant } from './flags.js';
 import { STYLES, STYLE_ORDER } from './styles.js';
@@ -187,10 +187,11 @@ export class MapRenderer {
   drawFauna() {
     const { ctx, cam } = this;
     const s = cam.scale;
-    if (s < 6) return;
-    const base = clamp(s * 0.9, 24, 84);
+    if (s < 3.5) return;
+    const base = 68; // taille fixe à l'écran
+    let fi = 0;
     for (const f of this.fauna) {
-      const img = this.dimg[f.k];
+      const img = decorImg(this.dimg, f.k, fi++);
       if (!img) continue;
       const [sx, sy] = cam.toScreen(f.x, f.y);
       if (sx < -100 || sy < -100 || sx > cam.w + 100 || sy > cam.h + 100) continue;
@@ -541,14 +542,14 @@ export class MapRenderer {
       let img;
       if (this.useSprites && DECOR_MAP[d.kind]) {
         const ks = DECOR_MAP[d.kind];
-        img = this.dimg[ks[d.variant % ks.length]];
+        img = decorImg(this.dimg, ks[d.variant % ks.length], d.variant * 7 + (d.x * 131 | 0));
         if (!img) continue;
       } else {
         const arr = this.sprites[d.kind];
         if (!arr) continue;
         img = arr[d.variant % arr.length];
       }
-      const w = base * d.size * (this.useSprites ? 1.5 : 1);
+      const w = this.useSprites ? 46 * d.size : base * d.size;
       const h = w * (img.height / img.width);
       const [sx, sy] = cam.toScreen(d.x, d.y);
       ctx.drawImage(img, sx - w / 2, sy - h * 0.92, w, h);
@@ -559,12 +560,12 @@ export class MapRenderer {
   drawShips() {
     const { ctx, cam } = this;
     const s = cam.scale;
-    const w = clamp(s * 1.5, 26, 78);
+    const w = this.useSprites ? 66 : clamp(s * 1.5, 26, 78);
     let img = this.sprites.ship[0];
     let si = 0;
     for (const sh of this.ships) {
       si++;
-      if (this.useSprites) { img = this.dimg[SHIP_BY(sh.lat, sh.lon, si)] || img; }
+      if (this.useSprites) { img = decorImg(this.dimg, SHIP_BY(sh.lat, sh.lon, si), si) || img; }
       const [sx, sy] = cam.toScreen(sh.x, sh.y);
       if (sx < -80 || sy < -80 || sx > cam.w + 80 || sy > cam.h + 80) continue;
       const ww = w * sh.size, hh = ww * (img.height / img.width);
@@ -677,9 +678,9 @@ export class MapRenderer {
       const [sx, sy] = cam.toScreen(m.x, m.y);
       if (sx < -pad || sx > cam.w + pad) continue;
       if (this.useSprites) {
-        const img = this.dimg[m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond'))];
+        const img = decorImg(this.dimg, m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond')), i);
         if (img) {
-          const w = unit * m.s * 3.2, h = w * (img.height / img.width);
+          const w = 54 * m.s, h = w * (img.height / img.width);
           ctx.drawImage(img, sx - w / 2, sy - h * 0.9, w, h);
           continue;
         }
