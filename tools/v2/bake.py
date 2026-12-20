@@ -1,0 +1,9 @@
+"""Régénère assets/v2/decor_baked.webp (fond illustré figé). Usage : python3 tools/v2/bake.py  (serveur local requis sur le port 8767 : python3 -m http.server 8767)"""
+import base64, io
+from playwright.sync_api import sync_playwright
+from PIL import Image
+with sync_playwright() as p:
+    pg = p.chromium.launch().new_page(viewport={'width': 390, 'height': 760})
+    pg.goto('http://localhost:8767/'); pg.wait_for_timeout(2500)
+    url = pg.evaluate("window.__jeu.renderer.bake(4096)")
+    Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).save('assets/v2/decor_baked.webp', 'WEBP', quality=80, method=5)

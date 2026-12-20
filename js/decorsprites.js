@@ -19,7 +19,7 @@ export async function loadDecorSprites() {
   await Promise.all(KEYS.map((k) => load(`d_${k}`, k)));
   // variantes 2 à 4 : chargées ensuite, utilisées dès qu'elles sont là
   out.__var = {};
-  Promise.all(KEYS.flatMap((k) => [2, 3, 4].map((n) => load(`d_${k}_${n}`, `${k}_${n}`)))).then(() => {
+  out.__ready = Promise.all(KEYS.flatMap((k) => [2, 3, 4].map((n) => load(`d_${k}_${n}`, `${k}_${n}`)))).then(() => {
     for (const k of KEYS) out.__var[k] = [out[k], out[`${k}_2`], out[`${k}_3`], out[`${k}_4`]].filter(Boolean);
   });
   return out;

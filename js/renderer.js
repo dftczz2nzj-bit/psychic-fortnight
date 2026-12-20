@@ -7,6 +7,7 @@ import { WORLD_W, WORLD_H, KX, project, clamp, mulberry32 } from './geo.js';
 import { GLYPHS, glyphFor, drawMountain } from './glyphs.js';
 import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor, isLandAt } from './terrain.js';
+import { bakeDecor } from './bake.js';
 import { loadDecorSprites, decorImg, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { drawPennant } from './flags.js';
@@ -183,8 +184,17 @@ export class MapRenderer {
       .filter((sh) => !isLandAt(sh.lat, sh.lon));
   }
 
-  async toggleSprites() {
+  async bake(W) {
     if (!this.dimg) this.dimg = await loadDecorSprites();
+    await this.dimg.__ready;
+    return bakeDecor(this, W).toDataURL('image/png');
+  }
+
+  async toggleSprites() {
+    if (this.baked === undefined) {
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=1'; });
+    }
+    if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;
     this.requestDraw();
     return this.useSprites;
@@ -463,7 +473,11 @@ export class MapRenderer {
     ctx.restore(); // fin du clip sur les terres
 
     // décors illustrés : tout au fond, pâlis, sous méridiens, côtes, routes et lieux
-    if (this.useSprites && this.layers.relief) {
+    if (this.useSprites && this.layers.relief && this.baked) {
+      ctx.save(); world(); ctx.globalAlpha = 0.62; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H);
+      ctx.restore();
+    } else if (this.useSprites && this.layers.relief && this.dimg) {
       this.bgA = 0.58;
       // mer : tout ce qui est marin est coupé par la côte
       ctx.save(); world();
