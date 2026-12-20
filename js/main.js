@@ -12,7 +12,7 @@ async function boot() {
   const camera = new Camera();
   const renderer = new MapRenderer(canvas, game, camera);
   renderer.setStyle('atlas');
-  document.getElementById('count').textContent = `${game.sites.filter((s) => s.kind !== 'pont').length} lieux`;
+  document.getElementById('count').textContent = `${game.sites.filter((s) => s.kind !== 'pont' && s.kind !== 'mer').length} lieux`;
 
   const sheet = document.getElementById('vsheet');
   function showSheet() {

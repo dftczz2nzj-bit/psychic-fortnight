@@ -20,6 +20,7 @@ export const CATEGORY_NAMES = { civil: 'Civil', trade: 'Commerce', military: 'Mi
 // Types de lieux : libellés et noms des exploitations selon le type.
 export const KINDS = {
   ville:      { name: 'Ville',               empty: 'Emplacement vide',     rural: false },
+  mer:        { name: 'Point de navigation', empty: 'Point de navigation', rural: false },
   pont:       { name: 'Pont stratégique',    empty: 'Pont stratégique',     rural: false },
   ferme:      { name: 'Terres agricoles',    empty: 'Terres agricoles',     rural: true, b1: 'Exploitation agricole',  b2: 'Grand domaine' },
   plantation: { name: 'Terres à plantation', empty: 'Terres à plantation',  rural: true, b1: 'Plantation',             b2: 'Grande plantation' },

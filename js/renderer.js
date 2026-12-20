@@ -114,6 +114,7 @@ export function visibleLevel(scale) {
 
 export function siteLevel(site) {
   const rank = BUILDINGS[site.building].rank;
+  if (site.kind === 'mer') return 1;
   if (site.kind === 'pont') return rank >= 2 ? 1 : 2;
   if (site.kind === 'ville') {
     const byTier = site.tier === 1 ? 0 : site.tier === 2 ? 1 : site.tier === 3 ? 2 : 3;
@@ -227,7 +228,7 @@ export class MapRenderer {
         const my = (a.y + b.y) / 2;
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        const bend = 0.16;
+        const bend = 0.07;
         p.moveTo(a.x, a.y);
         p.quadraticCurveTo(mx - dy * bend, my + dx * bend, b.x, b.y);
         continue;
@@ -680,6 +681,14 @@ export class MapRenderer {
       if (siteLevel(site) > vis && game.selected !== site.index) continue;
       const [sx, sy] = cam.toScreen(site.x, site.y);
       if (sx < -30 || sy < -30 || sx > cam.w + 30 || sy > cam.h + 30) continue;
+      if (site.kind === 'mer') {
+        ctx.save(); ctx.translate(sx, sy);
+        ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(235,243,246,0.9)'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(40,90,150,0.9)'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -6.5); ctx.lineTo(0, 6.5); ctx.moveTo(-6.5, 0); ctx.lineTo(6.5, 0); ctx.stroke();
+        ctx.restore();
+        continue;
+      }
       const r = this.markerSize(site);
       const color = site.owner ? POLITIES[site.owner].css : NEUTRAL;
       const rural = site.kind !== 'ville';
@@ -759,6 +768,7 @@ export class MapRenderer {
       const selected = game.selected === site.index;
       if (siteLevel(site) > vis && !selected) continue;
       let priority;
+      if (site.kind === 'mer') { if (!selected) continue; }
       if (selected) priority = 100;
       else if (site.kind === 'pont') priority = s >= 24 ? 20 + rank : -1;
       else if (rural) priority = s >= 30 ? 1 + rank : -1;

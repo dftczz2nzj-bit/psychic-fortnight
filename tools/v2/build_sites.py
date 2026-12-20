@@ -206,49 +206,184 @@ kept = chosen
 print("liaisons avec fleuve :", sum(1 for e in kept if HITS.get(e)))
 land_roads = sorted(kept)
 
-# ---- routes maritimes
-ports = [i for i, s in enumerate(sites) if s["coastal"] and s["kind"] == "ville" and (s["port"] or s["post"] or s["tier"] <= 2)]
-pset = set(ports)
-SEAOK = {}
-def seaok(i, j):
-    k = (min(i, j), max(i, j))
-    if k not in SEAOK: SEAOK[k] = land_fraction(i, j, 20) <= 0.18
-    return SEAOK[k]
+# ---- réseau maritime : nœuds de navigation + cabotage
+HUBS = """Delta du Nil|32.2|30.6
+Levant|33.6|34.0
+Mer Rouge nord|27.8|34.2
+Mer Rouge centre|21.0|38.0
+Mer Rouge sud|14.5|42.2
+Bab el-Mandeb|12.6|43.4
+Golfe d'Aden|12.2|48.5
+Socotra|12.3|55.0
+Cap Gardafui|11.9|51.6
+Côte des Somalis|3.5|47.5
+Côte swahilie nord|-3.0|41.5
+Côte swahilie sud|-8.0|40.5
+Zanzibar|-6.0|40.2
+Détroit d'Ormuz|26.3|56.6
+Golfe Persique centre|27.0|51.5
+Golfe Persique nord|29.0|49.3
+Golfe d'Oman|24.0|59.5
+Mer d'Arabie ouest|18.0|60.0
+Mer d'Arabie centre|15.0|66.5
+Côte du Gujarat|21.5|68.5
+Côte du Konkan|16.0|71.8
+Côte de Malabar|9.5|74.5
+Maldives|5.0|73.5
+Sud de Ceylan|5.5|80.5
+Côte de Coromandel|11.5|81.5
+Golfe du Bengale ouest|17.0|85.5
+Golfe du Bengale nord|20.0|89.5
+Golfe du Bengale centre|12.0|88.5
+Mer d'Andaman|11.5|95.0
+Pointe d'Aceh|6.5|94.5
+Détroit de Malacca nord|5.0|98.5
+Détroit de Malacca sud|2.0|102.0
+Détroit de Singapour|1.1|104.2
+Golfe de Siam|9.5|101.5
+Mer de Natuna|4.0|108.0
+Delta du Mékong|9.0|106.5
+Côte d'Annam|14.5|109.7
+Golfe du Tonkin|19.5|107.5
+Mer de Chine sud|15.0|114.0
+Détroit de Luçon|20.5|121.0
+Mer de Sulu|9.0|119.0
+Mer de Chine centre|21.0|115.0
+Canton|21.8|113.7
+Détroit de Taïwan|24.5|119.5
+Mer de Chine orientale|29.0|124.5
+Embouchure du Yangzi|31.0|122.3
+Mer Jaune|35.5|123.5
+Golfe de Bohai|38.5|120.0
+Détroit de Corée|34.2|129.2
+Mer du Japon sud|38.0|132.5
+Mer du Japon nord|42.5|136.5
+Détroit de Tsugaru|41.5|140.5
+Pacifique japonais|33.5|137.5
+Mer intérieure|34.1|133.0
+Ryukyu|27.5|128.5
+Mer des Philippines|17.0|128.0
+Mer de Java ouest|-5.0|106.5
+Mer de Java est|-6.0|113.5
+Détroit de la Sonde|-6.0|105.8
+Détroit de Makassar|-2.0|117.5
+Mer de Célèbes|3.0|122.5
+Mer de Banda|-5.5|127.0
+Moluques|0.5|128.5
+Mer Noire est|43.0|38.5
+Mer Noire ouest|43.5|31.5
+Bosphore|41.2|29.1
+Égée|38.0|25.5
+Méditerranée orientale|34.3|30.5""".splitlines()
+hubs = []
+for h in HUBS:
+    nm, la, lo = h.split("|"); la, lo = float(la), float(lo)
+    if is_land([[lo, la]])[0]:
+        done = False
+        for d in np.arange(0.1, 2.5, 0.1):
+            for a in range(0, 360, 30):
+                la2 = la + d * math.sin(math.radians(a)); lo2 = lo + d * math.cos(math.radians(a))
+                if not is_land([[lo2, la2]])[0]: la, lo, done = la2, lo2, True; break
+            if done: break
+        print("nœud déplacé :", nm)
+    hubs.append((nm, round(la, 3), round(lo, 3)))
+H = len(hubs)
+NA = np.vstack([P, np.array([project(la, lo) for _, la, lo in hubs])])
+LL = [(s["lat"], s["lon"]) for s in sites] + [(la, lo) for _, la, lo in hubs]
+N = n + H
+DA = np.hypot(NA[:, None, 0] - NA[None, :, 0], NA[:, None, 1] - NA[None, :, 1])
+
+
+def clear(i, j, thr=0.03, a=0.06):
+    d = DA[i, j]
+    k = int(max(16, d * 5))
+    ts = np.linspace(a, 1 - a, k)
+    ll = np.array([[LL[i][1] + t * (LL[j][1] - LL[i][1]), LL[i][0] + t * (LL[j][0] - LL[i][0])] for t in ts])
+    return float(is_land(ll).mean()) <= thr
+
+
 sea = set()
+def add_sea(i, j): sea.add((min(i, j), max(i, j)))
+
+# A. réseau des nœuds (voisinage relatif)
+hid = list(range(n, N))
+hh = {}
+for i in hid:
+    for j in hid:
+        if i < j and DA[i, j] <= 16 and clear(i, j): hh[(i, j)] = DA[i, j]
+for (i, j), d in hh.items():
+    if not any(k not in (i, j) and max(DA[i, k], DA[j, k]) < d * 0.999 and (min(i, k), max(i, k)) in hh and (min(j, k), max(j, k)) in hh for k in hid):
+        add_sea(i, j)
+# B. chaque port rejoint ses deux nœuds les plus proches
+ports = [i for i, s in enumerate(sites) if s["coastal"] and s["kind"] == "ville" and (s["port"] or s["post"] or s["tier"] <= 3)]
 for i in ports:
-    opts = sorted((D[i, j], j) for j in ports if j != i and 0.9 <= D[i, j] <= 8.0 and (min(i, j), max(i, j)) not in kept)
-    taken = 0
-    for d, j in opts:
-        if not seaok(i, j): continue
-        red = any(k not in (i, j) and max(D[i, k], D[j, k]) < d * 0.95 and seaok(i, k) and seaok(j, k) for k in ports if D[i, k] < d)
-        if red: continue
-        sea.add((min(i, j), max(i, j))); taken += 1
-        if taken >= 2: break
-print("routes maritimes locales :", len(sea))
+    opts = sorted((DA[i, j], j) for j in hid if DA[i, j] <= 11 and clear(i, j, 0.06, 0.1))
+    for d, j in opts[:2]: add_sea(i, j)
+# C. cabotage entre ports voisins
+cab = {}
+for i in ports:
+    for j in ports:
+        if i < j and DA[i, j] <= 4.5 and (i, j) not in kept and clear(i, j, 0.05, 0.12): cab[(i, j)] = DA[i, j]
+cnt = collections.Counter()
+for (i, j), d in sorted(cab.items(), key=lambda kv: kv[1]):
+    if cnt[i] >= 3 or cnt[j] >= 3: continue
+    if any(k not in (i, j) and max(DA[i, k], DA[j, k]) < d * 0.999 and (min(i, k), max(i, k)) in cab and (min(j, k), max(j, k)) in cab for k in ports): continue
+    add_sea(i, j); cnt[i] += 1; cnt[j] += 1
+print("nœuds", H, "| liaisons maritimes", len(sea))
 
-# rattachement des îles et masses isolées par mer, sans limite de distance
+# D. connexité de l'ensemble
+cand_land = dict(cand)
 while True:
-    find = components(set(kept) | sea, n)
-    roots = {find(i) for i in range(n)}
-    if len(roots) == 1: break
-    pairs = sorted((D[i, j], i, j) for i in ports for j in ports if i < j and find(i) != find(j))
-    done = False
-    for d, i, j in pairs[:4000]:
-        if land_fraction(i, j, 24) <= 0.4:
-            sea.add((i, j)); done = True; break
-    if not done: break
+    find = components(set(kept) | sea, N)
+    if len({find(i) for i in range(N)}) == 1: break
+    best = None
+    for i in range(N):
+        for j in range(i + 1, N):
+            if find(i) != find(j) and (i >= n or j >= n or sites[i]["coastal"] or sites[j]["coastal"]) and (best is None or DA[i, j] < best[0]) and (i >= n or j >= n or sites[i]["coastal"]) and clear(i, j, 0.5):
+                best = (DA[i, j], i, j)
+    if best is None:
+        # relâche : plus proche paire quelconque
+        best = min((DA[i, j], i, j) for i in range(N) for j in range(i + 1, N) if find(i) != find(j))
+        add = (best[1], best[2])
+        (sea if (best[1] >= n or best[2] >= n) else kept).add((min(add), max(add)))
+    else:
+        add_sea(best[1], best[2])
 
-find = components(set(kept) | sea, n)
-root0 = find(0)
-for i in range(n):
-    if find(i) != root0:
-        j = min((k for k in range(n) if find(k) == root0), key=lambda k: D[i, k])
-        if land_fraction(i, j, 20) > 0.5 and sites[i]["coastal"] and sites[j]["coastal"]: sea.add((min(i, j), max(i, j)))
-        else: kept.add((min(i, j), max(i, j)))
-        find = components(set(kept) | sea, n); root0 = find(0)
+# E. plus de culs-de-sac : tout lieu doit avoir au moins deux liaisons
+def degree():
+    dg = collections.Counter()
+    for u, v in set(kept) | sea: dg[u] += 1; dg[v] += 1
+    return dg
+for rnd in range(4):
+    dg = degree(); fixed = 0
+    for u in range(N):
+        if dg[u] >= 2: continue
+        links = {v for a, b in set(kept) | sea for v in ((b,) if a == u else (a,) if b == u else ())}
+        pick = None
+        if u < n:
+            opts = sorted((d, e) for e, d in cand.items() if u in e and e not in kept)
+            opts = [(d, e) for d, e in opts if (e[0] if e[1] == u else e[1]) not in links and d <= 7]
+            if opts: pick = ("land", opts[0][1])
+            if pick is None and sites[u]["coastal"]:
+                o2 = sorted((DA[u, j], j) for j in range(N) if j != u and j not in links and (j >= n or (sites[j]["coastal"] and sites[j]["kind"] == "ville")) and DA[u, j] <= 8 and clear(u, j, 0.1, 0.12))
+                if o2: pick = ("sea", (min(u, o2[0][1]), max(u, o2[0][1])))
+            if pick is None:
+                o3 = sorted((DA[u, j], j) for j in range(n) if j != u and j not in links and DA[u, j] <= 7 and land_fraction(u, j) >= 0.6)
+                if o3: pick = ("land", (min(u, o3[0][1]), max(u, o3[0][1])))
+        else:
+            o2 = sorted((DA[u, j], j) for j in hid if j != u and j not in links and DA[u, j] <= 22 and clear(u, j))
+            if o2: pick = ("sea", (min(u, o2[0][1]), max(u, o2[0][1])))
+        if pick:
+            (kept if pick[0] == "land" else sea).add(pick[1]); fixed += 1
+    print("passe", rnd, ": culs-de-sac corrigés", fixed)
+    if not fixed: break
+dg = degree()
+dead = [(sites[u]["name"] if u < n else hubs[u - n][0]) for u in range(N) if dg[u] < 2]
+print("culs-de-sac restants :", len(dead), dead[:30])
 land_roads = sorted(kept)
-orph = [sites[i]["name"] for i in range(n) if find(i) != root0]
-if orph: print("ATTENTION lieux non reliés :", orph)
+find = components(set(kept) | sea, N)
+orph = [u for u in range(N) if find(u) != find(0)]
+if orph: print("ATTENTION non reliés :", len(orph))
 
 
 def start_building(s):
@@ -297,7 +432,11 @@ for u, v in land_roads:
     for x in chain[1:]:
         if x != clean[-1]: clean.append(x)
     for a, b in zip(clean, clean[1:]): roads.append([a, b, "land", rlen(a, b)])
-roads += [[u, v, "sea", rlen(u, v)] for u, v in sorted(sea)]
+hub_base = len(out_sites)
+for nm, la, lo in hubs:
+    out_sites.append(dict(id="mer_" + slug(nm), name=nm, lat=la, lon=lo, kind="mer", coastal=False, port=False, spec=None, polity=None, building="none", tier=4))
+def remap(i): return i if i < n else hub_base + (i - n)
+roads += [[remap(u), remap(v), "sea", rlen(remap(u), remap(v))] for u, v in sorted(sea)]
 print(len(bridges), "ponts")
 
 js = ("// Généré par tools/v2/build_sites.py à partir de tools/v2/cities.txt — ne pas modifier à la main.\n"
