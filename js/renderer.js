@@ -173,7 +173,7 @@ export class MapRenderer {
     // faune : les marins ne touchent aucune terre, les terrestres restent entièrement sur terre
     const ring = (lat, lon, R) => [[0, 0], [R, 0], [-R, 0], [0, R], [0, -R], [R * 0.7, R * 0.7], [-R * 0.7, R * 0.7], [R * 0.7, -R * 0.7], [-R * 0.7, -R * 0.7]].map(([a, b]) => isLandAt(lat + a, lon + b * 1.3));
     this.fauna = FAUNA.filter((f) => {
-      const sea = SEA_KINDS.has(f.k), R = (f.size || 1) * (sea ? 1.7 : 1.0);
+      const sea = SEA_KINDS.has(f.k), R = 0.35;
       return ring(f.lat, f.lon, R).every((l) => l !== sea);
     });
     this.ships = [[12, 60], [16, 64], [8, 70], [10, 90], [15, 86], [6, 96], [9, 104], [14, 112], [20, 114], [3, 112], [-5, 108], [-6, 118],
@@ -193,8 +193,9 @@ export class MapRenderer {
     const { ctx, cam } = this;
     const s = cam.scale;
     if (s < 3.5) return;
-    const zk = clamp(s / 10, 0.3, 3.5); // taille liée à la carte : le décor grandit avec le zoom
+    const zk = Math.pow(clamp(s / 10, 0.3, 3.5), 0.65); // taille liée à la carte : le décor grandit avec le zoom
     const base = 68 * zk;
+    const SEAK = 1.35, LANDK = 1.7; // la faune de fond couvre une région ; plus grande en mer
     let fi = 0;
     ctx.globalAlpha = this.bgA || 1;
     for (const f of this.fauna) {
@@ -203,7 +204,7 @@ export class MapRenderer {
       if (!img) continue;
       const [sx, sy] = cam.toScreen(f.x, f.y);
       if (sx < -100 || sy < -100 || sx > cam.w + 100 || sy > cam.h + 100) continue;
-      const w = base * f.size * (0.8 + 0.4 * ((fi * 37) % 10) / 10), h = w * (img.height / img.width);
+      const w = base * f.size * (SEA_KINDS.has(f.k) ? SEAK : LANDK) * (0.8 + 0.4 * ((fi * 37) % 10) / 10), h = w * (img.height / img.width);
       ctx.drawImage(img, sx - w / 2, sy - h * 0.85, w, h);
     }
     ctx.globalAlpha = 1;
@@ -462,9 +463,17 @@ export class MapRenderer {
 
     // décors illustrés : tout au fond, pâlis, sous méridiens, côtes, routes et lieux
     if (this.useSprites && this.layers.relief) {
-      screen();
-      this.bgA = 0.6;
-      this.drawFauna(true); this.drawShips(); this.drawDecor(); this.drawMountains(); this.drawFauna(false);
+      this.bgA = 0.58;
+      // mer : tout ce qui est marin est coupé par la côte
+      ctx.save(); world();
+      const seaClip = new Path2D(); seaClip.rect(-50, -50, WORLD_W + 100, WORLD_H + 100); seaClip.addPath(this.landPath);
+      ctx.clip(seaClip, 'evenodd'); screen();
+      this.drawFauna(true); this.drawShips();
+      ctx.restore();
+      // terre : décor, relief et faune sont coupés par le trait de côte
+      ctx.save(); world(); ctx.clip(this.landPath); screen();
+      this.drawDecor(); this.drawMountains(); this.drawFauna(false);
+      ctx.restore();
       this.bgA = 1;
       world();
     }
@@ -545,7 +554,7 @@ export class MapRenderer {
   drawDecor() {
     const { ctx, cam } = this;
     const s = cam.scale;
-    const thr = Math.min(clamp((s - 9) / 26, 0.12, 0.85), this.style.decorThr);
+    const thr = Math.min(clamp((s - 9) / 26, 0.12, 0.85), this.style.decorThr) * (this.useSprites ? 0.4 : 1);
     const base = clamp(s * 0.42, 5, 34) * (this.style.engraved ? 0.62 : 1);
     const y0 = cam.cy - cam.h / 2 / s - 1, y1 = cam.cy + cam.h / 2 / s + 1;
     const x0 = cam.cx - cam.w / 2 / s - 1, x1 = cam.cx + cam.w / 2 / s + 1;
@@ -564,7 +573,7 @@ export class MapRenderer {
         if (!arr) continue;
         img = arr[d.variant % arr.length];
       }
-      const w = this.useSprites ? 46 * clamp(s / 10, 0.3, 3.5) * d.size * (0.8 + 0.5 * ((d.variant * 53 + ((d.x * 97) | 0)) % 10) / 10) : base * d.size;
+      const w = this.useSprites ? 30 * Math.pow(clamp(s / 10, 0.3, 3.5), 0.65) * d.size * (0.8 + 0.5 * ((d.variant * 53 + ((d.x * 97) | 0)) % 10) / 10) : base * d.size;
       const h = w * (img.height / img.width);
       const [sx, sy] = cam.toScreen(d.x, d.y);
       ctx.drawImage(img, sx - w / 2, sy - h * 0.92, w, h);
@@ -575,7 +584,7 @@ export class MapRenderer {
   drawShips() {
     const { ctx, cam } = this;
     const s = cam.scale;
-    const w = this.useSprites ? 66 * clamp(s / 10, 0.3, 3.5) : clamp(s * 1.5, 26, 78);
+    const w = this.useSprites ? 84 * Math.pow(clamp(s / 10, 0.3, 3.5), 0.65) : clamp(s * 1.5, 26, 78);
     ctx.globalAlpha = this.bgA || 1;
     let img = this.sprites.ship[0];
     let si = 0;
@@ -688,7 +697,7 @@ export class MapRenderer {
     const y0 = cam.cy - (cam.h / 2 + pad) / s;
     const y1 = cam.cy + (cam.h / 2 + pad) / s;
     let thin = s < 4 ? 8 : s < 6 ? 5 : s < 8 ? 3 : s < 11 ? 2 : 1;
-    if (this.useSprites) thin = Math.max(2, thin * 2);
+    if (this.useSprites) thin = Math.max(3, thin * 3);
     ctx.globalAlpha = this.bgA || 1; // en vue d'ensemble on n'en dessine qu'une partie
     for (let i = lowerBound(ms, y0); i < ms.length; i++) {
       const m = ms[i];
@@ -699,7 +708,7 @@ export class MapRenderer {
       if (this.useSprites) {
         const img = decorImg(this.dimg, m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond')), i);
         if (img) {
-          const w = 54 * clamp(s / 10, 0.3, 3.5) * m.s * (0.85 + 0.3 * ((i * 29) % 10) / 10), h = w * (img.height / img.width);
+          const w = 38 * Math.pow(clamp(s / 10, 0.3, 3.5), 0.65) * m.s * (0.85 + 0.3 * ((i * 29) % 10) / 10), h = w * (img.height / img.width);
           ctx.drawImage(img, sx - w / 2, sy - h * 0.9, w, h);
           continue;
         }
