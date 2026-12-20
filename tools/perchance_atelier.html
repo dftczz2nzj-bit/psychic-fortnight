@@ -668,20 +668,30 @@ function genOk(){
 var GEN_MSG='Le g\u00e9n\u00e9rateur d\u2019images n\u2019est pas branch\u00e9. Dans le panneau GAUCHE de '+
 'Perchance (la liste), ajoutez la ligne :  generateImage = {import:text-to-image-plugin}  '+
 'puis rechargez la page.';
+var runList=new Array(), runTot=0;
 async function run(list){
   if(!genOk()){$('st').textContent=GEN_MSG;return;}
-  if(busy){$('st').textContent='Une g\u00e9n\u00e9ration est d\u00e9j\u00e0 en cours.';return;}
+  if(busy){
+    // une g\u00e9n\u00e9ration tourne d\u00e9j\u00e0 : on ajoute les nouvelles t\u00e2ches \u00e0 la file (sans doublon)
+    var inq={};for(var q=0;q<runList.length;q++)inq[vkey(runList[q][0],runList[q][1])]=1;
+    var add=0;
+    for(var q2=0;q2<list.length;q2++){var kk=vkey(list[q2][0],list[q2][1]);if(!inq[kk]){runList.push(list[q2]);inq[kk]=1;add++;}}
+    runTot+=add;
+    $('st').textContent='Ajout\u00e9 \u00e0 la file : '+add+' image(s) ('+runTot+' au total).';
+    return;
+  }
   busy=true;
   stopped=false;
-  var ok=0, fails=0, last='', next=0, tot=list.length;
+  runList=list;
+  var ok=0, fails=0, last='', next=0, tot=list.length;runTot=tot;
   var P=parseInt($('par').value,10);
   if(!(P>0&&P<17))P=8;
   async function worker(){
-    while(next<list.length&&!stopped&&fails<3*P){
-      var it=list[next][0], v=list[next][1];
+    while(next<runList.length&&!stopped&&fails<3*P){
+      var it=runList[next][0], v=runList[next][1];
       next++;
       try{
-        await genOne(it,v,function(){return '('+ok+'/'+tot+')';});
+        await genOne(it,v,function(){return '('+ok+'/'+runTot+')';});
         ok++;
         fails=0;
       }catch(e){
@@ -698,7 +708,7 @@ async function run(list){
   await Promise.all(ws);
   for(var c in cellst){if(cellst[c]==='gen')cellst[c]='';}
   busy=false;
-  var msg='Termin\u00e9 : '+ok+'/'+tot+' image(s).';
+  var msg='Termin\u00e9 : '+ok+'/'+runTot+' image(s).';
   if(last)msg+=' Derni\u00e8re '+last;
   else msg+=' Touchez \u00ab Pr\u00e9parer les zips \u00bb.';
   $('st').textContent=msg;
