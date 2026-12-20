@@ -55,6 +55,7 @@ details{margin:8px 0}summary{cursor:pointer;color:#d6b66a}
   <button id="stop" disabled>Arrêter</button>
   <button id="selAll">Tout</button><button id="selNone">Aucun</button><button id="selEmpty">Les vides</button>
   <button id="share">Partager (0)</button><button id="clear">Vider</button>
+  <button id="copyp">Copier prompts</button><button id="imp">Importer</button><input type="file" id="impf" accept="image/*" multiple hidden>
 </div>
 
 <script>
@@ -262,6 +263,28 @@ $('share').onclick = async () => {
   catch (e) { $('info').textContent = String(e.message || e); }
 };
 $('clear').onclick = async () => { if (!confirm('Effacer toutes les nouvelles images de ce navigateur ?')) return; for (const k of Object.keys(newImgs)) delete newImgs[k]; await idb('readwrite', (s) => s.clear()); render(); };
+
+$('copyp').onclick = async () => {
+  const lines = ASSETS.filter((a) => selected.has(a[0])).map((a) => a[0] + '|' + ($('pre').value + ' ' + a[3]).replace(/\s+/g, ' ').trim());
+  if (!lines.length) { $('info').textContent = 'Sélectionnez d’abord des cartes.'; return; }
+  const txt = lines.join('\n');
+  try { await navigator.clipboard.writeText(txt); $('info').textContent = `${lines.length} prompt(s) copiés. Collez-les dans le générateur Perchance (laissez son champ « préfixe » vide).`; }
+  catch { prompt('Copiez ces lignes :', txt); }
+};
+$('imp').onclick = () => $('impf').click();
+$('impf').onchange = async (ev) => {
+  const fs = [...ev.target.files]; let ok = 0; const bad = [];
+  for (const f of fs) {
+    const k = f.name.replace(/\.[a-z0-9]+$/i, '').replace(/\s*\(\d+\)$/, '').trim();
+    const a = ASSETS.find((x) => x[0] === k);
+    if (!a) { bad.push(f.name); continue; }
+    $('info').textContent = `Import ${ok + bad.length + 1}/${fs.length} : ${k}…`;
+    try { const png = await cutout(f, Number($('tol').value) || 46, { units: 192, portraits: 192, buildings: 160, resources: 128 }[a[4]]); newImgs[k] = png; await idb('readwrite', (s) => s.put(png, k)); selected.delete(k); ok++; }
+    catch (e) { bad.push(f.name + ' (' + (e.message || e) + ')'); }
+  }
+  ev.target.value = ''; render();
+  $('info').textContent = `Importé : ${ok}.` + (bad.length ? ` Ignorés : ${bad.join(', ')}.` : '');
+};
 
 $('refresh').onclick = async () => {
   if (running && !confirm('Une génération est en cours, elle sera interrompue. Continuer ?')) return;
