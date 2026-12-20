@@ -8,3 +8,5 @@ with sync_playwright() as p:
     url = pg.evaluate("window.__jeu.renderer.bake(5120)")
     Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).save('assets/v2/decor_baked.webp', 'WEBP', quality=80, method=5)
     json.dump(pg.evaluate('window.__bakeStats'), open('tools/map_counts.json', 'w'), indent=0, sort_keys=True)
+    url2 = pg.evaluate("window.__jeu.renderer.bake(5120, {noRelief: true})")
+    Image.open(io.BytesIO(base64.b64decode(url2.split(',')[1]))).save('assets/v2/decor_baked_fauna.webp', 'WEBP', quality=80, method=5)

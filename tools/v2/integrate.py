@@ -68,7 +68,7 @@ for tab, lst in todo.items():
         else:
             Image.open(f).convert('RGB').save(f'{stage}/{n}.jpg', quality=93)
     if tab != 'portraits':
-        env = dict(os.environ, MAXPX='512')
+        env = dict(os.environ, MAXPX='768' if tab == 'terrain' else '512')
         if tab in ('beasts', 'sea'): env.update(TOL='32', HOLES='700')
         out = tempfile.mkdtemp(prefix='cut_')
         subprocess.run([sys.executable, '-I', 'tools/v2/cutout.py', stage, out], check=True, env=env)

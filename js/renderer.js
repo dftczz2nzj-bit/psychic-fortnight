@@ -192,16 +192,19 @@ export class MapRenderer {
     this.requestDraw();
   }
 
-  async bake(W) {
+  async bake(W, o = {}) {
     if (!this.dimg) this.dimg = await loadDecorSprites();
     await this.dimg.__ready;
-    const cv = bakeDecor(this, W); window.__bakeStats = cv.stats;
+    const cv = bakeDecor(this, W, o); window.__bakeStats = cv.stats;
     return cv.toDataURL('image/png');
   }
 
   async toggleSprites() {
     if (this.baked === undefined) {
       this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=5'; });
+    }
+    if (this.bakedFauna === undefined) {
+      this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=1'; });
     }
     if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;
@@ -233,7 +236,7 @@ export class MapRenderer {
   /** Petits animaux : seulement quand on zoome, apparition progressive. */
   drawTiny() {
     const { ctx, cam } = this, s = cam.scale;
-    if (s < 8 || !this.layers.relief || !this.useSprites || !this.baked) return;
+    if (s < 7 || !this.layers.relief || !this.useSprites) return;
     if (!this.dimg) {
       if (!this._dl) this._dl = loadDecorSprites().then(async (d) => { await d.__ready; this.dimg = d; this.requestDraw(); });
       return;
@@ -514,7 +517,17 @@ export class MapRenderer {
     ctx.restore(); // fin du clip sur les terres
 
     // décors illustrés : tout au fond, pâlis, sous méridiens, côtes, routes et lieux
-    if (this.useSprites && this.layers.relief && this.baked) {
+    const liveDecor = s >= 9 && this.dimg && this.dimg.__var && this.bakedFauna;   // de près : relief et végétation en pleine définition
+    if (this.useSprites && this.layers.relief && this.baked && liveDecor) {
+      ctx.save(); world(); ctx.globalAlpha = 0.62; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(this.bakedFauna, 0, 0, WORLD_W, WORLD_H);
+      ctx.restore();
+      ctx.save(); world(); ctx.clip(this.landPath); screen();
+      this.bgA = 0.58; this.drawDecor(); this.drawMountains(); this.bgA = 1;
+      ctx.restore();
+      ctx.save(); world(); this.drawTiny(); ctx.restore();
+      world();
+    } else if (this.useSprites && this.layers.relief && this.baked) {
       ctx.save(); world(); ctx.globalAlpha = 0.62; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H);
       this.drawTiny();
