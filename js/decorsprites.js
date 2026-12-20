@@ -8,6 +8,8 @@ const KEYS = ['mont_neige', 'mont_rocs', 'mont_rond', 'colline', 'foret_feuillus
   'elephant', 'tigre', 'chameau', 'yack', 'panda', 'rhino', 'lion', 'crocodile', 'singe', 'grues', 'antilope', 'ours', 'cheval',
   'ours_polaire', 'esturgeon', 'phoque', 'dragon', 'phenix', 'astrolabe', 'boussole', 'sextant', 'rose_1', 'rose_2', 'cartouche', 'ancre', 'lanterne', 'anguille', 'baleine_ile', 'crabe_geant', 'galere_fantome', 'hippocampe', 'hydre_mer', 'leviathan_chinois', 'makara', 'meduse', 'naga', 'narval', 'nautile', 'orque', 'poisson_lune', 'poulpe_geant', 'requin_baleine', 'roc', 'serpent_bicephale', 'triton'];
 
+const MYTH = ['amazones', 'griffon', 'licorne', 'sphinx', 'centaure', 'harpie', 'chimere', 'manticore', 'simurgh', 'garuda', 'qilin', 'yeti', 'kitsune', 'haetae', 'fourmis_geantes', 'cynocephale', 'basilic', 'bai_ze', 'tengu'];
+
 export async function loadDecorSprites() {
   const out = {};
   const load = (name, key) => new Promise((res) => {
@@ -16,11 +18,12 @@ export async function loadDecorSprites() {
     im.onerror = () => res();
     im.src = `assets/v2/decor/${name}.webp?v=12`;
   });
-  await Promise.all(KEYS.map((k) => load(`d_${k}`, k)));
+  const ALL = KEYS.concat(MYTH);
+  await Promise.all(ALL.map((k) => load(`d_${k}`, k)));
   // variantes 2 à 4 : chargées ensuite, utilisées dès qu'elles sont là
   out.__var = {};
-  out.__ready = Promise.all(KEYS.flatMap((k) => [2, 3, 4].map((n) => load(`d_${k}_${n}`, `${k}_${n}`)))).then(() => {
-    for (const k of KEYS) out.__var[k] = [out[k], out[`${k}_2`], out[`${k}_3`], out[`${k}_4`]].filter(Boolean);
+  out.__ready = Promise.all(ALL.flatMap((k) => (out[k] ? [2, 3, 4] : []).map((n) => load(`d_${k}_${n}`, `${k}_${n}`)))).then(() => {
+    for (const k of ALL) out.__var[k] = [out[k], out[`${k}_2`], out[`${k}_3`], out[`${k}_4`]].filter(Boolean);
   });
   return out;
 }
@@ -47,6 +50,10 @@ const RAW_FAUNA = [
   ['singe', 15, 100, 0.9], ['singe', 3, 102, 0.9], ['singe', 11, 77, 0.9], ['grues', 36, 140, 0.9], ['grues', 31, 114, 0.9],
   ['antilope', 27, 74, 1], ['antilope', 12, 42, 1], ['antilope', 47, 100, 1], ['ours', 48, 131, 1], ['ours', 42, 143, 1], ['ours', 49, 95, 1],
   ['cheval', 45, 110, 1], ['cheval', 42, 70, 1], ['cheval', 38, 34, 1], ['phenix', 28, 122, 1],
+  // bêtes mythologiques (apparaissent quand les sprites existent)
+  ['amazones', 47.5, 40, 1.2], ['amazones', 48.5, 52, 1.2], ['griffon', 49, 86, 1], ['griffon', 44, 70, 1], ['licorne', 24, 80, 1], ['sphinx', 29.5, 31, 1.1], ['centaure', 41, 60, 1],
+  ['harpie', 38, 36, 1], ['chimere', 36.5, 30, 1], ['manticore', 31, 55, 1], ['simurgh', 35, 50, 1], ['garuda', 20, 79, 1], ['qilin', 32, 112, 1], ['yeti', 28, 88, 1],
+  ['kitsune', 36, 138, 0.9], ['haetae', 37, 127.5, 1], ['fourmis_geantes', 33.5, 67, 0.9], ['cynocephale', 21, 93, 1], ['basilic', 30, 35, 0.9], ['bai_ze', 30, 100, 1], ['tengu', 38, 140, 0.9],
   // mer
   ['baleine', 6, 66, 1.1], ['baleine', 28, 135, 1.1], ['baleine', 30, 123, 1.1], ['dauphins', 12, 69, 1], ['dauphins', 4, 105, 1],
   ['tortue', -2, 74, 1], ['tortue', 10, 117, 1], ['poisson_volant', 9, 85, 1], ['poisson_volant', 0, 110, 1], ['poisson_volant', -7, 64, 1],
