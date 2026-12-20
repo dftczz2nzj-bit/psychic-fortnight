@@ -5,11 +5,24 @@ button{font-size:15px;padding:8px 12px;border-radius:10px;border:0;background:#e
 button.main{background:#c9822b;color:#fff}
 #grid details{margin-top:6px}
 #grid summary{font-size:15px;font-weight:600;padding:6px;background:#f2f2f2;border-radius:8px}
-.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.gr{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
 .c{border:1px solid #ccc;border-radius:8px;padding:3px;font-size:11px;text-align:center}
 .c img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
 .c .ph{aspect-ratio:1;background:#f2f2f2}
 .c.ok{border-color:#3a9a4a}
+.vg{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.v{border:2px solid #ddd;border-radius:4px}
+.v.ok{border-color:#3a9a4a}
+.v.have{border-color:#3f86b8}
+.v.gen{border-color:#c9822b}
+.v.err{border-color:#c33}
+.v img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.v button{font-size:10px;padding:1px 4px;margin:0}
+.c.have{border-color:#3f86b8}
+.c.gen{border-color:#c9822b;background:#fff4e0}
+.c.err{border-color:#c33}
+.c textarea{font-size:11px;margin-top:3px}
+.c .ph b{display:block;padding-top:35%;color:#c9822b}
 .c button{font-size:12px;padding:3px 8px;margin-top:2px}
 #zip{display:inline-block;padding:8px 12px;border-radius:10px;background:#3f86b8;
 color:#fff;text-decoration:none;font-size:15px}
@@ -22,6 +35,8 @@ no landscape, no map, no text, no border, no shadow</textarea>
 <label>Prompt n&#233;gatif</label>
 <textarea id="neg" rows="2">map, parchment, terrain, ground patch, frame, border, circle, text, letters, caption, shadow,
 background scenery, photo, multiple subjects, 3d render, blurry, modern</textarea>
+<label>Versions par sprite</label>
+<input id="nv" value="4">
 <label>Taille</label>
 <input id="res" value="724x724">
 <select id="tab">
@@ -50,7 +65,8 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 </details>
 <div id="grid"></div>
 <script>
-var CAT_URL='https://dftczz2nzj-bit.github.io/psychic-fortnight/tools/sprites.json';
+var HAVE_BASE='https://dftczz2nzj-bit.github.io/psychic-fortnight/';
+var CAT_URL=HAVE_BASE+'tools/sprites.json';
 var items=new Array(), done={}, entries={};
 var busy=false, stopped=false, zurl=null;
 var $=function(i){return document.getElementById(i);};
@@ -70,6 +86,7 @@ function savePrefs(){
 }
 loadPrefs();
 $('pre').onchange=savePrefs;
+$('nv').onchange=function(){if(items.length)items.forEach(drawCard);};
 $('neg').onchange=savePrefs;
 
 // ---------- zip (sans compression) ----------
@@ -166,6 +183,59 @@ function refreshZip(){
 }
 
 // ---------- catalogue ----------
+var have={};
+function pfor(it){
+  var o=null;
+  try{o=localStorage.getItem('pa2_p_'+it.k);}catch(e){}
+  return o||it.p;
+}
+var cellst={};
+function nv(){
+  var n=parseInt($('nv').value,10);
+  return (n>0&&n<9)?n:4;
+}
+function vkey(it,v){return it.k+'_'+v;}
+function drawCard(it){
+  var d=$('c_'+it.k);
+  if(!d)return;
+  var N=nv();
+  var cnt=0;
+  var html='<div class="vg">';
+  for(var v=1;v<=N;v++){
+    var key=vkey(it,v);
+    var st=cellst[key];
+    var inner='<div class="ph"></div>';
+    var cl='v';
+    if(st==='gen'){
+      inner='<div class="ph"><b>en cours\u2026</b></div>';
+      cl+=' gen';
+    }else if(st==='err'){
+      inner='<div class="ph"><b>erreur</b></div>';
+      cl+=' err';
+    }else if(done[key]){
+      inner='<img src="'+done[key]+'">';
+      cl+=' ok';
+      cnt++;
+    }else if(v===1&&have[it.k]){
+      inner='<img src="'+HAVE_BASE+have[it.k]+'">';
+      cl+=' have';
+      cnt++;
+    }
+    html+='<div class="'+cl+'">'+inner+'<button data-k="'+it.k+
+      '" data-v="'+v+'">\u21bb'+v+'</button></div>';
+  }
+  html+='</div>'+it.k+' ('+cnt+'/'+N+')<br>'+
+    '<button data-k="'+it.k+'">\u21bb tout</button>'+
+    '<button data-e="'+it.k+'">\u270e</button>'+
+    '<div class="pe" id="pe_'+it.k+'" style="display:none">'+
+    '<textarea rows="5" data-t="'+it.k+'"></textarea></div>';
+  d.className='c';
+  d.innerHTML=html;
+  $('pe_'+it.k).firstChild.value=pfor(it);
+}
+function findItem(k){
+  return items.filter(function(x){return x.k===k;})[0];
+}
 function setItems(arr){
   items=arr;
   var g=$('grid');
@@ -187,21 +257,37 @@ function setItems(arr){
       var d=document.createElement('div');
       d.className='c';
       d.id='c_'+it.k;
-      d.innerHTML='<div class="ph"></div>'+it.k+
-        '<br><button data-k="'+it.k+'">\u21bb</button>';
       gr.appendChild(d);
+      drawCard(it);
     });
     det.appendChild(gr);
     g.appendChild(det);
   });
   g.onclick=function(ev){
     var k=ev.target.getAttribute('data-k');
-    if(k)redo(k);
+    var vv=ev.target.getAttribute('data-v');
+    if(k)redo(k,vv?parseInt(vv,10):0);
+    var e=ev.target.getAttribute('data-e');
+    if(e){
+      var pe=$('pe_'+e);
+      pe.style.display=(pe.style.display==='none')?'block':'none';
+    }
+  };
+  g.onchange=function(ev){
+    var t=ev.target.getAttribute('data-t');
+    if(!t)return;
+    try{localStorage.setItem('pa2_p_'+t,ev.target.value);}catch(x){}
   };
   $('st').textContent=items.length+' sprites au catalogue.';
 }
+function loadHave(cb){
+  fetch(HAVE_BASE+'tools/sprites_have.json').then(function(r){return r.json();})
+  .then(function(m){have=m;cb();}).catch(function(){cb();});
+}
 fetch(CAT_URL).then(function(r){return r.json();}).then(function(a){
-  setItems(a.map(function(x){return {k:x[0],p:x[3],f:x[4],g:x[2]};}));
+  loadHave(function(){
+    setItems(a.map(function(x){return {k:x[0],p:x[3],f:x[4],g:x[2]};}));
+  });
 }).catch(function(e){
   $('st').textContent='Catalogue distant indisponible ('+e+
     '). Utilisez le catalogue manuel.';
@@ -220,10 +306,13 @@ $('useman').onclick=function(){
 };
 
 // ---------- generation ----------
-async function genOne(it){
-  $('st').textContent='G\u00e9n\u00e9ration : '+it.k+'\u2026';
+async function genOne(it,v){
+  var key=vkey(it,v);
+  $('st').textContent='G\u00e9n\u00e9ration : '+key+'\u2026';
+  cellst[key]='gen';
+  drawCard(it);
   var res=await root.generateImage({
-    prompt:$('pre').value.replace(/\n/g,' ').trim()+', '+it.p,
+    prompt:$('pre').value.replace(/\n/g,' ').trim()+', '+pfor(it),
     negativePrompt:$('neg').value.replace(/\n/g,' ').trim(),
     resolution:$('res').value.trim()
   });
@@ -231,12 +320,10 @@ async function genOne(it){
   var blob=await (await fetch(url)).blob();
   var u8=new Uint8Array(await blob.arrayBuffer());
   var ext=(blob.type==='image/jpeg')?'.jpg':'.png';
-  entries[it.k]={name:it.k+ext,u8:u8,crc:crc32(u8)};
-  done[it.k]=true;
-  var c=$('c_'+it.k);
-  c.className='c ok';
-  c.innerHTML='<img src="'+url+'">'+it.k+
-    '<br><button data-k="'+it.k+'">\u21bb</button>';
+  entries[key]={name:key+ext,u8:u8,crc:crc32(u8)};
+  done[key]=url;
+  cellst[key]='';
+  drawCard(it);
   refreshZip();
 }
 async function run(list){
@@ -249,17 +336,21 @@ async function run(list){
   var ok=0, fails=0, last='';
   for(var i=0;i<list.length;i++){
     if(stopped)break;
+    var it=list[i][0], v=list[i][1];
     try{
-      await genOne(list[i]);
+      await genOne(it,v);
       ok++;
       fails=0;
     }catch(e){
-      last='Erreur '+list[i].k+' : '+(e.message||e);
+      last='Erreur '+vkey(it,v)+' : '+(e.message||e);
+      cellst[vkey(it,v)]='err';
+      drawCard(it);
       $('st').textContent=last;
       fails++;
       if(fails>=3)break;
     }
   }
+  for(var c in cellst){if(cellst[c]==='gen')cellst[c]='';}
   busy=false;
   var msg='Termin\u00e9 : '+ok+' image(s).';
   if(last)msg+=' Derni\u00e8re '+last;
@@ -268,15 +359,24 @@ async function run(list){
 }
 function todo(){
   var f=$('tab').value;
-  return items.filter(function(it){
-    if(done[it.k])return false;
-    if(!f)return true;
-    return it.f===f;
+  var out=new Array();
+  items.forEach(function(it){
+    if(f&&it.f!==f)return;
+    for(var v=1;v<=nv();v++){
+      if(done[vkey(it,v)])continue;
+      if(v===1&&have[it.k])continue;
+      out.push([it,v]);
+    }
   });
+  return out;
 }
-function redo(k){
-  var it=items.filter(function(x){return x.k===k;})[0];
-  if(it)run([it]);
+function redo(k,v){
+  var it=findItem(k);
+  if(!it)return;
+  if(v){run([[it,v]]);return;}
+  var l=new Array();
+  for(var i=1;i<=nv();i++)l.push([it,i]);
+  run(l);
 }
 $('all').onclick=function(){run(todo());};
 $('t3').onclick=function(){run(todo().slice(0,3));};
