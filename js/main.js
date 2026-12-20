@@ -19,6 +19,7 @@ renderer.setStyle('atlas');
 
 function refreshTerritory() {
   const owners = computeTerritory(game.sites);
+  renderer.terr = owners;
   paintTerritory(owners, renderer.terrCanvas);
   renderer.borders = traceBorders(owners);
 }

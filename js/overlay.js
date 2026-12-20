@@ -1,5 +1,5 @@
 import { CLASSES } from './data/troops.js';
-import { POLITIES } from './data/polities.js';
+import { POLITIES, POLITY_IDS } from './data/polities.js';
 import { RESOURCES } from './data/resources.js';
 import { drawBanner } from './icons.js';
 import { getLandMask, TW, TH } from './territory.js';
@@ -210,6 +210,17 @@ export class Overlay {
     c.putImageData(im, 0, 0);
     this.fiVer = g.fogVer; return (this.fi = this.fiCv);
   }
+  /** Masque (grille du territoire) des terres tenues par nous et nos alliés : le brouillard s'y dissipe entièrement. */
+  heldMask() {
+    const g = this.game, ter = this.r.terr; if (!ter) return null;
+    const mine = g.allies(g.player).join(','), key = `${mine}|${g.version}`;
+    if (this._hm && this._hmKey === key && this._hmTer === ter) return this._hm;
+    const ids = new Set(g.allies(g.player)), ok = [false, ...POLITY_IDS.map((p) => ids.has(p))];
+    const cv = this._hm || (this._hm = document.createElement('canvas')); cv.width = ter.w; cv.height = ter.h;
+    const c = cv.getContext('2d'), im = c.createImageData(ter.w, ter.h);
+    for (let i = 0; i < ter.owner.length; i++) if (ok[ter.owner[i]]) im.data[i * 4 + 3] = 255;
+    c.putImageData(im, 0, 0); this._hmKey = key; this._hmTer = ter; return cv;
+  }
   /** Cases (cycles de routes terrestres) dont tous les sommets sont à nous ou à nos alliés : la carte entre les routes est dégagée. */
   heldFaces() {
     const g = this.game, key = `${g.version}|${g.fogVer || 0}|${g.fogN || 0}|${g.t}`;
@@ -223,13 +234,13 @@ export class Overlay {
     for (let u = 0; u < n; u++) for (const v0 of nb[u]) {
       const k0 = u * 100000 + v0; if (seen.has(k0)) continue;
       const poly = []; let a = u, b = v0, ok = true, guard = 0;
-      while (!seen.has(a * 100000 + b) && guard++ < 60) {
+      while (!seen.has(a * 100000 + b) && guard++ < 300) {
         seen.add(a * 100000 + b); poly.push(a); if (!held(a)) ok = false;
         const l = nb[b], j = l.indexOf(a); const c = l[(j - 1 + l.length) % l.length]; a = b; b = c;
       }
-      if (!ok || guard >= 60 || poly.length < 3 || a !== u) continue;
+      if (!ok || guard >= 300 || poly.length < 3 || a !== u) continue;
       let ar = 0; for (let i = 0; i < poly.length; i++) { const p = S[poly[i]], q = S[poly[(i + 1) % poly.length]]; ar += p.x * q.y - q.x * p.y; }
-      if (ar < 0 || ar / 2 > 150) continue;   // face extérieure ou trop vaste
+      if (ar < 0) continue;   // face extérieure ou trop vaste
       out.push(poly);
     }
     this._hfKey = key; return (this._hf = out);
@@ -274,6 +285,8 @@ export class Overlay {
         for (const [a, b] of segs) { f.moveTo(a.x, a.y); f.lineTo(b.x, b.y); }
         f.stroke();
       }
+      const hm = this.heldMask();
+      if (hm) { f.imageSmoothingEnabled = true; f.drawImage(hm, ox, oy, ww, hh); this._hmDraw = [hm, ox, oy, ww, hh]; } else this._hmDraw = null;
       f.fillStyle = 'rgba(0,0,0,1)';
       for (const poly of this.heldFaces()) {
         let xs = 1e9, xe = -1e9, ys = 1e9, ye = -1e9; const pts = poly.map((i) => cam.toScreen(S[i].x, S[i].y));
@@ -283,6 +296,7 @@ export class Overlay {
       }
     }
     d.globalCompositeOperation = 'destination-out';
+    if (this._hmDraw) { d.save(); d.setTransform(dpr, 0, 0, dpr, 0, 0); d.drawImage(...this._hmDraw); d.restore(); }
     for (const [sx, sy, r] of g.sources || []) {
       const [x, y] = cam.toScreen(sx, sy); const R = r * cam.scale;
       if (x < -R || y < -R || x > cam.w + R || y > cam.h + R) continue;
