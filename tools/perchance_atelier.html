@@ -1,0 +1,124 @@
+<!-- Panneau HTML du générateur Perchance (le panneau de gauche contient seulement :
+generateImage = {import:text-to-image-plugin}
+) -->
+<style>
+body{font-family:-apple-system,sans-serif;margin:6px}
+textarea,input,select{width:100%;box-sizing:border-box;font-size:15px;margin:2px 0}
+button{font-size:15px;padding:8px 12px;border-radius:10px;border:0;background:#e5e5ea}
+button.main{background:#c9822b;color:#fff}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.c{border:1px solid #ccc;border-radius:8px;padding:3px;font-size:11px;text-align:center}
+.c img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+.c .ph{aspect-ratio:1;background:#f2f2f2}
+.c.ok{border-color:#3a9a4a}
+.c button{font-size:12px;padding:3px 8px;margin-top:2px}
+#zip{display:inline-block;padding:8px 12px;border-radius:10px;background:#3f86b8;color:#fff;text-decoration:none;font-size:15px}
+#zip.off{background:#aaa;pointer-events:none}
+</style>
+<label>Style (préfixe)</label>
+<textarea id="pre" rows="2">engraved atlas map style, sepia ink, white background, no shadow</textarea>
+<label>Prompt négatif</label>
+<textarea id="neg" rows="2">photo, text, letters, caption, signature, watermark, frame, border, multiple figures, crowd, landscape, scenery, 3d render, blurry, modern</textarea>
+<select id="tab"><option value="">Tout</option><option value="units">Unités</option><option value="buildings">Bâtiments</option><option value="resources">Ressources</option><option value="portraits">Portraits</option></select>
+<div>
+<button class="main" id="all">Tout lancer</button>
+<button id="t3">Test 3</button>
+<button id="stop">Stop</button>
+<a id="zip" class="off" download="sprites.zip">Zip (0)</a>
+</div>
+<div id="st">Chargement du catalogue…</div>
+<details><summary>Catalogue manuel (clé|prompt)</summary><textarea id="man" rows="5" placeholder="cle|prompt, une ligne par image"></textarea><button id="useman">Utiliser</button></details>
+<div id="grid"></div>
+<script>
+var CAT_URL='https://dftczz2nzj-bit.github.io/psychic-fortnight/tools/sprites.json';
+var RES='724x724';
+var items=new Array(), done={}, entries={}, busy=false, stopped=false, zurl=null;
+var $=function(i){return document.getElementById(i);};
+try{ if(localStorage.getItem('pa_pre')) $('pre').value=localStorage.getItem('pa_pre'); if(localStorage.getItem('pa_neg')) $('neg').value=localStorage.getItem('pa_neg'); }catch(e){}
+$('pre').onchange=$('neg').onchange=function(){ try{localStorage.setItem('pa_pre',$('pre').value);localStorage.setItem('pa_neg',$('neg').value);}catch(e){} };
+
+// ---------- zip (sans compression) ----------
+var T=new Uint32Array(256);
+for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?(0xEDB88320^(c>>>1)):(c>>>1);T[n]=c>>>0;}
+function crc32(u8){var c=0xFFFFFFFF;for(var i=0;i<u8.length;i++)c=T[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function buildZip(list){
+  var parts=new Array(), cen=new Array(), off=0, enc=new TextEncoder(), csize=0;
+  list.forEach(function(e){
+    var nm=enc.encode(e.name), L=e.u8.length;
+    var h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,e.crc,true);h.setUint32(18,L,true);h.setUint32(22,L,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(h.buffer,nm,e.u8);
+    var d=new DataView(new ArrayBuffer(46));
+    d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x0800,true);d.setUint16(10,0,true);d.setUint16(12,0,true);d.setUint16(14,0x21,true);
+    d.setUint32(16,e.crc,true);d.setUint32(20,L,true);d.setUint32(24,L,true);d.setUint16(28,nm.length,true);d.setUint16(30,0,true);d.setUint16(32,0,true);d.setUint16(34,0,true);d.setUint16(36,0,true);d.setUint32(38,0,true);d.setUint32(42,off,true);
+    cen.push(d.buffer,nm); csize+=46+nm.length; off+=30+nm.length+L;
+  });
+  var z=new DataView(new ArrayBuffer(22));
+  z.setUint32(0,0x06054b50,true);z.setUint16(4,0,true);z.setUint16(6,0,true);z.setUint16(8,list.length,true);z.setUint16(10,list.length,true);z.setUint32(12,csize,true);z.setUint32(16,off,true);z.setUint16(20,0,true);
+  return new Blob(parts.concat(cen,[z.buffer]),{type:'application/zip'});
+}
+function refreshZip(){
+  var list=Object.keys(entries).map(function(k){return entries[k];});
+  if(zurl)URL.revokeObjectURL(zurl);
+  var a=$('zip');
+  if(!list.length){a.className='off';a.textContent='Zip (0)';a.removeAttribute('href');return;}
+  zurl=URL.createObjectURL(buildZip(list));
+  a.href=zurl;a.className='';a.textContent='Zip ('+list.length+')';
+}
+
+// ---------- catalogue ----------
+function setItems(arr){
+  items=arr; var g=$('grid'); g.innerHTML='';
+  items.forEach(function(it){
+    var d=document.createElement('div'); d.className='c'; d.id='c_'+it.k;
+    d.innerHTML='<div class="ph"></div>'+it.k+'<br><button data-k="'+it.k+'">↻</button>';
+    g.appendChild(d);
+  });
+  g.onclick=function(ev){var k=ev.target.getAttribute&&ev.target.getAttribute('data-k'); if(k)redo(k);};
+  $('st').textContent=items.length+' sprites au catalogue.';
+}
+fetch(CAT_URL).then(function(r){return r.json();}).then(function(a){
+  setItems(a.map(function(x){return {k:x[0],p:x[3],f:x[4]};}));
+}).catch(function(e){ $('st').textContent='Catalogue distant indisponible ('+e+'). Utilisez « Catalogue manuel ».'; });
+$('useman').onclick=function(){
+  var arr=$('man').value.split('\n').map(function(s){return s.trim();}).filter(Boolean).map(function(l){var p=l.split('|');var k=p.shift();return {k:k.trim(),p:p.join('|').trim(),f:''};});
+  setItems(arr);
+};
+
+// ---------- génération ----------
+async function genOne(it){
+  var st=$('st'); st.textContent='Génération : '+it.k+'…';
+  var res=await root.generateImage({
+    prompt:$('pre').value.trim()+', '+it.p,
+    negativePrompt:$('neg').value.trim(),
+    resolution:RES
+  });
+  var url=res.dataUrl||res;
+  var blob=await (await fetch(url)).blob();
+  var u8=new Uint8Array(await blob.arrayBuffer());
+  var ext=blob.type==='image/jpeg'?'.jpg':'.png';
+  entries[it.k]={name:it.k+ext,u8:u8,crc:crc32(u8)};
+  done[it.k]=true;
+  var c=$('c_'+it.k);
+  c.className='c ok';
+  c.innerHTML='<img src="'+url+'">'+it.k+'<br><button data-k="'+it.k+'">↻</button>';
+  refreshZip();
+}
+async function run(list){
+  if(busy){$('st').textContent='Une génération est déjà en cours.';return;}
+  busy=true; stopped=false; var ok=0, fails=0;
+  for(var i=0;i<list.length;i++){
+    if(stopped)break;
+    try{ await genOne(list[i]); ok++; fails=0; }
+    catch(e){ $('st').textContent='Erreur '+list[i].k+' : '+e; fails++; if(fails>=3)break; }
+  }
+  busy=false;
+  $('st').textContent='Terminé : '+ok+' image(s). Touchez « Zip » pour télécharger.';
+}
+function todo(){ var f=$('tab').value; return items.filter(function(it){return !done[it.k]&&(!f||it.f===f);}); }
+function redo(k){ var it=items.filter(function(x){return x.k===k;})[0]; if(it)run([it]); }
+$('all').onclick=function(){run(todo());};
+$('t3').onclick=function(){run(todo().slice(0,3));};
+$('stop').onclick=function(){stopped=true;$('st').textContent='Arrêt après l’image en cours…';};
+</script>
