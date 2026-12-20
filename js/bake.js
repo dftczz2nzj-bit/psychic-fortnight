@@ -115,6 +115,12 @@ export function bakeDecor(r, W = 4096, o = {}) {
     for (const { k, id, j, w, cand } of tasks) {
       let okp = false;
       for (const f of [1, 0.75, 0.55, 0.4, 0.3, 0.22]) { for (const [cx2, cy2] of cand) { const n0 = SL.placed.length; SL.tryPlace(k, cx2, cy2, w * f, +id * 31 + j); if (SL.placed.length > n0) { okp = true; break; } } if (okp) break; }
+      if (!okp) tasks.fail = (tasks.fail || []).concat([{ k, id, j, w }]);
+    }
+    // seconde chance : toute la province, plus petit
+    for (const { k, id, j, w } of tasks.fail || []) {
+      const ss = reg.get(+id); let okp = false;
+      for (const f of [0.5, 0.35, 0.25, 0.18, 0.12]) { for (let q = 0; q < ss.length * 3 && !okp; q++) { const s2 = ss[q % ss.length]; const n0 = SL.placed.length; SL.tryPlace(k, s2.x + (rnd(q * 7 + j) - 0.5) * 2.5, s2.y + (rnd(q * 3 + id) - 0.5) * 2.5, w * f, +id * 31 + j); if (SL.placed.length > n0) okp = true; } if (okp) break; }
       if (!okp) cnt('ECHEC_' + k + '_r' + id);
     } }
   for (const q of SL.placed) cnt(q.k);

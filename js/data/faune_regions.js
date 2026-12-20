@@ -18,10 +18,10 @@ export const FAUNE = {
   38: ['sanglier', 'singe', 'komodo', 'crocodile'], 39: ['buffle_eau', 'singe', 'crocodile', 'sanglier'], 40: ['cerf_sika', 'singe', 'faisan'], 41: ['casoar', 'oiseau_paradis', 'kangourou', 'crocodile'],
   42: ['ours_brun', 'renne', 'loup', 'lynx', 'aigle'], 43: ['onagre', 'leopard', 'cheval', 'gazelle', 'chameau'], 44: ['elephant', 'tigre', 'antilope', 'paon', 'rhino'],
   45: ['lion', 'antilope', 'zebu', 'buffle_eau', 'loup'], 46: ['chameau', 'antilope', 'paon', 'leopard', 'guepard'], 47: ['lion', 'antilope', 'paon', 'onagre', 'zebu'],
-  48: ['tigre', 'antilope', 'singe', 'cerf', 'paon'], 49: ['leopard', 'antilope', 'singe', 'elephant', 'gaur'], 50: ['elephant', 'tigre', 'paon', 'singe', 'zebu'],
+  48: ['tigre', 'antilope', 'singe', 'cerf', 'paon'], 49: ['leopard', 'antilope', 'singe', 'sanglier', 'gaur'], 50: ['elephant', 'tigre', 'paon', 'singe', 'zebu'],
   51: ['tigre', 'crocodile', 'rhino', 'buffle_eau', 'cobra'], 52: ['rhino', 'elephant', 'buffle_eau', 'gaur', 'tigre'], 53: ['elephant', 'tigre', 'cerf', 'gaur'],
   54: ['elephant', 'singe', 'paon', 'tigre', 'cobra'], 55: ['crocodile', 'chameau', 'antilope', 'onagre'], 56: ['markhor', 'leopard_neiges', 'ours', 'chevre_montagne', 'yack'],
-  57: ['markhor', 'loup', 'cheval', 'leopard_neiges', 'chameau'], 58: ['chameau', 'onagre', 'leopard', 'chevre_montagne', 'lion'], 59: ['rhino', 'tigre', 'yack', 'leopard_neiges', 'elephant'],
+  57: ['markhor', 'loup', 'cheval', 'leopard_neiges', 'chameau'], 58: ['chameau', 'onagre', 'leopard', 'chevre_montagne', 'lion'], 59: ['rhino', 'tigre', 'yack', 'leopard_neiges', 'chevre_montagne'],
   60: ['elephant', 'leopard', 'singe', 'paon', 'crocodile'], 61: ['yack', 'leopard_neiges', 'markhor', 'ours', 'argali'],
 };
 
