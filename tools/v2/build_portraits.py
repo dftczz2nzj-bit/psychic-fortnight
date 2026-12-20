@@ -120,7 +120,7 @@ BIG = {'pe', 'hi', 'ja'}  # civilisations a nombreux royaumes : 16 par categorie
 cat = json.load(open(CAT))
 cat = [e for e in cat if not re.match(r'^p_[a-z]{2}_(gm|gf|am|af)\d\d$', e[0])]
 for e in cat:
-    if e[4] == 'portraits' and len(e) < 6: e.append(2)
+    if e[4] == 'portraits' and len(e) < 6: e.append(1)
 new = []
 for c, (nm, adj, gm, gf, am, af) in CULT.items():
     assert all(len(x) == 4 for x in (gm, gf, am, af)), c

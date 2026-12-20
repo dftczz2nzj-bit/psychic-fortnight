@@ -207,7 +207,11 @@ function defN(){
   var n=parseInt($('nv').value,10);
   return (n>0&&n<9)?n:4;
 }
-function nOf(it){return nx[it.k]||it.n||defN();}
+function nOf(it){
+  var n=nx[it.k]||it.n||defN();
+  for(var v=n+1;v<=8;v++){if(have[it.k+'_'+v])n=v;}
+  return n;
+}
 function vkey(it,v){return it.k+'_'+v;}
 function haveSrc(it,v){
   var key=vkey(it,v);
