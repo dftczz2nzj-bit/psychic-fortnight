@@ -4,120 +4,226 @@
 <title>Atelier de sprites</title>
 <style>
 :root{color-scheme:dark}
-body{margin:0;font:15px -apple-system,system-ui,sans-serif;background:#1d1a15;color:#f1e7d0;padding:14px calc(14px + env(safe-area-inset-right)) 80px 14px}
-h1{font:600 22px Georgia,serif;color:#d6b66a;margin:4px 0 10px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:15px -apple-system,system-ui,sans-serif;background:#1d1a15;color:#f1e7d0;padding:14px 14px 170px}
+h1{font:600 22px Georgia,serif;color:#d6b66a;margin:4px 0 8px}
+h2{font:600 16px Georgia,serif;color:#d6b66a;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+h2 .sp{flex:1}
 label{display:block;font-size:12px;opacity:.75;margin:10px 0 3px}
-input,textarea,button{font:inherit;border-radius:10px;border:1px solid #5b4d33;background:#2a251c;color:inherit;padding:9px;width:100%;box-sizing:border-box}
+input,textarea,button{font:inherit;border-radius:10px;border:1px solid #5b4d33;background:#2a251c;color:inherit;padding:9px;width:100%}
 textarea{min-height:64px}
-button{background:#3a3122;cursor:pointer;width:auto}button.main{background:#d6b66a;color:#241c0e;font-weight:600;border:0}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{background:#3a3122;cursor:pointer;width:auto;padding:8px 12px}
+button.main{background:#d6b66a;color:#241c0e;font-weight:600;border:0}
+button.sm{padding:4px 9px;font-size:12px}
+button:disabled{opacity:.4}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.card{background:#2a251c;border:1px solid #4a3f2a;border-radius:12px;padding:8px}
-.card h3{font-size:13px;margin:0 0 6px}.card small{opacity:.7;font-size:11px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{position:relative;background:#2a251c;border:2px solid #4a3f2a;border-radius:12px;padding:8px}
+.card.sel{border-color:#e0604c;background:#3a2420}
+.card h3{font-size:12.5px;margin:0 0 4px;padding-right:26px;line-height:1.2}
+.card small{opacity:.65;font-size:10.5px}
 .pv{width:100%;aspect-ratio:1;border-radius:8px;display:block;object-fit:contain;background:repeating-conic-gradient(#3b3428 0 25%,#2d281f 0 50%) 0 0/16px 16px}
-.st{font-size:12px;margin-top:4px;min-height:16px}.err{color:#f19a8e}.ok{color:#a8d8a0}
+.pv.fb{opacity:.45}
+.chk{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:6px;border:2px solid #8a7b57;background:#1d1a15;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1}
+.sel .chk{background:#e0604c;border-color:#e0604c;color:#fff}
+.sel .chk::after{content:'✓'}
+.badge{position:absolute;left:12px;bottom:34px;z-index:1;font-size:10px;padding:1px 6px;border-radius:8px;background:#5f8f4c;color:#fff}
+.badge.old{background:#6b5d3a}.badge.fb{background:#555}
+.st{font-size:11.5px;margin-top:4px;min-height:14px;word-break:break-word}.err{color:#f19a8e}.ok{color:#a8d8a0}
 details{margin:8px 0}summary{cursor:pointer;color:#d6b66a}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#171410f2;border-top:1px solid #4a3f2a;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center;backdrop-filter:blur(6px);z-index:5}
+.bar .info{flex:1 1 100%;font-size:12px;opacity:.85;min-height:15px}.bar button{padding:6px 9px;font-size:13px}.bar{gap:6px;padding-top:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 </style></head><body>
 <h1>Atelier de sprites</h1>
-<p style="opacity:.8;font-size:13px;margin:0 0 6px">Génère les images avec votre worker Cloudflare, retire le fond, puis partage-les. L'adresse et la clé restent dans ce navigateur (jamais envoyées au dépôt).</p>
+<p style="opacity:.8;font-size:13px;margin:0 0 6px"><b>Touchez une image pour la marquer « à refaire »</b> (rouge), puis « Refaire ». Les images générées restent dans ce navigateur jusqu'à ce que vous les partagiez.</p>
 
 <label>Adresse du worker</label><input id="url" placeholder="https://mon-worker.mon-compte.workers.dev" autocapitalize="off" autocorrect="off">
-<label>Clé API</label><input id="key" type="password" placeholder="votre secret API_KEY" autocapitalize="off">
+<label>Clé API</label><input id="key" type="password" placeholder="votre API_KEY" autocapitalize="off">
 <details><summary>Style (modifiable)</summary>
-<label>Préfixe du prompt</label><textarea id="pre">18th century copperplate engraving with soft sepia watercolor wash, antique atlas illustration, single figure centered, full body, isolated on a plain pure white background, no text, no border, no ground shadow,</textarea>
-<label>Prompt négatif</label><textarea id="neg">text, letters, watermark, frame, border, multiple figures, crowd, landscape, scenery, photo, 3d render, blurry, modern</textarea>
-<label>Taille de fond retiré (tolérance)</label><input id="tol" type="number" value="46" min="10" max="120">
+<label>Préfixe du prompt</label><textarea id="pre">18th century copperplate engraving with soft sepia watercolor wash, antique atlas illustration, isolated on a plain pure white background, no text, no caption, no border, no ground shadow,</textarea>
+<label>Prompt négatif</label><textarea id="neg">text, letters, caption, signature, watermark, frame, border, multiple figures, crowd, landscape, scenery, photo, 3d render, blurry, modern</textarea>
+<label>Tolérance du détourage</label><input id="tol" type="number" value="46" min="10" max="120">
 </details>
-<div class="row"><button class="main" id="all">Tout générer</button><button id="miss">Seulement les manquants</button><button id="share">Partager les PNG</button></div>
-<div id="log" class="st"></div>
-<div class="grid" id="grid"></div>
+<div id="groups"></div>
+
+<div class="bar">
+  <div class="info" id="info">Prêt.</div>
+  <button class="main" id="redo" disabled>Refaire (0)</button>
+  <button id="stop" disabled>Arrêter</button>
+  <button id="selAll">Tout</button><button id="selNone">Aucun</button><button id="selEmpty">Les vides</button>
+  <button id="share">Partager (0)</button><button id="clear">Vider</button>
+</div>
 
 <script>
-const ASSETS = [
-  ['inf_eu','Infanterie européenne','a European musketeer soldier in tricorn hat and long coat, holding a musket with bayonet'],
-  ['inf_ind','Infanterie indienne','an Indian foot soldier with a turban, tunic and sash, holding a matchlock musket and a round shield'],
-  ['cav_eu','Cavalerie européenne','a European dragoon cavalryman on a horse, side view, sabre raised'],
-  ['cav_ind','Cavalerie indienne','an Indian horseman with turban on a decorated horse, side view, holding a spear'],
-  ['art_eu','Artillerie européenne','an 18th century field cannon on a wooden carriage with two big wheels, side view'],
-  ['art_ind','Artillerie indienne','a large bronze Indian cannon on a wooden carriage with spoked wheels, side view'],
-  ['spe_ind','Éléphant de guerre','a war elephant with an ornate howdah and a mahout, side view'],
-  ['ship_eu','Navire européen','an 18th century European three-masted sailing ship with white sails, side view'],
-  ['ship_ind','Navire indien','an Indian dhow sailing ship with one large triangular lateen sail, side view'],
-];
+const CULT = {
+  eu: 'European', mu: 'Muslim Mughal-era Indian', hi: 'Hindu Rajput or Maratha', bu: 'Buddhist (Burmese or Sinhalese)', sk: 'Sikh Khalsa', tr: 'tribal hill-people of India (Gond or Bhil)',
+};
+const CNAME = { eu: 'Européens', mu: 'Musulmans', hi: 'Hindous', bu: 'Bouddhistes', sk: 'Sikhs', tr: 'Tribaux' };
+const DESC = {
+  inf: {
+    eu: 'a European musketeer soldier in tricorn hat and long coat, holding a musket with bayonet',
+    mu: 'a Mughal infantryman with turban, long jama coat and sash, holding a matchlock musket',
+    hi: 'a Rajput or Maratha foot soldier with turban, tunic and sash, holding a matchlock musket and a round shield',
+    bu: 'a Burmese soldier with a cloth headband, tattooed legs and a short tunic, holding a long spear and a flintlock musket',
+    sk: 'a Sikh Khalsa infantryman with a tall blue turban and chakram, holding a matchlock musket and a tulwar',
+    tr: 'a tribal hill warrior with a simple turban and loincloth, holding a bow and arrows',
+  },
+  cav: {
+    eu: 'a European dragoon cavalryman on a horse, side view, sabre raised',
+    mu: 'a Mughal sowar cavalryman with turban and chainmail on a decorated horse, side view, holding a lance',
+    hi: 'a Maratha horseman with turban on a horse, side view, holding a long spear',
+    bu: 'a Burmese horseman with a conical hat on a small horse, side view, holding a spear',
+    sk: 'a Sikh horseman with blue turban on a horse, side view, sword raised',
+    tr: 'a tribal rider with a feathered headband on a small horse, side view, holding a spear',
+  },
+  art: {
+    eu: 'an 18th century field cannon on a wooden carriage with two big wheels, side view',
+    mu: 'a large bronze Mughal cannon on a wooden carriage with spoked wheels, side view',
+    hi: 'an Indian bronze cannon on a wheeled wooden carriage, side view, decorated barrel',
+    bu: 'a Burmese swivel cannon on a small wooden carriage, side view',
+    sk: 'a Sikh field gun on a wooden carriage with brass fittings, side view',
+    tr: 'a small hill gun carried on a wooden frame with two wheels, side view',
+  },
+  spe: {
+    eu: 'a European grenadier in a tall mitre cap and long coat, holding a musket',
+    mu: 'a Mughal cuirassier in armour with helmet and shield, holding a sword',
+    hi: 'a war elephant with an ornate howdah and a mahout, side view',
+    bu: 'a Buddhist warrior monk with a shaved head and saffron robe, holding a staff',
+    sk: 'an Akali Sikh warrior with a tall conical blue turban with quoits, holding a sword',
+    tr: 'a tribal mountain warrior with a feathered headdress and painted body, holding a long bow',
+  },
+  ship: {
+    eu: 'an 18th century European three-masted sailing ship with white sails, side view',
+    mu: 'an Arab dhow sailing ship with one large triangular lateen sail, side view',
+    hi: 'a Malabar coast Indian merchant vessel with two masts and cotton sails, side view',
+    bu: 'a Burmese royal war galley with a carved prow and a small sail, side view',
+  },
+};
+const CLASSN = { inf: 'Infanterie', cav: 'Cavalerie', art: 'Artillerie', spe: 'Spécialité', ship: 'Navire' };
+const BLD = {
+  b_res: ['Exploitation', 'a small farm and mine with a wheat field, a plough and a pickaxe'],
+  b_urb: ['Ville', 'a cluster of old market town houses with a bazaar stall'],
+  b_def: ['Défense', 'a stone watchtower fort with a small garrison flag'],
+  b_port: ['Port', 'a harbour quay with a wooden crane and stacked barrels'],
+  b_wall: ['Enceinte', 'a stone city wall segment with battlements and a gate'],
+  b_rel_eu: ['Culte européen', 'a European stone church with a bell tower'],
+  b_rel_mu: ['Culte musulman', 'an Indo-Islamic mosque with onion domes and two minarets'],
+  b_rel_hi: ['Culte hindou', 'a Hindu temple with a tall stepped shikhara tower'],
+  b_rel_bu: ['Culte bouddhiste', 'a white Buddhist stupa with a golden spire'],
+  b_rel_sk: ['Culte sikh', 'a Sikh gurdwara with a golden dome and a flag'],
+  b_rel_tr: ['Culte tribal', 'a sacred tribal shrine with carved wooden posts and a clay altar'],
+};
+
+// Catalogue : [clé, titre, groupe, prompt, dossier]
+const ASSETS = [];
+for (const cls of ['inf', 'cav', 'art', 'spe', 'ship']) for (const c of Object.keys(DESC[cls])) ASSETS.push([`${cls}_${c}`, `${CLASSN[cls]} ${CNAME[c].toLowerCase()}`, `Unités : ${CLASSN[cls]}`, `single ${DESC[cls][c]}, full body, centered`, 'units']);
+for (const [k, [n, d]] of Object.entries(BLD)) ASSETS.push([k, n, 'Bâtiments', `single small vignette of ${d}, three-quarter view, centered`, 'buildings']);
+
 const $ = (id) => document.getElementById(id);
 const store = { get: (k) => { try { return localStorage.getItem('atelier_' + k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem('atelier_' + k, v); } catch {} } };
 for (const k of ['url', 'key', 'pre', 'neg', 'tol']) { const el = $(k); const v = store.get(k); if (v) el.value = v; el.addEventListener('input', () => store.set(k, el.value)); }
-const results = {}; // key -> Blob PNG
 
-const grid = $('grid');
-for (const [k, name] of ASSETS) {
-  grid.insertAdjacentHTML('beforeend', `<div class="card"><h3>${name}<br><small>${k}.png</small></h3><img class="pv" id="img_${k}" alt=""><div class="st" id="st_${k}"></div><div class="row" style="margin:6px 0 0"><button onclick="gen('${k}')">Générer</button></div></div>`);
+// --- stockage local des images générées (IndexedDB) ---
+const dbp = new Promise((res) => { try { const r = indexedDB.open('atelier2', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch { res(null); } });
+const idb = async (mode, fn) => { const db = await dbp; if (!db) return null; return new Promise((res) => { const tx = db.transaction('img', mode); const r = fn(tx.objectStore('img')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => res(null); }); };
+const newImgs = {}; // clé -> Blob
+const selected = new Set();
+let manifestU = [], manifestB = [], running = false, stopFlag = false;
+
+const folderOf = (k) => (ASSETS.find((a) => a[0] === k) || [])[4];
+const curSrc = (k) => { const f = folderOf(k); const m = f === 'units' ? manifestU : manifestB; return m.includes(k) ? `../assets/${f}/${k}.png?v=${Date.now() >> 14}` : null; };
+const fbKey = (k) => { if (folderOf(k) !== 'units') return null; const [cls, c] = k.split('_'); const g = c === 'eu' ? 'eu' : 'ind'; const fk = `${cls}_${g}`; return manifestU.includes(fk) && fk !== k ? fk : null; };
+
+function render() {
+  const groups = {}; for (const a of ASSETS) (groups[a[2]] ||= []).push(a);
+  $('groups').innerHTML = Object.entries(groups).map(([g, items]) => `<h2>${g}<span class="sp"></span><button class="sm" onclick="selGroup('${g}')">Sélectionner</button></h2><div class="grid">${items.map((a) => card(a)).join('')}</div>`).join('');
+  updateBar();
 }
-const setSt = (k, t, cls = '') => { const e = $('st_' + k); e.textContent = t; e.className = 'st ' + cls; };
+function card([k, title]) {
+  const nw = newImgs[k], cur = curSrc(k), fb = fbKey(k);
+  let src = '', badge = '', cls = '';
+  if (nw) { src = URL.createObjectURL(nw); badge = '<span class="badge">nouveau</span>'; }
+  else if (cur) { src = cur; badge = '<span class="badge old">en jeu</span>'; }
+  else if (fb) { src = `../assets/units/${fb}.png`; badge = '<span class="badge fb">repli</span>'; cls = 'fb'; }
+  return `<div class="card ${selected.has(k) ? 'sel' : ''}" id="c_${k}" onclick="tog('${k}')"><h3>${title}<br><small>${k}.png</small></h3><div class="chk"></div>${badge}<img class="pv ${cls}" ${src ? `src="${src}"` : ''} alt=""><div class="st" id="st_${k}"></div></div>`;
+}
+function tog(k) { if (running) return; selected.has(k) ? selected.delete(k) : selected.add(k); $('c_' + k).classList.toggle('sel', selected.has(k)); updateBar(); }
+function selGroup(g) { for (const a of ASSETS) if (a[2] === g) selected.add(a[0]); render(); }
+$('selAll').onclick = () => { ASSETS.forEach((a) => selected.add(a[0])); render(); };
+$('selNone').onclick = () => { selected.clear(); render(); };
+$('selEmpty').onclick = () => { selected.clear(); for (const a of ASSETS) if (!newImgs[a[0]] && !curSrc(a[0])) selected.add(a[0]); render(); };
+function updateBar() {
+  $('redo').textContent = `Refaire (${selected.size})`; $('redo').disabled = running || !selected.size;
+  const n = Object.keys(newImgs).length; $('share').textContent = `Partager (${n})`; $('share').disabled = running || !n; $('clear').disabled = running || !n;
+  $('stop').disabled = !running;
+}
+const setSt = (k, t, cls = '') => { const e = $('st_' + k); if (e) { e.textContent = t; e.className = 'st ' + cls; } };
 
 async function callApi(prompt, seed) {
   const url = $('url').value.trim(), key = $('key').value.trim();
   if (!url || !key) throw new Error('Renseignez l’adresse et la clé');
   const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, negative_prompt: $('neg').value, width: 768, height: 768, num_steps: 20, seed }) });
-  if (!r.ok) { let m = r.status; try { m += ' ' + (await r.json()).error; } catch {} throw new Error(m); }
+  if (!r.ok) { let m = r.status; try { m += ' ' + (await r.json()).error; } catch {} const e = new Error(m); e.status = r.status; throw e; }
   return await r.blob();
 }
-
-// Retire le fond uni : remplissage depuis les bords, puis recadrage et mise à l'échelle.
-async function cutout(blob, tol) {
+async function cutout(blob, tol, S) {
   const bmp = await createImageBitmap(blob);
   const W = 512, c = document.createElement('canvas'); c.width = c.height = W;
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, W, W);
   const im = x.getImageData(0, 0, W, W), d = im.data;
-  // couleur de fond = moyenne des 4 coins
   let br = 0, bg = 0, bb = 0; for (const [cx, cy] of [[2, 2], [W - 3, 2], [2, W - 3], [W - 3, W - 3]]) { const i = (cy * W + cx) * 4; br += d[i]; bg += d[i + 1]; bb += d[i + 2]; }
   br /= 4; bg /= 4; bb /= 4;
   const near = (i) => Math.hypot(d[i] - br, d[i + 1] - bg, d[i + 2] - bb) < tol;
-  const bgMask = new Uint8Array(W * W), stack = [];
-  const push = (px, py) => { if (px < 0 || py < 0 || px >= W || py >= W) return; const p = py * W + px; if (bgMask[p] || !near(p * 4)) return; bgMask[p] = 1; stack.push(p); };
+  const mask = new Uint8Array(W * W), stack = [];
+  const push = (px, py) => { if (px < 0 || py < 0 || px >= W || py >= W) return; const p = py * W + px; if (mask[p] || !near(p * 4)) return; mask[p] = 1; stack.push(p); };
   for (let i = 0; i < W; i++) { push(i, 0); push(i, W - 1); push(0, i); push(W - 1, i); }
   while (stack.length) { const p = stack.pop(), px = p % W, py = (p / W) | 0; push(px + 1, py); push(px - 1, py); push(px, py + 1); push(px, py - 1); }
-  // alpha + bord adouci
   let x0 = W, y0 = W, x1 = 0, y1 = 0;
-  for (let p = 0; p < W * W; p++) {
-    if (bgMask[p]) { d[p * 4 + 3] = 0; continue; }
-    const px = p % W, py = (p / W) | 0;
-    if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
-  }
-  for (let p = 0; p < W * W; p++) { // liseré : pixels de bord à moitié transparents
-    if (bgMask[p]) continue; const px = p % W, py = (p / W) | 0;
-    if ((px > 0 && bgMask[p - 1]) || (px < W - 1 && bgMask[p + 1]) || (py > 0 && bgMask[p - W]) || (py < W - 1 && bgMask[p + W])) d[p * 4 + 3] = 150;
-  }
+  for (let p = 0; p < W * W; p++) { if (mask[p]) { d[p * 4 + 3] = 0; continue; } const px = p % W, py = (p / W) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+  for (let p = 0; p < W * W; p++) { if (mask[p]) continue; const px = p % W, py = (p / W) | 0; if ((px > 0 && mask[p - 1]) || (px < W - 1 && mask[p + 1]) || (py > 0 && mask[p - W]) || (py < W - 1 && mask[p + W])) d[p * 4 + 3] = 150; }
   x.putImageData(im, 0, 0);
-  if (x1 <= x0 || y1 <= y0) throw new Error('fond non détecté');
-  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, S = 192, pad = 6, sc = (S - 2 * pad) / Math.max(bw, bh);
-  const o = document.createElement('canvas'); o.width = o.height = S; const ox = o.getContext('2d');
-  ox.imageSmoothingQuality = 'high';
-  ox.drawImage(c, x0, y0, bw, bh, (S - bw * sc) / 2, S - pad - bh * sc, bw * sc, bh * sc); // pieds en bas
+  if (x1 <= x0 || y1 <= y0) throw new Error('fond non détecté (augmentez la tolérance)');
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, pad = 6, sc = (S - 2 * pad) / Math.max(bw, bh);
+  const o = document.createElement('canvas'); o.width = o.height = S; const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high';
+  ox.drawImage(c, x0, y0, bw, bh, (S - bw * sc) / 2, S - pad - bh * sc, bw * sc, bh * sc);
   return await new Promise((res) => o.toBlob(res, 'image/png'));
 }
 
-async function gen(k) {
+async function genOne(k) {
   const a = ASSETS.find((x) => x[0] === k);
   setSt(k, 'Génération…');
-  try {
-    const raw = await callApi($('pre').value + ' ' + a[2], Math.floor(Math.random() * 1e9));
-    setSt(k, 'Détourage…');
-    const png = await cutout(raw, Number($('tol').value) || 46);
-    results[k] = png; $('img_' + k).src = URL.createObjectURL(png);
-    setSt(k, 'Prêt', 'ok');
-  } catch (e) { setSt(k, String(e.message || e), 'err'); }
+  const raw = await callApi($('pre').value + ' ' + a[3], Math.floor(Math.random() * 1e9));
+  setSt(k, 'Détourage…');
+  const png = await cutout(raw, Number($('tol').value) || 46, a[4] === 'units' ? 192 : 160);
+  newImgs[k] = png; await idb('readwrite', (s) => s.put(png, k));
+  const el = $('c_' + k); if (el) el.outerHTML = card(a);
+  setSt(k, 'Prêt', 'ok');
 }
-async function run(onlyMissing) {
-  for (const [k] of ASSETS) { if (onlyMissing && results[k]) continue; $('log').textContent = 'Travail en cours…'; await gen(k); }
-  $('log').textContent = 'Terminé. Touchez « Partager les PNG ».';
-}
-$('all').onclick = () => run(false);
-$('miss').onclick = () => run(true);
-$('share').onclick = async () => {
-  const files = Object.entries(results).map(([k, b]) => new File([b], k + '.png', { type: 'image/png' }));
-  if (!files.length) return ($('log').textContent = 'Rien à partager pour l’instant.');
-  try { if (navigator.canShare && navigator.canShare({ files })) await navigator.share({ files, title: 'Sprites' }); else $('log').textContent = 'Partage impossible ici : touchez une image longuement pour l’enregistrer.'; }
-  catch (e) { $('log').textContent = String(e.message || e); }
+$('redo').onclick = async () => {
+  const todo = ASSETS.map((a) => a[0]).filter((k) => selected.has(k));
+  running = true; stopFlag = false; updateBar(); let done = 0, fails = 0, auth = 0;
+  for (const k of todo) {
+    if (stopFlag) break;
+    $('info').textContent = `Génération ${done + fails + 1}/${todo.length}… (ne quittez pas la page)`;
+    try { await genOne(k); selected.delete(k); done++; auth = 0; }
+    catch (e) { fails++; setSt(k, String(e.message || e), 'err'); if (e.status === 401 && ++auth >= 2) { $('info').textContent = 'Clé refusée (401) : vérifiez-la.'; break; } }
+    const el = $('c_' + k); if (el) el.classList.toggle('sel', selected.has(k));
+  }
+  running = false; $('info').textContent = `Terminé : ${done} réussi(s), ${fails} échec(s).`; updateBar();
 };
+$('stop').onclick = () => { stopFlag = true; $('info').textContent = 'Arrêt après l’image en cours…'; };
+$('share').onclick = async () => {
+  const files = Object.entries(newImgs).map(([k, b]) => new File([b], k + '.png', { type: 'image/png' }));
+  try { if (navigator.canShare && navigator.canShare({ files })) await navigator.share({ files, title: 'Sprites' }); else $('info').textContent = 'Partage impossible ici : touchez longuement une image pour l’enregistrer.'; }
+  catch (e) { $('info').textContent = String(e.message || e); }
+};
+$('clear').onclick = async () => { if (!confirm('Effacer toutes les nouvelles images de ce navigateur ?')) return; for (const k of Object.keys(newImgs)) delete newImgs[k]; await idb('readwrite', (s) => s.clear()); render(); };
+
+(async () => {
+  for (const [f, set] of [['units', (m) => (manifestU = m)], ['buildings', (m) => (manifestB = m)]]) { try { const r = await fetch(`../assets/${f}/manifest.json?v=${Date.now()}`); if (r.ok) set(await r.json()); } catch {} }
+  const db = await dbp;
+  if (db) await new Promise((res) => { const tx = db.transaction('img'); const st = tx.objectStore('img'); const rq = st.openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { newImgs[c.key] = c.value; c.continue(); } }; tx.oncomplete = res; tx.onerror = res; });
+  render();
+})();
 </script></body></html>

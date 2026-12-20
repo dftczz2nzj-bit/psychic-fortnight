@@ -62,10 +62,11 @@ if (typeof fetch === 'function' && typeof Image === 'function') {
   }).catch(() => {});
 }
 const group = (cult) => (cult === 'eu' ? 'eu' : 'ind');
+const pick = (cls, cult) => IMGS[`${cls}_${cult}`] || IMGS[`${cls}_${group(cult)}`];
 
 /** Dessine le sprite de la classe cls ; (x, y) = pied, s = hauteur en pixels ; tint = couleur du royaume. */
 export function drawUnitSprite(ctx, cls, x, y, s, { cult = 'hi', tint = '#c44' } = {}) {
-  const im = IMGS[`${cls}_${group(cult)}`];
+  const im = pick(cls, cult);
   if (im) { ctx.drawImage(im, x - s * 0.62, y - s * 1.2, s * 1.24, s * 1.24); return; }
   ctx.save(); ctx.translate(x, y); line(ctx, Math.max(0.8, s * 0.045));
   ctx.beginPath(); ctx.ellipse(0, s * 0.02, s * 0.38, s * 0.07, 0, 0, 7); ctx.fillStyle = 'rgba(43,29,18,.22)'; ctx.fill();
@@ -81,7 +82,7 @@ export function drawUnitSprite(ctx, cls, x, y, s, { cult = 'hi', tint = '#c44' }
 const cache = {};
 /** Sprite en data URL pour les listes HTML. */
 export function unitSpriteURL(cls, cult = 'hi', tint = '#b9462f') {
-  const im = IMGS[`${cls}_${group(cult)}`]; if (im) return im.src;
+  const im = pick(cls, cult); if (im) return im.src;
   const k = cls + cult + tint; if (cache[k]) return cache[k];
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
   const c = cv.getContext('2d'); drawUnitSprite(c, cls, 32, 58, 48, { cult, tint });
@@ -89,4 +90,4 @@ export function unitSpriteURL(cls, cult = 'hi', tint = '#b9462f') {
 }
 export const spriteImg = (cls, cult, tint) => `<img class="usp" src="${unitSpriteURL(cls, cult, tint)}" alt="">`;
 
-export const hasUnitImage = (cls, cult) => !!IMGS[`${cls}_${group(cult)}`];
+export const hasUnitImage = (cls, cult) => !!pick(cls, cult);

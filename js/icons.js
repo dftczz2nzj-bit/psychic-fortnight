@@ -28,7 +28,14 @@ const BASE = {
   port: S('<circle cx="12" cy="5" r="2"/><path d="M12 7v14M7 11h10M5 15c0 4 3 6 7 6s7-2 7-6"/>'),
   wall: S('<path d="M2 20V8h4v3h4V8h4v3h4V8h4v12z" fill="currentColor" fill-opacity=".2"/>'),
 };
-export const catIcon = (cat, culture = 'hi') => (cat === 'rel' ? REL[culture] || REL.hi : BASE[cat] || BASE.res);
+// Images de bâtiments optionnelles : assets/buildings/manifest.json (ex. ["b_res","b_rel_eu"]).
+const BIMG = new Set();
+if (typeof fetch === 'function') fetch('assets/buildings/manifest.json').then((r) => (r.ok ? r.json() : [])).then((n) => n.forEach((k) => BIMG.add(k))).catch(() => {});
+export const catIcon = (cat, culture = 'hi') => {
+  const key = cat === 'rel' ? `b_rel_${culture}` : `b_${cat}`;
+  if (BIMG.has(key)) return `<img class="bic" src="assets/buildings/${key}.png" alt="">`;
+  return cat === 'rel' ? REL[culture] || REL.hi : BASE[cat] || BASE.res;
+};
 
 export const ICON = {
   gold: S('<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9 10h6M9 14h6" />'),
