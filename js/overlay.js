@@ -29,6 +29,7 @@ export class Overlay {
     }
     this.drawLanes(ctx);
     this.drawWar(ctx);
+    this.drawProvinces(ctx);
     if (this.fogOn) this.drawFog(ctx);
     this.drawForces(ctx);
     this.drawPath(ctx);
@@ -95,6 +96,93 @@ export class Overlay {
       reg[j * W + i] = sr[b];
     }
     return (this.rg = { W, H, reg, land });
+  }
+
+  /** Frontières de provinces : polylignes lissées tirées des cases voisines de provinces différentes (calculées une fois). */
+  provChains() {
+    if (this.pc) return this.pc;
+    const { W, H, reg } = this.regionGrid(), cs = WORLD_W / W;
+    const edges = new Map(); // "a|b" -> liste d'arêtes [x1,y1,x2,y2] (en sommets de grille)
+    const add = (a, b, x1, y1, x2, y2) => { if (a < 0 || b < 0 || a === b) return; const k = a < b ? a + '|' + b : b + '|' + a; if (!edges.has(k)) edges.set(k, []); edges.get(k).push([x1, y1, x2, y2]); };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const r = reg[j * W + i];
+      if (r < 0) continue;
+      if (i + 1 < W) add(r, reg[j * W + i + 1], i + 1, j, i + 1, j + 1);
+      if (j + 1 < H) add(r, reg[(j + 1) * W + i], i, j + 1, i + 1, j + 1);
+    }
+    const noise = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v) - 0.5; };
+    const chains = [];
+    for (const [k, list] of edges) {
+      const [a, b] = k.split('|').map(Number);
+      const vk = (x, y) => x + ',' + y, adj = new Map(), used = new Array(list.length).fill(false);
+      list.forEach((e, n) => { for (const v of [vk(e[0], e[1]), vk(e[2], e[3])]) { if (!adj.has(v)) adj.set(v, []); adj.get(v).push(n); } });
+      for (let n0 = 0; n0 < list.length; n0++) {
+        if (used[n0]) continue;
+        used[n0] = true;
+        const pts = [[list[n0][0], list[n0][1]], [list[n0][2], list[n0][3]]];
+        for (const dir of [1, -1]) {
+          for (;;) {
+            const end = dir === 1 ? pts[pts.length - 1] : pts[0];
+            const nx = (adj.get(vk(end[0], end[1])) || []).find((m) => !used[m]);
+            if (nx === undefined) break;
+            used[nx] = true;
+            const e = list[nx], o = (e[0] === end[0] && e[1] === end[1]) ? [e[2], e[3]] : [e[0], e[1]];
+            if (dir === 1) pts.push(o); else pts.unshift(o);
+          }
+        }
+        if (pts.length < 8) continue;
+        let q = pts.map(([x, y]) => [x + noise(x, y) * 0.5, y + noise(y, x) * 0.5]);
+        for (let it = 0; it < 3; it++) {
+          const o = [q[0]];
+          for (let n = 0; n < q.length - 1; n++) {
+            const [x1, y1] = q[n], [x2, y2] = q[n + 1];
+            o.push([x1 * 0.75 + x2 * 0.25, y1 * 0.75 + y2 * 0.25], [x1 * 0.25 + x2 * 0.75, y1 * 0.25 + y2 * 0.75]);
+          }
+          o.push(q[q.length - 1]); q = o;
+        }
+        const path = new Path2D();
+        q.forEach(([x, y], n) => { if (n) path.lineTo(x * cs, y * cs); else path.moveTo(x * cs, y * cs); });
+        chains.push({ a, b, path });
+      }
+    }
+    return (this.pc = chains);
+  }
+  /** Province entièrement tenue par une seule puissance -> son identifiant. */
+  provOwners() {
+    const g = this.game;
+    if (this.poVer === g.version && this.po) return this.po;
+    const owner = new Map(), mixed = new Set();
+    for (const s of g.sites) {
+      if (s.region == null || s.kind === 'mer') continue;
+      if (!s.owner) { mixed.add(s.region); continue; }
+      if (owner.has(s.region) && owner.get(s.region) !== s.owner) mixed.add(s.region);
+      else owner.set(s.region, s.owner);
+    }
+    for (const r of mixed) owner.delete(r);
+    this.poVer = g.version; return (this.po = owner);
+  }
+  drawProvinces(ctx) {
+    const g = this.game, cam = this.cam, s = cam.scale, dpr = this.r.dpr || 1;
+    if (s < 2.2) return;
+    const own = this.provOwners(), known = g.knownReg || new Set();
+    const [ox, oy] = cam.toScreen(0, 0);
+    ctx.save();
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const px = 1 / s;
+    for (const c of this.provChains()) {
+      if (this.fogOn && !known.has(c.a) && !known.has(c.b)) continue;
+      const ca = own.get(c.a), cb = own.get(c.b), col = ca || cb;
+      if (col) {
+        const [h, sa, l] = POLITIES[col].hsl;
+        ctx.strokeStyle = `hsla(${h} ${sa}% ${l}% / 0.22)`; ctx.lineWidth = 9 * px; ctx.stroke(c.path);
+        ctx.strokeStyle = `hsla(${h} ${Math.min(80, sa)}% ${Math.max(18, l - 22)}% / 0.85)`; ctx.lineWidth = 2.1 * px; ctx.stroke(c.path);
+      }
+      ctx.strokeStyle = 'rgba(26,18,12,0.12)'; ctx.lineWidth = 3.4 * px; ctx.stroke(c.path);   // bavure de l'encre
+      ctx.save(); ctx.translate(0.5 * px, 0.35 * px); ctx.strokeStyle = 'rgba(26,18,12,0.35)'; ctx.lineWidth = 0.9 * px; ctx.stroke(c.path); ctx.restore();
+      ctx.strokeStyle = 'rgba(26,18,12,0.78)'; ctx.lineWidth = 1.25 * px; ctx.stroke(c.path);
+    }
+    ctx.restore();
   }
   /** Image du brouillard par province : terres inconnues voilées, mer libre sauf une frange le long des côtes inconnues. */
   fogImage() {
