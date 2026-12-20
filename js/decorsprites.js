@@ -102,3 +102,7 @@ export function assignVariants(dimg, groups) {
   });
   USED = saved;
 }
+
+/** Sprite d'un élément de décor (clé imposée par la région, sinon selon son type) et d'une montagne. */
+export const decorKey = (d) => d.key || (DECOR_MAP[d.kind] ? DECOR_MAP[d.kind][d.variant % DECOR_MAP[d.kind].length] : null);
+export const mountKey = (m, i) => m.key || (m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond')));

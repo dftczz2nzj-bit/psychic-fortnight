@@ -10,7 +10,7 @@ import { paintWash, scatterDecor, isLandAt } from './terrain.js';
 import { bakeDecor, tinyFauna } from './bake.js';
 import { CULT_FONT } from './fonts.js';
 import { siteBuildingKey } from './icons.js';
-import { loadDecorSprites, decorImg, assignVariants, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
+import { loadDecorSprites, decorKey, mountKey, decorImg, assignVariants, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { drawPennant } from './flags.js';
 import { STYLES, STYLE_ORDER } from './styles.js';
@@ -105,8 +105,13 @@ function makeNoise() {
 
 function generateMountains() {
   // MOUNTS : [lon, lat, taille, neige], déjà triés du nord au sud
-  const out = MOUNTS.map(([lon, lat, size, snow]) => { const [x, y] = project(lat, lon); return { x, y, s: size, snow: !!snow }; });
+  const VOLC = [[35.36, 138.73], [-7.54, 110.44], [-7.94, 112.95], [2.6, 98.8], [13.26, 123.69], [31.9, 130.66], [-6.1, 105.42], [-2.5, 101.7], [36.4, 138.5], [42.5, 141.0], [37.5, 127.0 + 0]];
+  const out = MOUNTS.map(([lon, lat, size, snow]) => { const [x, y] = project(lat, lon); return { x, y, s: size, snow: !!snow, lat, lon }; });
   out.sort((a, b) => a.y - b.y);
+  out.forEach((m, i) => {
+    if (VOLC.slice(0, 10).some(([la, lo]) => Math.hypot(m.lat - la, m.lon - lo) < 0.9) && !m.snow) m.key = 'volcan';
+    else if (!m.snow && m.s <= 1.05 && m.lat > 14 && m.lat < 33 && m.lon > 34 && m.lon < 58 && ((i * 37) % 10) < 4) m.key = 'mesa';
+  });
   return out;
 }
 
@@ -205,10 +210,10 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=16'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=17'; });
     }
     if (this.bakedFauna === undefined) {
-      this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=12'; });
+      this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=13'; });
     }
     if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;
@@ -218,11 +223,11 @@ export class MapRenderer {
 
   ensureVariants() {
     if (!this.dimg || !this.dimg.__varReady) return;
-    const mk = (m, i) => (m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond')));
+    const mk = mountKey;
     if (!this._va) {
       this._va = true;
       assignVariants(this.dimg, [
-        { items: this.decor, key: (d) => (DECOR_MAP[d.kind] ? DECOR_MAP[d.kind][d.variant % DECOR_MAP[d.kind].length] : null), pos: (d) => [d.x, d.y], seed: (d) => d.variant * 7 + (d.x * 131 | 0) },
+        { items: this.decor, key: decorKey, pos: (d) => [d.x, d.y], seed: (d) => d.variant * 7 + (d.x * 131 | 0) },
         { items: this.mountains, key: mk, pos: (m) => [m.x, m.y], seed: (m, i) => i },
         { items: this.fauna, key: (f) => f.k, pos: (f) => [f.x, f.y], seed: (f, i) => i },
       ]);
@@ -661,7 +666,7 @@ export class MapRenderer {
       let img;
       if (this.useSprites && DECOR_MAP[d.kind]) {
         const ks = DECOR_MAP[d.kind];
-        img = d._img || decorImg(this.dimg, ks[d.variant % ks.length], d.variant * 7 + (d.x * 131 | 0));
+        img = d._img || decorImg(this.dimg, decorKey(d), d.variant * 7 + (d.x * 131 | 0));
         if (!img) continue;
       } else {
         const arr = this.sprites[d.kind];

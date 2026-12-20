@@ -2,7 +2,7 @@
 import { WORLD_W, WORLD_H, clamp, project, mulberry32 } from './geo.js';
 import { BBOX } from './data/land.js';
 import { FAUNE, ALIAS, SIZE, RARETE } from './data/faune_regions.js';
-import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage } from './decorsprites.js';
+import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage, decorKey, mountKey } from './decorsprites.js';
 
 const rnd = (i) => { const x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453; return x - Math.floor(x); };
 const vary = (i) => 0.4 + 1.7 * Math.pow(rnd(i), 1.8); // 0.4 … 2.1, surtout du petit
@@ -82,8 +82,8 @@ export function bakeDecor(r, W = 4096, o = {}) {
   // terre
   c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.clip(r.landPath);
   const items = [];
-  if (!o.noRelief) r.decor.forEach((d, i) => { if (d.fade > 0.11 || !DECOR_MAP[d.kind]) return; const ks = DECOR_MAP[d.kind]; const img = decorImg(dimg, ks[d.variant % ks.length], d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(ks[d.variant % ks.length]), items.push({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }); });
-  if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % 5) return; const img = decorImg(dimg, m.snow ? 'mont_neige' : (m.s > 1.05 ? 'mont_rocs' : (i % 7 === 0 ? 'colline' : 'mont_rond')), i, m.x, m.y); if (img) items.push({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }); });
+  if (!o.noRelief) r.decor.forEach((d, i) => { const dk = decorKey(d); if (d.fade > 0.11 || !dk) return; const img = decorImg(dimg, dk, d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(dk), items.push({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }); });
+  if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % 5) return; const img = decorImg(dimg, mountKey(m, i), i, m.x, m.y); if (img) items.push({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }); });
   const SL = placeAnimals(r, dimg, false, landTest, c, KA, KM);
   const rng = mulberry32(11), centers = [];
   fa.filter(({ f }) => !SEA_KINDS.has(f.k)).forEach(({ f, i }) => {

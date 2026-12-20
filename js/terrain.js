@@ -109,7 +109,13 @@ export function scatterDecor(sites) {
       else if (biome.tufts && r < biome.tufts) { kind = 'tuft'; size = 0.8 + rnd() * 0.5; }
       if (!kind) continue;
       if (near && kind !== 'tuft') { if (rnd() < 0.8) continue; }
-      out.push({ x: px, y: py, kind, variant, size, fade: rnd() });
+      let key;
+      const rr = Math.abs(Math.sin(px * 127.1 + py * 311.7) * 43758.5453) % 1;
+      if ((kind === 'broad' || kind === 'palm') && (bname === 'jungle' || (lat < 22 && lon > 95)) && rr < 0.35) key = 'jungle';
+      else if (kind === 'broad' && lat > 22 && lat < 33 && lon > 100 && lon < 122 && rr < 0.25) key = 'bambous';
+      else if ((kind === 'broad' || kind === 'palm') && lat < 26 && rr < 0.5 && [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([a, b]) => !isLandAt(lat + a, lon + b))) key = 'mangrove';
+      else if (kind === 'dune' && rr < 0.025) key = 'oasis';
+      out.push({ x: px, y: py, kind, variant, size, fade: rnd(), key });
     }
   }
   out.sort((a, b) => a.y - b.y);
