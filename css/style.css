@@ -119,3 +119,5 @@ select { background: #3a2f22; border: 1px solid var(--glass-line); border-radius
 .fx{display:block;font-size:10px;line-height:1.25;opacity:.85;margin:2px 0}.fx.nx{color:#9fd39a}.fxlist{font-size:12px;margin:6px 0;padding:6px 8px;background:rgba(255,255,255,.06);border-radius:8px}.fxlist div{margin-top:3px}
 .tile > .fx { grid-column: 1 / -1; }
 .tile .tn, .tile .tl { grid-column: 2; }
+
+.mini.bad{background:rgba(160,50,40,.35);border-color:rgba(255,120,100,.4);font-size:10px;padding:1px 6px;min-height:20px;margin-left:4px}.row.col{flex-direction:column;align-items:stretch}

@@ -165,7 +165,7 @@ export class UI {
     b += `</div>`;
     if (s.lv.def) {
       const nxt = s.wall < 3 ? g.canBuild(s.index, 'wall', s.wall + 1) : null;
-      b += `<div class="row"><span>${catIcon('wall')} Enceinte : ${s.wall ? wallName(s.wall) : 'aucune'}${s.wall < 3 ? `<br><small class="fx nx">↑ ${esc(g.effectText(s, 'wall', s.wall, s.wall + 1))}</small>` : ''}</span>${nxt ? `${nxt.ok ? `<button class="mini" data-act="build" data-cat="wall">↑ ${n0(nxt.cost)} or</button>` : `<small class="why">${esc(nxt.reason)}</small>`}` : ''}</div>`;
+      b += `<div class="row"><span>${catIcon('wall')} Enceinte : ${s.wall ? wallName(s.wall) : 'aucune'}${s.wall ? ` <button class="mini bad" data-act="raze" data-cat="wall">Raser</button>` : ''}${s.wall < 3 ? `<br><small class="fx nx">↑ ${esc(g.effectText(s, 'wall', s.wall, s.wall + 1))}</small>` : ''}</span>${nxt ? `${nxt.ok ? `<button class="mini" data-act="build" data-cat="wall">↑ ${n0(nxt.cost)} or</button>` : `<small class="why">${esc(nxt.reason)}</small>`}` : ''}</div>`;
     }
     // recrutement
     b += `<h4>Recruter</h4><div class="btns rec">`;
@@ -188,22 +188,30 @@ export class UI {
     for (const f of fs) b += `<div class="row link" data-act="openForce" data-f="${f.id}"><span>${ICON.flag} ${esc(f.name)} · ${n0(g.forceMen(f))} h</span><span>›</span></div>`;
     return { title, sub, body: b };
   }
-  freeChoices(s) {
+  freeChoices(s, withIdx = false) {
     const g = this.g; const out = [];
     for (const cat of CAT_ORDER) {
       if (s.lv[cat]) continue;
       const c = g.canBuild(s.index, cat, 1);
-      out.push(`<button class="mini ${c.ok ? '' : 'dis'}" data-act="build" data-cat="${cat}" ${c.ok ? '' : 'data-why="' + esc(c.reason) + '"'}>${catIcon(cat, s.culture)}${c.ok ? c.cost : ''}</button>`);
+      out.push(`<button class="mini ${c.ok ? '' : 'dis'}" data-act="build" data-cat="${cat}" ${withIdx ? `data-i="${s.index}"` : ''} ${c.ok ? '' : 'data-why="' + esc(c.reason) + '"'}>${catIcon(cat, s.culture)}${c.ok ? c.cost : ''}</button>`);
     }
     return `<div class="choices">${out.join('')}</div>`;
+  }
+
+  /** Tous les emplacements libres du royaume, avec choix de construction direct. */
+  tLibres() {
+    const g = this.g; const me = g.player;
+    const list = g.sites.filter((s) => s.owner === me && s.kind !== 'pont' && g.freeSlots(s) > 0).sort((a, b) => g.freeSlots(b) - g.freeSlots(a) || b.pop - a.pop);
+    const total = list.reduce((a, s) => a + g.freeSlots(s), 0);
+    return `<p class="muted">${total} emplacements libres dans ${list.length} lieux. Touchez un bouton pour bâtir (coût en or).</p>` + (list.map((s) => `<div class="row col"><span class="grow link" data-act="goSite" data-i="${s.index}"><b>${esc(s.name)}</b> <small>${g.freeSlots(s)} libre${g.freeSlots(s) > 1 ? 's' : ''} · ${n0(s.pop)} h · tech ${s.tech}${s.res ? ' · ' + RESOURCES[s.res].name : ''}</small></span>${this.freeChoices(s, true)}</div>`).join('') || '<p class="muted">Aucun emplacement libre.</p>');
   }
 
   // ---------- vue : royaume ----------
   vRoyaume() {
     const g = this.g; const me = g.player; const p = this.me();
-    const tabs = [['lieux', 'Lieux'], ['chantiers', 'Chantiers'], ['forces', 'Forces'], ['gens', 'Généraux'], ['regions', 'Régions'], ['commerce', 'Commerce'], ['tresor', 'Trésor']];
+    const tabs = [['lieux', 'Lieux'], ['libres', 'Libres'], ['chantiers', 'Chantiers'], ['forces', 'Forces'], ['gens', 'Généraux'], ['regions', 'Régions'], ['commerce', 'Commerce'], ['tresor', 'Trésor']];
     const sub = `<div class="tabs">${tabs.map(([k, n]) => `<button data-act="tab" data-t="${k}" class="${this.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-    const body = { lieux: () => this.tLieux(), chantiers: () => this.tChantiers(), forces: () => this.tForces(), gens: () => this.tGens(), regions: () => this.tRegions(), commerce: () => this.tCommerce(), tresor: () => this.tTresor() }[this.tab]();
+    const body = { lieux: () => this.tLieux(), libres: () => this.tLibres(), chantiers: () => this.tChantiers(), forces: () => this.tForces(), gens: () => this.tGens(), regions: () => this.tRegions(), commerce: () => this.tCommerce(), tresor: () => this.tTresor() }[this.tab]();
     return { title: `${esc(POLITIES[me].name)}`, sub, body };
   }
   tLieux() {
@@ -397,7 +405,8 @@ export class UI {
       endTurn() { this.doEndTurn(); },
       siteStep(d) { const list = this.siteOrder(); const i = list.findIndex((s) => s.index === g.selected); const n = list[(i + Number(d.d) + list.length) % list.length]; this.goSite(n.index); },
       goSite(d) { this.goSite(Number(d.i)); },
-      build(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); if (!g.build(g.selected, d.cat)) this.toast('Impossible (or insuffisant ?)'); },
+      build(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); const i = d.i != null ? Number(d.i) : g.selected; if (!g.build(i, d.cat)) this.toast('Impossible (or insuffisant ?)'); },
+      raze(d) { const s = g.sites[g.selected]; const what = d.cat === 'wall' ? 'l’enceinte' : g.slotLabel(s, d.cat); if (!window.confirm(`Raser ${what} à ${s.name} ? Aucun remboursement.`)) return; if (g.demolish(s.index, d.cat)) this.toast('Rasé : emplacement libéré'); },
       recruit(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); g.recruit(g.selected, d.cls); },
       cancelQ(d) { g.cancelQueue(g.selected, Number(d.k)); },
       claim(d) { if (!g.claim(Number(d.i))) this.toast('Revendication impossible'); },

@@ -8,6 +8,7 @@ import { TW, TH, getLandMask } from './territory.js';
 import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor } from './terrain.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
+import { drawPennant } from './flags.js';
 import { STYLES, STYLE_ORDER } from './styles.js';
 import { buildEngravedSprites, drawEngravedScene, drawEngravedFlag, drawHill } from './engraved.js';
 
@@ -677,11 +678,11 @@ export class MapRenderer {
         if (this.style.engraved) {
           drawEngravedScene(ctx, this.sceneKey(site), S, level, site.index + 1);
           ctx.globalAlpha = 1;
-          drawEngravedFlag(ctx, S * 0.36, S * 0.06, S * 0.3, color);
+          drawPennant(ctx, site.owner, S * 0.36, S * 0.06, S * 0.34, color);
         } else {
           drawScene(ctx, this.sceneKey(site), S, color, level);
           ctx.globalAlpha = 1;
-          drawFlag(ctx, S * 0.34, S * 0.04, S * 0.5, color, Math.max(0.9, S * 0.03));
+          drawPennant(ctx, site.owner, S * 0.34, S * 0.04, S * 0.5, color);
         }
         ctx.restore();
         continue;

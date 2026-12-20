@@ -66,3 +66,21 @@ export function flagURL(pid, fallback) {
   return (cache[pid] = cv.toDataURL());
 }
 export const hasFlag = (pid) => pid in FLAGS;
+
+/** Petit fanion à queue d'hirondelle aux couleurs du royaume, planté sur une hampe (x,y = pied, h = hauteur). */
+export function drawPennant(c, pid, x, y, h, color, ink = '#2b1d12') {
+  const w = h * 0.7, ph = h * 0.38, top = y - h;
+  c.beginPath(); c.moveTo(x, y); c.lineTo(x, top - h * 0.04); c.strokeStyle = ink; c.lineWidth = 1; c.stroke();
+  c.save(); c.beginPath();
+  c.moveTo(x, top); c.quadraticCurveTo(x + w * 0.5, top - ph * 0.12, x + w, top + ph * 0.04);
+  c.lineTo(x + w * 0.8, top + ph * 0.5); c.lineTo(x + w, top + ph * 0.96);
+  c.quadraticCurveTo(x + w * 0.5, top + ph * 0.8, x, top + ph); c.closePath();
+  c.clip();
+  if (pid && FLAGS[pid]) drawFlag(c, pid, x, top, w, ph, color); else { c.fillStyle = color; c.fillRect(x, top, w, ph); }
+  c.restore();
+  c.beginPath();
+  c.moveTo(x, top); c.quadraticCurveTo(x + w * 0.5, top - ph * 0.12, x + w, top + ph * 0.04);
+  c.lineTo(x + w * 0.8, top + ph * 0.5); c.lineTo(x + w, top + ph * 0.96);
+  c.quadraticCurveTo(x + w * 0.5, top + ph * 0.8, x, top + ph); c.closePath();
+  c.lineWidth = 0.9; c.strokeStyle = ink; c.stroke();
+}

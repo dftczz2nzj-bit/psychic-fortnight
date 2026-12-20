@@ -68,6 +68,7 @@ export const economy = {
     if (s.lv.res > 0 && s.res) {
       const r = RESOURCES[s.res];
       if (r.food) out.food += FOOD_PROD[s.lv.res] * cf; else out.gold += GOLD_MULT[r.cat] * s.lv.res * cf * adm;
+      out.gold += s.lv.res * (1 + 0.05 * Math.max(0, s.tech - 1)) * cf * adm; // revenu de base de toute exploitation
     }
     if (s.lv.rel > 0) {
       out.gold -= s.lv.rel * 2; out.food -= s.lv.rel;
@@ -179,6 +180,20 @@ export const economy = {
     if (!c.ok || this.polities[polity].gold < c.cost) return false;
     this.polities[polity].gold -= c.cost;
     s.queue.push({ kind: 'build', cat, lv, left: c.months, cost: c.cost });
+    this.recompute(); this.emit(false);
+    return true;
+  },
+  /** Rase un emplacement (sans remboursement) : le bâtiment disparaît et l'emplacement redevient libre. */
+  demolish(i, cat, polity = this.player) {
+    const s = this.sites[i];
+    if (!s || s.owner !== polity) return false;
+    if (cat === 'wall') { if (!s.wall) return false; s.wall = 0; }
+    else {
+      if (!s.lv[cat]) return false;
+      s.lv[cat] = 0;
+      if (cat === 'def') s.wall = 0;
+    }
+    s.queue = s.queue.filter((q) => !(q.kind === 'build' && (q.cat === cat || (cat === 'def' && q.cat === 'wall'))));
     this.recompute(); this.emit(false);
     return true;
   },
