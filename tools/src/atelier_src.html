@@ -11,6 +11,7 @@ button.main{background:#c9822b;color:#fff}
 .vg.one{grid-template-columns:1fr}
 .v{border:2px solid #ddd;border-radius:4px;position:relative}
 .v img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#fff}
+.gp{padding:6px;border:1px solid #bbb;border-radius:8px;margin:6px 0}.gp textarea{width:100%}
 .pt .v img{aspect-ratio:3/4}
 .v .ph{aspect-ratio:1;background:#f2f2f2}
 .pt .v .ph{aspect-ratio:3/4}
@@ -365,6 +366,30 @@ function renderGroup(det,list){
     d.id='c_'+it.k;
     gr.appendChild(d);
   });
+  var grp={}, ord=new Array();
+  list.forEach(function(it){var t=pfor(it);if(!grp[t]){grp[t]=new Array();ord.push(t);}grp[t].push(it);});
+  if(ord.length<=6&&ord.length<list.length){
+    var pn=document.createElement('div');
+    pn.className='gp';
+    ord.forEach(function(t,ix){
+      var ks=grp[t].map(function(x){return x.k;});
+      var w=document.createElement('div');
+      w.innerHTML='<b>Prompt commun à '+ks.length+' sprites</b> ('+ks[0]+'…)<textarea rows="6"></textarea>'+
+        '<button>Appliquer à ces '+ks.length+'</button>';
+      var ta=w.getElementsByTagName('textarea')[0];
+      ta.value=t;
+      w.getElementsByTagName('button')[0].onclick=function(){
+        var v=ta.value, n=0;
+        grp[t].forEach(function(it){try{localStorage.setItem('pa2_p_'+it.k,v);n++;}catch(e){}});
+        $('st').textContent=n+' prompt(s) modifié(s).';
+        det.removeAttribute('data-r');
+        det.removeChild(pn);det.removeChild(gr);
+        renderGroup(det,list);
+      };
+      pn.appendChild(w);
+    });
+    det.appendChild(pn);
+  }
   det.appendChild(gr);
   list.forEach(drawCard);
 }
