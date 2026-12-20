@@ -251,76 +251,103 @@ kept = chosen
 print("liaisons avec fleuve :", sum(1 for e in kept if HITS.get(e)))
 land_roads = sorted(kept)
 
-# ---- réseau maritime : grands ports reliés entre eux + cabotage
+# ---- réseau maritime : une ligne de cabotage qui suit la côte (tous les ports) + quelques nœuds de grandes traversées
+import cv2
+from skimage.graph import route_through_array
+WRES = 0.1
+WL = land_mask(WRES)
+WATER = ~WL
+GH, GW = WL.shape
+NLAB, LAB = cv2.connectedComponents(WATER.astype(np.uint8), connectivity=4)
+
+
+def cell(lat, lon):
+    return int((BBOX["latMax"] - lat) / WRES), int((lon - BBOX["lonMin"]) / WRES)
+
+
+def water_cell(lat, lon, maxr=25):
+    r0, c0 = cell(lat, lon)
+    best = None
+    for rad in range(0, maxr):
+        for dr in range(-rad, rad + 1):
+            for dc in range(-rad, rad + 1):
+                if max(abs(dr), abs(dc)) != rad: continue
+                r, c = r0 + dr, c0 + dc
+                if 0 <= r < GH and 0 <= c < GW and WATER[r, c]:
+                    d = dr * dr + dc * dc
+                    if best is None or d < best[0]: best = (d, r, c)
+        if best: return best[1], best[2]
+    return None
+
+
+# anneaux de côte avec abscisse curviligne
+RING_P = [[project(la, lo) for lo, la in r] for r in rings]
+RING_CUM = []
+for pr in RING_P:
+    cum = [0.0]
+    for i in range(len(pr)):
+        a_, b_ = pr[i], pr[(i + 1) % len(pr)]
+        cum.append(cum[-1] + math.hypot(b_[0] - a_[0], b_[1] - a_[1]))
+    RING_CUM.append(cum)
+SEGR = []
+for ri, r in enumerate(rings):
+    for i in range(len(r)):
+        a_, b_ = r[i], r[(i + 1) % len(r)]
+        edge = (a_[0] == b_[0] and a_[0] in (BBOX["lonMin"], BBOX["lonMax"])) or (a_[1] == b_[1] and a_[1] in (BBOX["latMin"], BBOX["latMax"]))
+        if not edge: SEGR.append((ri, i))
+SEGA = np.array([[RING_P[ri][i], RING_P[ri][(i + 1) % len(RING_P[ri])]] for ri, i in SEGR], float)
+
+
+def ring_pos(x, y):
+    a_, b_ = SEGA[:, 0], SEGA[:, 1]
+    ab = b_ - a_; ap = np.array([x, y]) - a_
+    t = np.clip((ap * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-12), 0, 1)
+    q = a_ + ab * t[:, None]
+    d = np.hypot(q[:, 0] - x, q[:, 1] - y)
+    k = int(d.argmin())
+    ri, i = SEGR[k]
+    return ri, RING_CUM[ri][i] + t[k] * (RING_CUM[ri][i + 1] - RING_CUM[ri][i])
+
+
 HUBS = ["Constantinople", "Trébizonde", "Alexandrie", "Djeddah", "Aden", "Mogadiscio", "Mombasa", "Kilwa", "Bassorah", "Ormuz", "Mascate",
         "Surat", "Goa", "Calicut", "Colombo", "Pulicat", "Satgaon", "Pegu", "Aceh", "Malacca", "Ayutthaya", "Saïgon", "Hué", "Banten", "Surabaya",
         "Makassar", "Ternate", "Brunei", "Manille", "Canton", "Quanzhou", "Ningbo", "Pusan", "Hakata", "Nagasaki", "Ōsaka", "Edo"]
-# liaisons « de région à région » (traversées) ; les autres liaisons entre grands ports restent régionales
-OCEAN = """Alexandrie-Constantinople Aden-Mogadiscio Aden-Mascate Aden-Calicut Mombasa-Calicut Mascate-Goa Ormuz-Surat Colombo-Aceh Colombo-Pegu Pulicat-Satgaon
-Pegu-Malacca Satgaon-Pegu Malacca-Ayutthaya Malacca-Saïgon Malacca-Banten Surabaya-Makassar Makassar-Ternate Makassar-Brunei Brunei-Manille Hué-Canton
-Canton-Manille Ternate-Manille Ningbo-Hakata Ningbo-Pusan Manille-Nagasaki Saïgon-Brunei""".split()
-REGIONAL = """Constantinople-Trébizonde Djeddah-Aden Mogadiscio-Mombasa Mombasa-Kilwa Bassorah-Ormuz Ormuz-Mascate Surat-Goa Goa-Calicut Calicut-Colombo Colombo-Pulicat
-Aceh-Malacca Saïgon-Hué Banten-Surabaya Canton-Quanzhou Quanzhou-Ningbo Pusan-Hakata Hakata-Nagasaki Hakata-Ōsaka Ōsaka-Edo""".split()
-NODES = """Delta du Nil|32.2|30.6
-Levant|33.6|34.0
-Mer Rouge nord|27.8|34.2
-Mer Rouge centre|21.0|38.0
-Mer Rouge sud|14.5|42.2
+NODES = """Mer Rouge|20.5|38.5
 Bab el-Mandeb|12.6|43.4
 Golfe d'Aden|12.2|48.5
 Socotra|12.3|55.0
-Cap Gardafui|11.9|51.6
-Côte des Somalis|3.5|47.5
-Côte swahilie nord|-3.0|41.5
-Côte swahilie sud|-8.0|40.5
+Côte des Somalis|1.5|46.5
+Côte swahilie|-4.5|41.8
 Détroit d'Ormuz|26.3|56.6
-Golfe Persique centre|27.0|51.5
-Golfe d'Oman|24.0|59.5
-Mer d'Arabie ouest|18.0|60.0
-Mer d'Arabie centre|15.0|66.5
-Côte du Gujarat|21.5|68.5
-Côte du Konkan|16.0|71.8
-Côte de Malabar|9.5|74.5
-Maldives|5.0|73.5
+Golfe Persique|27.3|51.5
+Mer d'Oman|23.5|60.5
+Mer d'Arabie|15.0|64.5
+Côte du Gujarat|20.5|69.0
+Côte de Malabar|10.0|74.5
+Maldives|5.0|74.0
 Sud de Ceylan|5.5|80.5
-Côte de Coromandel|11.5|81.5
-Golfe du Bengale ouest|17.0|85.5
-Golfe du Bengale nord|20.0|89.5
-Golfe du Bengale centre|12.0|88.5
+Côte de Coromandel|12.0|81.5
+Golfe du Bengale|14.0|87.5
+Bengale nord|20.0|89.5
 Mer d'Andaman|11.5|95.0
-Pointe d'Aceh|6.5|94.5
-Détroit de Malacca nord|5.0|98.5
-Détroit de Malacca sud|2.0|102.0
-Détroit de Singapour|1.1|104.2
+Détroit de Malacca|4.5|99.5
+Détroit de Singapour|1.3|104.0
 Golfe de Siam|9.5|101.5
-Mer de Natuna|4.0|108.0
-Delta du Mékong|9.0|106.5
-Côte d'Annam|14.5|109.7
+Mer de Natuna|4.0|108.5
+Détroit de la Sonde|-6.0|105.8
+Mer de Java|-6.0|113.5
+Détroit de Makassar|-2.0|117.5
+Mer de Banda|-4.5|127.0
+Mer de Célèbes|3.0|122.5
+Mer de Chine méridionale|14.5|114.0
 Golfe du Tonkin|19.5|107.5
-Mer de Chine sud|15.0|114.0
 Détroit de Luçon|20.5|121.0
-Mer de Sulu|9.0|119.0
-Mer de Chine centre|21.0|115.0
 Détroit de Taïwan|24.5|119.5
 Mer de Chine orientale|29.0|124.5
-Embouchure du Yangzi|31.0|122.3
 Mer Jaune|35.5|123.5
 Détroit de Corée|34.2|129.2
-Mer du Japon sud|38.0|132.5
-Mer du Japon nord|42.5|136.5
-Pacifique japonais|33.5|137.5
-Ryukyu|27.5|128.5
-Mer des Philippines|17.0|128.0
-Mer de Java ouest|-5.0|106.5
-Mer de Java est|-6.0|113.5
-Détroit de la Sonde|-6.0|105.8
-Détroit de Makassar|-2.0|117.5
-Mer de Célèbes|3.0|122.5
-Mer de Banda|-5.5|127.0
-Moluques|0.5|128.5
-Mer Noire est|43.0|38.5
-Mer Noire ouest|43.5|31.5
-Méditerranée orientale|34.3|30.5""".splitlines()
+Mer du Japon|39.0|134.0
+Pacifique japonais|33.5|137.5""".splitlines()
 hubs = []
 for h in NODES:
     nm, la, lo = h.split("|"); la, lo = float(la), float(lo)
@@ -340,8 +367,13 @@ DA = np.hypot(NA[:, None, 0] - NA[None, :, 0], NA[:, None, 1] - NA[None, :, 1])
 hid = list(range(n, N))
 idx = {s["name"]: i for i, s in enumerate(sites) if s["kind"] == "ville"}
 hub_idx = [idx[h] for h in HUBS if h in idx]
-print("grands ports :", len(hub_idx), "/", len(HUBS), [h for h in HUBS if h not in idx])
+hubset = set(hub_idx)
 for h in hub_idx: sites[h]["hub"] = True
+
+
+def lab_of(i):
+    wc = water_cell(*LL[i])
+    return int(LAB[wc]) if wc else -1
 
 
 def clear(i, j, thr=0.03, a=0.06):
@@ -357,51 +389,83 @@ def add_sea(i, j, kind="sea"):
     e = (min(i, j), max(i, j)); sea.add(e)
     if seakind.get(e) != "ocean": seakind[e] = kind
 
-for pair, kind in [(p, "sea") for p in REGIONAL]:
-    x, y = pair.split("-")
-    if x in idx and y in idx: add_sea(idx[x], idx[y], kind)
-    else: print("liaison ignorée", pair)
 
-# réseau des nœuds de navigation (grandes traversées) : voisinage relatif entre nœuds, puis chaque grand port rejoint ses 2 nœuds les plus proches
-hh = {}
+NLABEL = {i: lab_of(i) for i in hid}
+node_labels = set(NLABEL.values())
+
+# 1. réseau des nœuds : voisinage relatif, puis deux liaisons au moins par nœud, puis connexité
+cl = {}
 for i in hid:
     for j in hid:
-        if i < j and DA[i, j] <= 16 and clear(i, j): hh[(i, j)] = DA[i, j]
-for (i, j), d in hh.items():
-    if not any(k not in (i, j) and max(DA[i, k], DA[j, k]) < d * 0.999 and (min(i, k), max(i, k)) in hh and (min(j, k), max(j, k)) in hh for k in hid):
+        if i < j and NLABEL[i] == NLABEL[j] and DA[i, j] <= 20 and clear(i, j, 0.02): cl[(i, j)] = DA[i, j]
+for (i, j), d in cl.items():
+    if not any(k not in (i, j) and max(DA[i, k], DA[j, k]) < d * 0.999 and (min(i, k), max(i, k)) in cl and (min(j, k), max(j, k)) in cl for k in hid):
         add_sea(i, j, "ocean")
-for p in hub_idx:
-    for d, j in sorted((DA[p, j], j) for j in hid if DA[p, j] <= 12 and clear(p, j, 0.08, 0.1))[:1]: add_sea(p, j, "ocean")
 
-# cabotage : chaque ville côtière rejoint ses deux voisines côtières les plus proches (accessibles par mer)
-coastal = [i for i, s in enumerate(sites) if s["coastal"] and s["kind"] == "ville"]
-for i in coastal:
-    got = 0
-    for d, j in sorted((DA[i, j], j) for j in coastal if j != i and DA[i, j] <= 5.5):
-        if (min(i, j), max(i, j)) in sea: continue
-        if not clear(i, j, 0.22, 0.12): continue
-        add_sea(i, j); got += 1
-        if got >= 2: break
-    if got == 0:
-        for d, j in sorted((DA[i, j], j) for j in coastal if j != i and DA[i, j] <= 7):
-            if clear(i, j, 0.4, 0.12): add_sea(i, j); break
-ports = coastal
-print("liaisons maritimes", len(sea), "dont traversées", sum(1 for k in seakind.values() if k == "ocean"))
 
-# chaque tronçon de côte doit toucher un grand port : sinon on le rattache au plus proche
-hubset = set(hub_idx)
+def ndeg(i): return sum(1 for e in sea if i in e)
+for i in hid:
+    for d, j in sorted((DA[i, j], j) for j in hid if j != i and NLABEL[j] == NLABEL[i] and (min(i, j), max(i, j)) not in sea):
+        if ndeg(i) >= 2: break
+        if d <= 25: add_sea(i, j, "ocean")
 while True:
     f = components(sea, N)
-    comp = collections.defaultdict(set)
-    for i in {x for e in sea for x in e}: comp[f(i)].add(i)
-    lone = [c for c in comp.values() if not (c & hubset)]
-    if not lone: break
-    c = min(lone, key=len)
-    best = min(((DA[i, j], i, j) for i in c for j in range(n) if j not in c and (j in hubset or any(j in cc for cc in comp.values())) and sites[j]["coastal"] and clear(i, j, 0.4)), default=None)
-    if best is None:
-        best = min(((DA[i, j], i, j) for i in c for j in hub_idx if clear(i, j, 0.6)), default=None) or min((DA[i, j], i, j) for i in c for j in hub_idx)
-        print('rattachement forcé', [sites[i]['name'] for i in c][:3], '->', sites[best[2]]['name'])
-    add_sea(best[1], best[2], "ocean" if best[0] > 6 else "sea")
+    comp = collections.defaultdict(list)
+    for i in hid: comp[f(i)].append(i)
+    cs = [c for c in comp.values()]
+    if len(cs) <= 1: break
+    best = min(((DA[i, j], i, j) for c1 in cs for c2 in cs if c1 is not c2 for i in c1 for j in c2 if NLABEL[i] == NLABEL[j]), default=None)
+    if best is None: break
+    add_sea(best[1], best[2], "ocean")
+print("nœuds de navigation :", H, "| liaisons entre nœuds :", len(sea))
+
+# 2. cabotage : on trie les ports le long de chaque anneau de côte et on relie les voisins
+coastal = [i for i, s in enumerate(sites) if s["coastal"] and s["kind"] == "ville"]
+for i in coastal: sites[i]["port"] = True
+info = {}
+for i in coastal:
+    wc = water_cell(*LL[i])
+    if not wc: continue
+    ri, pos = ring_pos(*P[i])
+    info[i] = (ri, pos, int(LAB[wc]))
+byring = collections.defaultdict(list)
+for i, (ri, pos, lab) in info.items(): byring[ri].append((pos, i))
+GMAX = 9.0
+chains = []
+for ri, lst in byring.items():
+    lst.sort()
+    total = RING_CUM[ri][-1]
+    if len(lst) == 1:
+        i = lst[0][1]
+        chains.append(([i], True))
+        continue
+    cur = [lst[0][1]]
+    for (p0, i0), (p1, i1) in zip(lst, lst[1:]):
+        if p1 - p0 <= GMAX and info[i0][2] == info[i1][2]:
+            add_sea(i0, i1); cur.append(i1)
+        else:
+            chains.append((cur, False)); cur = [i1]
+    first, last = lst[0], lst[-1]
+    if len(lst) >= 3 and total - (last[0] - first[0]) <= GMAX and info[first[1]][2] == info[last[1]][2]:
+        add_sea(first[1], last[1])
+        # chaîne fermée : la dernière rejoint la première
+        if chains and chains[-1][0] and chains[-1][0][0] == first[1]: pass
+    chains.append((cur, False))
+    # fermeture : si le début et la fin sont reliés, on fusionne pour le rattachement aux nœuds
+isle = set()
+nlink = 0
+for ch, single in chains:
+    lab = info[ch[0]][2]
+    if lab not in node_labels: continue
+    cands = [i for i in ch if i in hubset]
+    if not cands: cands = [min(ch, key=lambda i: min(DA[i, j] for j in hid if NLABEL[j] == lab))]
+    for i in cands:
+        j = min((j for j in hid if NLABEL[j] == lab), key=lambda j: DA[i, j])
+        add_sea(i, j, "ocean"); nlink += 1
+    if single: isle.add(ch[0])
+for i in isle: sites[i]["isle"] = True
+print("cabotage :", len(sea), "liaisons au total |", nlink, "rattachements aux nœuds |", len(isle), "îles à un seul port")
+ports = coastal
 
 # D. connexité de l'ensemble
 cand_land = dict(cand)
@@ -429,7 +493,7 @@ def degree():
 for rnd in range(4):
     dg = degree(); fixed = 0
     for u in range(N):
-        if dg[u] >= 2: continue
+        if dg[u] >= 2 or (u < n and sites[u].get("isle")): continue
         links = {v for a, b in set(kept) | sea for v in ((b,) if a == u else (a,) if b == u else ())}
         pick = None
         if u < n:
@@ -514,7 +578,7 @@ for rnd in range(3):
     for u, v in sea: nb[u].add(v); nb[v].add(u)
     fixed = 0
     for u in range(n):
-        if len(nb[u]) >= 2: continue
+        if len(nb[u]) >= 2 or sites[u].get("isle"): continue
         pool = sorted((DA[u, j], j) for j in range(n) if j != u and j not in nb[u] and DA[u, j] < 12 and sites[j]["kind"] != "mer" and not is_forbidden(u, j))
         pool = [(d, j) for d, j in pool if land_fraction(u, j) > 0.7]
         pick = None
@@ -540,15 +604,6 @@ for nm, la, lo in hubs:
 def remap(i): return i if i < n else hub_base + (i - n)
 def skind(e): return seakind.get(e) or ("ocean" if DA[e[0], e[1]] > 6 else "sea")
 roads += [[remap(u), remap(v), skind((u, v)), round(rlen(remap(u), remap(v)) * (2.0 if skind((u, v)) == "ocean" else 1.0), 3)] for u, v in sorted(sea)]
-# garde-fou : tout tronçon maritime sans grand port est rattaché au grand port le plus proche
-f = components(sea, N); comp = collections.defaultdict(set)
-for i in {x for e in sea for x in e}: comp[f(i)].add(i)
-for c in comp.values():
-    if not (c & hubset):
-        d, i, j = min((DA[i, j], i, j) for i in c for j in hub_idx)
-        e = (min(i, j), max(i, j)); sea.add(e); seakind[e] = "ocean" if d > 6 else "sea"
-        roads.append([remap(e[0]), remap(e[1]), seakind[e], round(rlen(e[0], e[1]) * (2.0 if seakind[e] == "ocean" else 1.0), 3)])
-        print("tronçon rattaché :", [(sites[x]["name"] if x < n else hubs[x - n][0]) for x in c][:3], "->", sites[j]["name"])
 print(len(bridges), "ponts")
 
 # ---- tracés des routes maritimes : plus court chemin DANS L'EAU, qui longe la côte
@@ -586,8 +641,8 @@ def water_cell(lat, lon, maxr=25):
 
 def make_cost(hug):
     cost = np.where(WATER, 1.0, 1e6)
-    if hug:  # cabotage : on préfère rester près de la côte, sans la frôler
-        cost = cost * (1 + 0.35 * np.minimum(DIST, 12) / 3) + np.where(DIST < 1.5, 0.6, 0)
+    if hug:  # cabotage : on reste dans une bande à ~0,25° de la côte (sans reproduire ses aspérités)
+        cost = cost * (1 + 1.6 * np.abs(np.minimum(DIST, 12) - 2.5)) + np.where(DIST < 1.5, 1.0, 0)
     else:    # traversée : chemin direct en eau libre
         cost = cost + np.where(DIST < 1.5, 0.4, 0)
     return cost
