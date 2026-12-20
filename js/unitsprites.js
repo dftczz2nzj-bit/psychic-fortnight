@@ -90,7 +90,8 @@ export function drawLevelBadge(ctx, lvl, x0, y0, w, h) {
 export function drawUnitSprite(ctx, cls, x, y, s, { cult = 'hi', tint = '#c44', lvl = 0 } = {}) {
   const im = pick(cls, cult, lvl || 1);
   if (im) {
-    const box = s * 1.24, k = Math.min(box / im.naturalWidth, box / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    const grow = cls === 'ship' ? [1, 1, 1.02, 1.1, 1.3][Math.min(5, lvl || 1) - 1] : 1;
+    const box = s * 1.24, k = grow * Math.min(box / im.naturalWidth, box / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
     const x0 = x - box / 2, y0 = y - s * 1.2;
     ctx.drawImage(im, x - w / 2, y0 + box - h, w, h);
     if (lvl) drawLevelBadge(ctx, lvl, x0, y0, box, box);
