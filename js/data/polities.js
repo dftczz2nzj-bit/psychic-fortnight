@@ -49,5 +49,6 @@ for (const p of Object.values(POLITIES)) {
 
 // culture dominante du pouvoir et profil de l'IA
 const CULT = { pt: 'eu', nl: 'eu', fr: 'eu', gb: 'eu', ru: 'eu', mu: 'mu', gu: 'mu', be: 'mu', su: 'mu', de: 'mu', ka: 'mu', si: 'mu', sa: 'mu', uz: 'mu', my: 'mu', ni: 'mu', aw: 'mu', af: 'mu', ra: 'hi', vi: 'hi', or: 'hi', ke: 'hi', ma: 'hi', tv: 'hi', pr: 'hi', ne: 'hi', la: 'bu', sk: 'sk', as: 'tr', go: 'tr' };
+const PROF_FULL = { exp: 'expansionniste', opp: 'opportuniste', rel: 'religieux', mar: 'marchand', def: 'defensif' };
 const PROFILE = { pt: 'mar', nl: 'mar', fr: 'mar', gb: 'exp', ru: 'exp', mu: 'exp', gu: 'opp', be: 'opp', su: 'exp', de: 'opp', ka: 'def', si: 'def', sa: 'opp', uz: 'opp', my: 'exp', ni: 'opp', aw: 'opp', af: 'exp', ra: 'def', vi: 'opp', or: 'def', ke: 'mar', ma: 'exp', tv: 'def', pr: 'def', ne: 'def', la: 'rel', sk: 'exp', as: 'def', go: 'def' };
-for (const [id, p] of Object.entries(POLITIES)) { p.id = id; p.culture = CULT[id] || 'hi'; p.profile = PROFILE[id] || 'def'; }
+for (const [id, p] of Object.entries(POLITIES)) { p.id = id; p.culture = CULT[id] || 'hi'; p.profile = PROF_FULL[PROFILE[id] || 'def']; }

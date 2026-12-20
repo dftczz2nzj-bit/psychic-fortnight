@@ -136,10 +136,12 @@ export const ai = {
   canReach(pid, q) {
     const armies = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f) && f.at != null);
     if (!armies.length) return false;
-    const f = armies.sort((a, b) => this.forcePower(b) - this.forcePower(a))[0];
-    const here = this.sites[f.at];
-    const targets = this.sites.filter((s) => s.owner === q && s.kind !== 'pont').sort((a, b) => Math.hypot(a.x - here.x, a.y - here.y) - Math.hypot(b.x - here.x, b.y - here.y)).slice(0, 3);
-    for (const s of targets) { if (Math.hypot(s.x - here.x, s.y - here.y) > 9) continue; const r = this.route(f.at, s.index, pid, false, q); if (r && r.km < 1000) return true; }
+    const enemy = this.sites.filter((s) => s.owner === q && s.kind !== 'pont');
+    for (const f of armies.sort((a, b) => this.forcePower(b) - this.forcePower(a)).slice(0, 3)) {
+      const here = this.sites[f.at];
+      const targets = enemy.sort((a, b) => Math.hypot(a.x - here.x, a.y - here.y) - Math.hypot(b.x - here.x, b.y - here.y)).slice(0, 3);
+      for (const s of targets) { if (Math.hypot(s.x - here.x, s.y - here.y) > 12) continue; const r = this.route(f.at, s.index, pid, false, q); if (r && r.km < 1300) return true; }
+    }
     return false;
   },
   warsOf(pid) { return Object.keys(this.polities).filter((q) => q !== pid && this.polities[q].alive && this.atWar(pid, q)); },
@@ -179,16 +181,20 @@ export const ai = {
       else if (!pr.passage && prof === 'marchand' && this.evaluate('passage', pid, q).ok) this.propose('passage', pid, q);
       else if (!pr.alliance && this.evaluate('alliance', pid, q).ok && this.rand() < 0.2) this.propose('alliance', pid, q);
     }
-    // guerre
+    // guerre : l'agresseur choisit sa meilleure cible parmi tous ses voisins (la plus faible, à portée)
     const aggr = { expansionniste: 1, opportuniste: 1, religieux: 0.8, marchand: 0.35, defensif: 0.3 }[prof] || 0.1;
-    if (wars.length >= (prof === 'expansionniste' ? 3 : 2) || pr.war || pr.truce > 0 || this.canDeclare(pid, q) || this.t < 6) return;
+    if (wars.length >= (prof === 'expansionniste' ? 3 : 2) || this.t < 6 || this.rand() > 0.3 * aggr) return;
     const myArmy = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f)).reduce((a, f) => a + this.forcePower(f), 0);
     if (myArmy < 20) return;
-    const ratio = this.power(pid) / Math.max(1, this.power(q));
-    const needMotive = this.warMotive(pid, q);
-    const religious = prof === 'religieux' && POLITIES[q].culture !== POLITIES[pid].culture;
-    if (ratio > (prof === 'expansionniste' ? 1.0 : prof === 'opportuniste' ? 1.05 : 1.25) && (needMotive || religious || prof === 'expansionniste') && this.rand() < aggr && this.canReach(pid, q)) {
-      if (this.declareWar(pid, q, notes)) { this.polities[pid].mobil = this.t + 24; this.polities[q].mobil = this.t + 24; }
+    const need = prof === 'expansionniste' ? 1.0 : prof === 'opportuniste' ? 1.05 : 1.25;
+    const myPow = this.power(pid);
+    const cands = neigh.filter((o) => { const pr2 = this.pair(pid, o); return !pr2.war && !(pr2.truce > 0) && !this.canDeclare(pid, o) && !(o === this.player && this.t < 12); })
+      .map((o) => ({ o, ratio: myPow / Math.max(1, this.power(o)) })).filter((c) => c.ratio > need).sort((x, y) => y.ratio - x.ratio);
+    for (const c of cands.slice(0, 9)) {
+      const religious = prof === 'religieux' && POLITIES[c.o].culture !== POLITIES[pid].culture;
+      if (!(this.warMotive(pid, c.o) || religious || prof === 'expansionniste') || !this.canReach(pid, c.o)) continue;
+      if (this.declareWar(pid, c.o, notes)) { this.polities[pid].mobil = this.t + 24; this.polities[c.o].mobil = this.t + 24; }
+      break;
     }
   },
 
