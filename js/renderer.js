@@ -881,7 +881,7 @@ export class MapRenderer {
         let im = this.bimgs.get(bk);
         if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp?v=2`; this.bimgs.set(bk, im); }
         if (im.complete && im.naturalWidth) {
-          const w = (scenes ? clamp(this.sceneSize(site) * 1.5, 56, 150) : clamp(16 + cam.scale * 1.15, 28, 76)) * (this.citySize || 1), h = w * im.naturalHeight / im.naturalWidth;
+          const w = (scenes ? clamp(this.sceneSize(site) * 1.5, 56, 150) : clamp(16 + cam.scale * 1.15, 28, 76)) * (this.citySize || 1) * ({ 1: 1.3, 2: 1.1, 3: 0.9, 4: 0.75 }[site.tier] || 1), h = w * im.naturalHeight / im.naturalWidth;
           ctx.save(); ctx.translate(sx, sy);
           if (selected) { ctx.beginPath(); ctx.ellipse(0, 0, w * 0.55, w * 0.22, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke(); }
           ctx.shadowColor = 'rgba(30,20,10,0.45)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
