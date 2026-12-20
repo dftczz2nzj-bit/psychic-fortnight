@@ -2,6 +2,8 @@ import { CLASSES } from './data/troops.js';
 import { POLITIES } from './data/polities.js';
 import { RESOURCES } from './data/resources.js';
 import { drawBanner } from './icons.js';
+import { getLandMask, TW, TH } from './territory.js';
+import { WORLD_W, WORLD_H } from './geo.js';
 
 const RES_COL = { 1: '#7cae5b', 2: '#d6a032', 3: '#b84db0' };
 
@@ -77,6 +79,48 @@ export class Overlay {
       ctx.fillText(String(txt), x, y - 16, 22);
     }
   }
+
+  /** Province de chaque case (plus proche lieu), calculée une fois ; grille 500 px de large. */
+  regionGrid() {
+    if (this.rg) return this.rg;
+    const g = this.game, W = 500, H = Math.round(W * WORLD_H / WORLD_W), mask = getLandMask(), k = TW / W;
+    const reg = new Int16Array(W * H).fill(-1), land = new Uint8Array(W * H);
+    const sx = g.sites.map((s) => s.x * W / WORLD_W), sy = g.sites.map((s) => s.y * W / WORLD_W), sr = g.sites.map((s) => s.region ?? -1);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      if (!mask[Math.min(TH - 1, Math.floor((j + 0.5) * k)) * TW + Math.min(TW - 1, Math.floor((i + 0.5) * k))]) continue;
+      land[j * W + i] = 1;
+      let best = 1e9, b = -1;
+      for (let n = 0; n < sx.length; n++) { const d = (sx[n] - i) ** 2 + (sy[n] - j) ** 2; if (d < best) { best = d; b = n; } }
+      reg[j * W + i] = sr[b];
+    }
+    return (this.rg = { W, H, reg, land });
+  }
+  /** Image du brouillard par province : terres inconnues voilées, mer libre sauf une frange le long des côtes inconnues. */
+  fogImage() {
+    const g = this.game;
+    if (this.fi && this.fiVer === g.fogVer) return this.fi;
+    const { W, H, reg, land } = this.regionGrid();
+    const known = g.knownReg || new Set();
+    const F = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) if (land[i] && !known.has(reg[i])) F[i] = 1;
+    const blur = (src, r) => {
+      const tmp = new Float32Array(W * H), out = new Float32Array(W * H);
+      for (let j = 0; j < H; j++) { let a = 0; for (let i = -r; i <= r; i++) a += src[j * W + Math.max(0, Math.min(W - 1, i))];
+        for (let i = 0; i < W; i++) { tmp[j * W + i] = a / (2 * r + 1); a += src[j * W + Math.min(W - 1, i + r + 1)] - src[j * W + Math.max(0, i - r)]; } }
+      for (let i = 0; i < W; i++) { let a = 0; for (let j = -r; j <= r; j++) a += tmp[Math.max(0, Math.min(H - 1, j)) * W + i];
+        for (let j = 0; j < H; j++) { out[j * W + i] = a / (2 * r + 1); a += tmp[Math.min(H - 1, j + r + 1) * W + i] - tmp[Math.max(0, j - r) * W + i]; } }
+      return out;
+    };
+    const near = blur(blur(F, 2), 2), far = blur(blur(F, 5), 5);
+    if (!this.fiCv) { this.fiCv = document.createElement('canvas'); this.fiCv.width = W; this.fiCv.height = H; }
+    const c = this.fiCv.getContext('2d'), im = c.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      const a = land[i] ? Math.min(1, near[i] * 1.15) * 0.97 : Math.min(0.8, Math.max(0, far[i] * 1.5 - 0.12));
+      im.data[i * 4] = 206; im.data[i * 4 + 1] = 188; im.data[i * 4 + 2] = 150; im.data[i * 4 + 3] = Math.round(a * 255);
+    }
+    c.putImageData(im, 0, 0);
+    this.fiVer = g.fogVer; return (this.fi = this.fiCv);
+  }
   drawFog(ctx) {
     const g = this.game, cam = this.cam, dpr = this.r.dpr || 1;
     const W = Math.round(cam.w * dpr), H = Math.round(cam.h * dpr);
@@ -84,9 +128,12 @@ export class Overlay {
     const f = this.fog.getContext('2d'), d = this.dim.getContext('2d');
     f.setTransform(dpr, 0, 0, dpr, 0, 0); d.setTransform(dpr, 0, 0, dpr, 0, 0);
     f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, cam.w, cam.h);
-    f.fillStyle = 'rgba(206,188,150,0.97)'; f.fillRect(0, 0, cam.w, cam.h);
+    const [ox, oy] = cam.toScreen(0, 0), ww = WORLD_W * cam.scale, hh = WORLD_H * cam.scale;
+    f.imageSmoothingEnabled = true; f.imageSmoothingQuality = 'high';
+    f.drawImage(this.fogImage(), ox, oy, ww, hh);
     d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, cam.w, cam.h);
-    d.fillStyle = 'rgba(70,52,28,0.30)'; d.fillRect(0, 0, cam.w, cam.h);
+    d.save(); d.setTransform(dpr * cam.scale, 0, 0, dpr * cam.scale, dpr * ox, dpr * oy);
+    d.fillStyle = 'rgba(70,52,28,0.30)'; d.fill(this.r.landPath, 'evenodd'); d.restore();
     f.globalCompositeOperation = 'destination-out';
     const kr = Math.max(26, cam.scale * 0.8);
     for (const s of g.sites) {

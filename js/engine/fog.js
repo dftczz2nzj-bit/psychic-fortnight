@@ -16,7 +16,24 @@ export const fog = {
     }
     for (const s of this.sites) if (s.owner === me) for (const e of this.adj[s.index]) { mark(e.to); for (const e2 of this.adj[e.to]) mark(e2.to); }
     for (const s of this.sites) if (s.kind === 'pont' && this.adj[s.index].some((e) => this.vis[e.to])) this.vis[s.index] = 1;
+    this.knownReg = new Set();
+    this.revealRegions();
     this.snapshotAll();
+  },
+  /** Province (region) connue entière dès que nous (ou nos alliés) y tenons 20 % des lieux ; la connaissance reste acquise. */
+  revealRegions() {
+    if (!this.knownReg) this.knownReg = new Set();
+    const mine = new Set(this.allies(this.player));
+    const tot = new Map(), own = new Map();
+    for (const s of this.sites) {
+      if (s.region == null) continue;
+      tot.set(s.region, (tot.get(s.region) || 0) + 1);
+      if (s.owner && mine.has(s.owner)) own.set(s.region, (own.get(s.region) || 0) + 1);
+    }
+    let changed = false;
+    for (const [r, k] of own) if (!this.knownReg.has(r) && k / tot.get(r) >= 0.2) { this.knownReg.add(r); changed = true; }
+    for (const s of this.sites) if (s.region != null && this.knownReg.has(s.region) && !this.vis[s.index]) { this.vis[s.index] = 1; this.known[s.index] = { owner: s.owner, building: s.building, turn: this.t }; changed = true; }
+    if (changed) this.fogVer = (this.fogVer || 0) + 1;
   },
   snapshotAll() { for (const s of this.sites) if (this.vis[s.index]) this.known[s.index] = { owner: s.owner, building: s.building, turn: this.t }; },
   forcePos(f) {
@@ -43,6 +60,7 @@ export const fog = {
       sources.push([x, y, r / KM]);
     }
     this.sources = sources;
+    this.revealRegions();
     for (const s of this.sites) {
       for (const [x, y, r] of sources) if ((s.x - x) ** 2 + (s.y - y) ** 2 <= r * r) { this.vis[s.index] = 2; break; }
       if (this.vis[s.index] === 2) this.known[s.index] = { owner: s.owner, building: s.building, turn: this.t };
