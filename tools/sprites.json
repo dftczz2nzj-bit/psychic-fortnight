@@ -9221,5 +9221,125 @@
 "single a Przewalski wild horse standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
 "beasts",
 4
+],
+[
+"d_colline_tempere",
+"Colline tempérée",
+"Décor : collines par climat",
+"single group of rolling green hills with meadows and scattered oaks, engraved illustration, isolated, no ground shadow, centered, colors: soft green, yellow-green",
+"terrain",
+4
+],
+[
+"d_colline_aride",
+"Colline aride",
+"Décor : collines par climat",
+"single group of dry rounded hills with sparse scrub and bare earth, engraved illustration, isolated, no ground shadow, centered, colors: ochre, tan, pale olive",
+"terrain",
+4
+],
+[
+"d_colline_tropicale",
+"Colline tropicale",
+"Décor : collines par climat",
+"single group of steep rounded hills covered with dense jungle and palms, engraved illustration, isolated, no ground shadow, centered, colors: deep green, bright green",
+"terrain",
+4
+],
+[
+"d_colline_steppe",
+"Colline de steppe",
+"Décor : collines par climat",
+"single group of low grassy steppe hills with dry grass, engraved illustration, isolated, no ground shadow, centered, colors: straw yellow, pale green",
+"terrain",
+4
+],
+[
+"d_colline_boreale",
+"Colline boréale",
+"Décor : collines par climat",
+"single group of hills covered with dark conifer forest, engraved illustration, isolated, no ground shadow, centered, colors: dark green, blue-grey",
+"terrain",
+4
+],
+[
+"d_colline_rizieres",
+"Colline en terrasses",
+"Décor : collines par climat",
+"single group of hills with terraced rice fields, engraved illustration, isolated, no ground shadow, centered, colors: bright green, water reflections",
+"terrain",
+4
+],
+[
+"d_colline_mediterraneenne",
+"Colline méditerranéenne",
+"Décor : collines par climat",
+"single group of hills with olive trees, cypress and pale rocks, engraved illustration, isolated, no ground shadow, centered, colors: grey-green, sandy beige",
+"terrain",
+4
+],
+[
+"d_desert_erg",
+"Désert de dunes (erg)",
+"Décor : déserts par région",
+"single field of tall sand dunes with sharp crests, Arabian Rub al-Khali style, engraved illustration, isolated, no ground shadow, centered, colors: warm orange sand",
+"terrain",
+4
+],
+[
+"d_desert_hamada",
+"Désert de pierres (hamada)",
+"Décor : déserts par région",
+"single stony desert plain with dark gravel and scattered boulders, engraved illustration, isolated, no ground shadow, centered, colors: dark brown, grey",
+"terrain",
+4
+],
+[
+"d_desert_gobi",
+"Désert de Gobi",
+"Décor : déserts par région",
+"single gravel steppe desert with low dry shrubs and small rocks, Gobi style, engraved illustration, isolated, no ground shadow, centered, colors: pale tan, grey, dry green",
+"terrain",
+4
+],
+[
+"d_desert_taklamakan",
+"Désert du Taklamakan",
+"Décor : déserts par région",
+"single sea of pale yellow sand dunes with rippled patterns, Taklamakan style, engraved illustration, isolated, no ground shadow, centered, colors: pale yellow, cream",
+"terrain",
+4
+],
+[
+"d_desert_thar",
+"Désert du Thar",
+"Décor : déserts par région",
+"single scrubby desert with low dunes, thorn bushes and khejri trees, Thar style, engraved illustration, isolated, no ground shadow, centered, colors: golden sand, olive scrub",
+"terrain",
+4
+],
+[
+"d_desert_sel",
+"Désert de sel",
+"Décor : déserts par région",
+"single white salt flat with cracked crust and few rocks, engraved illustration, isolated, no ground shadow, centered, colors: white, pale blue-grey",
+"terrain",
+4
+],
+[
+"d_desert_rocheux",
+"Désert rocheux",
+"Décor : déserts par région",
+"single red rocky desert with eroded buttes and canyons, Nubian/Sinai style, engraved illustration, isolated, no ground shadow, centered, colors: red, ochre",
+"terrain",
+4
+],
+[
+"d_desert_iranien",
+"Désert d'Iran",
+"Décor : déserts par région",
+"single clay desert plain with dry riverbeds and low barren hills, Dasht-e Kavir style, engraved illustration, isolated, no ground shadow, centered, colors: grey-brown, beige",
+"terrain",
+4
 ]
 ]
