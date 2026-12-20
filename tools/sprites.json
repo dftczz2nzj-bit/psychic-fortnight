@@ -8797,5 +8797,269 @@
 "single isolated small magnificent metropolis of courtyard houses with curved tiled roofs and a city gate tower, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red pillars",
 "buildings",
 1
+],
+[
+"d_sanglier",
+"Sanglier",
+"Décor : bêtes (nouvelles)",
+"single a wild boar walking, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_loup",
+"Loup",
+"Décor : bêtes (nouvelles)",
+"single a grey wolf walking, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_cerf",
+"Cerf",
+"Décor : bêtes (nouvelles)",
+"single a stag with large antlers standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_buffle_eau",
+"Buffle d'eau",
+"Décor : bêtes (nouvelles)",
+"single a water buffalo standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_leopard",
+"Léopard",
+"Décor : bêtes (nouvelles)",
+"single a leopard walking, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_leopard_neiges",
+"Léopard des neiges",
+"Décor : bêtes (nouvelles)",
+"single a snow leopard walking, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_onagre",
+"Onagre",
+"Décor : bêtes (nouvelles)",
+"single a wild ass walking, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_paon",
+"Paon",
+"Décor : bêtes (nouvelles)",
+"single a peacock displaying its tail, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_aigle",
+"Aigle",
+"Décor : bêtes (nouvelles)",
+"single an eagle perched with wings half open, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_renne",
+"Renne",
+"Décor : bêtes (nouvelles)",
+"single a reindeer standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_orang_outan",
+"Orang-outan",
+"Décor : bêtes (nouvelles)",
+"single an orangutan sitting, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_gaur",
+"Gaur",
+"Décor : bêtes (nouvelles)",
+"single a gaur wild bison standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_markhor",
+"Markhor",
+"Décor : bêtes (nouvelles)",
+"single a markhor wild goat with spiral horns standing on rock, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_argali",
+"Argali",
+"Décor : bêtes (nouvelles)",
+"single an argali mountain sheep with curled horns standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_tapir",
+"Tapir",
+"Décor : bêtes (nouvelles)",
+"single a Malayan tapir walking, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_komodo",
+"Varan de Komodo",
+"Décor : bêtes (nouvelles)",
+"single a Komodo dragon monitor lizard walking, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_cobra",
+"Cobra",
+"Décor : bêtes (nouvelles)",
+"single a king cobra raised with hood open, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_hyene",
+"Hyène",
+"Décor : bêtes (nouvelles)",
+"single a striped hyena walking, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_gazelle",
+"Gazelle",
+"Décor : bêtes (nouvelles)",
+"single a gazelle leaping, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_saiga",
+"Saïga",
+"Décor : bêtes (nouvelles)",
+"single a saiga antelope standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_faisan",
+"Faisan",
+"Décor : bêtes (nouvelles)",
+"single a pheasant standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_cerf_sika",
+"Cerf sika",
+"Décor : bêtes (nouvelles)",
+"single a spotted sika deer standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_zebu",
+"Zébu",
+"Décor : bêtes (nouvelles)",
+"single a humped zebu cow standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_lynx",
+"Lynx",
+"Décor : bêtes (nouvelles)",
+"single a lynx walking, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_chevre_montagne",
+"Chèvre de montagne",
+"Décor : bêtes (nouvelles)",
+"single an ibex standing on rock, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_ane",
+"Âne",
+"Décor : bêtes (nouvelles)",
+"single a donkey standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_buffle_laineux",
+"Bison",
+"Décor : bêtes (nouvelles)",
+"single a bison standing, side view, full body, engraved illustration, isolated, no ground, centered, natural colors",
+"beasts",
+2
+],
+[
+"d_chaine_himalaya",
+"Chaîne himalayenne",
+"Décor : chaînes de montagnes",
+"single giant snow-capped Himalayan peak with glaciers and steep ridges, engraved illustration, isolated, no ground shadow, centered, colors: white snow, blue-grey rock",
+"terrain",
+4
+],
+[
+"d_chaine_aride",
+"Chaîne aride",
+"Décor : chaînes de montagnes",
+"single arid barren mountain range with dry ridges, Zagros style, engraved illustration, isolated, no ground shadow, centered, colors: ochre, red-brown rock, no vegetation",
+"terrain",
+4
+],
+[
+"d_chaine_forestiere",
+"Chaîne boisée",
+"Décor : chaînes de montagnes",
+"single green forested mountain range with rolling ridges, Western Ghats style, engraved illustration, isolated, no ground shadow, centered, colors: deep green, misty blue",
+"terrain",
+4
+],
+[
+"d_chaine_steppe",
+"Chaîne d'altitude",
+"Décor : chaînes de montagnes",
+"single high mountain range with pine forests on lower slopes and rocky grey summits, Altai style, engraved illustration, isolated, no ground shadow, centered, colors: grey rock, dark green pines, light snow",
+"terrain",
+4
+],
+[
+"d_chaine_volcanique",
+"Chaîne volcanique",
+"Décor : chaînes de montagnes",
+"single volcanic mountain cone with forested slopes, Japanese style, engraved illustration, isolated, no ground shadow, centered, colors: dark grey rock, green forest, pale smoke",
+"terrain",
+4
+],
+[
+"d_chaine_karst",
+"Pitons karstiques",
+"Décor : chaînes de montagnes",
+"single cluster of tall steep limestone karst pinnacles covered with green vegetation, Guilin style, engraved illustration, isolated, no ground shadow, centered, colors: pale grey stone, green vegetation",
+"terrain",
+4
 ]
 ]
