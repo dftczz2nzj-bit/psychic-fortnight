@@ -265,10 +265,10 @@ $('share').onclick = async () => {
 $('clear').onclick = async () => { if (!confirm('Effacer toutes les nouvelles images de ce navigateur ?')) return; for (const k of Object.keys(newImgs)) delete newImgs[k]; await idb('readwrite', (s) => s.clear()); render(); };
 
 $('copyp').onclick = async () => {
-  const lines = ASSETS.filter((a) => selected.has(a[0])).map((a) => a[0] + '|' + ($('pre').value + ' ' + a[3]).replace(/\s+/g, ' ').trim());
+  const lines = ASSETS.filter((a) => selected.has(a[0])).map((a) => a[0] + '|' + a[3].replace(/\s+/g, ' ').trim());
   if (!lines.length) { $('info').textContent = 'Sélectionnez d’abord des cartes.'; return; }
   const txt = lines.join('\n');
-  try { await navigator.clipboard.writeText(txt); $('info').textContent = `${lines.length} prompt(s) copiés. Collez-les dans le générateur Perchance (laissez son champ « préfixe » vide).`; }
+  try { await navigator.clipboard.writeText(txt); $('info').textContent = `${lines.length} prompt(s) copiés. Collez-les dans Perchance ; le style se règle dans son champ « préfixe ».`; }
   catch { prompt('Copiez ces lignes :', txt); }
 };
 $('imp').onclick = () => $('impf').click();
