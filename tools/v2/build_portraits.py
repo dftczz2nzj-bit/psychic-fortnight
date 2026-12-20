@@ -111,6 +111,11 @@ MF = ['young man, clean shaven', 'middle aged with a thick moustache', 'elderly 
       'trimmed pointed beard, calm gaze', 'shaved head and a sharp gaze', 'sideburns and a calm face', 'mature, grey beard, wise look']
 FF = ['young woman, serene face', 'middle aged woman with a proud look', 'elderly woman with a wise face', 'severe expression, hair tied back',
       'gentle smile, braided hair', 'sharp intelligent gaze', 'long hair and a calm face', 'mature woman, determined look']
+MF += ['broad face, braided moustache', 'lean face, thin beard', 'heavy build, round face, short beard', 'tired eyes, grey stubble',
+        'high cheekbones, goatee', 'weathered tanned face', 'young, determined, light moustache', 'scar over the eyebrow, trimmed beard']
+FF += ['round face, warm eyes', 'high cheekbones, hair in a bun', 'weathered face, grey streaks', 'young, bold look',
+       'strong jaw, hair pulled back', 'oval face, thoughtful look', 'freckled, soft smile', 'dark eyes, stern mouth']
+BIG = {'pe', 'hi', 'ja'}  # civilisations a nombreux royaumes : 16 par categorie
 cat = json.load(open(CAT))
 cat = [e for e in cat if not re.match(r'^p_[a-z]{2}_(gm|gf|am|af)\d\d$', e[0])]
 for e in cat:
@@ -121,7 +126,7 @@ for c, (nm, adj, gm, gf, am, af) in CULT.items():
     grp = f'Portraits : {nm}'
     for pre, lst, feats, role in (('gm', gm, MF, f'{adj} military commander'), ('gf', gf, FF, f'{adj} female military commander'),
                                   ('am', am, MF, f'{adj} governor or administrator'), ('af', af, FF, f'{adj} female governor or administrator')):
-        for i in range(8):
+        for i in range(16 if c in BIG else 8):
             new.append([f'p_{c}_{pre}{i+1:02d}', f'{nm} {pre}{i+1}', grp,
                         f'head and shoulders portrait of a {role}, {feats[i]}, wearing {lst[i % 4]}, dignified, facing slightly sideways, period 1500-1900',
                         'portraits', 1])
