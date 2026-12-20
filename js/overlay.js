@@ -16,6 +16,7 @@ export class Overlay {
     this.layer = 'politique';
     this.fogOn = true;
     renderer.overlay = (ctx) => this.draw(ctx);
+    renderer.overlayObj = this;
   }
   draw(ctx) {
     const g = this.game, cam = this.cam;

@@ -7,13 +7,8 @@ export const fog = {
     this.vis = new Uint8Array(n);
     this.known = new Array(n).fill(null);
     const me = this.player;
-    const eu = POLITIES[me].culture === 'eu';
     const mark = (i) => { this.vis[i] = 1; };
-    for (const s of this.sites) {
-      if (s.owner === me) mark(s.index);
-      else if (!eu && s.tier <= 2) mark(s.index);
-      else if (eu && s.coastal && s.tier <= 3) mark(s.index);
-    }
+    for (const s of this.sites) if (s.owner === me) mark(s.index);
     for (const s of this.sites) if (s.owner === me) for (const e of this.adj[s.index]) { mark(e.to); for (const e2 of this.adj[e.to]) mark(e2.to); }
     for (const s of this.sites) if (s.kind === 'pont' && this.adj[s.index].some((e) => this.vis[e.to])) this.vis[s.index] = 1;
     this.knownReg = new Set();
@@ -60,6 +55,7 @@ export const fog = {
       sources.push([x, y, r / KM]);
     }
     this.sources = sources;
+    this.fogN = this.vis.reduce((a, v) => a + (v >= 1 ? 1 : 0), 0);
     this.revealRegions();
     for (const s of this.sites) {
       for (const [x, y, r] of sources) if ((s.x - x) ** 2 + (s.y - y) ** 2 <= r * r) { this.vis[s.index] = 2; break; }

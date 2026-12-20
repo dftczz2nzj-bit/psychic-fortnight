@@ -301,6 +301,15 @@ export class MapRenderer {
   }
 
   // ---------- routes ----------
+  /** Brouillard : un lieu inconnu n'est ni dessiné ni relié (seul le fond de carte apparaît). */
+  fogKey() { const g = this.game; return (this.overlayObj && this.overlayObj.fogOn ? 1 : 0) + '|' + (g.fogN || 0) + '|' + (g.fogVer || 0); }
+
+  siteShown(site) {
+    const g = this.game;
+    if (!this.overlayObj || !this.overlayObj.fogOn || !g.vis || site.kind === 'mer') return true;
+    return g.vis[site.index] >= 1;
+  }
+
   buildRoads() {
     const g = this.game;
     this.oceanPath = null;
@@ -309,6 +318,7 @@ export class MapRenderer {
     for (const r of g.roads) {
       const a = g.sites[r.a];
       const b = g.sites[r.b];
+      if (!this.siteShown(a) || !this.siteShown(b)) continue;
       const lvl = a.kind === 'pont' && b.kind !== 'pont' ? siteLevel(b)
         : b.kind === 'pont' && a.kind !== 'pont' ? siteLevel(a)
         : Math.max(siteLevel(a), siteLevel(b));
@@ -357,7 +367,7 @@ export class MapRenderer {
       return { lvl: Number(lvl), color, path };
     });
     this.seaGroups = [...sea].map(([lvl, path]) => ({ lvl, path }));
-    this.roadVersion = g.version;
+    this.roadVersion = g.version; this.roadFog = this.fogKey();
   }
 
   // ---------- dessin ----------
@@ -366,7 +376,7 @@ export class MapRenderer {
     const w = cam.w;
     const h = cam.h;
     const s = cam.scale;
-    if (this.roadVersion !== game.version) this.buildRoads();
+    if (this.roadVersion !== game.version || this.roadFog !== this.fogKey()) this.buildRoads();
 
     // cadre sombre autour de la carte
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -829,6 +839,7 @@ export class MapRenderer {
     const order = [...game.sites].sort(scenes ? (a, b) => a.y - b.y : (a, b) => BUILDINGS[a.building].rank - BUILDINGS[b.building].rank);
     for (const site of order) {
       if (siteLevel(site) > vis && game.selected !== site.index) continue;
+      if (!this.siteShown(site)) continue;
       const [sx, sy] = cam.toScreen(site.x, site.y);
       if (sx < -30 || sy < -30 || sx > cam.w + 30 || sy > cam.h + 30) continue;
       if (site.kind === 'mer') {
@@ -917,6 +928,7 @@ export class MapRenderer {
       const rural = site.kind !== 'ville';
       const selected = game.selected === site.index;
       if (siteLevel(site) > vis && !selected) continue;
+      if (!this.siteShown(site)) continue;
       let priority;
       if (site.kind === 'mer') { if (!selected) continue; }
       if (selected) priority = 100;
