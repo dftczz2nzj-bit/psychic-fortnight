@@ -22,14 +22,14 @@ function countOf(c, cat) {
 export function portraitUrl(kind, x) {
   if (!ready) return '';
   const hist = kind === 'v' ? `p_gv_${x.id}` : `p_${x.id}`;
-  if (!x.fictional && HAVE.has(hist)) return `assets/v2/portraits/${hist}_1.webp?v=2`;
-  if (!x.fictional && kind === 'v' && HAVE.has(`p_${x.id}`)) return `assets/v2/portraits/p_${x.id}_1.webp?v=2`;
+  if (!x.fictional && HAVE.has(hist)) return `assets/v2/portraits/${hist}_1.webp?v=3`;
+  if (!x.fictional && kind === 'v' && HAVE.has(`p_${x.id}`)) return `assets/v2/portraits/p_${x.id}_1.webp?v=3`;
   const pol = POLITIES[x.k];
   const base = CULT[pol ? pol.culture : 'hi'] || 'hi';
   const cat = (kind === 'v' ? 'a' : 'g') + (x.female ? 'f' : 'm');
   for (const c of [base, ...(NEAR[base] || [])]) {
     const n = countOf(c, cat);
-    if (n) return `assets/v2/portraits/p_${c}_${cat}${String(1 + (hash(x.id) % n)).padStart(2, '0')}_1.webp?v=2`;
+    if (n) return `assets/v2/portraits/p_${c}_${cat}${String(1 + (hash(x.id) % n)).padStart(2, '0')}_1.webp?v=3`;
   }
   return '';
 }
