@@ -646,7 +646,7 @@ export const war = {
     if (!this.sites.some((s) => s.owner === pid)) {
       p.alive = false;
       for (const f of [...this.forces.values()]) if (f.owner === pid && f.at == null) { /* en route */ }
-      notes.push({ type: 'diplo', text: `${this.polityName(pid)} a disparu` });
+      notes.push({ type: 'diplo', p: [pid], text: `${this.polityName(pid)} a disparu` });
     }
   },
 

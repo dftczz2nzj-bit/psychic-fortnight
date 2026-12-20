@@ -100,17 +100,17 @@ export const diplo = {
     if (!motive) this.polities[a].rep = clamp(this.polities[a].rep - 10, 0, 100);
     if (p.truce > 0) this.polities[a].rep = clamp(this.polities[a].rep - 15, 0, 100);
     p.war = true; p.since = this.t; p.sc = {}; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; p.rel = Math.min(p.rel, -40);
-    notes.push({ type: 'diplo', text: `${this.polityName(a)} déclare la guerre à ${this.polityName(b)}${motive ? ' (' + motive + ')' : ''}` });
+    notes.push({ type: 'diplo', p: [a, b], text: `${this.polityName(a)} déclare la guerre à ${this.polityName(b)}${motive ? ' (' + motive + ')' : ''}` });
     // les alliés du pays attaqué le rejoignent
     for (const q of Object.keys(this.polities)) {
       if (q === a || q === b || !this.polities[q].alive) continue;
       const pb = this.pair(q, b);
-      if (pb.alliance && !this.pair(q, a).alliance) { const pq = this.pair(q, a); if (!pq.war) { pq.war = true; pq.rel = Math.min(pq.rel, -30); notes.push({ type: 'diplo', text: `${this.polityName(q)} se joint à ${this.polityName(b)}` }); } }
+      if (pb.alliance && !this.pair(q, a).alliance) { const pq = this.pair(q, a); if (!pq.war) { pq.war = true; pq.rel = Math.min(pq.rel, -30); notes.push({ type: 'diplo', p: [q, a, b], text: `${this.polityName(q)} se joint à ${this.polityName(b)}` }); } }
     }
     // les alliés de l'agresseur le suivent le plus souvent
     for (const q of Object.keys(this.polities)) {
       if (q === a || q === b || !this.polities[q].alive || q === this.player) continue;
-      if (this.pair(q, a).alliance && !this.pair(q, b).alliance && !this.pair(q, b).war && this.rand() < 0.6) { const pq = this.pair(q, b); pq.war = true; pq.since = this.t; pq.rel = Math.min(pq.rel, -30); pq.alliance = false; notes.push({ type: 'diplo', text: `${this.polityName(q)} se joint à ${this.polityName(a)}` }); }
+      if (this.pair(q, a).alliance && !this.pair(q, b).alliance && !this.pair(q, b).war && this.rand() < 0.6) { const pq = this.pair(q, b); pq.war = true; pq.since = this.t; pq.rel = Math.min(pq.rel, -30); pq.alliance = false; notes.push({ type: 'diplo', p: [q, a, b], text: `${this.polityName(q)} se joint à ${this.polityName(a)}` }); }
     }
     for (const v of this.vassalsOf(a)) { const pv = this.pair(v, b); if (!pv.war) pv.war = true; }
     this.emit(false);
@@ -124,7 +124,7 @@ export const diplo = {
     if (tribute > 0) { const g = Math.min(tribute, this.polities[b].gold); this.polities[b].gold -= g; this.polities[a].gold += g; }
     this.polities[a].weary = 0; this.polities[b].weary = 0;
     for (const f of this.forces.values()) if ((f.owner === a || f.owner === b) && f.mode === 'siege') { f.mode = 'hold'; const s = this.sites[f.at]; if (s) s.siege = null; }
-    notes.push({ type: 'diplo', text: `Paix entre ${this.polityName(a)} et ${this.polityName(b)}` });
+    notes.push({ type: 'diplo', p: [a, b], text: `Paix entre ${this.polityName(a)} et ${this.polityName(b)}` });
     this.emit(true);
     return true;
   },
@@ -233,7 +233,7 @@ export const diplo = {
     s.owner = buyer; s.queue = []; s.comptoir = null; s.conquered = 8; s.content = Math.max(s.content, 45);
     p.concT = this.t; p.rel = Math.max(-100, p.rel - 3);
     this.polities[buyer].rep = clamp(this.polities[buyer].rep + 0.5, 0, 100);
-    (this.pendingNotes || []).push({ type: 'diplo', text: `${this.polityName(buyer)} obtient ${s.name} de ${this.polityName(seller)} (${cost} or)` });
+    (this.pendingNotes || []).push({ type: 'diplo', p: [buyer, seller], text: `${this.polityName(buyer)} obtient ${s.name} de ${this.polityName(seller)} (${cost} or)` });
     this.dirty = true; this.recompute(); this.emit(true);
     return null;
   },
