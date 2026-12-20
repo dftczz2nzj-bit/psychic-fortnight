@@ -143,7 +143,8 @@ for (const k of ['url', 'key', 'pre', 'neg', 'tol']) { const el = $(k); const v 
 const dbp = new Promise((res) => { try { const r = indexedDB.open('atelier2', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch { res(null); } });
 const idb = async (mode, fn) => { const db = await dbp; if (!db) return null; return new Promise((res) => { const tx = db.transaction('img', mode); const r = fn(tx.objectStore('img')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => res(null); }); };
 const newImgs = {}; // clé -> Blob
-const selected = new Set();
+const selected = new Set((() => { try { return JSON.parse(localStorage.getItem('atelier_sel') || '[]'); } catch { return []; } })());
+const saveSel = () => { try { localStorage.setItem('atelier_sel', JSON.stringify([...selected])); } catch {} };
 let MAN = {}, running = false, stopFlag = false;
 
 const folderOf = (k) => (ASSETS.find((a) => a[0] === k) || [])[4];
@@ -171,6 +172,7 @@ $('selAll').onclick = () => { ASSETS.forEach((a) => a[4] === tab && selected.add
 $('selNone').onclick = () => { for (const a of ASSETS) if (a[4] === tab) selected.delete(a[0]); render(); };
 $('selEmpty').onclick = () => { for (const a of ASSETS) if (a[4] === tab && !newImgs[a[0]] && !curSrc(a[0])) selected.add(a[0]); render(); };
 function updateBar() {
+  saveSel();
   $('redo').textContent = `Refaire (${selected.size})`; $('redo').disabled = running || !selected.size;
   const n = Object.keys(newImgs).length; $('share').textContent = `Partager (${n})`; $('share').disabled = running || !n; $('clear').disabled = running || !n;
   $('stop').disabled = !running;
@@ -243,15 +245,15 @@ async function genOne(k) {
 }
 $('redo').onclick = async () => {
   const todo = ASSETS.map((a) => a[0]).filter((k) => selected.has(k));
-  running = true; stopFlag = false; updateBar(); let done = 0, fails = 0, auth = 0;
+  running = true; stopFlag = false; updateBar(); let done = 0, fails = 0, auth = 0, quota = false;
   for (const k of todo) {
     if (stopFlag) break;
     $('info').textContent = `Génération ${done + fails + 1}/${todo.length}… (ne quittez pas la page)`;
     try { await genOne(k); selected.delete(k); done++; auth = 0; }
-    catch (e) { fails++; setSt(k, String(e.message || e), 'err'); if (e.status === 401 && ++auth >= 2) { $('info').textContent = 'Clé refusée (401) : vérifiez-la.'; break; } }
+    catch (e) { const msg = String(e.message || e); if (e.status === 429 || /neuron|quota|limit|4006|exceeded|capacity/i.test(msg)) { setSt(k, 'Quota du jour atteint', 'err'); quota = true; break; } fails++; setSt(k, msg, 'err'); if (e.status === 401 && ++auth >= 2) { $('info').textContent = 'Clé refusée (401) : vérifiez-la.'; break; } }
     const el = $('c_' + k); if (el) el.classList.toggle('sel', selected.has(k));
   }
-  running = false; $('info').textContent = `Terminé : ${done} réussi(s), ${fails} échec(s).`; updateBar();
+  running = false; $('info').textContent = quota ? `Quota gratuit du jour épuisé après ${done} image(s). Il se remet à 0 à 1 h du matin (heure de Paris). Votre sélection est gardée : revenez et touchez Refaire.` : `Terminé : ${done} réussi(s), ${fails} échec(s).`; updateBar();
 };
 $('stop').onclick = () => { stopFlag = true; $('info').textContent = 'Arrêt après l’image en cours…'; };
 $('share').onclick = async () => {
