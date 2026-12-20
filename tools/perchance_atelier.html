@@ -14,10 +14,12 @@ color:#fff;text-decoration:none;font-size:15px}
 #zip.off{background:#aaa;pointer-events:none}
 </style>
 <label>Style (pr&#233;fixe)</label>
-<textarea id="pre" rows="2">engraved atlas map style, sepia ink, white background, no shadow</textarea>
+<textarea id="pre" rows="2">antique copperplate engraving illustration, fine sepia ink hatching,
+single isolated subject, plain white background, no ground,
+no landscape, no map, no text, no border, no shadow</textarea>
 <label>Prompt n&#233;gatif</label>
-<textarea id="neg" rows="2">photo, text, letters, caption, signature, watermark, frame, border,
-multiple figures, crowd, landscape, scenery, 3d render, blurry, modern</textarea>
+<textarea id="neg" rows="2">map, parchment, terrain, ground patch, frame, border, circle, text, letters, caption, shadow,
+background scenery, photo, multiple subjects, 3d render, blurry, modern</textarea>
 <label>Taille</label>
 <input id="res" value="724x724">
 <select id="tab">
@@ -26,6 +28,11 @@ multiple figures, crowd, landscape, scenery, 3d render, blurry, modern</textarea
 <option value="buildings">B&#226;timents</option>
 <option value="resources">Ressources</option>
 <option value="portraits">Portraits</option>
+<option value="terrain">Decor : terrains</option>
+<option value="beasts">Decor : betes</option>
+<option value="ships">Decor : navires</option>
+<option value="sea">Decor : mer</option>
+<option value="instr">Decor : instruments</option>
 </select>
 <div>
 <button class="main" id="all">Tout lancer</button>
@@ -47,16 +54,16 @@ var busy=false, stopped=false, zurl=null;
 var $=function(i){return document.getElementById(i);};
 function loadPrefs(){
   try{
-    var a=localStorage.getItem('pa_pre');
-    var b=localStorage.getItem('pa_neg');
+    var a=localStorage.getItem('pa2_pre');
+    var b=localStorage.getItem('pa2_neg');
     if(a)$('pre').value=a;
     if(b)$('neg').value=b;
   }catch(e){}
 }
 function savePrefs(){
   try{
-    localStorage.setItem('pa_pre',$('pre').value);
-    localStorage.setItem('pa_neg',$('neg').value);
+    localStorage.setItem('pa2_pre',$('pre').value);
+    localStorage.setItem('pa2_neg',$('neg').value);
   }catch(e){}
 }
 loadPrefs();
@@ -198,7 +205,7 @@ $('useman').onclick=function(){
 async function genOne(it){
   $('st').textContent='G\u00e9n\u00e9ration : '+it.k+'\u2026';
   var res=await root.generateImage({
-    prompt:$('pre').value.trim()+', '+it.p,
+    prompt:$('pre').value.replace(/\n/g,' ').trim()+', '+it.p,
     negativePrompt:$('neg').value.replace(/\n/g,' ').trim(),
     resolution:$('res').value.trim()
   });
