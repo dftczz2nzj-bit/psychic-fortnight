@@ -115,3 +115,7 @@ select { background: #3a2f22; border: 1px solid var(--glass-line); border-radius
 
 .flag{width:30px;height:20px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 1px 3px rgba(0,0,0,.4);flex:none;object-fit:cover}
 #dot.dot{width:22px;height:15px;border-radius:3px}
+
+.fx{display:block;font-size:10px;line-height:1.25;opacity:.85;margin:2px 0}.fx.nx{color:#9fd39a}.fxlist{font-size:12px;margin:6px 0;padding:6px 8px;background:rgba(255,255,255,.06);border-radius:8px}.fxlist div{margin-top:3px}
+.tile > .fx { grid-column: 1 / -1; }
+.tile .tn, .tile .tl { grid-column: 2; }

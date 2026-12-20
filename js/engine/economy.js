@@ -79,8 +79,33 @@ export const economy = {
     return out;
   },
 
+  /** Variation mensuelle d'un emplacement entre deux niveaux (or, vivres, technologie, entretien). */
+  effectBetween(s, cat, from, to) {
+    const get = () => (cat === 'wall' ? s.wall : s.lv[cat]);
+    const set = (v) => { if (cat === 'wall') s.wall = v; else s.lv[cat] = v; };
+    const keep = get();
+    set(from); const a = this.siteEco(s); set(to); const b = this.siteEco(s); set(keep);
+    return { gold: b.gold - a.gold, food: b.food - a.food, tech: b.tech - a.tech, up: b.up - a.up };
+  },
+  /** Texte court : ce que rapporte le passage d'un niveau à un autre. */
+  effectText(s, cat, from, to) {
+    const e = this.effectBetween(s, cat, from, to);
+    const f = (v) => (v > 0 ? '+' : '−') + Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0).replace('.', ',');
+    const out = [];
+    if (Math.abs(e.gold) >= 0.05) out.push(`${f(e.gold)} or`);
+    if (Math.abs(e.food) >= 0.05) out.push(`${f(e.food)} vivres`);
+    if (Math.abs(e.tech) >= 0.005) out.push(`${f(e.tech * 12)} tech/an`);
+    if (e.up >= 0.05) out.push(`${f(-e.up)} entretien`);
+    if (cat === 'urb') out.push(`pop. max ${POP_MAX[to]} (plus d'impôts et de recrues)`);
+    if (cat === 'def') out.push(`défense +${8 * (to - from)} %`, `garnison ${Math.max(2, 2 * to)}`, `siège +${to - from} mois`);
+    if (cat === 'wall') out.push(`défense +${10 * (to - from)} %`, `siège +${to - from} mois`);
+    if (cat === 'port' && from === 0) out.push('flottes et commerce maritime');
+    if (cat === 'rel') out.push('ordre et culture locale');
+    return out.join(' · ') || 'effet indirect';
+  },
+
   unitUpkeep(u) {
-    const base = 1.4 * CLASSES[u.cls].up * (u.men / CLASSES[u.cls].men);
+    const base = 1.0 * CLASSES[u.cls].up * (u.men / CLASSES[u.cls].men);
     const nat = this.nv(u.owner, 'upkeep');
     return base * (u.force ? 1 : 0.5) * (1 + nat / 100) * (u.merc ? 1.0 : 1);
   },
@@ -296,6 +321,13 @@ export const economy = {
   monthEconomy(notes) {
     const month = this.month;
     this.refreshNat();
+    // grenier national : l'État stocke une part de l'excédent de vivres, qui ravitaille les armées en campagne
+    for (const p of Object.values(this.polities)) {
+      if (!p.alive) continue;
+      const cap = 150 + 40 * this.countOwned(p.id);
+      let gr = (p.granary || 0) * 0.99 + (p.foodNet > 0 ? p.foodNet * 0.7 : p.foodNet * 0.3);
+      p.granary = Math.max(0, Math.min(cap, gr));
+    }
     for (const s of this.sites) {
       if (s.kind === 'pont' && !s.owner) continue;
       const owner = s.owner;

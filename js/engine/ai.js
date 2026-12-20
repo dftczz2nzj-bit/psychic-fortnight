@@ -116,7 +116,11 @@ export const ai = {
     const units = [...this.units.values()].filter((u) => u.owner === pid && u.cls !== 'ship');
     const atWar = this.warsOf(pid).length > 0;
     const mob = (p.mobil || 0) > this.t || atWar;
-    const target = this.aiTarget(pid, prof) * (mob ? 2.6 : 0.8);
+    const target = this.aiTarget(pid, prof) * (mob ? 2.6 : 0.8) * (p.gold > 3000 ? 1.6 : 1);
+    // une armée pré-moderne ne dépasse guère 7 % de la population (11 % en mobilisation)
+    const popTot = owned.reduce((a, s) => a + s.pop, 0);
+    const menTot = units.reduce((a, u) => a + u.men, 0);
+    if (menTot > popTot * (mob ? 0.2 : 0.12)) return;
     if (units.length >= target || p.gold < 80 + p.upkeep || (p.net < 4 && !mob)) return;
     const order = [...owned].sort(() => this.rand() - 0.5).slice(0, 30);
     let done = 0;
@@ -193,11 +197,17 @@ export const ai = {
     const wars = this.warsOf(pid);
     const mine = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f));
     const idleAt = (f) => f.at != null && f.mode === 'hold' && !f.route.length;
+    // rôles : une armée de manœuvre (cherche et détruit l'ennemi), les autres assiègent et tiennent
+    if (!wars.length) for (const f of mine) f.role = null;
+    else if (!mine.some((f) => f.role === 'field')) {
+      const c = mine.filter((f) => f.mode !== 'siege' && f.at != null).sort((a, b) => this.forcePower(b) - this.forcePower(a))[0];
+      if (c && this.forcePower(c) > 4) c.role = 'field';
+    }
     if (wars.length) {
       // concentration : forces au repos dans le même lieu fusionnent ; les garnisons en surplus renforcent
       for (const f of mine) {
         if (!this.forces.has(f.id) || !idleAt(f)) continue;
-        for (const o of mine) if (o !== f && this.forces.has(o.id) && idleAt(o) && o.at === f.at) this.mergeForces(f.id, o.id);
+        for (const o of mine) if (o !== f && this.forces.has(o.id) && idleAt(o) && o.at === f.at && !!o.role === !!f.role) this.mergeForces(f.id, o.id);
         const s = this.sites[f.at];
         if (s.owner === pid) { const need = Math.max(1, Math.ceil((s.lv.def + s.wall) / 3)); const extra = this.garrisonUnits(s).filter((u) => u.cls !== 'ship').slice(need); for (const u of extra) this.addToForce(u.id, f.id); }
       }
@@ -230,6 +240,7 @@ export const ai = {
       if (f.at == null || f.mode === 'siege' || f.route.length) continue;
       const here = this.sites[f.at];
       const power = this.forcePower(f);
+      if (wars.length && f.role === 'field') { this.aiField(f, pid, wars, owned); continue; }
       if (wars.length) {
         if (here.owner && wars.includes(here.owner) && f.mode !== 'siege') continue;
         const ownFrontier = this.enemyThreat(pid, f.at, wars);
@@ -263,6 +274,42 @@ export const ai = {
     }
     // force réduite → rejoindre la garnison
     for (const f of mine) if (f.at != null && f.mode !== 'siege' && !f.route.length && this.sites[f.at].owner === pid && this.forceMen(f) < 250) this.garrisonForce(f.id);
+  },
+  /** Armée de manœuvre : traque les armées ennemies, couvre les sièges amis, attire l'ennemi au combat. */
+  aiField(f, pid, wars, owned) {
+    const here = this.sites[f.at]; const power = this.forcePower(f); const cf = this.confidence(f);
+    if (f.morale < 35 || (f.provisions < 1.2 && here.owner !== pid && !this.friendly(pid, here.owner))) {
+      const home = owned.reduce((a, s) => (!a || Math.hypot(s.x - here.x, s.y - here.y) < Math.hypot(a.x - here.x, a.y - here.y) ? s : a), null);
+      if (home && home.index !== f.at) this.aiOrder(f, home.index);
+      return;
+    }
+    let best = null, bs = -1e9;
+    for (const ef of this.forces.values()) {
+      if (!wars.includes(ef.owner) || ef.at == null || ef.at === f.at || this.isFleet(ef)) continue;
+      const es = this.sites[ef.at]; const d = Math.hypot(es.x - here.x, es.y - here.y);
+      if (d > 30) continue;
+      const ratio = power / Math.max(1, this.forcePower(ef));
+      if (ratio * cf < 0.85) continue;
+      const sc = 10 + ratio * 2 - d * 0.5 + (es.owner === pid || this.friendly(pid, es.owner) ? 5 : 0) + (ef.mode === 'siege' ? 6 : 0);
+      if (sc > bs) { bs = sc; best = es; }
+    }
+    if (best) { if (this.aiOrder(f, best.index)) return; }
+    // couvrir un de nos sièges, sinon aller provoquer l'ennemi
+    let cover = null, cd = 1e9;
+    for (const o of this.forces.values()) {
+      if (o.owner !== pid || o.mode !== 'siege' || o.at == null || o.at === f.at) continue;
+      const s = this.sites[o.at]; const d = Math.hypot(s.x - here.x, s.y - here.y);
+      if (d < cd) { cd = d; cover = s; }
+    }
+    if (cover && cd < 25) { this.aiOrder(f, cover.index); return; }
+    if (here.owner && wars.includes(here.owner)) return; // reste en pays ennemi : l'ennemi doit réagir
+    let tgt = null, td = 1e9;
+    for (const s of this.sites) {
+      if (!s.owner || !wars.includes(s.owner) || s.kind === 'pont') continue;
+      const d = Math.hypot(s.x - here.x, s.y - here.y) - this.weight(s);
+      if (d < td) { td = d; tgt = s; }
+    }
+    if (tgt) this.aiOrder(f, tgt.index);
   },
   aiOrder(f, to) {
     const r = this.route(f.at, to, f.owner, false);

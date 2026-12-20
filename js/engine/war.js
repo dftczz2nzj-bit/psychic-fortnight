@@ -231,6 +231,7 @@ export const war = {
       if (hostileForce) { f.route = []; f.mode = 'hold'; return true; }
       const defended = this.garrisonUnits(site).length > 0 || site.lv.def > 0 || site.wall > 0;
       if (!defended && site.pop < 150) { this.capture(f, site, notes, false); f.route = []; f.mode = 'hold'; return true; }
+      if (f.role === 'field') { f.route = []; f.mode = 'hold'; return true; }
       f.route = []; f.mode = 'siege';
       if (!site.siege) site.siege = { breach: 0, months: 0, starve: 0 };
       if (f.owner === this.player || site.owner === this.player) notes.push({ type: 'siege', site: site.index, text: `Siège de ${site.name} par ${this.polityName(f.owner)}` });
@@ -262,6 +263,16 @@ export const war = {
       const avail = Math.max(0, site.food) * mult * (1 + 0.04 * (g ? g.march : 0));
       got = Math.min(avail, need); site.food -= got / mult;
       if (got > 0 && site.owner !== f.owner) site.content = Math.max(0, site.content - 2);
+    }
+    // convois depuis le grenier national : efficacité décroissante avec la distance au dernier lieu ami
+    if (!fleet && got < need && !friendly) {
+      const pol0 = this.polities[f.owner];
+      if (pol0 && pol0.granary > 0) {
+        let km = 1e9; for (const s of this.sites) if (s.owner === f.owner && s.kind !== 'pont') km = Math.min(km, Math.hypot(s.x - site.x, s.y - site.y) * 111);
+        const eff = clamp(1 - km / 1500, 0.25, 0.9);
+        const take = Math.min(need - got, pol0.granary * eff);
+        pol0.granary -= take / eff; got += take;
+      }
     }
     const short = need > 0 ? 1 - got / need : 0;
     let starving = false;
@@ -367,15 +378,16 @@ export const war = {
     const sd = this.chooseStance(defF || { stance: 'auto', units: [] }, sa);
     const ga = attF ? this.generalOf(attF) : null; const gd = defF ? this.generalOf(defF) : null;
     const site = ctx.site;
+    const attOwner = attF ? attF.owner : (ctx.attOwner || null);
     let defBonus = 1;
-    if (site) {
+    if (site && !ctx.sortie) {
       defBonus += 0.08 * site.lv.def + 0.1 * site.wall;
       if (ROUGH(site)) defBonus += 0.2;
       if (site.kind === 'pont') defBonus += 0.3;
       if (ctx.assault && site.siege) { const S = site.lv.def + site.wall; const need = 12 * (1 + S); defBonus += 0.12 * S * (1 - Math.min(1, site.siege.breach / need)); }
     } else if (ctx.rough) defBonus += 0.15;
     const mA = attF ? 0.7 + 0.5 * attF.morale / 100 : 1; const mD = defF ? 0.7 + 0.5 * defF.morale / 100 : 1;
-    let PA = this.sidePower(attUs, defUs, sa, sd, ctx, false) * (1 + 0.04 * (ga ? ga.tact : 0)) * mA * (0.9 + 0.2 * this.rand());
+    let PA = this.sidePower(attUs, defUs, sa, sd, ctx, false) * (ctx.sortie ? 0.6 : 1) * (1 + 0.04 * (ga ? ga.tact : 0)) * mA * (0.9 + 0.2 * this.rand());
     let PD = this.sidePower(defUs, attUs, sd, sa, ctx, true) * (1 + 0.04 * (gd ? gd.tact : 0)) * mD * defBonus * (0.9 + 0.2 * this.rand());
     const attWins = PA > PD;
     const Pw = Math.max(PA, PD), Pl = Math.min(PA, PD) || 1;
@@ -408,13 +420,13 @@ export const war = {
     if (winF) for (const u of loseUs.filter((x) => x.cls === 'art' && x.men > 0)) {
       if (this.rand() < 0.5) { u.owner = winF.owner; if (u.force) { const lf = this.forces.get(u.force); if (lf) lf.units = lf.units.filter((x) => x !== u.id); } u.force = winF.id; if (u.site != null) { const s = this.sites[u.site]; s.garrison = s.garrison.filter((x) => x !== u.id); u.site = null; } winF.units.push(u.id); }
     }
-    { const wo = attWins ? (attF ? attF.owner : null) : (defF ? defF.owner : (site ? site.owner : null)); const lo = attWins ? (defF ? defF.owner : (site ? site.owner : null)) : (attF ? attF.owner : null); if (wo && lo) {
+    { const wo = attWins ? attOwner : (defF ? defF.owner : (site ? site.owner : null)); const lo = attWins ? (defF ? defF.owner : (site ? site.owner : null)) : attOwner; if (wo && lo) {
       const broken = loseF && (strength(loseUs) < 0.45 || !loseUs.some((u) => u.men > 0));
       this.addScore(wo, lo, 3 + Math.round(16 * Ll) + (broken ? 8 : 0));
       if (broken && loseF) { loseF.morale = Math.min(loseF.morale, 10); }
       if (broken) this._broken = true;
     } }
-    const rep = { broken: !!this._broken, turn: this.t, site: site ? site.index : null, att: attF ? attF.owner : null, def: defF ? defF.owner : (site ? site.owner : null), attName: attF ? attF.name : '', defName: defF ? defF.name : 'Garnison', winner: attWins ? 'att' : 'def', sa, sd, casA: attWins ? casW : casL, casD: attWins ? casL : casW, assault: !!ctx.assault };
+    const rep = { broken: !!this._broken, turn: this.t, site: site ? site.index : null, att: attOwner, def: defF ? defF.owner : (site ? site.owner : null), attName: attF ? attF.name : '', defName: defF ? defF.name : 'Garnison', winner: attWins ? 'att' : 'def', sa, sd, casA: attWins ? casW : casL, casD: attWins ? casL : casW, assault: !!ctx.assault };
     this._broken = false;
     return { rep, attWins, loseF, winF, Ll };
   },
@@ -546,6 +558,17 @@ export const war = {
       if (!s.owner || !this.atWar(f.owner, s.owner)) { f.mode = 'hold'; s.siege = null; continue; }
       if (!s.siege) s.siege = { breach: 0, months: 0, starve: 0 };
       const sg = s.siege; sg.months++;
+      // sortie de la garnison : chaque siège donne lieu à une bataille pour le briser
+      if (sg.months === 2 && !sg.sortied) {
+        sg.sortied = true;
+        const gu = this.garrisonUnits(s).filter((u) => u.men > 0);
+        if (gu.length && this.unitsPower(gu) >= this.forcePower(f) * 0.9) {
+          const res = this.fight(null, f, { attUnits: gu, attOwner: s.owner, site: s, sortie: true });
+          res.rep.attName = 'Garnison de ' + s.name;
+          this.finishBattle(res, { site: s }, notes);
+          if (!this.forces.has(f.id) || f.mode !== 'siege') continue;
+        }
+      }
       const us = this.forceUnits(f);
       const arts = us.filter((u) => u.cls === 'art');
       const g = this.generalOf(f);

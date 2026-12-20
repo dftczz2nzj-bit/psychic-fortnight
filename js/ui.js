@@ -69,7 +69,7 @@ export class UI {
     $('gold').textContent = n0(p.gold);
     const net = Math.round(p.net || 0);
     $('net').textContent = sgn(net); $('net').className = net >= 0 ? 'pos' : 'neg';
-    $('foodnet').textContent = sgn(p.foodNet || 0); $('foodnet').className = (p.foodNet || 0) >= 0 ? 'pos' : 'neg';
+    $('foodnet').textContent = `${sgn(p.foodNet || 0)} · ${n0(p.granary || 0)}`; $('foodnet').className = (p.foodNet || 0) >= 0 ? 'pos' : 'neg';
     const pct = Math.round((100 * g.points(g.player)) / Math.max(1, g.totalPoints()));
     $('pct').textContent = `${pct} %`;
     const na = g.alerts.length;
@@ -152,15 +152,20 @@ export class UI {
       const nxt = lv < 5 ? g.canBuild(s.index, cat, lv + 1) : null;
       const nm = slotName(cat, lv, { culture: cat === 'rel' ? s.culture : ownerCult, owner: ownerCult, res: s.res });
       const q = s.queue.find((x) => x.kind === 'build' && x.cat === cat);
-      b += `<div class="tile"><div class="ti">${catIcon(cat, s.culture)}</div><div class="tn">${esc(nm)}</div><div class="tl">niv. ${lv}${q ? ` → ${q.lv} (${q.left} m)` : ''}</div>`
+      b += `<div class="tile"><div class="ti">${catIcon(cat, s.culture)}</div><div class="tn">${esc(nm)}</div><div class="tl">niv. ${lv}${q ? ` → ${q.lv} (${q.left} m)` : ''}</div><small class="fx">${esc(g.effectText(s, cat, 0, lv))}</small>`
+        + (lv < 5 && !q ? `<small class="fx nx">↑ ${esc(g.effectText(s, cat, lv, lv + 1))}</small>` : '')
         + (lv < 5 && !q ? (nxt.ok ? `<button data-act="build" data-cat="${cat}">↑ ${n0(nxt.cost)} or</button>` : `<small class="why">${esc(nxt.reason)}</small>`) : '') + `</div>`;
     }
     const free = g.freeSlots(s);
+    if (free > 0) {
+      const opts = CAT_ORDER.filter((c) => !s.lv[c] && g.canBuild(s.index, c, 1).ok);
+      if (opts.length) b += `<div class="fxlist"><b>Que bâtir ?</b>${opts.map((c) => `<div>${catIcon(c, s.culture)} <b>${esc(CATS[c].name)}</b> : ${esc(g.effectText(s, c, 0, 1))}</div>`).join('')}</div>`;
+    }
     for (let i = 0; i < free; i++) b += `<div class="tile free"><div class="ti">+</div><div class="tn">Libre</div>${this.freeChoices(s)}</div>`;
     b += `</div>`;
     if (s.lv.def) {
       const nxt = s.wall < 3 ? g.canBuild(s.index, 'wall', s.wall + 1) : null;
-      b += `<div class="row"><span>${catIcon('wall')} Enceinte : ${s.wall ? wallName(s.wall) : 'aucune'}</span>${nxt ? `${nxt.ok ? `<button class="mini" data-act="build" data-cat="wall">↑ ${n0(nxt.cost)} or</button>` : `<small class="why">${esc(nxt.reason)}</small>`}` : ''}</div>`;
+      b += `<div class="row"><span>${catIcon('wall')} Enceinte : ${s.wall ? wallName(s.wall) : 'aucune'}${s.wall < 3 ? `<br><small class="fx nx">↑ ${esc(g.effectText(s, 'wall', s.wall, s.wall + 1))}</small>` : ''}</span>${nxt ? `${nxt.ok ? `<button class="mini" data-act="build" data-cat="wall">↑ ${n0(nxt.cost)} or</button>` : `<small class="why">${esc(nxt.reason)}</small>`}` : ''}</div>`;
     }
     // recrutement
     b += `<h4>Recruter</h4><div class="btns rec">`;
