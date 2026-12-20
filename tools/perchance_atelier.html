@@ -53,6 +53,7 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 <div>
 <button class="main" id="sub">Lancer le sujet</button>
 <button id="batch">Lot suivant</button>
+<button id="b32">32 suivants</button>
 <button id="t3">Test 3</button>
 <button id="stop">Stop</button>
 </div>
@@ -538,13 +539,26 @@ function resFor(it){
   if(v&&v!=='auto')return v;
   return RES[it.f]||'768x768';
 }
+function prefFor(it){
+  var t=$('pre').value.replace(/\n/g,' ').trim();
+  if(it.f==='portraits')t=t.replace('plain white background, ','').replace('single isolated subject, ','');
+  return t;
+}
+function rc(t){
+  var r=/\{([^{}]*\|[^{}]*)\}/g;
+  for(var i=0;i<4&&r.test(t);i++){
+    t=t.replace(/\{([^{}]*\|[^{}]*)\}/g,function(m,a){var o=a.split('|');return o[Math.floor(Math.random()*o.length)];});
+    r.lastIndex=0;
+  }
+  return t;
+}
 async function genOne(it,v,prog){
   var key=vkey(it,v);
   $('st').textContent='G\u00e9n\u00e9ration : '+key+'\u2026 '+prog();
   cellst[key]='gen';
   drawCard(it);
   var res=await root.generateImage({
-    prompt:$('pre').value.replace(/\n/g,' ').trim()+', '+pfor(it),
+    prompt:rc(prefFor(it)+', '+pfor(it)),
     negativePrompt:$('neg').value.replace(/\n/g,' ').trim(),
     resolution:resFor(it)
   });
@@ -627,6 +641,11 @@ function todoLot(n){
 $('sub').onclick=function(){
   var l=todo();
   $('st').textContent='Sujet : '+l.length+' images \u00e0 g\u00e9n\u00e9rer.';
+  run(l);
+};
+$('b32').onclick=function(){
+  var l=todoLot(32);
+  $('st').textContent='Lot de 32 sprites : '+l.length+' images.';
   run(l);
 };
 $('batch').onclick=function(){

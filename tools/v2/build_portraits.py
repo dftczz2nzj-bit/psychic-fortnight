@@ -127,10 +127,13 @@ for c, (nm, adj, gm, gf, am, af) in CULT.items():
     grp = f'Portraits : {nm}'
     for pre, lst, feats, role in (('gm', gm, MF, f'{adj} military commander'), ('gf', gf, FF, f'{adj} female military commander'),
                                   ('am', am, MF, f'{adj} governor or administrator'), ('af', af, FF, f'{adj} female governor or administrator')):
-        for i in range(16 if c in BIG else 8):
-            new.append([f'p_{c}_{pre}{i+1:02d}', f'{nm} {pre}{i+1}', grp,
-                        f'head and shoulders portrait of a {role}, {feats[i]}, wearing {lst[i % 4]}, dignified, facing slightly sideways, period 1500-1900, plain flat '+BG[c]+' background, no scenery',
-                        'portraits', 1])
+        nn = 16 if c in BIG else 8
+        # un seul prompt par categorie : les {a|b|c} sont tires au hasard a chaque generation (atelier)
+        fl = '{' + '|'.join(feats[:nn if nn < 16 else 16]) + '}'
+        ol = '{' + '|'.join(lst) + '}'
+        pr = f'head and shoulders portrait of a {role}, {fl}, wearing {ol}, dignified, facing slightly sideways, period 1500-1900, plain flat {BG[c]} background, no scenery'
+        for i in range(nn):
+            new.append([f'p_{c}_{pre}{i+1:02d}', f'{nm} {pre}{i+1}', grp, pr, 'portraits', 1])
 cat += new
 json.dump(cat, open(CAT, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(new), 'portraits ajoutes; total', len(cat))
