@@ -53,7 +53,7 @@ function render(){
     h+=card(i,n)});
   $('list').innerHTML=h+'</div>';upd();
 }
-function card(i,n){return `<div class="c ${st(i.k)}" id="c${n}"><div class="im" data-n="${n}"><img loading="lazy" src="${i.p}?v=6"></div><small>${i.label}<br>${i.k}</small><div class="b"><button data-m="redo" data-n="${n}">↻</button><button data-m="del" data-n="${n}">🗑</button></div></div>`}
+function card(i,n){return `<div class="c ${st(i.k)}" id="c${n}"><div class="im" data-n="${n}"><img loading="lazy" src="${i.p}?v=7"></div><small>${i.label}<br>${i.k}</small><div class="b"><button data-m="redo" data-n="${n}">↻</button><button data-m="del" data-n="${n}">🗑</button></div></div>`}
 function set(n,m){const i=view[n];marks[i.k]=(st(i.k)===m?'':m);if(!marks[i.k])delete marks[i.k];save();
   const e=$('c'+n);if(e)e.outerHTML=card(i,n);upd()}
 function upd(){const r=Object.values(marks).filter(v=>v==='redo').length,d=Object.values(marks).filter(v=>v==='del').length;
