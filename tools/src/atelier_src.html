@@ -32,6 +32,17 @@ text-decoration:none;font-size:15px;margin:2px}
 #zm{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:9}
 #zm img{width:100%;height:100%;object-fit:contain}
 .fr{border:1px solid #ccc;border-radius:8px;padding:6px;margin-top:6px}
+@media(min-width:800px){
+body{max-width:1500px;margin:6px auto;font-size:13px}
+textarea,input,select,button,#grid summary{font-size:13px}
+.gp,.fr{max-width:900px}
+body>textarea,body>input,body>select{max-width:560px;display:block}
+.gp textarea{height:90px}
+#grid>details>.gr{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.vg{grid-template-columns:repeat(2,1fr)}
+.v img{max-height:130px}
+.pt .v img{max-height:160px}
+}
 </style>
 <div id="zm"><img id="zi"></div>
 <label>Style (préfixe)</label>
