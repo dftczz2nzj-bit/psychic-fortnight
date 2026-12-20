@@ -211,9 +211,9 @@ export class UI {
   // ---------- vue : royaume ----------
   vRoyaume() {
     const g = this.g; const me = g.player; const p = this.me();
-    const tabs = [['lieux', 'Lieux'], ['libres', 'Libres'], ['chantiers', 'Chantiers'], ['forces', 'Forces'], ['gens', 'Généraux'], ['regions', 'Régions'], ['commerce', 'Commerce'], ['tresor', 'Trésor']];
+    const tabs = [['lieux', 'Lieux'], ['libres', 'Libres'], ['chantiers', 'Chantiers'], ['forces', 'Forces'], ['gens', 'Généraux'], ['regions', 'Régions'], ['commerce', 'Commerce'], ['tresor', 'Trésor'], ['eco', 'Économie']];
     const sub = `<div class="tabs">${tabs.map(([k, n]) => `<button data-act="tab" data-t="${k}" class="${this.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-    const body = { lieux: () => this.tLieux(), libres: () => this.tLibres(), chantiers: () => this.tChantiers(), forces: () => this.tForces(), gens: () => this.tGens(), regions: () => this.tRegions(), commerce: () => this.tCommerce(), tresor: () => this.tTresor() }[this.tab]();
+    const body = { lieux: () => this.tLieux(), libres: () => this.tLibres(), chantiers: () => this.tChantiers(), forces: () => this.tForces(), gens: () => this.tGens(), regions: () => this.tRegions(), commerce: () => this.tCommerce(), tresor: () => this.tTresor(), eco: () => this.tEco() }[this.tab]();
     return { title: `${esc(POLITIES[me].name)}`, sub, body };
   }
   tLieux() {
@@ -314,6 +314,24 @@ export class UI {
       const other = d.exp === me ? d.imp : d.exp;
       b += `<div class="row"><span>${RESOURCES[d.res].name} ${d.exp === me ? '→' : '←'} ${esc(POLITIES[other].short)}</span><button class="mini" data-act="cancelTrade" data-a="${me}" data-b="${other}" data-r="${d.res}">Rompre</button></div>`;
     }
+    return b;
+  }
+  tEco() {
+    const g = this.g; const pid = g.player; const R = g.ecoReport(pid); const G = R.gold; const F = R.food; const P = R.pop;
+    const row = (l, v, cls = '') => `<div class="row"><span>${l}</span><b class="${cls}">${v}</b></div>`;
+    const inc = [['Impôts des villes', G.taxCity], ['Impôts des campagnes', G.taxRural], ['Ports et commerce maritime', G.port], ['Ressources locales', G.resGold], ['Revenu de base des exploitations', G.resBase], ['Comptoirs', G.comptoir], ['Dons et petit commerce', G.grant], ['Accords commerciaux et tributs', G.trade]].filter((x) => x[1] >= 0.5);
+    const out = [['Défenses, enceintes et ports', G.up], ['Cultes', G.relCost], ['Administration du royaume', G.admin], ['Armées', G.units], ['Généraux et gouverneurs', G.gens]].filter((x) => x[1] >= 0.5);
+    const gross = inc.reduce((a, x) => a + x[1], 0), costs = out.reduce((a, x) => a + x[1], 0);
+    const me = this.me();
+    let b = `<div class="stats"><div><i>Or / mois</i><b class="${me.income - me.upkeep + (me.trade || 0) >= 0 ? 'pos' : 'neg'}">${sgn(me.income - me.upkeep + (me.trade || 0))}</b></div><div><i>Vivres / mois</i><b class="${F.net >= 0 ? 'pos' : 'neg'}">${sgn(F.net)}</b></div><div><i>Population</i><b>${n0(P.total)}</b></div><div><i>Techno. royaume</i><b>${R.natTech}</b></div></div>`;
+    b += `<h4>Or : d’où il vient</h4>${inc.map(([l, v]) => row(l, '+' + n0(v), 'pos')).join('')}`;
+    b += `<h4>Or : où il part</h4>${out.map(([l, v]) => row(l, '−' + n0(v), 'neg')).join('')}`;
+    b += `<h4>Vivres</h4>${row('Cultures et élevages', '+' + n0(F.farm), 'pos')}${row('Arrière-pays des villes', '+' + n0(F.base), 'pos')}${row('Consommation de la population', '−' + n0(F.need), 'neg')}${F.relFood >= 0.5 ? row('Cultes', '−' + n0(F.relFood), 'neg') : ''}${row('Réserve nationale', n0(F.granary))}`;
+    b += `<p class="muted small">Le surplus remplit la réserve, qui nourrit vos armées hors de vos terres.</p>`;
+    b += `<h4>Population</h4>${row('Évolution ce mois', sgn(P.delta), P.delta >= 0 ? 'pos' : 'neg')}${row('Croissance', '+' + n0(P.grow), 'pos')}${row('Pertes', '−' + n0(Math.abs(P.famine)), 'neg')}${row('Lieux en famine', P.starving, P.starving ? 'neg' : '')}${row('Lieux mécontents (pas de croissance)', P.unhappy, P.unhappy ? 'neg' : '')}${row('Lieux au plafond', P.capped)}`;
+    b += `<p class="muted small">Une ville garde sa population d’elle-même. Elle recule seulement en cas de siège, de pillage, de levées de soldats ou de mécontentement. Elle croît si le contentement est d’au moins 40.</p>`;
+    if (R.bad.length) b += `<h4>Lieux en recul</h4>${R.bad.map((x) => `<div class="row link" data-act="goSite" data-i="${x.i}"><span>${esc(x.name)} <small class="muted">${esc(x.why)}</small></span><b class="neg">${n0(x.pop)} (${sgn(x.d)})</b></div>`).join('')}`;
+    b += `<h4>Technologie</h4><p class="muted small">Le royaume est au niveau ${R.natTech}. Une terre conquise bénéficie de ce savoir à 2 niveaux près (places fortes, artillerie, enceintes) et rattrape son retard en quelques mois.</p>`;
     return b;
   }
   tTresor() {

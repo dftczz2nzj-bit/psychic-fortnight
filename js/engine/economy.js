@@ -48,6 +48,62 @@ export const economy = {
     return v ? v[key] : 0;
   },
 
+  // ---------- technologie du royaume ----------
+  /** Niveau technique du royaume : moyenne de ses lieux les plus avancés (le cinquième supérieur). */
+  natTech(pid) {
+    if (!this._nt || this._nt.t !== this.t || this._nt.v === undefined) this._nt = { t: this.t, v: {} };
+    if (this._nt.v[pid] !== undefined) return this._nt.v[pid];
+    const ts = this.sites.filter((s) => s.owner === pid && s.kind !== 'pont').map((s) => s.tech).sort((a, b) => b - a);
+    const k = Math.max(1, Math.ceil(ts.length * 0.2));
+    const v = ts.length ? Math.floor(ts.slice(0, k).reduce((a, x) => a + x, 0) / k) : 1;
+    return (this._nt.v[pid] = v);
+  },
+  /** Technologie utilisable sur un lieu : le royaume apporte son savoir aux terres conquises (à 2 niveaux près). */
+  effTech(s) { return s.owner ? Math.max(s.tech, this.natTech(s.owner) - 2) : s.tech; },
+
+  // ---------- rapport économique du royaume ----------
+  siteParts(s) {
+    const P = { taxCity: 0, taxRural: 0, port: 0, resGold: 0, resBase: 0, comptoir: 0, relCost: 0, up: 0, farm: 0, base: 0, need: 0, relFood: 0 };
+    if (s.kind === 'pont') { P.up = s.lv.def + s.wall; return P; }
+    const owner = s.owner, pol = this.polities[owner];
+    const cult = POLITIES[owner].culture;
+    const taxF = [0.8, 1, 1.25][pol.tax], cf = s.content < 40 ? 0.75 : s.content > 70 ? 1.1 : 1;
+    const nat = (k) => this.nv(owner, k);
+    const adm = 1 + 0.02 * this.govBonus(owner, s.region, 'admin');
+    P.need = s.pop / 130;
+    P.base = 0.85 * s.pop / 100;
+    if (s.lv.urb > 0) P.taxCity = 0.75 * (s.pop / 100) * taxF * cf * (1 + nat('cityGold') / 100) * (cult === 'eu' ? 1.1 : 1) * adm; else P.taxRural = (s.pop / 100) * 0.1 * taxF;
+    if (s.lv.port > 0) P.port = s.lv.port * 6 * (1 + (nat('portGold') + nat('trade')) / 100) * (cult === 'eu' ? 1.15 : 1) * adm;
+    if (s.lv.res > 0 && s.res) {
+      const r = RESOURCES[s.res];
+      if (r.food) P.farm = FOOD_PROD[s.lv.res] * cf; else P.resGold = GOLD_MULT[r.cat] * s.lv.res * cf * adm;
+      P.resBase = s.lv.res * (1 + 0.05 * Math.max(0, s.tech - 1)) * cf * adm;
+    }
+    if (s.lv.rel > 0) { P.relCost = s.lv.rel * 2; P.relFood = s.lv.rel; }
+    if (s.comptoir) P.comptoir = 6 + 2 * s.lv.port;
+    P.up = s.lv.def + s.wall + s.lv.port;
+    return P;
+  },
+  ecoReport(pid) {
+    const p = this.polities[pid];
+    const R = { taxCity: 0, taxRural: 0, port: 0, resGold: 0, resBase: 0, comptoir: 0, relCost: 0, up: 0, farm: 0, base: 0, need: 0, relFood: 0 };
+    let pop = 0, popD = 0, grow = 0, famine = 0, starving = 0, unhappy = 0, capped = 0, n = 0;
+    const bad = [];
+    for (const s of this.sites) {
+      if (s.owner !== pid || s.kind === 'pont') continue;
+      n++; const P = this.siteParts(s);
+      for (const k in R) R[k] += P[k];
+      pop += s.pop; const d = s.popD || 0; popD += d;
+      if (d > 0) grow += d; else famine += d;
+      let why = '';
+      if (s.food < 0 || (s.foodNet < 0 && d < 0)) { starving++; why = 'famine'; } else if (s.content < 40) { unhappy++; why = 'mécontentement'; } else if (s.popCap) { capped++; why = 'plafond'; }
+      if (why === 'famine' || (why === 'mécontentement' && d <= 0) || d < -2) bad.push({ i: s.index, name: s.name, pop: s.pop, d, why: why || 'levées / pertes', food: s.foodNet });
+    }
+    bad.sort((a, b) => a.d - b.d);
+    let units = 0; for (const u of this.units.values()) if (u.owner === pid) units += this.unitUpkeep(u);
+    let gens = 0; for (const g of this.gen.values()) if (g.owner === pid && g.status !== 'dead') gens += this.salaryOf(g);
+    return { sites: n, natTech: this.natTech(pid), gold: { ...R, trade: p.trade || 0, admin: p.admin || 0, units, gens, grant: n <= 8 ? 8 * n : 0, income: p.income, upkeep: p.upkeep }, food: { farm: R.farm, base: R.base, need: R.need, relFood: R.relFood, net: p.foodNet, granary: p.granary || 0 }, pop: { total: pop, delta: popD, grow, famine, starving, unhappy, capped }, bad: bad.slice(0, 10) };
+  },
   // ---------- économie d'un lieu ----------
   siteEco(s) {
     const out = { gold: 0, food: 0, up: 0, tech: 0 };
@@ -61,7 +117,7 @@ export const economy = {
     const adm = owner ? 1 + 0.02 * this.govBonus(owner, s.region, 'admin') : 1;
     const need = s.pop / 130;
     out.food -= need;
-    out.food += 0.85 * Math.min(s.pop, 1500) / 100 + 0.42 * Math.max(0, s.pop - 1500) / 100;
+    out.food += 0.85 * s.pop / 100; // l'arrière-pays nourrit la ville : sans siège ni pillage, la population se maintient
     if (s.lv.urb > 0) out.gold += 0.75 * (s.pop / 100) * taxF * cf * (1 + nat('cityGold') / 100) * (ownerCult === 'eu' ? 1.1 : 1) * adm;
     else out.gold += (s.pop / 100) * 0.1 * taxF;
     if (s.lv.port > 0) out.gold += s.lv.port * 6 * (1 + (nat('portGold') + nat('trade')) / 100) * (ownerCult === 'eu' ? 1.15 : 1) * adm;
@@ -156,7 +212,7 @@ export const economy = {
     if (cat === 'wall') {
       if (s.lv.def < 1) return no('Il faut un bâtiment de défense');
       if (lv !== s.wall + 1 || lv > 3) return no('Niveau invalide');
-      if (s.tech < WALL_TECH[lv]) return no(`Technologie ${WALL_TECH[lv]} requise`);
+      if (this.effTech(s) < WALL_TECH[lv]) return no(`Technologie ${WALL_TECH[lv]} requise`);
     } else {
       const cur = s.lv[cat];
       if (lv !== cur + 1 || lv > 5) return no('Niveau invalide');
@@ -165,7 +221,7 @@ export const economy = {
       if (cat === 'port' && !s.coastal) return no('Lieu non côtier');
       if (cat === 'rel' && cur === 0 && POLITIES[polity].culture !== s.culture) return no('Un maître étranger ne peut pas bâtir un édifice religieux local');
       if (cur === 0 && this.freeSlots(s) <= 0) return no('Aucun emplacement libre');
-      if (s.tech < TECH_REQ[lv]) return no(`Technologie ${TECH_REQ[lv]} requise`);
+      if (this.effTech(s) < TECH_REQ[lv]) return no(`Technologie ${TECH_REQ[lv]} requise`);
       if (cat === 'urb' && lv >= 2 && s.pop < 0.6 * POP_MAX[lv - 1]) return no('Population insuffisante');
     }
     if (s.queue.some((q) => q.kind === 'build' && q.cat === cat)) return no('Chantier en cours');
@@ -235,7 +291,7 @@ export const economy = {
     const ok = {
       inf: L.urb >= 1 || L.def >= 1,
       cav: L.urb >= 3 || (s.res === 'chevaux' && L.res >= 1),
-      art: L.def >= 2 && s.tech >= TECH_ART_MIN,
+      art: L.def >= 2 && this.effTech(s) >= TECH_ART_MIN,
       ship: L.port >= 2,
       spe: ({ hi: this.nv(polity, 'elephants') > 0 && (L.urb >= 1 || L.def >= 1), mu: L.urb >= 3, bu: L.rel >= 2, sk: L.rel >= 2, tr: L.urb >= 1 || L.def >= 1, eu: L.port >= 1 })[s.culture],
     }[cls];
@@ -373,6 +429,7 @@ export const economy = {
       const curve = 1 + ((this.year - 1498) * 49) / 409;
       const pace = s.tech >= curve + 6 ? 0.15 : s.tech < curve - 4 ? 1.3 : 1;
       s.techPts += (e.tech + diffusion) * pace;
+      if (s.tech < this.natTech(owner) - 2) s.techPts += 6; // les terres conquises rattrapent le royaume
       const techCost = 25 + 1.6 * s.tech;
       if (s.tech < 50 && s.techPts >= techCost) { s.techPts -= techCost; s.tech++; if (owner === this.player && s.lv.rel) notes.push({ type: 'tech', site: s.index, text: `${s.name} : technologie niveau ${s.tech}` }); }
       // nourriture
@@ -399,12 +456,14 @@ export const economy = {
   },
   growSite(s, e) {
     if (s.kind === 'pont') return;
+    const pop0 = s.pop; s.popCap = false;
     const nat = s.owner ? this.nv(s.owner, 'popGrowth') : 0;
     const popMax = s.kind === 'ville' ? Math.max(POP_MAX[s.lv.urb], [3200, 1500, 600, 250][clamp(s.tier, 1, 4) - 1]) : 150 + 150 * s.lv.res;
     if (s.food < 0) { s.pop = Math.round(s.pop * 0.985); s.content = Math.max(0, s.content - 1.5); s.food = Math.max(s.food, -s.pop / 20); }
-    else if (s.pop > popMax) s.pop = Math.round(s.pop * 0.995);
+    else if (s.pop > popMax) s.popCap = true; // plafond atteint : elle ne grandit plus mais ne se vide pas
     else if (s.content >= 40) { s.pop = Math.round(s.pop * (1 + 0.0015 * (1 + nat / 100) * (s.content > 70 ? 1.5 : 1))); if (s.pop < popMax * 0.6) s.pop += Math.max(2, Math.round(s.pop * 0.005)); } // un lieu vidé se repeuple
     s.food = Math.min(s.food, s.pop / 100 * 12 + 20);
+    s.popD = s.pop - pop0;
   },
   techDiffusion(s) {
     let best = s.tech;
