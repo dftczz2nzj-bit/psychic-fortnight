@@ -896,7 +896,7 @@ export class MapRenderer {
         continue;
       }
 
-      const bk = (cam.scale >= 30 || (cam.scale >= 16 && site.tier <= 2) || (cam.scale >= 9 && site.tier <= 1)) ? siteBuildingKey(site) : null;
+      const bk = (cam.scale >= 14 || (cam.scale >= 16 && site.tier <= 2) || (cam.scale >= 9 && site.tier <= 1)) ? siteBuildingKey(site) : null;
       if (bk) {
         let im = this.bimgs.get(bk);
         if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp`; this.bimgs.set(bk, im); }

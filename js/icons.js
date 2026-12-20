@@ -51,7 +51,7 @@ export function siteBuildingKey(site) {
   if (site.kind !== 'ville') return null;
   const lv = site.lv || {};
   const cult = site.culture || 'hi';
-  return (lv.urb > 0 && buildingKey('urb', cult, lv.urb)) || (lv.def > 0 && buildingKey('def', cult, lv.def)) || null;
+  return (lv.urb > 0 && buildingKey('urb', cult, lv.urb)) || (lv.def > 0 && buildingKey('def', cult, lv.def)) || buildingKey('urb', cult, 1) || null;
 }
 export const catIcon = (cat, culture = 'hi', lv = 0) => {
   const key = buildingKey(cat, culture, lv);
