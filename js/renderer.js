@@ -420,7 +420,7 @@ export class MapRenderer {
     ctx.fill(this.landPath, 'evenodd');
 
     ctx.save();
-    ctx.clip(this.landPath, 'evenodd');
+    ctx.clip(bandPath, 'evenodd');
     // lavis de couleurs par région
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
