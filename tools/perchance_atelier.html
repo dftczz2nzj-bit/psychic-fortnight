@@ -3,7 +3,9 @@ body{font-family:-apple-system,sans-serif;margin:6px}
 textarea,input,select{width:100%;box-sizing:border-box;font-size:15px;margin:2px 0}
 button{font-size:15px;padding:8px 12px;border-radius:10px;border:0;background:#e5e5ea}
 button.main{background:#c9822b;color:#fff}
-#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+#grid details{margin-top:6px}
+#grid summary{font-size:15px;font-weight:600;padding:6px;background:#f2f2f2;border-radius:8px}
+.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .c{border:1px solid #ccc;border-radius:8px;padding:3px;font-size:11px;text-align:center}
 .c img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
 .c .ph{aspect-ratio:1;background:#f2f2f2}
@@ -168,13 +170,29 @@ function setItems(arr){
   items=arr;
   var g=$('grid');
   g.innerHTML='';
+  var groups={}, order=new Array();
   items.forEach(function(it){
-    var d=document.createElement('div');
-    d.className='c';
-    d.id='c_'+it.k;
-    d.innerHTML='<div class="ph"></div>'+it.k+
-      '<br><button data-k="'+it.k+'">\u21bb</button>';
-    g.appendChild(d);
+    var n=it.g||'Divers';
+    if(!groups[n]){groups[n]=new Array();order.push(n);}
+    groups[n].push(it);
+  });
+  order.forEach(function(n){
+    var det=document.createElement('details');
+    var sm=document.createElement('summary');
+    sm.textContent=n+' ('+groups[n].length+')';
+    det.appendChild(sm);
+    var gr=document.createElement('div');
+    gr.className='gr';
+    groups[n].forEach(function(it){
+      var d=document.createElement('div');
+      d.className='c';
+      d.id='c_'+it.k;
+      d.innerHTML='<div class="ph"></div>'+it.k+
+        '<br><button data-k="'+it.k+'">\u21bb</button>';
+      gr.appendChild(d);
+    });
+    det.appendChild(gr);
+    g.appendChild(det);
   });
   g.onclick=function(ev){
     var k=ev.target.getAttribute('data-k');
@@ -183,7 +201,7 @@ function setItems(arr){
   $('st').textContent=items.length+' sprites au catalogue.';
 }
 fetch(CAT_URL).then(function(r){return r.json();}).then(function(a){
-  setItems(a.map(function(x){return {k:x[0],p:x[3],f:x[4]};}));
+  setItems(a.map(function(x){return {k:x[0],p:x[3],f:x[4],g:x[2]};}));
 }).catch(function(e){
   $('st').textContent='Catalogue distant indisponible ('+e+
     '). Utilisez le catalogue manuel.';
