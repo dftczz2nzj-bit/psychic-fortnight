@@ -65,6 +65,20 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 </div>
 <div id="zips"></div>
 <div id="st">Chargement du catalogue…</div>
+<details class="fr" id="gpd">
+<summary id="gps">Prompts du sujet / groupe affiché</summary>
+<label>Ajouter au début (après le style général)</label>
+<textarea id="gpa" rows="2"></textarea>
+<label>Ajouter à la fin</label>
+<textarea id="gpb" rows="2"></textarea>
+<label>Remplacer dans tous les prompts affichés</label>
+<input id="gfr" placeholder="texte à chercher">
+<input id="gto" placeholder="remplacer par (vide = supprimer)">
+<div>
+<button id="grep">Remplacer partout</button>
+<button id="grst">Rétablir les prompts d'origine</button>
+</div>
+</details>
 <details class="fr">
 <summary>Ajouter un sprite</summary>
 <input id="ak" placeholder="clé (lettres minuscules, chiffres, _)">
@@ -199,6 +213,41 @@ function idbLoad(cb){
 }
 
 // ---------- catalogue ----------
+function scopeKeys(it){return ['gp_'+it.f+'|', 'gp_'+it.f+'|'+(it.g||'Divers')];}
+function gpGet(k,w){var v='';try{v=localStorage.getItem('pa2_'+k+w)||'';}catch(e){}return v;}
+function gpFor(it,w){
+  return scopeKeys(it).map(function(k){return gpGet(k,w);}).filter(function(x){return x;}).join(', ');
+}
+function scopeNow(){var s=sel();return 'gp_'+(s.tab||'')+'|'+(s.grp||'');}
+function gpLoad(){
+  var k=scopeNow(), s=sel();
+  $('gps').textContent='Prompts de : '+(s.grp||s.tab||'tout');
+  $('gpa').value=gpGet(k,'a');
+  $('gpb').value=gpGet(k,'b');
+}
+$('gpa').onchange=function(){try{localStorage.setItem('pa2_'+scopeNow()+'a',$('gpa').value);}catch(e){}};
+$('gpb').onchange=function(){try{localStorage.setItem('pa2_'+scopeNow()+'b',$('gpb').value);}catch(e){}};
+$('grep').onclick=function(){
+  var a=$('gfr').value, b=$('gto').value, n=0;
+  if(!a){$('st').textContent='Indiquez le texte à chercher.';return;}
+  items.forEach(function(it){
+    if(!inSel(it))return;
+    var o=pfor(it);
+    if(o.indexOf(a)<0)return;
+    try{localStorage.setItem('pa2_p_'+it.k,o.split(a).join(b));n++;}catch(e){}
+  });
+  $('st').textContent=n+' prompt(s) modifié(s).';
+  renderGrid();
+};
+$('grst').onclick=function(){
+  var n=0;
+  items.forEach(function(it){
+    if(!inSel(it))return;
+    try{if(localStorage.getItem('pa2_p_'+it.k)!==null){localStorage.removeItem('pa2_p_'+it.k);n++;}}catch(e){}
+  });
+  $('st').textContent=n+' prompt(s) rétabli(s).';
+  renderGrid();
+};
 function pfor(it){
   var o=null;
   try{o=localStorage.getItem('pa2_p_'+it.k);}catch(e){}
@@ -366,10 +415,11 @@ function setItems(arr){
   $('tab').innerHTML=h;
   fillGroups();
   renderGrid();
+  gpLoad();
   showNotes();
 }
-$('tab').onchange=function(){fillGroups();renderGrid();};
-$('grp').onchange=renderGrid;
+$('tab').onchange=function(){fillGroups();renderGrid();gpLoad();};
+$('grp').onchange=function(){renderGrid();gpLoad();};
 $('nv').onchange=function(){renderGrid();};
 function loadAll(){
   fetch(HAVE_BASE+'tools/map_counts.json').then(function(r){return r.json();})
@@ -558,7 +608,7 @@ async function genOne(it,v,prog){
   cellst[key]='gen';
   drawCard(it);
   var res=await root.generateImage({
-    prompt:rc(prefFor(it)+', '+pfor(it)),
+    prompt:rc([prefFor(it),gpFor(it,'a'),pfor(it),gpFor(it,'b')].filter(function(x){return x;}).join(', ')),
     negativePrompt:$('neg').value.replace(/\n/g,' ').trim(),
     resolution:resFor(it)
   });
