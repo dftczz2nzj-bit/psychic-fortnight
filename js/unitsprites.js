@@ -81,9 +81,12 @@ export function drawUnitSprite(ctx, cls, x, y, s, { cult = 'hi', tint = '#c44' }
 const cache = {};
 /** Sprite en data URL pour les listes HTML. */
 export function unitSpriteURL(cls, cult = 'hi', tint = '#b9462f') {
+  const im = IMGS[`${cls}_${group(cult)}`]; if (im) return im.src;
   const k = cls + cult + tint; if (cache[k]) return cache[k];
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
   const c = cv.getContext('2d'); drawUnitSprite(c, cls, 32, 58, 48, { cult, tint });
   return (cache[k] = cv.toDataURL());
 }
 export const spriteImg = (cls, cult, tint) => `<img class="usp" src="${unitSpriteURL(cls, cult, tint)}" alt="">`;
+
+export const hasUnitImage = (cls, cult) => !!IMGS[`${cls}_${group(cult)}`];

@@ -1,5 +1,5 @@
 import { drawPennant } from './flags.js';
-import { drawUnitSprite } from './unitsprites.js';
+import { drawUnitSprite, hasUnitImage } from './unitsprites.js';
 // Icônes provisoires dessinées en code (SVG 24×24). À remplacer par de vrais sprites plus tard :
 // il suffit de réécrire ces fonctions pour qu'elles renvoient une <img> ou un autre SVG.
 const S = (body, extra = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${extra}>${body}</svg>`;
@@ -51,8 +51,9 @@ export function drawBanner(ctx, x, y, color, men, opts = {}) {
   ctx.save(); ctx.translate(x, y);
   if (selected) { ctx.beginPath(); ctx.arc(0, -8, 20, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke(); }
   // sprite de l'unité dominante, fanion du royaume planté à côté, effectif en dessous
-  drawUnitSprite(ctx, cls, 0, 6, 26, { cult, tint: color });
-  drawPennant(ctx, pid, fleet ? 12 : 13, 6, 27, color);
+  const big = hasUnitImage(cls, cult);
+  drawUnitSprite(ctx, cls, 0, 6, big ? 32 : 26, { cult, tint: color });
+  drawPennant(ctx, pid, big ? 19 : 13, 6, big ? 32 : 27, color);
   const txt = men >= 1000 ? `${(men / 1000).toFixed(men >= 10000 ? 0 : 1)}k` : `${Math.round(men / 50) * 50}`;
   ctx.font = '700 9.5px -apple-system, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const w = ctx.measureText(txt).width + 8;
