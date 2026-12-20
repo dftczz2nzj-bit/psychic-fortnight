@@ -202,6 +202,33 @@ export const diplo = {
     return null;
   },
 
+  /** Concession : une puissance européenne obtient d'un souverain local un port secondaire contre de l'or (Bombay, Madras, Calcutta…). */
+  concessionCost(buyer, s) {
+    if (!s || !s.owner || s.owner === buyer || s.kind === 'pont' || !s.coastal || !this.polities[buyer] || POLITIES[buyer].culture !== 'eu') return null;
+    const seller = s.owner;
+    if (POLITIES[seller].culture === 'eu' || this.atWar(buyer, seller) || s.siege) return null;
+    if (this.countOwned(seller) <= 4 || s.tier < 2 || s.lv.urb > 3) return null;
+    const p = this.pair(buyer, seller);
+    if (p.rel + (this.polities[buyer].rep - 60) / 10 < -12) return null; // une relation froide se paie plus cher
+    if (p.concT !== undefined && this.t - p.concT < 12) return null;
+    const lvs = Object.values(s.lv).reduce((a, v) => a + v, 0);
+    return Math.round((120 + s.pop * 0.25 + 60 * lvs) * (1 + Math.max(0, 20 - p.rel) / 25));
+  },
+  concession(buyer, index) {
+    const s = this.sites[index]; const cost = this.concessionCost(buyer, s);
+    if (cost === null) return 'Concession impossible ici';
+    if (this.polities[buyer].gold < cost) return `Or insuffisant (${cost})`;
+    const seller = s.owner, p = this.pair(buyer, seller);
+    this.polities[buyer].gold -= cost; this.polities[seller].gold += cost;
+    for (const id of [...s.garrison]) this.removeUnit(id);
+    s.owner = buyer; s.queue = []; s.comptoir = null; s.conquered = 8; s.content = Math.max(s.content, 45);
+    p.concT = this.t; p.rel = Math.max(-100, p.rel - 3);
+    this.polities[buyer].rep = clamp(this.polities[buyer].rep + 0.5, 0, 100);
+    (this.pendingNotes || []).push({ type: 'diplo', text: `${this.polityName(buyer)} obtient ${s.name} de ${this.polityName(seller)} (${cost} or)` });
+    this.dirty = true; this.recompute(); this.emit(true);
+    return null;
+  },
+
   diploMonth(notes) {
     for (const pr of this.pairs.values()) {
       const A = this.polities[pr.a], B = this.polities[pr.b];

@@ -138,6 +138,7 @@ export class UI {
       b += `<div class="btns">`;
       if (!s.owner && g.adj[s.index].some((e) => g.sites[e.to].owner === me)) b += `<button data-act="claim" data-i="${s.index}">Revendiquer · 60 or</button>`;
       if (s.owner && POLITIES[me].culture === 'eu' && s.coastal && !s.comptoir && s.owner !== me) b += `<button data-act="comptoir" data-i="${s.index}">Droit de comptoir · 150 or</button>`;
+      { const cc = g.concessionCost(me, s); if (cc !== null) b += `<button data-act="concession" data-i="${s.index}">Obtenir la concession · ${n0(cc)} or</button>`; }
       if (s.owner && s.owner !== me) b += `<button data-act="diploWith" data-p="${s.owner}">Diplomatie</button>`;
       if (this.selForce) b += `<button class="primary" data-act="moveTo" data-i="${s.index}">Envoyer ${esc(g.forces.get(this.selForce)?.name || 'la force')} ici</button>`;
       b += `</div>`;
@@ -434,6 +435,7 @@ export class UI {
       recruit(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); g.recruit(g.selected, d.cls); },
       cancelQ(d) { g.cancelQueue(g.selected, Number(d.k)); },
       claim(d) { if (!g.claim(Number(d.i))) this.toast('Revendication impossible'); },
+      concession(d) { const r = g.concession(g.player, Number(d.i)); if (r) this.toast(r); else { this.toast('Concession obtenue'); this.renderSheet(); } },
       comptoir(d) { const r = g.buildComptoir(Number(d.i)); if (r) this.toast(r); },
       pickUnit(d, el) { const s = this.getUnitsPicked(); el.checked ? s.add(d.u) : s.delete(d.u); },
       formForce() {

@@ -185,6 +185,17 @@ export const ai = {
         for (const q of cand.slice(0, 3)) { const ev = this.evaluate('alliance', pid, q); if (ev.ok && this.rand() < 0.7) { this.propose('alliance', pid, q); break; } }
       }
     }
+    // les Européens achètent des concessions portuaires aux souverains locaux
+    if (POLITIES[pid].culture === 'eu' && p.gold > 350 && this.t % 3 === 0 && this.rand() < 0.5 && this.countOwned(pid) < 30) {
+      let best = null, bv = 0;
+      for (const s of this.sites) {
+        const cost = this.concessionCost(pid, s);
+        if (cost === null || cost > p.gold - 150) continue;
+        const v = (this.weight(s) + 1) / cost;
+        if (v > bv) { bv = v; best = s; }
+      }
+      if (best) this.concession(pid, best.index);
+    }
     if (this.rand() > 0.5) return;
     const neigh = this.neighborsOf(pid);
     if (!neigh.length) return;
