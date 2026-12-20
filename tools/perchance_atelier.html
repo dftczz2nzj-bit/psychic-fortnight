@@ -39,26 +39,8 @@ try{ if(localStorage.getItem('pa_pre')) $('pre').value=localStorage.getItem('pa_
 $('pre').onchange=$('neg').onchange=function(){ try{localStorage.setItem('pa_pre',$('pre').value);localStorage.setItem('pa_neg',$('neg').value);}catch(e){} };
 
 // ---------- zip (sans compression) ----------
-var T=new Uint32Array(256);
-for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?(0xEDB88320^(c>>>1)):(c>>>1);T[n]=c>>>0;}
-function crc32(u8){var c=0xFFFFFFFF;for(var i=0;i<u8.length;i++)c=T[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
-function buildZip(list){
-  var parts=new Array(), cen=new Array(), off=0, enc=new TextEncoder(), csize=0;
-  list.forEach(function(e){
-    var nm=enc.encode(e.name), L=e.u8.length;
-    var h=new DataView(new ArrayBuffer(30));
-    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);
-    h.setUint32(14,e.crc,true);h.setUint32(18,L,true);h.setUint32(22,L,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
-    parts.push(h.buffer,nm,e.u8);
-    var d=new DataView(new ArrayBuffer(46));
-    d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x0800,true);d.setUint16(10,0,true);d.setUint16(12,0,true);d.setUint16(14,0x21,true);
-    d.setUint32(16,e.crc,true);d.setUint32(20,L,true);d.setUint32(24,L,true);d.setUint16(28,nm.length,true);d.setUint16(30,0,true);d.setUint16(32,0,true);d.setUint16(34,0,true);d.setUint16(36,0,true);d.setUint32(38,0,true);d.setUint32(42,off,true);
-    cen.push(d.buffer,nm); csize+=46+nm.length; off+=30+nm.length+L;
-  });
-  var z=new DataView(new ArrayBuffer(22));
-  z.setUint32(0,0x06054b50,true);z.setUint16(4,0,true);z.setUint16(6,0,true);z.setUint16(8,list.length,true);z.setUint16(10,list.length,true);z.setUint32(12,csize,true);z.setUint32(16,off,true);z.setUint16(20,0,true);
-  return new Blob(parts.concat(cen,[z.buffer]),{type:'application/zip'});
-}
+var ZM=new Function(atob('dmFyIFQ9bmV3IFVpbnQzMkFycmF5KDI1Nik7CmZvcih2YXIgbj0wO248MjU2O24rKyl7dmFyIGM9bjtmb3IodmFyIGs9MDtrPDg7aysrKWM9YyYxPygweEVEQjg4MzIwXihjPj4+MSkpOihjPj4+MSk7VFtuXT1jPj4+MDt9CmZ1bmN0aW9uIGNyYzMyKHU4KXt2YXIgYz0weEZGRkZGRkZGO2Zvcih2YXIgaT0wO2k8dTgubGVuZ3RoO2krKyljPVRbKGNedThbaV0pJjI1NV1eKGM+Pj44KTtyZXR1cm4oY14weEZGRkZGRkZGKT4+PjA7fQpmdW5jdGlvbiBidWlsZFppcChsaXN0KXsKICB2YXIgcGFydHM9bmV3IEFycmF5KCksIGNlbj1uZXcgQXJyYXkoKSwgb2ZmPTAsIGVuYz1uZXcgVGV4dEVuY29kZXIoKSwgY3NpemU9MDsKICBsaXN0LmZvckVhY2goZnVuY3Rpb24oZSl7CiAgICB2YXIgbm09ZW5jLmVuY29kZShlLm5hbWUpLCBMPWUudTgubGVuZ3RoOwogICAgdmFyIGg9bmV3IERhdGFWaWV3KG5ldyBBcnJheUJ1ZmZlcigzMCkpOwogICAgaC5zZXRVaW50MzIoMCwweDA0MDM0YjUwLHRydWUpO2guc2V0VWludDE2KDQsMjAsdHJ1ZSk7aC5zZXRVaW50MTYoNiwweDA4MDAsdHJ1ZSk7aC5zZXRVaW50MTYoOCwwLHRydWUpO2guc2V0VWludDE2KDEwLDAsdHJ1ZSk7aC5zZXRVaW50MTYoMTIsMHgyMSx0cnVlKTsKICAgIGguc2V0VWludDMyKDE0LGUuY3JjLHRydWUpO2guc2V0VWludDMyKDE4LEwsdHJ1ZSk7aC5zZXRVaW50MzIoMjIsTCx0cnVlKTtoLnNldFVpbnQxNigyNixubS5sZW5ndGgsdHJ1ZSk7aC5zZXRVaW50MTYoMjgsMCx0cnVlKTsKICAgIHBhcnRzLnB1c2goaC5idWZmZXIsbm0sZS51OCk7CiAgICB2YXIgZD1uZXcgRGF0YVZpZXcobmV3IEFycmF5QnVmZmVyKDQ2KSk7CiAgICBkLnNldFVpbnQzMigwLDB4MDIwMTRiNTAsdHJ1ZSk7ZC5zZXRVaW50MTYoNCwyMCx0cnVlKTtkLnNldFVpbnQxNig2LDIwLHRydWUpO2Quc2V0VWludDE2KDgsMHgwODAwLHRydWUpO2Quc2V0VWludDE2KDEwLDAsdHJ1ZSk7ZC5zZXRVaW50MTYoMTIsMCx0cnVlKTtkLnNldFVpbnQxNigxNCwweDIxLHRydWUpOwogICAgZC5zZXRVaW50MzIoMTYsZS5jcmMsdHJ1ZSk7ZC5zZXRVaW50MzIoMjAsTCx0cnVlKTtkLnNldFVpbnQzMigyNCxMLHRydWUpO2Quc2V0VWludDE2KDI4LG5tLmxlbmd0aCx0cnVlKTtkLnNldFVpbnQxNigzMCwwLHRydWUpO2Quc2V0VWludDE2KDMyLDAsdHJ1ZSk7ZC5zZXRVaW50MTYoMzQsMCx0cnVlKTtkLnNldFVpbnQxNigzNiwwLHRydWUpO2Quc2V0VWludDMyKDM4LDAsdHJ1ZSk7ZC5zZXRVaW50MzIoNDIsb2ZmLHRydWUpOwogICAgY2VuLnB1c2goZC5idWZmZXIsbm0pOyBjc2l6ZSs9NDYrbm0ubGVuZ3RoOyBvZmYrPTMwK25tLmxlbmd0aCtMOwogIH0pOwogIHZhciB6PW5ldyBEYXRhVmlldyhuZXcgQXJyYXlCdWZmZXIoMjIpKTsKICB6LnNldFVpbnQzMigwLDB4MDYwNTRiNTAsdHJ1ZSk7ei5zZXRVaW50MTYoNCwwLHRydWUpO3ouc2V0VWludDE2KDYsMCx0cnVlKTt6LnNldFVpbnQxNig4LGxpc3QubGVuZ3RoLHRydWUpO3ouc2V0VWludDE2KDEwLGxpc3QubGVuZ3RoLHRydWUpO3ouc2V0VWludDMyKDEyLGNzaXplLHRydWUpO3ouc2V0VWludDMyKDE2LG9mZix0cnVlKTt6LnNldFVpbnQxNigyMCwwLHRydWUpOwogIHJldHVybiBuZXcgQmxvYihwYXJ0cy5jb25jYXQoY2VuLFt6LmJ1ZmZlcl0pLHt0eXBlOidhcHBsaWNhdGlvbi96aXAnfSk7Cn0K')+';return {crc32:crc32,buildZip:buildZip};')();
+var crc32=ZM.crc32, buildZip=ZM.buildZip;
 function refreshZip(){
   var list=Object.keys(entries).map(function(k){return entries[k];});
   if(zurl)URL.revokeObjectURL(zurl);
@@ -76,7 +58,7 @@ function setItems(arr){
     d.innerHTML='<div class="ph"></div>'+it.k+'<br><button data-k="'+it.k+'">↻</button>';
     g.appendChild(d);
   });
-  g.onclick=function(ev){var k=ev.target.getAttribute&&ev.target.getAttribute('data-k'); if(k)redo(k);};
+  g.onclick=function(ev){var k=ev.target.getAttribute('data-k'); if(k)redo(k);};
   $('st').textContent=items.length+' sprites au catalogue.';
 }
 fetch(CAT_URL).then(function(r){return r.json();}).then(function(a){
@@ -112,12 +94,12 @@ async function run(list){
   for(var i=0;i<list.length;i++){
     if(stopped)break;
     try{ await genOne(list[i]); ok++; fails=0; }
-    catch(e){ last='Erreur '+list[i].k+' : '+(e&&e.message?e.message:e); $('st').textContent=last; fails++; if(fails>=3)break; }
+    catch(e){ last='Erreur '+list[i].k+' : '+(e.message||e); $('st').textContent=last; fails++; if(fails>=3)break; }
   }
   busy=false;
   $('st').textContent='Terminé : '+ok+' image(s).'+(last?' Dernière '+last:' Touchez « Zip » pour télécharger.');
 }
-function todo(){ var f=$('tab').value; return items.filter(function(it){return !done[it.k]&&(!f||it.f===f);}); }
+function todo(){ var f=$('tab').value; return items.filter(function(it){if(done[it.k])return false;if(!f)return true;return it.f===f;}); }
 function redo(k){ var it=items.filter(function(x){return x.k===k;})[0]; if(it)run([it]); }
 $('all').onclick=function(){run(todo());};
 $('t3').onclick=function(){run(todo().slice(0,3));};
