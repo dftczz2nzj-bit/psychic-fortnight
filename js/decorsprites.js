@@ -9,6 +9,7 @@ const KEYS = ['mont_neige', 'mont_rocs', 'mont_rond', 'colline', 'foret_feuillus
   'elephant', 'tigre', 'chameau', 'yack', 'panda', 'rhino', 'lion', 'crocodile', 'singe', 'grues', 'antilope', 'ours', 'cheval',
   'ours_polaire', 'esturgeon', 'phoque', 'dragon', 'phenix', 'astrolabe', 'boussole', 'sextant', 'rose_1', 'rose_2', 'cartouche', 'ancre', 'lanterne', 'anguille', 'baleine_ile', 'crabe_geant', 'galere_fantome', 'hippocampe', 'hydre_mer', 'leviathan_chinois', 'makara', 'meduse', 'naga', 'narval', 'nautile', 'orque', 'poisson_lune', 'poulpe_geant', 'requin_baleine', 'roc', 'serpent_bicephale', 'triton'];
 
+const TREES = ['bouleau', 'meleze', 'pin_parasol', 'cypres', 'olivier', 'acacia', 'baobab', 'palmier_dattier', 'cocotier', 'erable', 'cerisier', 'pin_japonais', 'teck', 'banian', 'peuplier', 'camphrier', 'manguier', 'saxaoul'];
 const MYTH = ['amazones', 'griffon', 'licorne', 'sphinx', 'centaure', 'harpie', 'chimere', 'manticore', 'simurgh', 'garuda', 'qilin', 'yeti', 'kitsune', 'haetae', 'fourmis_geantes', 'cynocephale', 'basilic', 'bai_ze', 'tengu', 'lamassu'];
 
 export async function loadDecorSprites() {
@@ -19,7 +20,7 @@ export async function loadDecorSprites() {
     im.onerror = () => res();
     im.src = `assets/v2/decor/${name}.webp?v=12`;
   });
-  const ALL = [...new Set([...KEYS, ...MYTH, ...Object.values(FAUNE).flat()])];
+  const ALL = [...new Set([...KEYS, ...MYTH, ...TREES, ...Object.values(FAUNE).flat()])];
   await Promise.all(ALL.map((k) => load(`d_${k}`, k).then(() => (out[k] ? null : load(`d_${k}_1`, k)))));
   // variantes 2 à 4 : chargées ensuite, utilisées dès qu'elles sont là
   out.__var = {};
@@ -76,7 +77,11 @@ export const FAUNA = RAW_FAUNA.map(([k, lat, lon, size]) => { const [x, y] = pro
 /** Une des 4 versions d'un sprite de décor, choisie de façon stable par `seed`. */
 let USED = null;   // compteur d'emploi des variantes pendant la cuisson de la carte : on prend d'abord les moins utilisées
 export function setVariantUsage(on) { USED = on ? {} : null; }
+export const TREE_FALLBACK = { bouleau: 'foret_feuillus', meleze: 'foret_coniferes', pin_parasol: 'foret_coniferes', cypres: 'cedres', olivier: 'foret_feuillus', acacia: 'foret_feuillus', baobab: 'foret_feuillus',
+  palmier_dattier: 'palmiers', cocotier: 'palmiers', erable: 'foret_feuillus', cerisier: 'foret_feuillus', pin_japonais: 'foret_coniferes', teck: 'foret_feuillus', banian: 'foret_feuillus', peuplier: 'foret_feuillus',
+  camphrier: 'foret_feuillus', manguier: 'foret_feuillus', saxaoul: 'herbes' };
 export function decorImg(dimg, k, seed = 0, x, y) {
+  if (!(dimg.__var && dimg.__var[k] && dimg.__var[k].length) && !dimg[k] && TREE_FALLBACK[k]) k = TREE_FALLBACK[k];
   const v = dimg.__var && dimg.__var[k];
   if (v && v.length && USED) {
     const n = v.length, s0 = Math.abs(seed | 0) % n, h = USED[k] || (USED[k] = { n: v.map(() => 0), pts: [] });

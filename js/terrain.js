@@ -70,6 +70,31 @@ export function paintWash() {
   return c;
 }
 
+/** Essence d'arbre propre à la région (null = sprite par défaut du type). rr : tirage fixe dans [0,1[. */
+function regionTree(kind, lat, lon, rr) {
+  const pick = (L) => { let a = 0; for (const [k, p] of L) { a += p; if (rr < a) return k; } return undefined; };
+  if (kind === 'palm') return lat > 18 && lat < 36 && lon < 62 ? pick([['palmier_dattier', 0.7]]) : pick([['cocotier', 0.4]]);
+  if (kind === 'pine') {
+    if (lat > 45 && lon > 70) return pick([['meleze', 0.45]]);
+    if (lat > 28 && lat < 42 && lon < 45) return pick([['pin_parasol', 0.45]]);
+    if (lat > 28 && lat < 40 && lon >= 45 && lon < 72) return pick([['cypres', 0.4]]);
+    if (lon > 125 && lat < 46) return pick([['pin_japonais', 0.5]]);
+    return undefined;
+  }
+  if (kind === 'bush') return lat > 37 && lat < 47 && lon > 78 && lon < 112 ? pick([['saxaoul', 0.5]]) : undefined;
+  if (kind !== 'broad') return undefined;
+  if (lat > 46) return pick([['bouleau', 0.35]]);
+  if (lat > 36 && lon > 58 && lon < 92) return pick([['peuplier', 0.4]]);
+  if (lat > 33 && lon > 126) return pick([['erable', 0.3], ['cerisier', 0.15]]);
+  if (lat > 28 && lat < 42 && lon < 45) return pick([['olivier', 0.35]]);
+  if (lat < 18 && lon < 50) return pick([['acacia', 0.45], ['baobab', 0.12]]);
+  if (lat > 12 && lat < 28 && lon > 34 && lon < 58) return pick([['acacia', 0.3]]);
+  if (lat > 22 && lat < 32 && lon > 105 && lon < 125) return pick([['camphrier', 0.3]]);
+  if (lat > 10 && lat < 26 && ((lon > 92 && lon < 102) || (lon > 72 && lon < 86))) return pick([['teck', 0.3], ['manguier', 0.12], ['banian', 0.1]]);
+  if (lat < 28 && lon > 66 && lon < 108) return pick([['manguier', 0.15], ['banian', 0.1]]);
+  return undefined;
+}
+
 /** Décors semés : arbres, palmiers, dunes, champs… chacun à une position fixe. */
 export function scatterDecor(sites) {
   const rnd = mulberry32(99);
@@ -115,6 +140,7 @@ export function scatterDecor(sites) {
       else if (kind === 'broad' && lat > 22 && lat < 33 && lon > 100 && lon < 122 && rr < 0.25) key = 'bambous';
       else if ((kind === 'broad' || kind === 'palm') && lat < 26 && rr < 0.5 && [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([a, b]) => !isLandAt(lat + a, lon + b))) key = 'mangrove';
       else if (kind === 'dune' && rr < 0.025) key = 'oasis';
+      else key = regionTree(kind, lat, lon, rr);
       out.push({ x: px, y: py, kind, variant, size, fade: rnd(), key });
     }
   }
