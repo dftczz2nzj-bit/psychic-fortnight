@@ -1,3 +1,4 @@
+import { VERSION, BUILD_DATE } from './version.js';
 import { MapGame } from './viewer.js';
 import { Camera } from './camera.js';
 import { MapRenderer } from './renderer.js';
@@ -78,6 +79,7 @@ async function boot() {
   document.getElementById('spr').onclick = async (e) => { const on = await renderer.toggleSprites(); e.target.classList.toggle('on', on); };
   document.getElementById('zin').onclick = () => { camera.zoomAt(camera.w / 2, camera.h / 2, 1.6); renderer.requestDraw(); };
   document.getElementById('zout').onclick = () => { camera.zoomAt(camera.w / 2, camera.h / 2, 1 / 1.6); renderer.requestDraw(); };
+  { const sm = document.querySelector('#vhud small'); if (sm) sm.textContent = `${VERSION} · ${BUILD_DATE}`; }
   document.getElementById('refresh').onclick = async () => {
     const btn = document.getElementById('refresh'); btn.textContent = '…';
     try { for (const k of await caches.keys()) await caches.delete(k); } catch (_) {}
