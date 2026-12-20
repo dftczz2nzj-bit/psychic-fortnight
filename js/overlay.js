@@ -1,3 +1,4 @@
+import { CLASSES } from './data/troops.js';
 import { POLITIES } from './data/polities.js';
 import { RESOURCES } from './data/resources.js';
 import { drawBanner } from './icons.js';
@@ -109,6 +110,13 @@ export class Overlay {
     ctx.drawImage(this.dim, 0, 0); ctx.drawImage(this.fog, 0, 0);
     ctx.restore();
   }
+  /** Classe dominante (par effectifs pondérés par la force) d'une force : sert à choisir son sprite. */
+  mainClass(f) {
+    const g = this.game; if (g.isFleet(f)) return 'ship';
+    const by = {}; for (const u of g.forceUnits(f)) by[u.cls] = (by[u.cls] || 0) + u.men * (CLASSES[u.cls] ? CLASSES[u.cls].k : 1);
+    let best = 'inf', bv = -1; for (const k in by) if (by[k] > bv) { bv = by[k]; best = k; }
+    return best;
+  }
   forcePosScreen(f) { const [x, y] = this.game.forcePos(f); return this.cam.toScreen(x, y); }
   drawForces(ctx) {
     const g = this.game, cam = this.cam; this.hits = [];
@@ -122,7 +130,7 @@ export class Overlay {
       x += n * 14 + 14; y += 14 - n * 3;
       const own = f.owner === g.player;
       const men = own ? g.forceMen(f) : Math.round(g.forceMen(f) * (0.85 + ((f.id.length * 7 + g.t) % 30) / 100));
-      drawBanner(ctx, x, y, POLITIES[f.owner].css, men, { pid: f.owner, fleet: g.isFleet(f), selected: this.ui.selForce === f.id, enemy: !own });
+      drawBanner(ctx, x, y, POLITIES[f.owner].css, men, { pid: f.owner, cls: this.mainClass(f), cult: POLITIES[f.owner].culture, fleet: g.isFleet(f), selected: this.ui.selForce === f.id, enemy: !own });
       this.hits.push({ f, x, y });
     }
   }

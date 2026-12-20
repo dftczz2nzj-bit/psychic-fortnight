@@ -1,4 +1,5 @@
 import { flagURL } from './flags.js';
+import { spriteImg } from './unitsprites.js';
 import { POLITIES } from './data/polities.js';
 import { CULTURES, CLASS_NAMES } from './data/cultures.js';
 import { RESOURCES } from './data/resources.js';
@@ -172,7 +173,7 @@ export class UI {
     for (const cls of ['inf', 'cav', 'art', 'spe', 'ship']) {
       const why = g.recruitReq(s.index, cls);
       const sample = g.unitName({ cls, cult: s.culture, tech: s.tech, owner: me });
-      b += `<button data-act="recruit" data-cls="${cls}" class="${why ? 'dis' : ''}" ${why ? `data-why="${esc(why)}"` : ''}>${unitIcon(cls)}<span>${esc(sample)}</span><small>${g.recruitCost(me, cls, s)} or</small></button>`;
+      b += `<button data-act="recruit" data-cls="${cls}" class="${why ? 'dis' : ''}" ${why ? `data-why="${esc(why)}"` : ''}>${spriteImg(cls, s.culture, POLITIES[g.player].css)}<span>${esc(sample)}</span><small>${g.recruitCost(me, cls, s)} or</small></button>`;
     }
     b += `</div>`;
     const q = s.queue.map((x, k) => ({ x, k }));
@@ -181,7 +182,7 @@ export class UI {
     const gar = g.garrisonUnits(s);
     b += `<h4>Garnison ${gar.length}/${g.garrisonCap(s)}</h4>`;
     if (gar.length) {
-      b += gar.map((u) => `<label class="row"><span><input type="checkbox" data-act="pickUnit" data-u="${u.id}" ${this.pickedUnits?.has(u.id) ? 'checked' : ''}> ${unitIcon(u.cls)} ${esc(g.unitName(u))} · ${n0(u.men)}${u.vet ? ' ★' : ''}</span></label>`).join('');
+      b += gar.map((u) => `<label class="row"><span><input type="checkbox" data-act="pickUnit" data-u="${u.id}" ${this.pickedUnits?.has(u.id) ? 'checked' : ''}> ${spriteImg(u.cls, u.cult || POLITIES[u.owner].culture, POLITIES[u.owner].css)} ${esc(g.unitName(u))} · ${n0(u.men)}${u.vet ? ' ★' : ''}</span></label>`).join('');
       b += `<div class="btns"><button data-act="formForce">Former une armée</button><button data-act="disband">Dissoudre</button></div>`;
     }
     const fs = [...g.forces.values()].filter((f) => f.at === s.index && f.owner === me);
@@ -199,6 +200,7 @@ export class UI {
   }
 
   /** Tous les emplacements libres du royaume, avec choix de construction direct. */
+  mainClassOf(f) { const by = {}; for (const u of this.g.forceUnits(f)) by[u.cls] = (by[u.cls] || 0) + u.men; let b = 'inf', v = -1; for (const k in by) if (by[k] > v) { v = by[k]; b = k; } return b; }
   tLibres() {
     const g = this.g; const me = g.player;
     const list = g.sites.filter((s) => s.owner === me && s.kind !== 'pont' && g.freeSlots(s) > 0).sort((a, b) => g.freeSlots(b) - g.freeSlots(a) || b.pop - a.pop);
@@ -271,7 +273,7 @@ export class UI {
   forceRow(f) {
     const g = this.g; const gen = g.generalOf(f);
     const st = f.mode === 'siege' ? 'Siège' : f.route.length || f.edge ? `En marche (${f.route.length + (f.edge ? 1 : 0)} étapes)` : 'En place';
-    return `<div class="row link force" data-act="openForce" data-f="${f.id}"><span class="fi">${g.isFleet(f) ? unitIcon('ship') : unitIcon('inf')}</span><span class="grow"><b>${esc(f.name)}</b> · ${n0(g.forceMen(f))} h<small>${esc(gen ? gen.name : 'sans général')} · ${esc(g.forceSite(f).name)} · ${st}</small></span><span class="meters"><i style="--v:${f.morale}%" title="moral"></i><i class="p" style="--v:${f.provisions * 33}%" title="vivres"></i></span></div>`;
+    return `<div class="row link force" data-act="openForce" data-f="${f.id}"><span class="fi">${g.isFleet(f) ? spriteImg('ship', POLITIES[f.owner].culture, POLITIES[f.owner].css) : spriteImg(this.g.forceUnits(f).length ? (this.mainClassOf(f)) : 'inf', POLITIES[f.owner].culture, POLITIES[f.owner].css)}</span><span class="grow"><b>${esc(f.name)}</b> · ${n0(g.forceMen(f))} h<small>${esc(gen ? gen.name : 'sans général')} · ${esc(g.forceSite(f).name)} · ${st}</small></span><span class="meters"><i style="--v:${f.morale}%" title="moral"></i><i class="p" style="--v:${f.provisions * 33}%" title="vivres"></i></span></div>`;
   }
   tGens() {
     const g = this.g; const me = g.player; let b = '<h4>Vos généraux</h4>';
@@ -345,7 +347,7 @@ export class UI {
       b += `<div class="row"><span>Siège</span><select data-chg="fsiege">${[['auto', 'Automatique'], ['blockade', 'Blocus'], ['bombard', 'Bombarder'], ['assault', 'Assaut']].map(([k, v]) => `<option value="${k}" ${f.siegeMode === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`;
       b += `<div class="btns"><button data-act="negotiate">Négocier la reddition</button><label class="chk"><input type="checkbox" data-chg="fpill" ${f.pillage ? 'checked' : ''}> Piller à la prise</label></div>`;
     }
-    b += `<h4>Unités</h4>` + g.forceUnits(f).map((u) => `<label class="row"><span><input type="checkbox" data-act="pickUnit" data-u="${u.id}" ${this.pickedUnits?.has(u.id) ? 'checked' : ''}> ${unitIcon(u.cls)} ${esc(g.unitName(u))} · ${n0(u.men)}${u.vet ? ' ★'.repeat(Math.min(3, u.vet)) : ''}</span></label>`).join('');
+    b += `<h4>Unités</h4>` + g.forceUnits(f).map((u) => `<label class="row"><span><input type="checkbox" data-act="pickUnit" data-u="${u.id}" ${this.pickedUnits?.has(u.id) ? 'checked' : ''}> ${spriteImg(u.cls, u.cult || POLITIES[u.owner].culture, POLITIES[u.owner].css)} ${esc(g.unitName(u))} · ${n0(u.men)}${u.vet ? ' ★'.repeat(Math.min(3, u.vet)) : ''}</span></label>`).join('');
     if (f.at != null && !fleet) for (const o of [...g.forces.values()].filter((o) => o.owner === f.owner && o.at === f.at && g.isFleet(o))) b += `<div class="btns"><button data-act="embark" data-o="${o.id}">Embarquer sur ${esc(o.name)}</button></div>`;
     if (f.at != null) b += `<div class="btns"><button data-act="splitForce">Détacher la sélection</button>${others.map((o) => `<button data-act="merge" data-o="${o.id}">Fusionner avec ${esc(o.name)}</button>`).join('')}</div>`;
     return { title: esc(f.name), sub: `<button class="mini" data-act="back">‹ Armées</button>`, body: b };

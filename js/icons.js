@@ -1,4 +1,5 @@
-import { drawFlag } from './flags.js';
+import { drawPennant } from './flags.js';
+import { drawUnitSprite } from './unitsprites.js';
 // Icônes provisoires dessinées en code (SVG 24×24). À remplacer par de vrais sprites plus tard :
 // il suffit de réécrire ces fonctions pour qu'elles renvoient une <img> ou un autre SVG.
 const S = (body, extra = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${extra}>${body}</svg>`;
@@ -46,19 +47,17 @@ export const resIcon = (res) => BASE.res;
 
 /** Dessine un petit étendard de force sur le canvas (provisoire). */
 export function drawBanner(ctx, x, y, color, men, opts = {}) {
-  const { fleet = false, selected = false, enemy = false, cav = false, pid = null } = opts;
+  const { fleet = false, selected = false, enemy = false, pid = null, cls = fleet ? 'ship' : 'inf', cult = 'hi' } = opts;
   ctx.save(); ctx.translate(x, y);
-  if (selected) { ctx.beginPath(); ctx.arc(0, 0, 17, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke(); }
-  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
-  ctx.fillStyle = color; ctx.strokeStyle = enemy ? '#ffefe0' : '#fffaf0'; ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  if (fleet) { ctx.moveTo(-11, -2); ctx.lineTo(11, -2); ctx.lineTo(7, 7); ctx.lineTo(-7, 7); ctx.closePath(); }
-  else ctx.roundRect(-11, -8, 22, 15, 4);
-  ctx.fill(); ctx.shadowColor = 'transparent';
-  if (pid) { ctx.save(); ctx.clip(); drawFlag(ctx, pid, -11, -8, 22, 15, color); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-11, -3, 22, 8); ctx.restore(); }
-  ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.font = '700 10px -apple-system, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(men >= 1000 ? `${(men / 1000).toFixed(men >= 10000 ? 0 : 1)}k` : `${Math.round(men / 50) * 50}`, 0, fleet ? 2 : 0);
-  if (fleet) { ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(0, -10); ctx.lineTo(6, -5); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); }
+  if (selected) { ctx.beginPath(); ctx.arc(0, -8, 20, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke(); }
+  // sprite de l'unité dominante, fanion du royaume planté à côté, effectif en dessous
+  drawUnitSprite(ctx, cls, 0, 6, 26, { cult, tint: color });
+  drawPennant(ctx, pid, fleet ? 12 : 13, 6, 27, color);
+  const txt = men >= 1000 ? `${(men / 1000).toFixed(men >= 10000 ? 0 : 1)}k` : `${Math.round(men / 50) * 50}`;
+  ctx.font = '700 9.5px -apple-system, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(txt).width + 8;
+  ctx.beginPath(); ctx.roundRect(-w / 2, 8, w, 12, 6); ctx.fillStyle = enemy ? 'rgba(120,20,20,.92)' : 'rgba(27,26,23,.9)'; ctx.fill();
+  ctx.lineWidth = 1; ctx.strokeStyle = enemy ? '#ffefe0' : '#fffaf0'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.fillText(txt, 0, 14.5);
   ctx.restore();
 }
