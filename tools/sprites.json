@@ -267,7 +267,7 @@
 "b_urb_1",
 "Ville I",
 "Bâtiments : Ville",
-"single isolated small hamlet of a few mud huts, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few mud huts, three-quarter view, centered, no ground, no landscape, colors: ochre walls, terracotta roofs, green trees",
 "buildings",
 1
 ],
@@ -275,7 +275,7 @@
 "b_urb_2",
 "Ville II",
 "Bâtiments : Ville",
-"single isolated small village with a small market square, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small village with a small market square, three-quarter view, centered, no ground, no landscape, colors: ochre walls, terracotta roofs, green trees",
 "buildings",
 1
 ],
@@ -283,7 +283,7 @@
 "b_urb_3",
 "Ville III",
 "Bâtiments : Ville",
-"single isolated small town with houses, a bazaar and a well, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small town with houses, a bazaar and a well, three-quarter view, centered, no ground, no landscape, colors: ochre walls, terracotta roofs, green trees",
 "buildings",
 1
 ],
@@ -291,7 +291,7 @@
 "b_urb_4",
 "Ville IV",
 "Bâtiments : Ville",
-"single isolated small large city with a palace, many houses and busy streets, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large city with a palace, many houses and busy streets, three-quarter view, centered, no ground, no landscape, colors: ochre walls, terracotta roofs, green trees",
 "buildings",
 1
 ],
@@ -299,7 +299,7 @@
 "b_urb_5",
 "Ville V",
 "Bâtiments : Ville",
-"single isolated small magnificent metropolis with palaces, domes, towers and dense streets, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent metropolis with palaces, domes, towers and dense streets, three-quarter view, centered, no ground, no landscape, colors: ochre walls, terracotta roofs, green trees",
 "buildings",
 1
 ],
@@ -3647,7 +3647,7 @@
 "b_urb_eu_1",
 "Ville eu I",
 "Bâtiments : Ville",
-"single isolated small hamlet of a few European houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few European houses, three-quarter view, centered, no ground, no landscape, colors: red tile roofs, cream stone walls, slate blue accents",
 "buildings",
 1
 ],
@@ -3655,7 +3655,7 @@
 "b_urb_eu_2",
 "Ville eu II",
 "Bâtiments : Ville",
-"single isolated small small European village with a market, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small European village with a market, three-quarter view, centered, no ground, no landscape, colors: red tile roofs, cream stone walls, slate blue accents",
 "buildings",
 1
 ],
@@ -3663,7 +3663,7 @@
 "b_urb_eu_3",
 "Ville eu III",
 "Bâtiments : Ville",
-"single isolated small European town with houses and a market square, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small European town with houses and a market square, three-quarter view, centered, no ground, no landscape, colors: red tile roofs, cream stone walls, slate blue accents",
 "buildings",
 1
 ],
@@ -3671,7 +3671,7 @@
 "b_urb_eu_4",
 "Ville eu IV",
 "Bâtiments : Ville",
-"single isolated small large European city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large European city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, colors: red tile roofs, cream stone walls, slate blue accents",
 "buildings",
 1
 ],
@@ -3679,7 +3679,7 @@
 "b_urb_eu_5",
 "Ville eu V",
 "Bâtiments : Ville",
-"single isolated small magnificent European metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent European metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, colors: red tile roofs, cream stone walls, slate blue accents",
 "buildings",
 1
 ],
@@ -3687,7 +3687,7 @@
 "b_urb_no_1",
 "Ville no I",
 "Bâtiments : Ville",
-"single isolated small hamlet of a few Mongol or Turkic nomad houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few Mongol or Turkic nomad houses, three-quarter view, centered, no ground, no landscape, colors: white felt, red and blue patterned cloth, ochre walls",
 "buildings",
 1
 ],
@@ -3695,7 +3695,7 @@
 "b_urb_no_2",
 "Ville no II",
 "Bâtiments : Ville",
-"single isolated small small Mongol or Turkic nomad village with a market, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small Mongol or Turkic nomad village with a market, three-quarter view, centered, no ground, no landscape, colors: white felt, red and blue patterned cloth, ochre walls",
 "buildings",
 1
 ],
@@ -3703,7 +3703,7 @@
 "b_urb_no_3",
 "Ville no III",
 "Bâtiments : Ville",
-"single isolated small Mongol or Turkic nomad town with houses and a market square, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Mongol or Turkic nomad town with houses and a market square, three-quarter view, centered, no ground, no landscape, colors: white felt, red and blue patterned cloth, ochre walls",
 "buildings",
 1
 ],
@@ -3711,7 +3711,7 @@
 "b_urb_no_4",
 "Ville no IV",
 "Bâtiments : Ville",
-"single isolated small large Mongol or Turkic nomad city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large Mongol or Turkic nomad city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, colors: white felt, red and blue patterned cloth, ochre walls",
 "buildings",
 1
 ],
@@ -3719,7 +3719,7 @@
 "b_urb_no_5",
 "Ville no V",
 "Bâtiments : Ville",
-"single isolated small magnificent Mongol or Turkic nomad metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent Mongol or Turkic nomad metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, colors: white felt, red and blue patterned cloth, ochre walls",
 "buildings",
 1
 ],
@@ -3727,7 +3727,7 @@
 "b_urb_af_1",
 "Ville af I",
 "Bâtiments : Ville",
-"single isolated small hamlet of a few East African Swahili houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few East African Swahili houses, three-quarter view, centered, no ground, no landscape, colors: ochre mud walls, terracotta roofs, golden thatch, blue accents",
 "buildings",
 1
 ],
@@ -3735,7 +3735,7 @@
 "b_urb_af_2",
 "Ville af II",
 "Bâtiments : Ville",
-"single isolated small small East African Swahili village with a market, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small East African Swahili village with a market, three-quarter view, centered, no ground, no landscape, colors: ochre mud walls, terracotta roofs, golden thatch, blue accents",
 "buildings",
 1
 ],
@@ -3743,7 +3743,7 @@
 "b_urb_af_3",
 "Ville af III",
 "Bâtiments : Ville",
-"single isolated small East African Swahili town with houses and a market square, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small East African Swahili town with houses and a market square, three-quarter view, centered, no ground, no landscape, colors: ochre mud walls, terracotta roofs, golden thatch, blue accents",
 "buildings",
 1
 ],
@@ -3751,7 +3751,7 @@
 "b_urb_af_4",
 "Ville af IV",
 "Bâtiments : Ville",
-"single isolated small large East African Swahili city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large East African Swahili city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, colors: ochre mud walls, terracotta roofs, golden thatch, blue accents",
 "buildings",
 1
 ],
@@ -3759,7 +3759,7 @@
 "b_urb_af_5",
 "Ville af V",
 "Bâtiments : Ville",
-"single isolated small magnificent East African Swahili metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent East African Swahili metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, colors: ochre mud walls, terracotta roofs, golden thatch, blue accents",
 "buildings",
 1
 ],
@@ -3767,7 +3767,7 @@
 "b_urb_ma_1",
 "Ville ma I",
 "Bâtiments : Ville",
-"single isolated small hamlet of a few Malay houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few Malay houses, three-quarter view, centered, no ground, no landscape, colors: red-orange roofs, teak brown, palm green",
 "buildings",
 1
 ],
@@ -3775,7 +3775,7 @@
 "b_urb_ma_2",
 "Ville ma II",
 "Bâtiments : Ville",
-"single isolated small small Malay village with a market, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small Malay village with a market, three-quarter view, centered, no ground, no landscape, colors: red-orange roofs, teak brown, palm green",
 "buildings",
 1
 ],
@@ -3783,7 +3783,7 @@
 "b_urb_ma_3",
 "Ville ma III",
 "Bâtiments : Ville",
-"single isolated small Malay town with houses and a market square, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Malay town with houses and a market square, three-quarter view, centered, no ground, no landscape, colors: red-orange roofs, teak brown, palm green",
 "buildings",
 1
 ],
@@ -3791,7 +3791,7 @@
 "b_urb_ma_4",
 "Ville ma IV",
 "Bâtiments : Ville",
-"single isolated small large Malay city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large Malay city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, colors: red-orange roofs, teak brown, palm green",
 "buildings",
 1
 ],
@@ -3799,7 +3799,7 @@
 "b_urb_ma_5",
 "Ville ma V",
 "Bâtiments : Ville",
-"single isolated small magnificent Malay metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent Malay metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, colors: red-orange roofs, teak brown, palm green",
 "buildings",
 1
 ],
@@ -3807,7 +3807,7 @@
 "b_urb_ko_1",
 "Ville ko I",
 "Bâtiments : Ville",
-"single isolated small hamlet of a few Korean houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few Korean houses, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red and green painted eaves, white walls",
 "buildings",
 1
 ],
@@ -3815,7 +3815,7 @@
 "b_urb_ko_2",
 "Ville ko II",
 "Bâtiments : Ville",
-"single isolated small small Korean village with a market, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small Korean village with a market, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red and green painted eaves, white walls",
 "buildings",
 1
 ],
@@ -3823,7 +3823,7 @@
 "b_urb_ko_3",
 "Ville ko III",
 "Bâtiments : Ville",
-"single isolated small Korean town with houses and a market square, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Korean town with houses and a market square, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red and green painted eaves, white walls",
 "buildings",
 1
 ],
@@ -3831,7 +3831,7 @@
 "b_urb_ko_4",
 "Ville ko IV",
 "Bâtiments : Ville",
-"single isolated small large Korean city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large Korean city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red and green painted eaves, white walls",
 "buildings",
 1
 ],
@@ -3839,7 +3839,7 @@
 "b_urb_ko_5",
 "Ville ko V",
 "Bâtiments : Ville",
-"single isolated small magnificent Korean metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent Korean metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red and green painted eaves, white walls",
 "buildings",
 1
 ],
@@ -3847,7 +3847,7 @@
 "b_urb_hi_1",
 "Ville hi I",
 "Bâtiments : Ville",
-"single isolated small hamlet of a few Hindu Indian houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few Hindu Indian houses, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink sandstone, white domes, red banners",
 "buildings",
 1
 ],
@@ -3855,7 +3855,7 @@
 "b_urb_hi_2",
 "Ville hi II",
 "Bâtiments : Ville",
-"single isolated small small Hindu Indian village with a market, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small Hindu Indian village with a market, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink sandstone, white domes, red banners",
 "buildings",
 1
 ],
@@ -3863,7 +3863,7 @@
 "b_urb_hi_3",
 "Ville hi III",
 "Bâtiments : Ville",
-"single isolated small Hindu Indian town with houses and a market square, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Hindu Indian town with houses and a market square, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink sandstone, white domes, red banners",
 "buildings",
 1
 ],
@@ -3871,7 +3871,7 @@
 "b_urb_hi_4",
 "Ville hi IV",
 "Bâtiments : Ville",
-"single isolated small large Hindu Indian city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large Hindu Indian city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink sandstone, white domes, red banners",
 "buildings",
 1
 ],
@@ -3879,7 +3879,7 @@
 "b_urb_hi_5",
 "Ville hi V",
 "Bâtiments : Ville",
-"single isolated small magnificent Hindu Indian metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent Hindu Indian metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink sandstone, white domes, red banners",
 "buildings",
 1
 ],
@@ -3887,7 +3887,7 @@
 "b_urb_mu_1",
 "Ville mu I",
 "Bâtiments : Ville",
-"single isolated small hamlet of a few Mughal Indian houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few Mughal Indian houses, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white marble domes, gold finials",
 "buildings",
 1
 ],
@@ -3895,7 +3895,7 @@
 "b_urb_mu_2",
 "Ville mu II",
 "Bâtiments : Ville",
-"single isolated small small Mughal Indian village with a market, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small Mughal Indian village with a market, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white marble domes, gold finials",
 "buildings",
 1
 ],
@@ -3903,7 +3903,7 @@
 "b_urb_mu_3",
 "Ville mu III",
 "Bâtiments : Ville",
-"single isolated small Mughal Indian town with houses and a market square, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Mughal Indian town with houses and a market square, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white marble domes, gold finials",
 "buildings",
 1
 ],
@@ -3911,7 +3911,7 @@
 "b_urb_mu_4",
 "Ville mu IV",
 "Bâtiments : Ville",
-"single isolated small large Mughal Indian city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large Mughal Indian city with a palace or town hall and many houses, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white marble domes, gold finials",
 "buildings",
 1
 ],
@@ -3919,7 +3919,7 @@
 "b_urb_mu_5",
 "Ville mu V",
 "Bâtiments : Ville",
-"single isolated small magnificent Mughal Indian metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent Mughal Indian metropolis with grand palaces, towers and dense streets, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white marble domes, gold finials",
 "buildings",
 1
 ],
@@ -8202,7 +8202,7 @@
 "b_urb_pe_1",
 "Ville perses I",
 "Bâtiments : Villes perses",
-"single isolated small Safavid Persian hamlet of a few houses, houses of mud brick with turquoise-tiled domes, iwans and a bazaar, three-quarter view, centered, no ground, no landscape, sepia ink tones with turquoise accents",
+"single isolated small Safavid Persian hamlet of a few houses, houses of mud brick with turquoise-tiled domes, iwans and a bazaar, three-quarter view, centered, no ground, no landscape, colors: turquoise and blue tiled domes, cream mud brick",
 "buildings",
 1
 ],
@@ -8210,7 +8210,7 @@
 "b_urb_pe_2",
 "Ville perses II",
 "Bâtiments : Villes perses",
-"single isolated small Safavid Persian small village with a market, houses of mud brick with turquoise-tiled domes, iwans and a bazaar, three-quarter view, centered, no ground, no landscape, sepia ink tones with turquoise accents",
+"single isolated small Safavid Persian small village with a market, houses of mud brick with turquoise-tiled domes, iwans and a bazaar, three-quarter view, centered, no ground, no landscape, colors: turquoise and blue tiled domes, cream mud brick",
 "buildings",
 1
 ],
@@ -8218,7 +8218,7 @@
 "b_urb_pe_3",
 "Ville perses III",
 "Bâtiments : Villes perses",
-"single isolated small Safavid Persian town with houses and a market square, houses of mud brick with turquoise-tiled domes, iwans and a bazaar, three-quarter view, centered, no ground, no landscape, sepia ink tones with turquoise accents",
+"single isolated small Safavid Persian town with houses and a market square, houses of mud brick with turquoise-tiled domes, iwans and a bazaar, three-quarter view, centered, no ground, no landscape, colors: turquoise and blue tiled domes, cream mud brick",
 "buildings",
 1
 ],
@@ -8226,7 +8226,7 @@
 "b_urb_pe_4",
 "Ville perses IV",
 "Bâtiments : Villes perses",
-"single isolated small Safavid Persian large city with a palace and many houses, houses of mud brick with turquoise-tiled domes, iwans and a bazaar, three-quarter view, centered, no ground, no landscape, sepia ink tones with turquoise accents",
+"single isolated small Safavid Persian large city with a palace and many houses, houses of mud brick with turquoise-tiled domes, iwans and a bazaar, three-quarter view, centered, no ground, no landscape, colors: turquoise and blue tiled domes, cream mud brick",
 "buildings",
 1
 ],
@@ -8234,7 +8234,7 @@
 "b_urb_pe_5",
 "Ville perses V",
 "Bâtiments : Villes perses",
-"single isolated small Safavid Persian magnificent metropolis with grand palaces, towers and dense streets, houses of mud brick with turquoise-tiled domes, iwans and a bazaar, three-quarter view, centered, no ground, no landscape, sepia ink tones with turquoise accents",
+"single isolated small Safavid Persian magnificent metropolis with grand palaces, towers and dense streets, houses of mud brick with turquoise-tiled domes, iwans and a bazaar, three-quarter view, centered, no ground, no landscape, colors: turquoise and blue tiled domes, cream mud brick",
 "buildings",
 1
 ],
@@ -8242,7 +8242,7 @@
 "b_urb_sk_1",
 "Ville sikhes I",
 "Bâtiments : Villes sikhes",
-"single isolated small Punjabi Sikh hamlet of a few houses, havelis and white marble buildings with a golden-domed gurdwara and fortified walls, three-quarter view, centered, no ground, no landscape, sepia ink tones with white and gold accents",
+"single isolated small Punjabi Sikh hamlet of a few houses, havelis and white marble buildings with a golden-domed gurdwara and fortified walls, three-quarter view, centered, no ground, no landscape, colors: white marble, golden dome, saffron flags",
 "buildings",
 1
 ],
@@ -8250,7 +8250,7 @@
 "b_urb_sk_2",
 "Ville sikhes II",
 "Bâtiments : Villes sikhes",
-"single isolated small Punjabi Sikh small village with a market, havelis and white marble buildings with a golden-domed gurdwara and fortified walls, three-quarter view, centered, no ground, no landscape, sepia ink tones with white and gold accents",
+"single isolated small Punjabi Sikh small village with a market, havelis and white marble buildings with a golden-domed gurdwara and fortified walls, three-quarter view, centered, no ground, no landscape, colors: white marble, golden dome, saffron flags",
 "buildings",
 1
 ],
@@ -8258,7 +8258,7 @@
 "b_urb_sk_3",
 "Ville sikhes III",
 "Bâtiments : Villes sikhes",
-"single isolated small Punjabi Sikh town with houses and a market square, havelis and white marble buildings with a golden-domed gurdwara and fortified walls, three-quarter view, centered, no ground, no landscape, sepia ink tones with white and gold accents",
+"single isolated small Punjabi Sikh town with houses and a market square, havelis and white marble buildings with a golden-domed gurdwara and fortified walls, three-quarter view, centered, no ground, no landscape, colors: white marble, golden dome, saffron flags",
 "buildings",
 1
 ],
@@ -8266,7 +8266,7 @@
 "b_urb_sk_4",
 "Ville sikhes IV",
 "Bâtiments : Villes sikhes",
-"single isolated small Punjabi Sikh large city with a palace and many houses, havelis and white marble buildings with a golden-domed gurdwara and fortified walls, three-quarter view, centered, no ground, no landscape, sepia ink tones with white and gold accents",
+"single isolated small Punjabi Sikh large city with a palace and many houses, havelis and white marble buildings with a golden-domed gurdwara and fortified walls, three-quarter view, centered, no ground, no landscape, colors: white marble, golden dome, saffron flags",
 "buildings",
 1
 ],
@@ -8274,7 +8274,7 @@
 "b_urb_sk_5",
 "Ville sikhes V",
 "Bâtiments : Villes sikhes",
-"single isolated small Punjabi Sikh magnificent metropolis with grand palaces, towers and dense streets, havelis and white marble buildings with a golden-domed gurdwara and fortified walls, three-quarter view, centered, no ground, no landscape, sepia ink tones with white and gold accents",
+"single isolated small Punjabi Sikh magnificent metropolis with grand palaces, towers and dense streets, havelis and white marble buildings with a golden-domed gurdwara and fortified walls, three-quarter view, centered, no ground, no landscape, colors: white marble, golden dome, saffron flags",
 "buildings",
 1
 ],
@@ -8282,7 +8282,7 @@
 "b_urb_bu_1",
 "Ville siamoises et birmanes I",
 "Bâtiments : Villes siamoises et birmanes",
-"single isolated small Siamese and Burmese hamlet of a few houses, teak houses with multi-tiered pavilion roofs and gilded stupas, three-quarter view, centered, no ground, no landscape, sepia ink tones with gold accents",
+"single isolated small Siamese and Burmese hamlet of a few houses, teak houses with multi-tiered pavilion roofs and gilded stupas, three-quarter view, centered, no ground, no landscape, colors: gold stupas, teak brown, red roofs",
 "buildings",
 1
 ],
@@ -8290,7 +8290,7 @@
 "b_urb_bu_2",
 "Ville siamoises et birmanes II",
 "Bâtiments : Villes siamoises et birmanes",
-"single isolated small Siamese and Burmese small village with a market, teak houses with multi-tiered pavilion roofs and gilded stupas, three-quarter view, centered, no ground, no landscape, sepia ink tones with gold accents",
+"single isolated small Siamese and Burmese small village with a market, teak houses with multi-tiered pavilion roofs and gilded stupas, three-quarter view, centered, no ground, no landscape, colors: gold stupas, teak brown, red roofs",
 "buildings",
 1
 ],
@@ -8298,7 +8298,7 @@
 "b_urb_bu_3",
 "Ville siamoises et birmanes III",
 "Bâtiments : Villes siamoises et birmanes",
-"single isolated small Siamese and Burmese town with houses and a market square, teak houses with multi-tiered pavilion roofs and gilded stupas, three-quarter view, centered, no ground, no landscape, sepia ink tones with gold accents",
+"single isolated small Siamese and Burmese town with houses and a market square, teak houses with multi-tiered pavilion roofs and gilded stupas, three-quarter view, centered, no ground, no landscape, colors: gold stupas, teak brown, red roofs",
 "buildings",
 1
 ],
@@ -8306,7 +8306,7 @@
 "b_urb_bu_4",
 "Ville siamoises et birmanes IV",
 "Bâtiments : Villes siamoises et birmanes",
-"single isolated small Siamese and Burmese large city with a palace and many houses, teak houses with multi-tiered pavilion roofs and gilded stupas, three-quarter view, centered, no ground, no landscape, sepia ink tones with gold accents",
+"single isolated small Siamese and Burmese large city with a palace and many houses, teak houses with multi-tiered pavilion roofs and gilded stupas, three-quarter view, centered, no ground, no landscape, colors: gold stupas, teak brown, red roofs",
 "buildings",
 1
 ],
@@ -8314,7 +8314,7 @@
 "b_urb_bu_5",
 "Ville siamoises et birmanes V",
 "Bâtiments : Villes siamoises et birmanes",
-"single isolated small Siamese and Burmese magnificent metropolis with grand palaces, towers and dense streets, teak houses with multi-tiered pavilion roofs and gilded stupas, three-quarter view, centered, no ground, no landscape, sepia ink tones with gold accents",
+"single isolated small Siamese and Burmese magnificent metropolis with grand palaces, towers and dense streets, teak houses with multi-tiered pavilion roofs and gilded stupas, three-quarter view, centered, no ground, no landscape, colors: gold stupas, teak brown, red roofs",
 "buildings",
 1
 ],
@@ -8322,7 +8322,7 @@
 "b_fort_1",
 "Ville fortifiée I",
 "Bâtiments : Ville fortifiée",
-"single isolated small hamlet of a few mud huts, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few mud huts, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: ochre walls, terracotta roofs, green trees",
 "buildings",
 1
 ],
@@ -8330,7 +8330,7 @@
 "b_fort_2",
 "Ville fortifiée II",
 "Bâtiments : Ville fortifiée",
-"single isolated small village with a small market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small village with a small market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: ochre walls, terracotta roofs, green trees",
 "buildings",
 1
 ],
@@ -8338,7 +8338,7 @@
 "b_fort_3",
 "Ville fortifiée III",
 "Bâtiments : Ville fortifiée",
-"single isolated small town with houses, a bazaar and a well, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small town with houses, a bazaar and a well, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: ochre walls, terracotta roofs, green trees",
 "buildings",
 1
 ],
@@ -8346,7 +8346,7 @@
 "b_fort_4",
 "Ville fortifiée IV",
 "Bâtiments : Ville fortifiée",
-"single isolated small large city with a palace, many houses and busy streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large city with a palace, many houses and busy streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: ochre walls, terracotta roofs, green trees",
 "buildings",
 1
 ],
@@ -8354,7 +8354,7 @@
 "b_fort_5",
 "Ville fortifiée V",
 "Bâtiments : Ville fortifiée",
-"single isolated small magnificent metropolis with palaces, domes, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent metropolis with palaces, domes, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: ochre walls, terracotta roofs, green trees",
 "buildings",
 1
 ],
@@ -8362,7 +8362,7 @@
 "b_fort_af_1",
 "Ville fortifiée af I",
 "Bâtiments : Ville fortifiée",
-"single isolated small hamlet of a few East African Swahili houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few East African Swahili houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: ochre mud walls, terracotta roofs, golden thatch, blue accents",
 "buildings",
 1
 ],
@@ -8370,7 +8370,7 @@
 "b_fort_af_2",
 "Ville fortifiée af II",
 "Bâtiments : Ville fortifiée",
-"single isolated small small East African Swahili village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small East African Swahili village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: ochre mud walls, terracotta roofs, golden thatch, blue accents",
 "buildings",
 1
 ],
@@ -8378,7 +8378,7 @@
 "b_fort_af_3",
 "Ville fortifiée af III",
 "Bâtiments : Ville fortifiée",
-"single isolated small East African Swahili town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small East African Swahili town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: ochre mud walls, terracotta roofs, golden thatch, blue accents",
 "buildings",
 1
 ],
@@ -8386,7 +8386,7 @@
 "b_fort_af_4",
 "Ville fortifiée af IV",
 "Bâtiments : Ville fortifiée",
-"single isolated small large East African Swahili city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large East African Swahili city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: ochre mud walls, terracotta roofs, golden thatch, blue accents",
 "buildings",
 1
 ],
@@ -8394,7 +8394,7 @@
 "b_fort_af_5",
 "Ville fortifiée af V",
 "Bâtiments : Ville fortifiée",
-"single isolated small magnificent East African Swahili metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent East African Swahili metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: ochre mud walls, terracotta roofs, golden thatch, blue accents",
 "buildings",
 1
 ],
@@ -8482,7 +8482,7 @@
 "b_fort_eu_1",
 "Ville fortifiée eu I",
 "Bâtiments : Ville fortifiée",
-"single isolated small hamlet of a few European houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few European houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red tile roofs, cream stone walls, slate blue accents",
 "buildings",
 1
 ],
@@ -8490,7 +8490,7 @@
 "b_fort_eu_2",
 "Ville fortifiée eu II",
 "Bâtiments : Ville fortifiée",
-"single isolated small small European village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small European village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red tile roofs, cream stone walls, slate blue accents",
 "buildings",
 1
 ],
@@ -8498,7 +8498,7 @@
 "b_fort_eu_3",
 "Ville fortifiée eu III",
 "Bâtiments : Ville fortifiée",
-"single isolated small European town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small European town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red tile roofs, cream stone walls, slate blue accents",
 "buildings",
 1
 ],
@@ -8506,7 +8506,7 @@
 "b_fort_eu_4",
 "Ville fortifiée eu IV",
 "Bâtiments : Ville fortifiée",
-"single isolated small large European city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large European city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red tile roofs, cream stone walls, slate blue accents",
 "buildings",
 1
 ],
@@ -8514,7 +8514,7 @@
 "b_fort_eu_5",
 "Ville fortifiée eu V",
 "Bâtiments : Ville fortifiée",
-"single isolated small magnificent European metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent European metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red tile roofs, cream stone walls, slate blue accents",
 "buildings",
 1
 ],
@@ -8522,7 +8522,7 @@
 "b_fort_hi_1",
 "Ville fortifiée hi I",
 "Bâtiments : Ville fortifiée",
-"single isolated small hamlet of a few Hindu Indian houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few Hindu Indian houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink sandstone, white domes, red banners",
 "buildings",
 1
 ],
@@ -8530,7 +8530,7 @@
 "b_fort_hi_2",
 "Ville fortifiée hi II",
 "Bâtiments : Ville fortifiée",
-"single isolated small small Hindu Indian village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small Hindu Indian village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink sandstone, white domes, red banners",
 "buildings",
 1
 ],
@@ -8538,7 +8538,7 @@
 "b_fort_hi_3",
 "Ville fortifiée hi III",
 "Bâtiments : Ville fortifiée",
-"single isolated small Hindu Indian town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Hindu Indian town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink sandstone, white domes, red banners",
 "buildings",
 1
 ],
@@ -8546,7 +8546,7 @@
 "b_fort_hi_4",
 "Ville fortifiée hi IV",
 "Bâtiments : Ville fortifiée",
-"single isolated small large Hindu Indian city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large Hindu Indian city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink sandstone, white domes, red banners",
 "buildings",
 1
 ],
@@ -8554,7 +8554,7 @@
 "b_fort_hi_5",
 "Ville fortifiée hi V",
 "Bâtiments : Ville fortifiée",
-"single isolated small magnificent Hindu Indian metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent Hindu Indian metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: saffron orange, pink sandstone, white domes, red banners",
 "buildings",
 1
 ],
@@ -8602,7 +8602,7 @@
 "b_fort_ko_1",
 "Ville fortifiée ko I",
 "Bâtiments : Ville fortifiée",
-"single isolated small hamlet of a few Korean houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few Korean houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red and green painted eaves, white walls",
 "buildings",
 1
 ],
@@ -8610,7 +8610,7 @@
 "b_fort_ko_2",
 "Ville fortifiée ko II",
 "Bâtiments : Ville fortifiée",
-"single isolated small small Korean village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small Korean village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red and green painted eaves, white walls",
 "buildings",
 1
 ],
@@ -8618,7 +8618,7 @@
 "b_fort_ko_3",
 "Ville fortifiée ko III",
 "Bâtiments : Ville fortifiée",
-"single isolated small Korean town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Korean town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red and green painted eaves, white walls",
 "buildings",
 1
 ],
@@ -8626,7 +8626,7 @@
 "b_fort_ko_4",
 "Ville fortifiée ko IV",
 "Bâtiments : Ville fortifiée",
-"single isolated small large Korean city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large Korean city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red and green painted eaves, white walls",
 "buildings",
 1
 ],
@@ -8634,7 +8634,7 @@
 "b_fort_ko_5",
 "Ville fortifiée ko V",
 "Bâtiments : Ville fortifiée",
-"single isolated small magnificent Korean metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent Korean metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: grey tiles, red and green painted eaves, white walls",
 "buildings",
 1
 ],
@@ -8642,7 +8642,7 @@
 "b_fort_ma_1",
 "Ville fortifiée ma I",
 "Bâtiments : Ville fortifiée",
-"single isolated small hamlet of a few Malay houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few Malay houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red-orange roofs, teak brown, palm green",
 "buildings",
 1
 ],
@@ -8650,7 +8650,7 @@
 "b_fort_ma_2",
 "Ville fortifiée ma II",
 "Bâtiments : Ville fortifiée",
-"single isolated small small Malay village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small Malay village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red-orange roofs, teak brown, palm green",
 "buildings",
 1
 ],
@@ -8658,7 +8658,7 @@
 "b_fort_ma_3",
 "Ville fortifiée ma III",
 "Bâtiments : Ville fortifiée",
-"single isolated small Malay town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Malay town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red-orange roofs, teak brown, palm green",
 "buildings",
 1
 ],
@@ -8666,7 +8666,7 @@
 "b_fort_ma_4",
 "Ville fortifiée ma IV",
 "Bâtiments : Ville fortifiée",
-"single isolated small large Malay city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large Malay city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red-orange roofs, teak brown, palm green",
 "buildings",
 1
 ],
@@ -8674,7 +8674,7 @@
 "b_fort_ma_5",
 "Ville fortifiée ma V",
 "Bâtiments : Ville fortifiée",
-"single isolated small magnificent Malay metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent Malay metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red-orange roofs, teak brown, palm green",
 "buildings",
 1
 ],
@@ -8682,7 +8682,7 @@
 "b_fort_mu_1",
 "Ville fortifiée mu I",
 "Bâtiments : Ville fortifiée",
-"single isolated small hamlet of a few Mughal Indian houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few Mughal Indian houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white marble domes, gold finials",
 "buildings",
 1
 ],
@@ -8690,7 +8690,7 @@
 "b_fort_mu_2",
 "Ville fortifiée mu II",
 "Bâtiments : Ville fortifiée",
-"single isolated small small Mughal Indian village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small Mughal Indian village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white marble domes, gold finials",
 "buildings",
 1
 ],
@@ -8698,7 +8698,7 @@
 "b_fort_mu_3",
 "Ville fortifiée mu III",
 "Bâtiments : Ville fortifiée",
-"single isolated small Mughal Indian town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Mughal Indian town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white marble domes, gold finials",
 "buildings",
 1
 ],
@@ -8706,7 +8706,7 @@
 "b_fort_mu_4",
 "Ville fortifiée mu IV",
 "Bâtiments : Ville fortifiée",
-"single isolated small large Mughal Indian city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large Mughal Indian city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white marble domes, gold finials",
 "buildings",
 1
 ],
@@ -8714,7 +8714,7 @@
 "b_fort_mu_5",
 "Ville fortifiée mu V",
 "Bâtiments : Ville fortifiée",
-"single isolated small magnificent Mughal Indian metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent Mughal Indian metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: red sandstone, white marble domes, gold finials",
 "buildings",
 1
 ],
@@ -8722,7 +8722,7 @@
 "b_fort_no_1",
 "Ville fortifiée no I",
 "Bâtiments : Ville fortifiée",
-"single isolated small hamlet of a few Mongol or Turkic nomad houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small hamlet of a few Mongol or Turkic nomad houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: white felt, red and blue patterned cloth, ochre walls",
 "buildings",
 1
 ],
@@ -8730,7 +8730,7 @@
 "b_fort_no_2",
 "Ville fortifiée no II",
 "Bâtiments : Ville fortifiée",
-"single isolated small small Mongol or Turkic nomad village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small small Mongol or Turkic nomad village with a market, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: white felt, red and blue patterned cloth, ochre walls",
 "buildings",
 1
 ],
@@ -8738,7 +8738,7 @@
 "b_fort_no_3",
 "Ville fortifiée no III",
 "Bâtiments : Ville fortifiée",
-"single isolated small Mongol or Turkic nomad town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small Mongol or Turkic nomad town with houses and a market square, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: white felt, red and blue patterned cloth, ochre walls",
 "buildings",
 1
 ],
@@ -8746,7 +8746,7 @@
 "b_fort_no_4",
 "Ville fortifiée no IV",
 "Bâtiments : Ville fortifiée",
-"single isolated small large Mongol or Turkic nomad city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small large Mongol or Turkic nomad city with a palace or town hall and many houses, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: white felt, red and blue patterned cloth, ochre walls",
 "buildings",
 1
 ],
@@ -8754,7 +8754,7 @@
 "b_fort_no_5",
 "Ville fortifiée no V",
 "Bâtiments : Ville fortifiée",
-"single isolated small magnificent Mongol or Turkic nomad metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, sepia ink tones",
+"single isolated small magnificent Mongol or Turkic nomad metropolis with grand palaces, towers and dense streets, surrounded by thick fortified stone walls with watchtowers and a gatehouse, three-quarter view, centered, no ground, no landscape, colors: white felt, red and blue patterned cloth, ochre walls",
 "buildings",
 1
 ],
