@@ -218,8 +218,8 @@ function drawCard(it){
       inner='<img src="'+done[key]+'">';
       cl+=' ok';
       cnt++;
-    }else if(v===1&&have[it.k]){
-      inner='<img src="'+HAVE_BASE+have[it.k]+'">';
+    }else if(have[key]||(v===1&&have[it.k])){
+      inner='<img src="'+HAVE_BASE+(have[key]||have[it.k])+'">';
       cl+=' have';
       cnt++;
     }
@@ -373,7 +373,7 @@ function todo(){
     if(f&&it.f!==f)return;
     for(var v=1;v<=nv();v++){
       if(done[vkey(it,v)])continue;
-      if(v===1&&have[it.k])continue;
+      if(have[vkey(it,v)]||(v===1&&have[it.k]))continue;
       out.push([it,v]);
     }
   });

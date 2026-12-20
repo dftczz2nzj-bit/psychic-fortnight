@@ -14,7 +14,7 @@ export async function loadDecorSprites() {
     const im = new Image();
     im.onload = () => { out[k] = im; res(); };
     im.onerror = () => res();
-    im.src = `assets/v2/decor/d_${k}.png`;
+    im.src = `assets/v2/decor/d_${k}.webp`;
   })));
   return out;
 }
