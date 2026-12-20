@@ -62,8 +62,12 @@ const pointers = new Map();
 let tapCandidate = null;
 let lastPinch = null;
 
+function resetGestures() { pointers.clear(); tapCandidate = null; lastPinch = null; }
+
 canvas.addEventListener('pointerdown', (e) => {
-  canvas.setPointerCapture(e.pointerId);
+  // un doigt primaire = aucun autre doigt posé : on oublie les doigts fantômes (relâchement perdu)
+  if (e.isPrimary) resetGestures();
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* ignoré */ }
   pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
   if (pointers.size === 1) {
     tapCandidate = { x: e.offsetX, y: e.offsetY, t: performance.now(), moved: false };
@@ -111,6 +115,13 @@ function endPointer(e) {
 }
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('lostpointercapture', (e) => { if (pointers.has(e.pointerId)) { pointers.delete(e.pointerId); lastPinch = null; tapCandidate = null; } });
+// sécurité : si plus aucun doigt ne touche l'écran, on repart de zéro
+for (const type of ['touchend', 'touchcancel']) window.addEventListener(type, (e) => { if (!e.touches || e.touches.length === 0) resetGestures(); }, { passive: true });
+window.addEventListener('blur', resetGestures);
+document.addEventListener('visibilitychange', resetGestures);
+canvas.addEventListener('gesturestart', (e) => e.preventDefault());
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
