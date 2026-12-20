@@ -1,4 +1,6 @@
 // Drapeaux historiques simplifiés, dessinés en code (canvas). Repère : rectangle 0..w × 0..h.
+import { POLITIES2 } from './data/polities2.js';
+import { drawFlagSpec } from './flags2.js';
 const TAU = Math.PI * 2;
 const rect = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
 const disc = (c, col, x, y, r) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
@@ -53,7 +55,9 @@ export function drawFlag(ctx, pid, x, y, w, h, fallback = '#888') {
   ctx.save(); ctx.translate(x, y);
   ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
   const f = FLAGS[pid];
-  if (f) f(ctx, w, h); else { ctx.fillStyle = fallback; ctx.fillRect(0, 0, w, h); }
+  if (f) f(ctx, w, h);
+  else if (POLITIES2[pid]) { ctx.restore(); drawFlagSpec(ctx, POLITIES2[pid].flag, x, y, w, h); return; }
+  else { ctx.fillStyle = fallback; ctx.fillRect(0, 0, w, h); }
   ctx.restore();
 }
 
@@ -65,7 +69,7 @@ export function flagURL(pid, fallback) {
   const c = cv.getContext('2d'); drawFlag(c, pid, 0, 0, 72, 48, fallback);
   return (cache[pid] = cv.toDataURL());
 }
-export const hasFlag = (pid) => pid in FLAGS;
+export const hasFlag = (pid) => pid in FLAGS || pid in POLITIES2;
 
 /** Petit fanion à queue d'hirondelle aux couleurs du royaume, planté sur une hampe (x,y = pied, h = hauteur). */
 export function drawPennant(c, pid, x, y, h, color, ink = '#2b1d12') {
@@ -76,7 +80,7 @@ export function drawPennant(c, pid, x, y, h, color, ink = '#2b1d12') {
   c.lineTo(x + w * 0.8, top + ph * 0.5); c.lineTo(x + w, top + ph * 0.96);
   c.quadraticCurveTo(x + w * 0.5, top + ph * 0.8, x, top + ph); c.closePath();
   c.clip();
-  if (pid && FLAGS[pid]) drawFlag(c, pid, x, top, w, ph, color); else { c.fillStyle = color; c.fillRect(x, top, w, ph); }
+  if (pid && (FLAGS[pid] || POLITIES2[pid])) drawFlag(c, pid, x, top, w, ph, color); else { c.fillStyle = color; c.fillRect(x, top, w, ph); }
   c.restore();
   c.beginPath();
   c.moveTo(x, top); c.quadraticCurveTo(x + w * 0.5, top - ph * 0.12, x + w, top + ph * 0.04);

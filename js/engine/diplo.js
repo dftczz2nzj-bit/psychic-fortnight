@@ -22,7 +22,10 @@ export const diplo = {
   },
   relation(a, b) { return a === b ? 100 : this.pair(a, b).rel; },
   atWar(a, b) { return !!a && !!b && a !== b && this.pair(a, b).war; },
-  lordOf(p) { for (const pr of this.pairs.values()) if (pr.vassal === p) return pr.lord; return null; },
+  lordOf(p) {
+    if (!this._lc) { this._lc = new Map(); for (const pr of this.pairs.values()) if (pr.vassal) this._lc.set(pr.vassal, pr.lord); }
+    return this._lc.get(p) || null;
+  },
   vassalsOf(p) { const out = []; for (const pr of this.pairs.values()) if (pr.lord === p) out.push(pr.vassal); return out; },
   friendly(a, b) {
     if (!a || !b) return false;
@@ -37,6 +40,12 @@ export const diplo = {
     return p.war || p.alliance || p.passage || !!p.lord;
   },
   power(pid) {
+    if (!this._pw || this._pw.t !== this.t) this._pw = { t: this.t, m: new Map() };
+    let v = this._pw.m.get(pid);
+    if (v === undefined) { v = this.power0(pid); this._pw.m.set(pid, v); }
+    return v;
+  },
+  power0(pid) {
     let p = this.points(pid, true) * 4;
     for (const f of this.forces.values()) if (f.owner === pid) p += this.forcePower(f);
     for (const s of this.sites) if (s.owner === pid) for (const u of this.garrisonUnits(s)) p += this.unitPower(u) * 0.8;
@@ -174,7 +183,7 @@ export const diplo = {
     else if (type === 'passage') { p.passage = true; p.rel += 3; }
     else if (type === 'alliance') { p.alliance = true; p.rel += 5; }
     else if (type === 'marriage') { p.marriage = true; p.rel = clamp(p.rel + 25, -100, 100); this.polities[from].gold -= 100; }
-    else if (type === 'protectorate') { p.lord = from; p.vassal = to; p.passage = true; }
+    else if (type === 'protectorate') { p.lord = from; p.vassal = to; p.passage = true; this._lc = null; }
     else if (type === 'peace') this.makePeace(to, from, ev.tribute || opts.tribute || 0, notes, ev.cede || 0);
     this.polities[from].rep = clamp(this.polities[from].rep + 0.5, 0, 100);
     this.recompute(); this.emit(true);
@@ -185,7 +194,7 @@ export const diplo = {
     if (type === 'trade') p.trade = p.trade.filter((d) => d.res !== res);
     else if (type === 'coop') p.coop = false; else if (type === 'passage') p.passage = false;
     else if (type === 'alliance') p.alliance = false;
-    else if (type === 'protectorate') { p.lord = null; p.vassal = null; }
+    else if (type === 'protectorate') { p.lord = null; p.vassal = null; this._lc = null; }
     p.rel -= 10; this.polities[a].rep = clamp(this.polities[a].rep - 3, 0, 100);
     this.recompute(); this.emit(true);
   },

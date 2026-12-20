@@ -1,6 +1,6 @@
 import { SITES, ROADS } from './data/sites.js';
 import { POLITIES } from './data/polities.js';
-import { REGION_LABELS } from './data/relief.js';
+import { REGION_LABELS } from './data/labels.js';
 import { project } from './geo.js';
 import { ERAS, assignOwners, eraPolities } from './data/eras.js';
 import { assignResources, activeResource } from './data/resources.js';
@@ -14,11 +14,11 @@ import { diplo } from './engine/diplo.js';
 import { ai } from './engine/ai.js';
 import { fog } from './engine/fog.js';
 
-export const START_YEAR = 1536;
+export const START_YEAR = 1515;
 export const GAME_MONTHS = 480;
 
 const SLOTS_BY_TIER = [4, 3, 2, 1];
-const BIG = new Set(['delhi', 'agra', 'vijayanagara', 'bijapur', 'lahore', 'ahmedabad', 'gaur', 'kaboul', 'goa', 'calicut', 'cuttack', 'samarcande', 'boukhara', 'herat', 'cairo']);
+const BIG = new Set(['delhi', 'agra', 'vijayanagara', 'bijapur', 'lahore', 'ahmedabad', 'gaur', 'kaboul', 'goa', 'calicut', 'cuttack', 'samarcande', 'boukhara', 'herat', 'le_caire', 'constantinople', 'ispahan', 'tabriz', 'pekin', 'nankin', 'hangzhou', 'canton', 'kyoto', 'edo', 'osaka', 'seoul', 'ayutthaya', 'thang_long', 'malacca', 'batavia', 'manille', 'bagdad', 'damas', 'alep', 'sanaa', 'aden', 'mascate', 'ormuz', 'lhassa', 'xi_an', 'suzhou', 'chengdu', 'gondar', 'kilwa', 'mombasa']);
 
 export class Game {
   constructor(opts = {}) {
@@ -48,8 +48,8 @@ export class Game {
     const base = SITES.map((s, index) => { const [x, y] = project(s.lat, s.lon); return { ...s, index, x, y }; });
     const resMap = assignResources(base);
     const owners = assignOwners(era, base, ROADS);
-    const techBase = 1 + ((this.startYear - 1498) * 49) / 409;
-    const bonus = { eu: 3, mu: 0, hi: -1, sk: -1, bu: -2, tr: -4 };
+    const techBase = 1 + ((this.startYear - 1498) * 49) / 416;
+    const bonus = { eu: 3, mu: 0, ar: 0, pe: 0, hi: -1, sk: -1, zh: 1, ja: 0, ko: -1, bu: -2, ma: -2, no: -3, af: -3, tr: -4 };
     this.sites = base.map((s, i) => {
       const culture = cultureOf(s, era);
       const bridge = s.kind === 'pont';

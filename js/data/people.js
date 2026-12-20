@@ -62,7 +62,7 @@ const G = [
   ['abbas', 'Shah Abbas', 'sa', 8, 8, 8, 7, 8, 'Réformateur', '1571-1629'],
   ['khushal', 'Khushal Khan Khattak', 'af', 5, 6, 4, 7, 6, 'Chef pachtoune', '1613-1689'],
 ];
-export const GENERALS = G.map(([id, name, k, lvl, tact, siege, march, cha, trait, dates]) => ({ id, name, k, lvl, tact, siege, march, cha, trait, dates }));
+const GENERALS_V1 = G.map(([id, name, k, lvl, tact, siege, march, cha, trait, dates]) => ({ id, name, k, lvl, tact, siege, march, cha, trait, dates }));
 
 // [id, nom, royaume, niveau, administration, bâtisseur, ordre, trait, dates]
 const V = [
@@ -89,8 +89,9 @@ const V = [
   ['gv_prithvi', 'Prithvi Narayan Shah', 'ne', 5, 6, 5, 6, 'Unificateur', '1723-1775'],
   ['gv_rajasinha', 'Rajasinha II', 'la', 5, 5, 6, 6, 'Protecteur du sangha', '1608-1687'],
 ];
-export const GOVERNORS = V.map(([id, name, k, lvl, admin, build, order, trait, dates]) => ({ id, name, k, lvl, admin, build, order, trait, dates }));
+const GOVERNORS_V1 = V.map(([id, name, k, lvl, admin, build, order, trait, dates]) => ({ id, name, k, lvl, admin, build, order, trait, dates }));
 
+import { GENERALS2, GOVERNORS2, fictional2 } from './people2.js';
 const FIRST = {
   eu: ['Antonio', 'Pieter', 'Jean', 'William', 'Henri', 'Alvaro', 'Hendrik', 'James', 'Charles', 'Louis'],
   mu: ['Mirza', 'Khan', 'Nawab', 'Sultan', 'Ali', 'Hassan', 'Rustam', 'Zafar', 'Ibrahim', 'Yusuf'],
@@ -102,6 +103,7 @@ const FIRST = {
 const LAST = ['le Hardi', 'le Sage', 'de la Frontière', 'du Fleuve', 'des Montagnes', 'le Juste', 'le Prudent', 'du Levant', 'le Vétéran', 'de la Côte'];
 /** Général ou gouverneur fictif, déterministe selon une graine (pour les royaumes sans figure libre). */
 export function fictional(kind, culture, seed) {
+  if (!FIRST[culture] || culture === 'tr') return fictional2(kind, culture, seed);
   const f = FIRST[culture] || FIRST.hi;
   const name = `${f[seed % f.length]} ${LAST[(seed * 7 + 3) % LAST.length]}`;
   const r = (k) => 3 + ((seed * (k + 3)) % 3);
@@ -109,3 +111,6 @@ export function fictional(kind, culture, seed) {
     ? { id: `fg${seed}`, name, k: null, lvl: 2, tact: r(1), siege: r(2), march: r(3), cha: r(4), trait: 'Officier', dates: '', fictional: true }
     : { id: `fv${seed}`, name, k: null, lvl: 2, admin: r(1), build: r(2), order: r(3), trait: 'Intendant', dates: '', fictional: true };
 }
+
+export const GENERALS = [...GENERALS_V1, ...GENERALS2];
+export const GOVERNORS = [...GOVERNORS_V1, ...GOVERNORS2];
