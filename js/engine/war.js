@@ -146,6 +146,7 @@ export const war = {
   unitPower(u) {
     let p = (u.men / 100) * CLASSES[u.cls].k * (1 + 0.03 * u.tech) * (1 + 0.1 * u.vet);
     if (u.cls === 'inf') p *= 1 + this.nv(u.owner, 'infPower') / 100;
+    if (u.cult === 'eu') p *= 1.1; // discipline, feu roulant et artillerie des Européens
     return p;
   },
   forcePower(f) { return this.forceUnits(f).reduce((a, u) => a + this.unitPower(u), 0); },

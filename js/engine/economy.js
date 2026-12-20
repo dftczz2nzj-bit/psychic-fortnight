@@ -79,7 +79,7 @@ export const economy = {
       if (r.food) P.farm = FOOD_PROD[s.lv.res] * cf; else P.resGold = GOLD_MULT[r.cat] * s.lv.res * cf * adm;
       P.resBase = s.lv.res * (1 + 0.05 * Math.max(0, s.tech - 1)) * cf * adm;
     }
-    if (s.lv.rel > 0) { P.relCost = s.lv.rel * 2; P.relFood = s.lv.rel; }
+    if (s.lv.rel > 0) { P.relCost = s.lv.rel * 2; P.relFood = s.lv.rel * Math.min(1, s.pop / 1500); }
     if (s.comptoir) P.comptoir = 6 + 2 * s.lv.port;
     P.up = s.lv.def + s.wall + s.lv.port;
     return P;
@@ -123,6 +123,33 @@ export const economy = {
       bad: bad.slice(0, 10),
     };
   },
+  /** Soutien de la métropole : subsides, renforts et navires pour les puissances européennes qui tiennent un port. */
+  metropoleMonth(notes) {
+    for (const [pid, p] of Object.entries(this.polities)) {
+      if (!p.alive || POLITIES[pid].culture !== 'eu') continue;
+      const mine = this.sites.filter((s) => s.owner === pid && s.kind !== 'pont');
+      if (mine.length > 18) continue; // l'aide de la métropole vise les comptoirs, pas les empires installés
+      const ports = mine.filter((s) => s.lv.port > 0 || (s.coastal && s.lv.urb > 0));
+      if (!ports.length) continue;
+      const harbours = mine.filter((s) => s.lv.port > 0).length;
+      let upk = 0; for (const u of this.units.values()) if (u.owner === pid) upk += this.unitUpkeep(u);
+      const gift = 10 + 5 * harbours + Math.min(30, mine.length) + 0.5 * upk + 1.5 * this.natTech(pid) + (mine.length <= 3 ? 15 : 0); // la métropole paie la moitié des troupes
+      if (p.gold < 15000) p.gold += gift;
+      const hub = [...ports].sort((a, b) => (b.lv.port * 3 + b.lv.urb + b.lv.def) - (a.lv.port * 3 + a.lv.urb + a.lv.def))[0];
+      const mineUnits = [...this.units.values()].filter((u) => u.owner === pid && u.cls !== 'ship').length;
+      if (this.t % 6 === 0 && mineUnits < 4 + 2 * mine.length) {
+        const n = harbours >= 2 ? 3 : 2;
+        for (let i = 0; i < n; i++) this.makeUnit(pid, i === 2 && hub.tech >= TECH_ART_MIN ? 'art' : 'inf', hub, { cult: 'eu', tech: Math.max(hub.tech, this.natTech(pid)) });
+        if (pid === this.player) notes.push({ type: 'recruit', site: hub.index, text: `Renforts de la métropole à ${hub.name} (${n} unités)` });
+      }
+      if (this.t % 12 === 0 && harbours >= 1 && [...this.units.values()].filter((u) => u.owner === pid && u.cls === 'ship').length < 2 + harbours) {
+        const dock = mine.find((s) => s.lv.port > 0) || hub;
+        this.makeUnit(pid, 'ship', dock, { cult: 'eu', tech: Math.max(dock.tech, this.natTech(pid)) });
+        if (pid === this.player) notes.push({ type: 'recruit', site: dock.index, text: `Un navire arrive de la métropole à ${dock.name}` });
+      }
+    }
+  },
+
   // ---------- économie d'un lieu ----------
   siteEco(s) {
     const out = { gold: 0, food: 0, up: 0, tech: 0 };
@@ -146,7 +173,7 @@ export const economy = {
       out.gold += s.lv.res * (1 + 0.05 * Math.max(0, s.tech - 1)) * cf * adm; // revenu de base de toute exploitation
     }
     if (s.lv.rel > 0) {
-      out.gold -= s.lv.rel * 2; out.food -= s.lv.rel;
+      out.gold -= s.lv.rel * 2; out.food -= s.lv.rel * Math.min(1, s.pop / 1500);
       out.tech += s.lv.rel * (0.25 + s.pop / 25000) * (1 + nat('techPts') / 100);
     }
     if (s.comptoir) out.gold += 6 + 2 * s.lv.port;
@@ -239,7 +266,7 @@ export const economy = {
       if (cat === 'res' && !s.res) return no('Pas de ressource ici');
       if (cat === 'port' && !s.coastal) return no('Lieu non côtier');
       if (cat === 'rel' && cur === 0 && POLITIES[polity].culture !== s.culture) return no('Un maître étranger ne peut pas bâtir un édifice religieux local');
-      if (cur === 0 && this.freeSlots(s) <= 0) return no('Aucun emplacement libre');
+      if (cur === 0 && cat !== 'port' && this.freeSlots(s) <= 0) return no('Aucun emplacement libre');
       if (this.effTech(s) < TECH_REQ[lv]) return no(`Technologie ${TECH_REQ[lv]} requise`);
       if (cat === 'urb' && lv >= 2 && s.pop < 0.6 * POP_MAX[lv - 1]) return no('Population insuffisante');
     }

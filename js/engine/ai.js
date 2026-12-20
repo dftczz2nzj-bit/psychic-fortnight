@@ -25,6 +25,7 @@ export const ai = {
       if (!c.ok || c.cost > budget) continue;
       let sc = (cat === 'wall' ? 0.8 : w[cat]) / (1 + lv * 0.4) / Math.sqrt(c.cost);
       if (cat === 'urb' && s.food < 0) sc *= 0.3;
+      if (cat === 'port' && s.coastal && POLITIES[polity].culture === 'eu') sc *= s.lv.port === 0 ? 5 : 2; // les Européens vivent de la mer
       if (cat === 'res' && s.res && this.nat[polity] && !this.nat[polity]._have.has(s.res)) sc *= 1.4;
       if (cat === 'def' && this.neighborsAtWar(polity, s)) sc *= 2.5;
       if (s.lv[cat] === 0 && cat !== 'wall') sc *= 1.2;
@@ -85,7 +86,7 @@ export const ai = {
     const p = this.polities[pid];
     const reserve = Math.max(100, p.upkeep * 4);
     let budget = p.gold - reserve;
-    if (p.net < 6 && p.gold < 700) return;
+    if (p.net < 6 && p.gold < (POLITIES[pid].culture === 'eu' ? 250 : 700)) return;
     const prio = PROFILE_PRIO[prof] || 'bal';
     let tries = 0;
     const order = [...owned].sort(() => this.rand() - 0.5).slice(0, 16);
@@ -121,10 +122,10 @@ export const ai = {
     const popTot = owned.reduce((a, s) => a + s.pop, 0);
     const menTot = units.reduce((a, u) => a + u.men, 0);
     // les riches louent des mercenaires quand leurs hommes sont épuisés ou leur armée trop mince
-    if (p.gold > 1200 + p.upkeep * 10 && units.length < target * 1.2 && this.t % 2 === 0) {
+    if (p.gold > 1200 + p.upkeep * 10 && units.length < target * (p.gold > 3000 + p.upkeep * 12 ? 2.2 : 1.2) + (p.gold > 1500 ? Math.min(40, p.gold / 250) : 0) && this.t % 2 === 0) {
       let hired = 0;
       for (const s of [...owned].sort(() => this.rand() - 0.5).slice(0, 12)) {
-        if (hired >= (mob ? 3 : 2)) break;
+        if (hired >= (mob ? 3 : 2) + Math.floor(Math.min(p.gold, 12000) / 4000)) break;
         if (!(s.lv.urb >= 1 || s.lv.def >= 1) || s.kind === 'pont') continue;
         const cls = s.lv.urb >= 3 && this.rand() < 0.3 ? 'cav' : 'inf';
         const cost = this.recruitCost(pid, cls, s, true);
@@ -167,6 +168,7 @@ export const ai = {
     for (const q of wars) {
       const pr0 = this.pair(pid, q);
       const age = this.t - (pr0.since ?? 0);
+      if (this.countOwned(q) <= 3 && age >= 3 && q !== this.player && pid !== this.player) { this.makePeace(pid, q, 0, notes); continue; } // on n'achève pas un royaume réduit à presque rien
       if (age < 36) continue;
       const gap = this.warGap(pid, q);
       if (this.t - Math.max(pr0.since ?? 0, pr0.act ?? 0) > 36 && this.rand() < 0.5) { this.makePeace(pid, q, 0, notes); continue; }
@@ -196,7 +198,8 @@ export const ai = {
       else if (!pr.alliance && this.evaluate('alliance', pid, q).ok && this.rand() < 0.2) this.propose('alliance', pid, q);
     }
     // guerre : l'agresseur choisit sa meilleure cible parmi tous ses voisins (la plus faible, à portée)
-    const aggr = { expansionniste: 1, opportuniste: 1, religieux: 0.8, marchand: 0.35, defensif: 0.3 }[prof] || 0.1;
+    const euro = POLITIES[pid].culture === 'eu';
+    const aggr = euro ? 0.75 : { expansionniste: 1, opportuniste: 1, religieux: 0.8, marchand: 0.35, defensif: 0.3 }[prof] || 0.1;
     const stag = clamp((this.t - (this.lastCapT || 0)) / 24 - 1, 0, 3); // le monde s'endort : l'appétit des conquérants grandit
     // coalition : un voisin dépasse 28 % de l'Inde ; les autres, seuls ou alliés, osent le défier
     if (wars.length < 2 && this.t >= 12 && this.rand() < 0.06) {
@@ -212,7 +215,7 @@ export const ai = {
     if (wars.length >= (prof === 'expansionniste' ? 3 : 2) || this.t < 6 || this.rand() > 0.3 * aggr * (1 + stag)) return;
     const myArmy = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f)).reduce((a, f) => a + this.forcePower(f), 0);
     if (myArmy < 20) return;
-    const need = (prof === 'expansionniste' ? 1.0 : prof === 'opportuniste' ? 1.05 : 1.25) * (1 - 0.1 * stag);
+    const need = (euro ? 1.0 : prof === 'expansionniste' ? 1.0 : prof === 'opportuniste' ? 1.05 : 1.25) * (1 - 0.1 * stag);
     const myPow = this.power(pid);
     const cands = neigh.filter((o) => { const pr2 = this.pair(pid, o); return !pr2.war && !(pr2.truce > 0) && !this.canDeclare(pid, o) && !(o === this.player && this.t < 12) && this.countOwned(o) > 3; })
       .map((o) => ({ o, ratio: myPow / Math.max(1, this.power(o)) })).filter((c) => c.ratio > need).sort((x, y) => y.ratio - x.ratio);
@@ -397,6 +400,7 @@ export const ai = {
     for (const f of [...this.forces.values()]) { if (!f.units.length) this.removeForce(f.id); else this.supplyMonth(f, notes); }
     this.economyPreview();
     this.monthEconomy(notes);
+    this.metropoleMonth(notes);
     this.tradeMonth(notes);
     this.payMonth(notes);
     this.diploMonth(notes);

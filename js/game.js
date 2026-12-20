@@ -144,7 +144,7 @@ export class Game {
     s.building = displayBuilding(s);
   }
 
-  usedSlots(s) { return Object.values(s.lv).filter((v) => v > 0).length; }
+  usedSlots(s) { return Object.entries(s.lv).filter(([k, v]) => v > 0 && k !== 'port').length; } // le quai d'un port n'occupe pas d'emplacement
   freeSlots(s) { return s.slots - this.usedSlots(s); }
 
   initPeople() {
