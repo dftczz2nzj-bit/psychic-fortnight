@@ -9,11 +9,14 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     b = np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)])
     bg = np.median(b, 0)
     d = np.sqrt(((a.astype(float) - bg) ** 2).sum(2))
-    near = (d < 26).astype(np.uint8)
+    near = (d < float(os.environ.get('TOL', '26'))).astype(np.uint8)
     near = cv2.morphologyEx(near, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
     n, lab = cv2.connectedComponents(near, connectivity=4)
     edge = set(lab[0]) | set(lab[-1]) | set(lab[:, 0]) | set(lab[:, -1])
     edge.discard(0)
+    if os.environ.get('HOLES'):
+        areas = np.bincount(lab.ravel())
+        edge |= {i for i in range(1, n) if areas[i] > int(os.environ['HOLES'])}
     bgm = np.isin(lab, list(edge)).astype(np.uint8)
     bgm = cv2.dilate(bgm, np.ones((3, 3), np.uint8))          # mange le liseré clair
     alpha = (1 - bgm).astype(np.float32)

@@ -196,7 +196,7 @@ export class MapRenderer {
     if (s < 3.5) return;
     const zk = Math.pow(clamp(s / 10, 0.3, 2.0), 0.65); // taille liée à la carte : le décor grandit avec le zoom
     const base = 68 * zk;
-    const SEAK = 1.35, LANDK = 1.7; // la faune de fond couvre une région ; plus grande en mer
+    const SEAK = 1.35, LANDK = 1.05; // la faune de fond couvre une région ; plus grande en mer
     let fi = 0;
     ctx.globalAlpha = this.bgA || 1;
     for (const f of this.fauna) {
