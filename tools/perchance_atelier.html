@@ -41,8 +41,11 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 <input id="par" value="8">
 <label>Versions par sprite</label>
 <input id="nv" value="4">
-<label>Taille</label>
-<input id="res" value="724x724">
+<label>Taille (auto : d&#233;cors et unit&#233;s 768, b&#226;timents et ressources 512,
+portraits 576x768)</label>
+<input id="res" value="auto">
+<label>Sprites par lot</label>
+<input id="lot" value="50">
 <select id="tab">
 <option value="">Tout</option>
 <option value="units">Unit&#233;s</option>
@@ -56,7 +59,8 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 <option value="instr">Decor : instruments</option>
 </select>
 <div>
-<button class="main" id="all">Tout lancer</button>
+<button class="main" id="batch">Lot suivant</button>
+<button id="all">Tout lancer</button>
 <button id="t3">Test 3</button>
 <button id="stop">Stop</button>
 <button id="cldl">Oublier t&#233;l&#233;charg&#233;s</button>
@@ -185,7 +189,16 @@ function refreshZip(){
   a.href=zurl;
   a.className='';
   a.textContent='Zip ('+list.length+')';
-  a.onclick=function(){var ks=list.map(function(e){return e.name.replace(/\.[a-z]+$/,'');});setTimeout(function(){ks.forEach(function(k){dl[k]=1;});saveDl();items.forEach(drawCard);refreshZip();$('st').textContent=ks.length+' sprites marqu\u00e9s t\u00e9l\u00e9charg\u00e9s.';},2500);};
+  a.onclick=function(){
+    var ks=list.map(function(e){return e.name.replace(/\.[a-z]+$/,'');});
+    setTimeout(function(){
+      ks.forEach(function(k){dl[k]=1;});
+      saveDl();
+      items.forEach(drawCard);
+      refreshZip();
+      $('st').textContent=ks.length+' sprites marqu\u00e9s t\u00e9l\u00e9charg\u00e9s.';
+    },2500);
+  };
 }
 
 // ---------- catalogue ----------
@@ -249,8 +262,19 @@ function drawCard(it){
 function findItem(k){
   return items.filter(function(x){return x.k===k;})[0];
 }
+function sortByGroup(arr){
+  var idx={}, n=0;
+  var TABS=['units','buildings','resources','portraits','terrain','beasts','ships','sea','instr'];
+  arr.slice().sort(function(a,b){
+    return TABS.indexOf(a.f)-TABS.indexOf(b.f);
+  }).forEach(function(it){var g=it.g||'Divers';if(!(g in idx))idx[g]=n++;});
+  return arr.map(function(it,i){return [it,i];}).sort(function(a,b){
+    var d=idx[a[0].g||'Divers']-idx[b[0].g||'Divers'];
+    return d!==0?d:a[1]-b[1];
+  }).map(function(x){return x[0];});
+}
 function setItems(arr){
-  items=arr;
+  items=sortByGroup(arr);
   var g=$('grid');
   g.innerHTML='';
   var groups={}, order=new Array();
@@ -319,6 +343,13 @@ $('useman').onclick=function(){
 };
 
 // ---------- generation ----------
+var RES={units:'768x768',buildings:'512x512',resources:'512x512',portraits:'576x768',terrain:'768x768',
+beasts:'768x768',ships:'768x768',sea:'768x768',instr:'768x768'};
+function resFor(it){
+  var v=$('res').value.trim();
+  if(v&&v!=='auto')return v;
+  return RES[it.f]||'768x768';
+}
 function ok_count(){return Object.keys(entries).length;}
 async function genOne(it,v){
   var key=vkey(it,v);
@@ -328,7 +359,7 @@ async function genOne(it,v){
   var res=await root.generateImage({
     prompt:$('pre').value.replace(/\n/g,' ').trim()+', '+pfor(it),
     negativePrompt:$('neg').value.replace(/\n/g,' ').trim(),
-    resolution:$('res').value.trim()
+    resolution:resFor(it)
   });
   var url=res.dataUrl||res;
   var blob=await (await fetch(url)).blob();
@@ -399,9 +430,31 @@ function redo(k,v){
   for(var i=1;i<=nv();i++)l.push([it,i]);
   run(l);
 }
+function todoLot(n){
+  var out=new Array(), seen={}, cnt=0;
+  var t=todo();
+  for(var i=0;i<t.length;i++){
+    var k=t[i][0].k;
+    if(!seen[k]){if(cnt>=n)break;seen[k]=1;cnt++;}
+    out.push(t[i]);
+  }
+  return out;
+}
+$('batch').onclick=function(){
+  var n=parseInt($('lot').value,10)||50;
+  var l=todoLot(n);
+  $('st').textContent='Lot de '+n+' sprites : '+l.length+' images.';
+  run(l);
+};
 $('all').onclick=function(){run(todo());};
 $('t3').onclick=function(){run(todo().slice(0,3));};
-$('cldl').onclick=function(){if(confirm('Effacer la liste des sprites marqu\u00e9s t\u00e9l\u00e9charg\u00e9s ?')){dl={};saveDl();items.forEach(drawCard);}};
+$('cldl').onclick=function(){
+  if(confirm('Effacer la liste des sprites marqu\u00e9s t\u00e9l\u00e9charg\u00e9s ?')){
+    dl={};
+    saveDl();
+    items.forEach(drawCard);
+  }
+};
 $('stop').onclick=function(){
   stopped=true;
   $('st').textContent='Arr\u00eat apr\u00e8s l\u2019image en cours\u2026';
