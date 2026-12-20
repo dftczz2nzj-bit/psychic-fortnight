@@ -38,6 +38,7 @@ details{margin:8px 0}summary{cursor:pointer;color:#d6b66a}
 <h1>Atelier de sprites</h1>
 <p style="opacity:.8;font-size:13px;margin:0 0 6px"><b>Onglets en haut. Touchez une image pour la marquer « à refaire »</b> (rouge), puis « Refaire ». Les images générées restent dans ce navigateur jusqu'à ce que vous les partagiez.</p>
 
+<div class="row"><button class="sm" id="refresh">↻ Forcer la dernière version</button></div>
 <label>Adresse du worker</label><input id="url" placeholder="https://mon-worker.mon-compte.workers.dev" autocapitalize="off" autocorrect="off">
 <label>Clé API</label><input id="key" type="password" placeholder="votre API_KEY" autocapitalize="off">
 <details><summary>Style (modifiable)</summary>
@@ -260,6 +261,14 @@ $('share').onclick = async () => {
 };
 $('clear').onclick = async () => { if (!confirm('Effacer toutes les nouvelles images de ce navigateur ?')) return; for (const k of Object.keys(newImgs)) delete newImgs[k]; await idb('readwrite', (s) => s.clear()); render(); };
 
+$('refresh').onclick = async () => {
+  if (running && !confirm('Une génération est en cours, elle sera interrompue. Continuer ?')) return;
+  $('info').textContent = 'Mise à jour…';
+  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch {}
+  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch {}
+  try { await Promise.all([location.pathname, 'catalog.json', '../assets/units/manifest.json', '../assets/buildings/manifest.json', '../assets/resources/manifest.json', '../assets/portraits/manifest.json'].map((u) => fetch(u, { cache: 'reload' }).catch(() => {}))); } catch {}
+  location.replace(location.pathname + '?v=' + Date.now());
+};
 (async () => {
   try { const r = await fetch('catalog.json'); if (r.ok) addCatalog(await r.json()); } catch {}
   for (const [f] of TABS) { try { const r = await fetch(`../assets/${f}/manifest.json?v=${Date.now()}`); if (r.ok) MAN[f] = await r.json(); } catch {} }
