@@ -184,6 +184,14 @@ export class MapRenderer {
       .filter((sh) => !isLandAt(sh.lat, sh.lon));
   }
 
+  /** Réglage en direct : refait le fond illustré avec des facteurs de taille (animaux, relief et arbres, mer). */
+  async rebake(o) {
+    if (!this.dimg) this.dimg = await loadDecorSprites();
+    await this.dimg.__ready;
+    this.baked = bakeDecor(this, 2048, o);
+    this.requestDraw();
+  }
+
   async bake(W) {
     if (!this.dimg) this.dimg = await loadDecorSprites();
     await this.dimg.__ready;
@@ -192,7 +200,7 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=1'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=2'; });
     }
     if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;

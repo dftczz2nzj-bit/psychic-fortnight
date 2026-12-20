@@ -51,7 +51,7 @@ const RAW_FAUNA = [
   ['baleine', 6, 66, 1.1], ['baleine', 28, 135, 1.1], ['baleine', 30, 123, 1.1], ['dauphins', 12, 69, 1], ['dauphins', 4, 105, 1],
   ['tortue', -2, 74, 1], ['tortue', 10, 117, 1], ['poisson_volant', 9, 85, 1], ['poisson_volant', 0, 110, 1], ['poisson_volant', -7, 64, 1],
   ['serpent_mer', 7, 92, 1.2], ['kraken', -9, 100, 1.2], ['kraken', 25, 145, 1.2], ['leviathan', -9, 128, 1.2], ['leviathan', 16, 138, 1.2],
-  ['sirene', 18, 62, 0.6], ['requin', 15, 52, 1], ['requin', 22, 117, 1], ['raie', 13, 91, 1], ['raie', 4, 120, 1], ['dragon', 20, 128, 1.5],
+  ['sirene', 18, 62, 0.6], ['sirene', 12, 134, 2.4], ['requin', 15, 52, 1], ['requin', 22, 117, 1], ['raie', 13, 91, 1], ['raie', 4, 120, 1], ['dragon', 20, 128, 1.5],
   // cartes
   ['rose_2', 37, 61, 1.6], ['astrolabe', -9, 55, 1.2], ['sextant', 40, 146, 1.2], ['ancre', -9.5, 135, 1], ['boussole', -9, 82, 1.1],
   ['cartouche', -9.5, 70, 1.8],
