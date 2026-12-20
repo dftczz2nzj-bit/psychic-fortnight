@@ -126,7 +126,7 @@ export const economy = {
       }
     }
     const cnt = {}; for (const s of this.sites) if (s.owner && s.kind !== 'pont') cnt[s.owner] = (cnt[s.owner] || 0) + 1;
-    for (const [id, n] of Object.entries(cnt)) if (this.polities[id]) { this.polities[id].admin = n > 12 ? 0.0125 * n * n : 0; this.polities[id].upkeep += this.polities[id].admin; }
+    for (const [id, n] of Object.entries(cnt)) if (this.polities[id]) { this.polities[id].nsites = n; this.polities[id].admin = n > 12 ? 0.0125 * n * n : 0; this.polities[id].upkeep += this.polities[id].admin; }
     for (const u of this.units.values()) if (this.polities[u.owner]) this.polities[u.owner].upkeep += this.unitUpkeep(u);
     for (const g of this.gen.values()) if (g.owner && g.status !== 'dead' && this.polities[g.owner]) this.polities[g.owner].upkeep += this.salaryOf(g);
     for (const pr of this.pairs.values()) for (const d of pr.trade) {
@@ -382,6 +382,7 @@ export const economy = {
       let target = 50 + (s.food >= 0 ? 8 : -20) + (ownerCult !== s.culture ? -15 : 5);
       if (s.lv.rel > 0) target += 4 + 2 * s.lv.rel;
       target += this.nv(owner, 'content') + [10, 0, -12][pol.tax] + this.govBonus(owner, s.region, 'order') * 1.5;
+      target -= Math.min(26, Math.max(0, ((pol.nsites || 0) - 40) / 9)); // surextension : un empire trop vaste se délite
       if (s.conquered > 0) target -= Math.min(25, s.conquered);
       if (s.pillaged > 0) { target -= 15; s.pillaged--; }
       s.content = clamp(s.content + clamp(target - s.content, -3, 2), 0, 100);

@@ -183,6 +183,17 @@ export const ai = {
     }
     // guerre : l'agresseur choisit sa meilleure cible parmi tous ses voisins (la plus faible, à portée)
     const aggr = { expansionniste: 1, opportuniste: 1, religieux: 0.8, marchand: 0.35, defensif: 0.3 }[prof] || 0.1;
+    // coalition : un voisin dépasse 28 % de l'Inde ; les autres, seuls ou alliés, osent le défier
+    if (wars.length < 2 && this.t >= 12 && this.rand() < 0.06) {
+      const total = this.totalPoints();
+      const giant = neigh.find((q) => q !== pid && this.points(q) / Math.max(1, total) > 0.28);
+      if (giant && !this.pair(pid, giant).war && !(this.pair(pid, giant).truce > 0) && !this.canDeclare(pid, giant) && !(giant === this.player && this.t < 12)) {
+        const bloc = this.power(pid) + this.alliesOf(pid).filter((q) => !this.pair(q, giant).alliance).reduce((a, q) => a + this.power(q), 0);
+        if (bloc > this.power(giant) * 0.35 && this.canReach(pid, giant)) {
+          if (this.declareWar(pid, giant, notes)) { this.polities[pid].mobil = this.t + 36; this.polities[giant].mobil = this.t + 36; return; }
+        }
+      }
+    }
     if (wars.length >= (prof === 'expansionniste' ? 3 : 2) || this.t < 6 || this.rand() > 0.3 * aggr) return;
     const myArmy = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f)).reduce((a, f) => a + this.forcePower(f), 0);
     if (myArmy < 20) return;

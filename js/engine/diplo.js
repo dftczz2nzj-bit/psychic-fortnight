@@ -98,6 +98,11 @@ export const diplo = {
       const pb = this.pair(q, b);
       if (pb.alliance && !this.pair(q, a).alliance) { const pq = this.pair(q, a); if (!pq.war) { pq.war = true; pq.rel = Math.min(pq.rel, -30); notes.push({ type: 'diplo', text: `${this.polityName(q)} se joint à ${this.polityName(b)}` }); } }
     }
+    // les alliés de l'agresseur le suivent le plus souvent
+    for (const q of Object.keys(this.polities)) {
+      if (q === a || q === b || !this.polities[q].alive || q === this.player) continue;
+      if (this.pair(q, a).alliance && !this.pair(q, b).alliance && !this.pair(q, b).war && this.rand() < 0.6) { const pq = this.pair(q, b); pq.war = true; pq.since = this.t; pq.rel = Math.min(pq.rel, -30); pq.alliance = false; notes.push({ type: 'diplo', text: `${this.polityName(q)} se joint à ${this.polityName(a)}` }); }
+    }
     for (const v of this.vassalsOf(a)) { const pv = this.pair(v, b); if (!pv.war) pv.war = true; }
     this.emit(false);
     return true;
