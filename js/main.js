@@ -145,6 +145,7 @@ const setSpr = async () => { const on = await renderer.toggleSprites(); sprBtn.c
 sprBtn.onclick = setSpr;
 try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { setSpr(); }
 { const sm = document.getElementById('ver'); if (sm) sm.textContent = `${VERSION} · ${BUILD_DATE}`; }
+{ const v = document.createElement('div'); v.textContent = VERSION; v.style.cssText = 'position:fixed;left:8px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;font:10px system-ui;color:#3d2c1c;opacity:.55;pointer-events:none;text-shadow:0 0 3px #f1e6c8'; document.body.appendChild(v); }
 // réglage de la taille des décors (curseurs)
 {
   const defs = [['animaux', 'Animaux de terre'], ['relief', 'Montagnes et arbres'], ['mer', 'Créatures marines']];

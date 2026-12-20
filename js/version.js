@@ -1,2 +1,2 @@
-export const VERSION = 'v2.161';
-export const BUILD_DATE = '20/12 22:47';
+export const VERSION = 'v2.162';
+export const BUILD_DATE = '20/12 22:48';
