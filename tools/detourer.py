@@ -2,6 +2,9 @@
 Installation GPU (une fois) :
    pip uninstall -y onnxruntime onnxruntime-gpu
    pip install "onnxruntime-gpu[cuda,cudnn]==1.22.0" rembg pillow
+Si CUDA échoue (erreur cuDNN) : installer DirectML à la place, il marche avec toute carte Windows :
+   pip uninstall -y onnxruntime onnxruntime-gpu onnxruntime-directml
+   pip install onnxruntime-directml rembg pillow
 Usage :                      python detourer.py <dossier_images> <dossier_sortie>
 Les images d_*.jpg et p_*.jpg (décors, animaux, portraits) sortent à 768 px max, les autres (bâtiments b_*, ressources r_*) à 512 px.
 Sortie : WebP avec fond transparent, rogné au plus près du dessin, mêmes noms que les entrées."""
@@ -16,7 +19,25 @@ from rembg import remove, new_session
 
 src, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
-s = new_session('isnet-general-use', providers=['CUDAExecutionProvider', 'CPUExecutionProvider'])
+def choisir_session():
+    """Essaie CUDA, puis DirectML (toute carte Windows, sans CUDA ni cuDNN), puis le processeur ; garde le premier qui fonctionne."""
+    import onnxruntime as ort
+    dispo = ort.get_available_providers()
+    test = Image.new('RGB', (64, 64), 'white')
+    for prov in ('CUDAExecutionProvider', 'DmlExecutionProvider'):
+        if prov not in dispo:
+            continue
+        try:
+            sess = new_session('isnet-general-use', providers=[prov, 'CPUExecutionProvider'])
+            remove(test, session=sess)          # essai à blanc : échoue ici si cuDNN est mal installé
+            print('carte graphique utilisée :', prov, flush=True)
+            return sess
+        except Exception as e:
+            print(prov, 'inutilisable :', str(e).splitlines()[0][:120], flush=True)
+    print('processeur utilisé (lent)', flush=True)
+    return new_session('isnet-general-use', providers=['CPUExecutionProvider'])
+
+s = choisir_session()
 fs = sorted(f for f in glob.glob(os.path.join(src, '*')) if f.lower().endswith(('.jpg', '.jpeg', '.png')))
 for i, f in enumerate(fs):
     stem = os.path.splitext(os.path.basename(f))[0]
