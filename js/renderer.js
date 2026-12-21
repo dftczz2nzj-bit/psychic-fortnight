@@ -10,6 +10,7 @@ import { paintWash, scatterDecor, isLandAt } from './terrain.js';
 import { bakeDecor, tinyFauna } from './bake.js';
 import { CULT_FONT } from './fonts.js';
 import { siteBuildingKey } from './icons.js';
+import { drawLevelBadge } from './unitsprites.js';
 import { reliefKey } from './relief_keys.js';
 import { loadDecorSprites, decorKey, mountKey, decorImg, assignVariants, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
@@ -888,13 +889,15 @@ export class MapRenderer {
         let im = this.bimgs.get(bk);
         if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp?v=5`; this.bimgs.set(bk, im); }
         if (im.complete && im.naturalWidth) {
-          const w = (scenes ? clamp(this.sceneSize(site) * 1.5, 56, 150) : clamp(16 + cam.scale * 1.15, 28, 76)) * (this.citySize || 1) * ({ 1: 1.3, 2: 1.1, 3: 0.9, 4: 0.75 }[site.tier] || 1), h = w * im.naturalHeight / im.naturalWidth;
+          const tf = { 1: 1.4, 2: 1.05, 3: 0.78, 4: 0.58 }[site.tier] || 0.8; // la taille suit l'importance du lieu
+          const w = (scenes ? clamp(this.sceneSize(site) * 0.75, 30, 80) : clamp(11 + cam.scale * 0.6, 20, 44)) * (this.citySize || 1) * tf, h = w * im.naturalHeight / im.naturalWidth;
           ctx.save(); ctx.translate(sx, sy);
           if (selected) { ctx.beginPath(); ctx.ellipse(0, 0, w * 0.55, w * 0.22, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke(); }
           ctx.shadowColor = 'rgba(30,20,10,0.45)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
-          ctx.drawImage(im, -w / 2, -h * 0.86, w, h);
+          ctx.drawImage(this.softImg(bk, im), -w / 2, -h * 0.86, w, h);
           ctx.shadowColor = 'transparent';
-          { const fr = clamp(6.5 + (30 - cam.scale) * 0.12, 6.5, 10.5); ctx.drawImage(flagDisc(site.owner, color), w * 0.34 - fr, -h * 0.08 - fr, fr * 2, fr * 2); }
+          { const fr = clamp(5 + (30 - cam.scale) * 0.08, 4.5, 8) * (0.8 + 0.2 * Math.min(1.4, tf)); ctx.drawImage(flagDisc(site.owner, color), w * 0.36 - fr, -h * 0.08 - fr, fr * 2, fr * 2); }
+          { const lvN = site.kind === 'pont' ? 0 : site.kind === 'ville' ? site.lv.urb : site.lv.res; if (lvN > 0 && w >= 20) drawLevelBadge(ctx, lvN, -w / 2, -h * 0.86, w, h); }
           ctx.restore();
           continue;
         }
@@ -957,6 +960,19 @@ export class MapRenderer {
       }
       ctx.restore();
     }
+  }
+
+  /** Version adoucie d'un sprite de lieu (voile parchemin, couleurs moins vives) pour mieux se fondre dans le fond de carte. */
+  softImg(key, im) {
+    this._soft = this._soft || new Map();
+    let c = this._soft.get(key);
+    if (c) return c;
+    c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext('2d');
+    x.drawImage(im, 0, 0);
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(206,184,140,0.26)'; x.fillRect(0, 0, c.width, c.height);
+    this._soft.set(key, c);
+    return c;
   }
 
   drawSiteLabels() {
