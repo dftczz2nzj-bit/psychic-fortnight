@@ -853,6 +853,11 @@ export class MapRenderer {
     return b;
   }
 
+  /** Largeur (px écran) du sprite d'un lieu : suit le zoom, l'importance (tier) et le curseur de taille. */
+  spriteW(site) {
+    const tf = { 1: 1.4, 2: 1.05, 3: 0.78, 4: 0.58 }[site.tier] || 0.8;
+    return (this.sceneMode() ? clamp(this.sceneSize(site) * 0.75, 30, 80) * 0.75 : clamp(11 + this.cam.scale * 0.6, 20, 44) * 0.75) * (this.citySize || 1) * tf;
+  }
   markerSize(site) {
     if (this.sceneMode()) return this.sceneSize(site) * 0.4;
     const zf = clamp(0.55 + this.cam.scale / 50, 0.78, 1.4);
@@ -889,12 +894,12 @@ export class MapRenderer {
         let im = this.bimgs.get(bk);
         if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp?v=5`; this.bimgs.set(bk, im); }
         if (im.complete && im.naturalWidth) {
-          const tf = { 1: 1.4, 2: 1.05, 3: 0.78, 4: 0.58 }[site.tier] || 0.8; // la taille suit l'importance du lieu
-          const w = (scenes ? clamp(this.sceneSize(site) * 0.75, 30, 80) : clamp(11 + cam.scale * 0.6, 20, 44)) * (this.citySize || 1) * tf, h = w * im.naturalHeight / im.naturalWidth;
+          const tf = { 1: 1.4, 2: 1.05, 3: 0.78, 4: 0.58 }[site.tier] || 0.8;
+          const w = this.spriteW(site), h = w * im.naturalHeight / im.naturalWidth;
           ctx.save(); ctx.translate(sx, sy);
           if (selected) { ctx.beginPath(); ctx.ellipse(0, 0, w * 0.55, w * 0.22, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke(); }
           ctx.shadowColor = 'rgba(30,20,10,0.45)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
-          ctx.drawImage(this.softImg(bk, im), -w / 2, -h * 0.86, w, h);
+          ctx.drawImage(this.softImg(bk, im, w), -w / 2, -h * 0.86, w, h);
           ctx.shadowColor = 'transparent';
           { const fr = clamp(5 + (30 - cam.scale) * 0.08, 4.5, 8) * (0.8 + 0.2 * Math.min(1.4, tf)); ctx.drawImage(flagDisc(site.owner, color), w * 0.36 - fr, -h * 0.08 - fr, fr * 2, fr * 2); }
           { const lvN = site.kind === 'pont' ? 0 : site.kind === 'ville' ? site.lv.urb : site.lv.res; if (lvN > 0 && cam.scale >= 32 && w >= 20) drawLevelBadge(ctx, lvN, -w / 2, -h * 0.86, w, h); }
@@ -963,16 +968,28 @@ export class MapRenderer {
   }
 
   /** Version adoucie d'un sprite de lieu (voile parchemin, couleurs moins vives) pour mieux se fondre dans le fond de carte. */
-  softImg(key, im) {
+  softImg(key, im, wpx = 9999) {
     this._soft = this._soft || new Map();
-    let c = this._soft.get(key);
-    if (c) return c;
-    c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
-    const x = c.getContext('2d');
-    x.drawImage(im, 0, 0);
-    x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(206,184,140,0.26)'; x.fillRect(0, 0, c.width, c.height);
-    this._soft.set(key, c);
-    return c;
+    let mips = this._soft.get(key);
+    if (!mips) {
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const x = c.getContext('2d');
+      x.drawImage(im, 0, 0);
+      x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(206,184,140,0.26)'; x.fillRect(0, 0, c.width, c.height);
+      mips = [c];
+      // pyramide : réduction par moitiés successives (évite le crénelage d'une forte réduction directe)
+      while (mips[mips.length - 1].width > 40) {
+        const prev = mips[mips.length - 1], n = document.createElement('canvas');
+        n.width = Math.max(1, prev.width >> 1); n.height = Math.max(1, prev.height >> 1);
+        const q = n.getContext('2d'); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(prev, 0, 0, n.width, n.height);
+        mips.push(n);
+      }
+      this._soft.set(key, mips);
+    }
+    const t = wpx * (this.dpr || 1);
+    let best = mips[0];
+    for (const m of mips) if (m.width >= t) best = m; else break;
+    return best;
   }
 
   drawSiteLabels() {
@@ -1012,9 +1029,10 @@ export class MapRenderer {
       ctx.font = `${L.italic && !cf ? 'italic ' : ''}${bold ? '700' : '500'} ${size + (cf ? 1 : 0)}px ${cf ? `"${cf}", ` : ''}${L.font}`;
       const text = c.site.name;
       const tw = ctx.measureText(text).width;
-      const r = this.markerSize(c.site);
+      const spr = s >= SPRITE_MIN && siteBuildingKey(c.site) && this.bimgs.get(siteBuildingKey(c.site)) && this.bimgs.get(siteBuildingKey(c.site)).complete;
+      const r = spr ? this.spriteW(c.site) * 0.12 : this.markerSize(c.site);
       const x = c.sx;
-      const y = c.sy + r + 3;
+      const y = c.sy + r + (spr ? 1 : 3);
       const box = [x - tw / 2 - 2, y - 1, x + tw / 2 + 2, y + size + (c.site.kind !== 'ville' && c.site.kind !== 'pont' && s >= 30 ? size : 0) + 2];
       if (c.priority < 100 && boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
       boxes.push(box);
