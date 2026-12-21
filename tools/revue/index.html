@@ -1,0 +1,80 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revue des sprites</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
+header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+select,button{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#3a3020;color:#eee}
+button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;gap:4px}
+#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:8px}
+@media(min-width:700px){#grid{grid-template-columns:repeat(5,1fr)}}
+.card{border:3px solid #4a3d28;border-radius:10px;overflow:hidden;background:#2b241a}
+.card.regen{border-color:#e03030}.card.del{border-color:#777;opacity:.5}.card.dev{border-color:#3a8cff}.card.passed{opacity:.55}
+.img{height:150px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.img img{max-width:100%;max-height:100%;object-fit:contain}
+.meta{padding:4px 6px;font-size:11px;word-break:break-all}.meta b{display:block;font-size:12px}
+.badge{display:inline-block;padding:1px 6px;border-radius:6px;margin:2px 2px 0 0;font-size:11px;color:#fff}
+.b-carré,.b-mer{background:#e03030}.b-limite{background:#c77a10}.b-man{background:#e03030}
+.btns{display:flex;gap:4px;padding:4px}.btns button{flex:1;padding:6px 2px;font-size:12px}
+.btns .r.on{background:#e03030;color:#fff}.btns .d.on{background:#777}.btns .v.on{background:#3a8cff}.btns .o.on{background:#3a9a4a;color:#fff}
+#out{display:none;padding:10px}textarea{width:100%;height:50vh;background:#111;color:#ddd}
+</style></head><body>
+<header>
+<select id="pg"></select><button id="prev">◀</button><button id="next">Suivante ▶</button>
+<select id="bg"><option value="#d9caa0">Fond terre</option><option value="#bcd3d6">Fond mer</option><option value="#3b3b3b">Fond sombre</option></select>
+<label><input type="checkbox" id="hide"> cacher les validés</label>
+<label><input type="checkbox" id="dev"> DEV</label>
+<button id="exp">Exporter</button><span id="cnt"></span>
+</header>
+<div id="grid"></div>
+<div id="out"><button id="back">Retour</button> <button id="copy">Copier</button> <button id="dl">Télécharger</button><textarea id="ta" readonly></textarea></div>
+<script>
+const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
+const SV = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+let ST = LS('revue_st', {}), PASSED = LS('revue_passed', {}), AUTO = LS('revue_auto_seen', {});
+const TABN = { buildings: 'Bâtiments', resources: 'Ressources', units: 'Unités', beasts: 'Terre & faune', terrain: 'Terrains', sea: 'Mer', ships: 'Navires', instr: 'Instruments', portraits: 'Portraits' };
+fetch('data.json?' + Date.now()).then((r) => r.json()).then((D) => {
+  const groups = new Map();
+  for (const it of D) { const k = (TABN[it.t] || it.t) + ' — ' + it.g; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
+  const names = [...groups.keys()];
+  const pg = document.getElementById('pg'), grid = document.getElementById('grid');
+  const stateOf = (it) => ST[it.n] || (it.f.some((f) => f === 'carré' || f === 'mer') && !(it.n in AUTO) ? 'regen' : 'ok');
+  const fillSel = () => { const cur = pg.value; pg.innerHTML = names.map((n, i) => { const L = groups.get(n), nf = L.filter((x) => stateOf(x) !== 'ok').length, np = L.filter((x) => PASSED[x.n]).length; return `<option value="${i}">${np === L.length ? '✓ ' : ''}${n} (${L.length}${nf ? ' · ' + nf + ' 🚩' : ''})</option>`; }).join(''); pg.value = cur || LS('revue_page', 0); };
+  let cur = +LS('revue_page', 0);
+  const hide = document.getElementById('hide'), dev = document.getElementById('dev'), bg = document.getElementById('bg');
+  hide.checked = LS('revue_hide', false); dev.checked = LS('revue_dev', false); bg.value = LS('revue_bg', '#d9caa0');
+  const render = () => {
+    document.documentElement.style.setProperty('--bg', bg.value);
+    const L = groups.get(names[cur]); fillSel(); pg.value = cur; grid.innerHTML = '';
+    for (const it of L) {
+      const s = stateOf(it), passed = !!PASSED[it.n] && s === 'ok';
+      if (hide.checked && passed) continue;
+      const c = document.createElement('div'); c.className = 'card ' + (s !== 'ok' ? s : '') + (passed ? ' passed' : '');
+      const badges = it.f.map((f) => `<span class="badge b-${f}">${f}</span>`).join('') + (ST[it.n] === 'regen' && !it.f.length ? '<span class="badge b-man">à régénérer</span>' : '');
+      c.innerHTML = `<div class="img"><img loading="lazy" src="../../${it.p}"></div><div class="meta"><b>${it.l}</b>${it.n}<br>${badges}</div>
+      <div class="btns"><button class="o ${s === 'ok' ? 'on' : ''}" data-a="ok">✓</button><button class="r ${s === 'regen' ? 'on' : ''}" data-a="regen">↻ Régénérer</button></div>` +
+        (dev.checked ? `<div class="btns"><button class="d ${s === 'del' ? 'on' : ''}" data-a="del">🗑 Supprimer</button><button class="v ${s === 'dev' ? 'on' : ''}" data-a="dev">DEV</button></div>` : '');
+      c.querySelectorAll('button').forEach((b) => b.onclick = () => { const a = b.dataset.a; if (a === 'ok') { ST[it.n] = 'ok'; PASSED[it.n] = 1; } else ST[it.n] = ST[it.n] === a ? 'ok' : a; AUTO[it.n] = 1; SV('revue_st', ST); SV('revue_passed', PASSED); SV('revue_auto_seen', AUTO); render(); });
+      grid.appendChild(c);
+    }
+    const nOk = D.filter((x) => PASSED[x.n] && stateOf(x) === 'ok').length, nF = D.filter((x) => stateOf(x) !== 'ok').length;
+    document.getElementById('cnt').textContent = `${nOk}/${D.length} validés · ${nF} 🚩`;
+    SV('revue_page', cur); SV('revue_hide', hide.checked); SV('revue_dev', dev.checked); SV('revue_bg', bg.value);
+  };
+  const go = (n) => { cur = Math.max(0, Math.min(names.length - 1, n)); render(); scrollTo(0, 0); };
+  const passPage = () => { for (const it of groups.get(names[cur])) if (stateOf(it) === 'ok') PASSED[it.n] = 1; SV('revue_passed', PASSED); };
+  document.getElementById('next').onclick = () => { passPage(); go(cur + 1); };
+  document.getElementById('prev').onclick = () => go(cur - 1);
+  pg.onchange = () => { passPage(); go(+pg.value); };
+  hide.onchange = dev.onchange = bg.onchange = render;
+  document.getElementById('exp').onclick = () => {
+    const by = { regen: [], del: [], dev: [] };
+    for (const it of D) { const s = stateOf(it); if (by[s]) by[s].push(it.n + (it.f.length ? ' [' + it.f.join(',') + ']' : '')); }
+    document.getElementById('ta').value = JSON.stringify(by, null, 1);
+    grid.style.display = 'none'; document.getElementById('out').style.display = 'block';
+  };
+  document.getElementById('back').onclick = () => { grid.style.display = ''; document.getElementById('out').style.display = 'none'; };
+  document.getElementById('copy').onclick = () => { const t = document.getElementById('ta'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (_) { document.execCommand('copy'); } };
+  document.getElementById('dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([document.getElementById('ta').value], { type: 'application/json' })); a.download = 'revue.json'; a.click(); };
+  render();
+});
+</script></body></html>
