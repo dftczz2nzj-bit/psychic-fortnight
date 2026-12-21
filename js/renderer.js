@@ -886,7 +886,7 @@ export class MapRenderer {
       const bk = wantSprite ? siteBuildingKey(site) : null;
       if (bk) {
         let im = this.bimgs.get(bk);
-        if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp?v=4`; this.bimgs.set(bk, im); }
+        if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp?v=5`; this.bimgs.set(bk, im); }
         if (im.complete && im.naturalWidth) {
           const w = (scenes ? clamp(this.sceneSize(site) * 1.5, 56, 150) : clamp(16 + cam.scale * 1.15, 28, 76)) * (this.citySize || 1) * ({ 1: 1.3, 2: 1.1, 3: 0.9, 4: 0.75 }[site.tier] || 1), h = w * im.naturalHeight / im.naturalWidth;
           ctx.save(); ctx.translate(sx, sy);
