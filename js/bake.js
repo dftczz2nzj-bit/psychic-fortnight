@@ -82,8 +82,28 @@ export function bakeDecor(r, W = 4096, o = {}) {
   // terre
   c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.clip(r.landPath);
   const items = [];
-  if (!o.noRelief) r.decor.forEach((d, i) => { const dk = decorKey(d); if (d.fade > 0.11 || !dk) return; const img = decorImg(dimg, dk, d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(dk), items.push({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }); });
-  if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % 5) return; const img = decorImg(dimg, mountKey(m, i), i, m.x, m.y); if (img) items.push({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }); });
+  if (!o.noRelief) r.decor.forEach((d, i) => { const dk = decorKey(d); if (d.fade > (o.fade ?? 0.3) || !dk) return; const img = decorImg(dimg, dk, d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(dk), items.push({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }); });
+  if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % (o.mstep ?? 2)) return; const img = decorImg(dimg, mountKey(m, i), i, m.x, m.y); if (img) items.push({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }); });
+  // remplissage : sur toute la terre, un décor de biome (repris des éléments voisins) pour que la carte paraisse habillée de loin
+  if (!o.noRelief && (o.fill ?? 1)) {
+    const src = [...r.decor.filter((d) => decorKey(d)), ...r.mountains.map((m, i) => ({ x: m.x, y: m.y, m, i, size: m.s }))];
+    const G = 3, hash = new Map();
+    src.forEach((d) => { const q = Math.floor(d.x / G) + ',' + Math.floor(d.y / G); (hash.get(q) || hash.set(q, []).get(q)).push(d); });
+    const near = (x, y) => { let best = null, bd = 1e9; const gx = Math.floor(x / G), gy = Math.floor(y / G);
+      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const d of hash.get((gx + a) + ',' + (gy + b)) || []) { const dd = (d.x - x) ** 2 + (d.y - y) ** 2; if (dd < bd) { bd = dd; best = d; } }
+      return bd < 36 ? best : null; };
+    const SP = o.fillStep ?? 0.62; let nf = 0, fi = 0;
+    for (let y = 0.3; y < WORLD_H; y += SP) for (let x = 0.3; x < WORLD_W; x += SP) {
+      fi++; const px = x + (rnd(fi * 3 + 1) - 0.5) * SP * 0.9, py = y + (rnd(fi * 5 + 2) - 0.5) * SP * 0.9;
+      if (!landTest(px, py)) continue;
+      if (rnd(fi * 7 + 3) < 0.25) continue;
+      const d = near(px, py); if (!d) continue;
+      const key = d.m ? mountKey(d.m, d.i) : decorKey(d);
+      const img = decorImg(dimg, key, fi, px, py); if (!img) continue;
+      items.push({ y: py, img, x: px, w: KR * (d.m ? 1.5 : 1.0) * (d.size || 1) * vary(fi + 17) * 0.9, a: d.m ? 0.9 : 0.92 }); nf++;
+    }
+    stats.FILL = nf;
+  }
   const SL = placeAnimals(r, dimg, false, landTest, c, KA, KM);
   const rng = mulberry32(11), centers = [];
   fa.filter(({ f }) => !SEA_KINDS.has(f.k)).forEach(({ f, i }) => {

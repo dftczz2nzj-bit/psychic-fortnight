@@ -66,7 +66,7 @@ export class Game {
       };
     });
     this.byId = new Map(this.sites.map((s) => [s.id, s]));
-    this.roads = ROADS.map(([a, b, kind, len]) => ({ a, b, kind, len, km: len * KM }));
+    this.roads = ROADS.map(([a, b, kind, len, path]) => ({ a, b, kind, len, km: len * KM, path }));
     this.adj = this.sites.map(() => []);
     for (const r of this.roads) {
       this.adj[r.a].push({ to: r.b, kind: r.kind, len: r.len, km: r.km });

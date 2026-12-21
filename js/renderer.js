@@ -214,7 +214,7 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=19'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=22'; });
     }
     if (this.bakedFauna === undefined) {
       this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=15'; });
@@ -358,6 +358,7 @@ export class MapRenderer {
       const key = `${lvl}|${color}`;
       if (!groups.has(key)) groups.set(key, new Path2D());
       const p = groups.get(key);
+      if (r.path) { seaCurve(p, r.path); continue; } // tracé corrigé (reste sur la terre)
       // route sinueuse : courbe de Bézier à deux points de contrôle décalés (toujours la même pour un tronçon)
       const h = (Math.imul(r.a + 1, 73856093) ^ Math.imul(r.b + 1, 19349663)) >>> 0;
       const r1 = ((h & 0xffff) / 65535 - 0.5) * 2;
