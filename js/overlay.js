@@ -204,7 +204,7 @@ export class Overlay {
     if (!this.fiCv) { this.fiCv = document.createElement('canvas'); this.fiCv.width = W; this.fiCv.height = H; }
     const c = this.fiCv.getContext('2d'), im = c.createImageData(W, H);
     for (let i = 0; i < W * H; i++) {
-      const a = land[i] ? Math.min(1, near[i] * 1.15) * 0.86 : Math.min(0.55, Math.max(0, far[i] * 1.5 - 0.12));
+      const a = land[i] ? Math.min(1, near[i] * 1.15) * 0.0 : Math.min(0.55, Math.max(0, far[i] * 1.5 - 0.12));
       im.data[i * 4] = 226; im.data[i * 4 + 1] = 211; im.data[i * 4 + 2] = 172; im.data[i * 4 + 3] = Math.round(a * 255);
     }
     c.putImageData(im, 0, 0);
@@ -257,7 +257,7 @@ export class Overlay {
     f.drawImage(this.fogImage(), ox, oy, ww, hh);
     d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, cam.w, cam.h);
     d.save(); d.setTransform(dpr * cam.scale, 0, 0, dpr * cam.scale, dpr * ox, dpr * oy);
-    d.fillStyle = 'rgba(70,52,28,0.08)'; d.fill(this.r.landPath, 'evenodd'); d.restore();
+    d.fillStyle = 'rgba(70,52,28,0)'; d.fill(this.r.landPath, 'evenodd'); d.restore();
     f.globalCompositeOperation = 'destination-out';
     const kr = Math.max(26, cam.scale * 0.8);
     for (const s of g.sites) {
