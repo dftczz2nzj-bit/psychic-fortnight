@@ -627,7 +627,7 @@ $('cldl').onclick=function(){
 function resFor(it){
   var v=$('res').value.trim();
   if(v&&v!=='auto')return v;
-  if(/^ro_(x|hx)_/.test(it.k)||(it.g||'').indexOf('Mer et c\u00f4tes')===0)return '512x512';   // \u00e9l\u00e9ments de bord de route
+  if(/^ro_(x|hx)_/.test(it.k)||(it.g||'').indexOf('Mer et c\u00f4tes')===0||(it.g||'').indexOf('Terre : ')===0)return '512x512';   // \u00e9l\u00e9ments de bord de route
   if(/^ro_/.test(it.k))return '512x768';           // tron\u00e7ons de route en portrait
   return RES[it.f]||'768x768';
 }
