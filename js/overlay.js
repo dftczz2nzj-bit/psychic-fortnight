@@ -161,6 +161,39 @@ export class Overlay {
     for (const r of mixed) owner.delete(r);
     this.poVer = g.version; return (this.po = owner);
   }
+  /** Maître d'une province : la puissance qui détient au moins 70 % de ses lieux (sinon aucun). */
+  provMaster() {
+    const g = this.game;
+    if (this.pmVer === g.version && this.pm) return this.pm;
+    const cnt = new Map(), tot = new Map();
+    for (const s of g.sites) {
+      if (s.region == null || s.kind === 'mer') continue;
+      tot.set(s.region, (tot.get(s.region) || 0) + 1);
+      if (s.owner) { const m = cnt.get(s.region) || {}; m[s.owner] = (m[s.owner] || 0) + 1; cnt.set(s.region, m); }
+    }
+    const res = new Map();
+    for (const [r, m] of cnt) for (const [o, n] of Object.entries(m)) if (n / tot.get(r) >= 0.7) res.set(r, o);
+    this.pmVer = g.version; return (this.pm = res);
+  }
+  /** Fond coloré par province dont un maître détient 70 % : calque de la taille du monde, adouci. */
+  provTint() {
+    const g = this.game, key = g.version + '|' + (g.fogVer || 0);
+    if (this.ptKey === key && this.pt) return this.pt;
+    const { W, H, reg } = this.regionGrid(), pm = this.provMaster();
+    if (!this.ptRaw) { this.ptRaw = document.createElement('canvas'); this.ptRaw.width = W; this.ptRaw.height = H; this.pt = document.createElement('canvas'); this.pt.width = 1500; this.pt.height = Math.round(1500 * H / W); }
+    const c = this.ptRaw.getContext('2d'), im = c.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      const o = reg[i] >= 0 ? pm.get(reg[i]) : null; if (!o) continue;
+      const col = POLITIES[o].rgb; im.data[i * 4] = col[0]; im.data[i * 4 + 1] = col[1]; im.data[i * 4 + 2] = col[2]; im.data[i * 4 + 3] = 96;
+    }
+    c.putImageData(im, 0, 0);
+    const t = this.pt.getContext('2d'); t.clearRect(0, 0, this.pt.width, this.pt.height);
+    t.imageSmoothingEnabled = true; t.imageSmoothingQuality = 'high';
+    if ('filter' in t) t.filter = 'blur(2px)';
+    t.drawImage(this.ptRaw, 0, 0, this.pt.width, this.pt.height);
+    if ('filter' in t) t.filter = 'none';
+    this.ptKey = key; return this.pt;
+  }
   drawProvinces(ctx) {
     const g = this.game, cam = this.cam, s = cam.scale, dpr = this.r.dpr || 1;
     if (s < 2.2) return;

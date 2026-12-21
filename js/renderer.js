@@ -489,11 +489,10 @@ export class MapRenderer {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.globalAlpha = Math.min(0.62, st.terrAlpha);
-        ctx.drawImage(this.terrCanvas, 0, 0, WORLD_W, WORLD_H);
+        ctx.drawImage(this.overlayObj ? this.overlayObj.provTint() : this.terrCanvas, 0, 0, WORLD_W, WORLD_H);
         ctx.globalAlpha = 1;
-        // frontières : un liseré fin pointillé, discret
         ctx.lineJoin = 'round';
-        for (const b of this.borders) {
+        for (const b of []) {
           const [hh, sa, l] = POLITIES[b.polity].hsl;
           ctx.setLineDash([]);
           ctx.lineWidth = 6 / s;
@@ -838,7 +837,7 @@ export class MapRenderer {
         ctx.font = `600 ${clamp(s * 0.55, 10, 17)}px Georgia, 'Times New Roman', serif`;
         ctx.fillStyle = `rgba(86,62,34,${0.5 * fade})`;
         this.drawSpaced(text.toUpperCase(), sx, sy, 4);
-        if (kr && !kr.has(li)) { ctx.font = `italic ${clamp(s * 0.5, 9, 14)}px Georgia, serif`; ctx.fillStyle = `rgba(110,70,30,${0.85 * fade})`; ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(243,234,208,${0.85 * fade})`; ctx.shadowColor = 'rgba(243,234,208,.9)'; ctx.shadowBlur = 4; ctx.restore(); this.drawSpaced('terres à explorer', sx, sy + clamp(s * 0.75, 13, 22), 1); }
+        if (false && kr && !kr.has(li)) { ctx.font = `italic ${clamp(s * 0.5, 9, 14)}px Georgia, serif`; ctx.fillStyle = `rgba(110,70,30,${0.85 * fade})`; ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(243,234,208,${0.85 * fade})`; ctx.shadowColor = 'rgba(243,234,208,.9)'; ctx.shadowBlur = 4; ctx.restore(); this.drawSpaced('terres à explorer', sx, sy + clamp(s * 0.75, 13, 22), 1); }
       }
     }
   }
