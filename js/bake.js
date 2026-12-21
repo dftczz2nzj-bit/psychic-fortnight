@@ -148,6 +148,8 @@ export function bakeDecor(r, W = 4096, o = {}) {
   items.sort((a, b) => a.y - b.y);
   for (const it of items) put(it.img, it.x, it.y, it.w, it.a);
   c.restore();
+  { const pk = (q, sea) => { const v = dimg.__var && dimg.__var[q.k]; const vi = v ? v.indexOf(q.img) : -1; return [q.k, vi, +q.x.toFixed(3), +q.y.toFixed(3), +q.w.toFixed(3), q.anchor, sea ? 1 : 0]; };
+    cv.placements = [...SS.placed.map((q) => pk(q, true)), ...SL.placed.map((q) => pk(q, false))].sort((a, b) => a[3] - b[3]); }
   cv.stats = stats; setVariantUsage(false);
   return cv;
 }

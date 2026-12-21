@@ -5,8 +5,8 @@ const OUT = '#33281a';
 
 function make(w, h, draw) {
   const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  const ctx = c.getContext('2d');
+  const Q = 3; c.width = w * Q; c.height = h * Q;   // 3× : reste net aux forts zooms
+  const ctx = c.getContext('2d'); ctx.scale(Q, Q);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   draw(ctx, w, h);

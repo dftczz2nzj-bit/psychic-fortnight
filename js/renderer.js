@@ -208,7 +208,7 @@ export class MapRenderer {
   async bake(W, o = {}) {
     if (!this.dimg) this.dimg = await loadDecorSprites();
     await this.dimg.__ready;
-    const cv = bakeDecor(this, W, o); window.__bakeStats = cv.stats;
+    const cv = bakeDecor(this, W, o); window.__bakeStats = cv.stats; window.__placements = cv.placements;
     return cv.toDataURL('image/png');
   }
 
@@ -517,12 +517,33 @@ export class MapRenderer {
       if (this.contourImg === undefined) { this.contourImg = null; const im = new Image(); im.onload = () => { this.contourImg = im; this.requestDraw(); }; im.src = 'assets/v2/contours.webp?v=1'; }
       if (this.contourImg) { ctx.save(); world(); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = this.contourA; ctx.drawImage(this.contourImg, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
     }
+    if (s >= 14 && this.useSprites && !this.dimg && !this._dimgLoading) {   // fort zoom : sprites d'origine chargés à la demande (décor net)
+      this._dimgLoading = true;
+      loadDecorSprites().then(async (d) => { await d.__ready; this.dimg = d; this.requestDraw(); }).catch(() => {});
+    }
     // décors illustrés : tout au fond, pâlis, sous méridiens, côtes, routes et lieux
     const liveDecor = s >= 9 && this.dimg && this.dimg.__var && this.bakedFauna;   // de près : relief et végétation en pleine définition
     if (this.useSprites && this.layers.relief && this.baked && liveDecor) {
       ctx.save(); world(); ctx.globalAlpha = 0.62; ctx.imageSmoothingQuality = 'high';
       let hd = false;
-      if (s >= 16) {   // fort zoom : tuiles haute définition (chargées à la demande), le fond léger sert de repli
+      if (s >= 22 && this.dimg) {   // très fort zoom : animaux redessinés en direct depuis leurs sprites d'origine (nets à toute échelle)
+        if (this.placeList === undefined) { this.placeList = null; fetch('assets/v2/fauna_place.json?v=1').then((r) => r.json()).then((j) => { this.placeList = j; this.requestDraw(); }).catch(() => {}); }
+        if (this.placeList) {
+          hd = true;
+          const vx0 = cam.cx - cam.w / 2 / s - 8, vx1 = cam.cx + cam.w / 2 / s + 8, vy0 = cam.cy - cam.h / 2 / s - 8, vy1 = cam.cy + cam.h / 2 / s + 8;
+          const seaClip = new Path2D(); seaClip.rect(-50, -50, WORLD_W + 100, WORLD_H + 100); seaClip.addPath(this.landPath);
+          for (const sea of [1, 0]) {
+            ctx.save(); if (sea) ctx.clip(seaClip, 'evenodd'); else ctx.clip(this.landPath);
+            for (const [k, vi, x, y, w, a, isSea] of this.placeList) {
+              if (isSea !== sea || x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
+              const v = this.dimg.__var && this.dimg.__var[k]; const img = (vi >= 0 && v && v[vi]) || this.dimg[k]; if (!img) continue;
+              const h = w * img.height / img.width; ctx.drawImage(img, x - w / 2, y - h * a, w, h);
+            }
+            ctx.restore();
+          }
+        }
+      }
+      if (!hd && s >= 16) {   // fort zoom : tuiles haute définition (chargées à la demande), le fond léger sert de repli
         if (!this.ftiles) this.ftiles = {};
         const hw = WORLD_W / 2, hh = WORLD_H / 2, vx0 = cam.cx - cam.w / 2 / s, vx1 = cam.cx + cam.w / 2 / s, vy0 = cam.cy - cam.h / 2 / s, vy1 = cam.cy + cam.h / 2 / s;
         hd = true;
@@ -656,6 +677,7 @@ export class MapRenderer {
     const base = clamp(s * 0.42, 5, 34) * (this.style.engraved ? 0.62 : 1);
     const y0 = cam.cy - cam.h / 2 / s - 1, y1 = cam.cy + cam.h / 2 / s + 1;
     const x0 = cam.cx - cam.w / 2 / s - 1, x1 = cam.cx + cam.w / 2 / s + 1;
+    ctx.imageSmoothingQuality = 'high';
     ctx.globalAlpha = 0.95 * (this.bgA || 1);
     for (let di = lowerBound(this.decor, y0); di < this.decor.length; di++) {
       const d = this.decor[di];
