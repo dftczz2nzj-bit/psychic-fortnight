@@ -60,8 +60,11 @@ export function siteBuildingKey(site) {
   }
   if (site.kind !== 'ville') {
     const pre = RURAL[site.kind]; if (!pre) return null;
-    const k = `${pre}_${site.building === 'rural2' ? 2 : 1}`;
-    return BIMG.has(k) ? k : null;
+    const lv = site.building === 'rural2' ? 2 : 1, la = site.lat, lo = site.lon;
+    // variante régionale : Afrique de l'Est, steppe, Moyen-Orient, Inde, Asie de l'Est, Asie du Sud-Est
+    const st = (lo < 44 && la < 20) || (la < 12 && lo < 52) ? 'af' : la >= 41 && lo >= 50 && lo <= 122 ? 'st' : lo < 68 ? 'pm' : lo < 95 ? 'in' : (lo >= 100 && la >= 22) || lo >= 118 ? 'ea' : 'sea';
+    for (const k of [`${pre}_${st}_${lv}`, `${pre}_${lv}`]) if (BIMG.has(k)) return k;
+    return null;
   }
   const lv = site.lv || {};
   const cult = site.culture || 'hi';
