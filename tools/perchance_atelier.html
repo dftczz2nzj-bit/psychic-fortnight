@@ -6,7 +6,7 @@ button.main{background:#c9822b;color:#fff}
 #grid details{margin-top:6px}
 #grid summary{font-size:15px;font-weight:600;padding:6px;background:#f2f2f2;border-radius:8px}
 .gr{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
-.c.full{display:none}body.showfull .c.full{display:block;opacity:.55}
+.c.full{opacity:.6}body.hidefull .c.full{display:none}
 .c{border:1px solid #ccc;border-radius:8px;padding:3px;font-size:11px;text-align:center}
 .vg{display:grid;grid-template-columns:1fr 1fr;gap:2px}
 .vg.one{grid-template-columns:1fr}
@@ -63,7 +63,7 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 <label>Taille (auto : d&#233;cors et unit&#233;s 768, b&#226;timents et ressources 512, portraits 512x768)</label>
 <input id="res" value="auto">
 <label>Sujet</label>
-<select id="tab"></select><label style="font-size:12px"><input type="checkbox" onchange="document.body.classList.toggle('showfull',this.checked)"> complets</label>
+<select id="tab"></select><label style="font-size:12px"><input type="checkbox" onchange="document.body.classList.toggle('hidefull',this.checked)"> masquer les complets</label>
 <label>Groupe</label>
 <select id="grp"></select>
 <div>
