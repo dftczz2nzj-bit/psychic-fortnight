@@ -15,6 +15,9 @@ const KEYS = ['mont_neige', 'mont_rocs', 'mont_rond', 'colline', 'foret_feuillus
 const TREES = ['bouleau', 'meleze', 'pin_parasol', 'cypres', 'olivier', 'acacia', 'baobab', 'palmier_dattier', 'cocotier', 'erable', 'cerisier', 'pin_japonais', 'teck', 'banian', 'peuplier', 'camphrier', 'manguier', 'saxaoul'];
 const MYTH = ['amazones', 'griffon', 'licorne', 'sphinx', 'centaure', 'harpie', 'chimere', 'manticore', 'simurgh', 'garuda', 'qilin', 'yeti', 'kitsune', 'haetae', 'fourmis_geantes', 'cynocephale', 'basilic', 'bai_ze', 'tengu', 'lamassu'];
 
+// décors les plus utilisés sur la carte : jusqu'à 6 variantes (les autres 4)
+const HIGH = new Set(['cedres', 'dunes', 'foret_feuillus', 'herbes', 'mont_rond', 'rochers']);
+
 export async function loadDecorSprites() {
   const out = {};
   const load = (name, key) => new Promise((res) => {
@@ -27,8 +30,8 @@ export async function loadDecorSprites() {
   await Promise.all(ALL.map((k) => load(`d_${k}`, k).then(() => (out[k] ? null : load(`d_${k}_1`, k)))));
   // variantes 2 à 4 : chargées ensuite, utilisées dès qu'elles sont là
   out.__var = {};
-  out.__ready = Promise.all(ALL.flatMap((k) => (out[k] || KEYS.includes(k) ? [2, 3, 4] : []).map((n) => load(`d_${k}_${n}`, `${k}_${n}`)))).then(() => {
-    for (const k of ALL) out.__var[k] = [out[k], out[`${k}_2`], out[`${k}_3`], out[`${k}_4`]].filter(Boolean);
+  out.__ready = Promise.all(ALL.flatMap((k) => (out[k] || KEYS.includes(k) ? (HIGH.has(k) ? [2, 3, 4, 5, 6] : [2, 3, 4]) : []).map((n) => load(`d_${k}_${n}`, `${k}_${n}`)))).then(() => {
+    for (const k of ALL) out.__var[k] = [out[k], out[`${k}_2`], out[`${k}_3`], out[`${k}_4`], out[`${k}_5`], out[`${k}_6`]].filter(Boolean);
     out.__varReady = true;
   });
   return out;

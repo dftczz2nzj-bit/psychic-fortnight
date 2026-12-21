@@ -99,16 +99,23 @@ export function bakeDecor(r, W = 4096, o = {}) {
       if (dist > 7) continue;
       stats.sf2 = (stats.sf2 || 0) + 1;
       if (rnd(si * 11 + 2) > (dist < 1.5 ? 0.9 : dist < 3 ? 0.6 : dist < 5 ? 0.3 : 0.12)) continue;
-      const lat = unproject(px, py)[0], L = lat > 40 ? COLD : lat > 25 ? TEMP : TROP;
+      const [lat, lon] = unproject(px, py); let L = lat > 40 ? COLD : lat > 25 ? TEMP : TROP;
+      // identité régionale : navires et pêche propres à chaque mer
+      if (lon >= 32 && lon < 78 && lat < 32) L = [...L, 'boutre', 'boutre', 'boutre', 'felouque'];            // mer Rouge, golfes, mer d'Arabie
+      else if (lon >= 78 && lon < 100 && lat < 24) L = [...L, 'sampan', 'sampan', 'boutre'];                  // golfe du Bengale
+      else if (lon >= 98 && lon < 128 && lat < 24) L = [...L, 'jonque', 'jonque', 'sampan', 'pirogue'];      // Insulinde, Siam, mer de Chine méridionale
+      else if (lon >= 112 && lat >= 24 && lat < 40) L = [...L, 'jonque', 'jonque', 'sampan'];                 // mers de Chine orientale et Jaune
+      else if (lon >= 128 && lat < 24) L = [...L, 'pirogue', 'pirogue'];                                      // Pacifique tropical
+      else if (lon < 42 && lat >= 30) L = [...L, 'galere', 'galere', 'felouque'];                            // Méditerranée orientale, mer Noire
       const kk = L[Math.floor(rnd(si * 13 + 3) * L.length)];
       const img = decorImg(dimg, kk, si, px, py); if (!img) { stats['sfmiss_' + kk] = (stats['sfmiss_' + kk] || 0) + 1; continue; }
       stats.sf3 = (stats.sf3 || 0) + 1;
-      const w = (kk === 'barque_peche' || kk === 'jonque' ? 1.2 : 0.75) * (0.6 + 0.8 * rnd(si * 17 + 4)), h = w * img.height / img.width;
+      const w = (['barque_peche', 'jonque', 'boutre', 'galere', 'sampan', 'pirogue', 'felouque'].includes(kk) ? 1.2 : 0.75) * (0.6 + 0.8 * rnd(si * 17 + 4)), h = w * img.height / img.width;
       const bx0 = px - w * 0.5, bx1 = px + w * 0.5, by0 = py - h * 0.85, by1 = py + h * 0.15;
       if (landTest(bx0, py) || landTest(bx1, py)) continue;
       stats.sf4 = (stats.sf4 || 0) + 1;
       if (!free(bx0 + w * 0.3, by0 + h * 0.3, bx1 - w * 0.3, by1 - h * 0.3)) continue;
-      mark(bx0 + w * 0.3, by0 + h * 0.3, bx1 - w * 0.3, by1 - h * 0.3); put(img, px, py, w, 0.85); nsf++;
+      mark(bx0 + w * 0.3, by0 + h * 0.3, bx1 - w * 0.3, by1 - h * 0.3); put(img, px, py, w, 0.85); nsf++; cnt(kk);
     }
     stats.SEAFILL = nsf;
   }
@@ -134,7 +141,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
       const d = near(px, py); if (!d) continue;
       const key = d.m ? mountKey(d.m, d.i) : decorKey(d);
       const img = decorImg(dimg, key, fi, px, py); if (!img) continue;
-      items.push({ y: py, img, x: px, w: KR * (d.m ? 1.5 : 1.0) * (d.size || 1) * vary(fi + 17) * 0.9, a: d.m ? 0.9 : 0.92 }); nf++;
+      cnt(key); items.push({ y: py, img, x: px, w: KR * (d.m ? 1.5 : 1.0) * (d.size || 1) * vary(fi + 17) * 0.9, a: d.m ? 0.9 : 0.92 }); nf++;
     }
     stats.FILL = nf;
   }
