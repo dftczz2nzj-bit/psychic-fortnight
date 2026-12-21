@@ -2,6 +2,7 @@
 import { WORLD_W, WORLD_H, clamp, project, unproject, mulberry32 } from './geo.js';
 import { BBOX } from './data/land.js';
 import { FAUNE, ALIAS, SIZE, RARETE } from './data/faune_regions.js';
+import { seaExtra, SEA_W } from './data/placement2.js';
 import { buildRoadSprites, drawRoadSprites } from './roadsprites.js';
 import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage, decorKey, mountKey } from './decorsprites.js';
 
@@ -109,10 +110,11 @@ export function bakeDecor(r, W = 4096, o = {}) {
       else if (lon >= 112 && lat >= 24 && lat < 40) L = [...L, 'jonque', 'jonque', 'sampan'];                 // mers de Chine orientale et Jaune
       else if (lon >= 128 && lat < 24) L = [...L, 'pirogue', 'pirogue'];                                      // Pacifique tropical
       else if (lon < 42 && lat >= 30) L = [...L, 'galere', 'galere', 'felouque'];                            // Méditerranée orientale, mer Noire
-      const kk = L[Math.floor(rnd(si * 13 + 3) * L.length)];
+      let kk = L[Math.floor(rnd(si * 13 + 3) * L.length)];
+      if (rnd(si * 19 + 9) < 0.3) { const X = seaExtra(lat, lon); if (X.length) kk = X[Math.floor(rnd(si * 23 + 1) * X.length)]; }
       const img = decorImg(dimg, kk, si, px, py); if (!img) { stats['sfmiss_' + kk] = (stats['sfmiss_' + kk] || 0) + 1; continue; }
       stats.sf3 = (stats.sf3 || 0) + 1;
-      const w = (['barque_peche', 'jonque', 'boutre', 'galere', 'sampan', 'pirogue', 'felouque'].includes(kk) ? 1.2 : 0.75) * (0.6 + 0.8 * rnd(si * 17 + 4)), h = w * img.height / img.width;
+      const w = (SEA_W[kk] ? 0.75 * SEA_W[kk] : ['barque_peche', 'jonque', 'boutre', 'galere', 'sampan', 'pirogue', 'felouque'].includes(kk) ? 1.2 : 0.75) * (0.6 + 0.8 * rnd(si * 17 + 4)), h = w * img.height / img.width;
       const bx0 = px - w * 0.5, bx1 = px + w * 0.5, by0 = py - h * 0.85, by1 = py + h * 0.15;
       if (landTest(bx0, py) || landTest(bx1, py)) continue;
       stats.sf4 = (stats.sf4 || 0) + 1;
