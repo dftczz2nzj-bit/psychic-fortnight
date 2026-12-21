@@ -1,4 +1,4 @@
-import { buildRoadSprites, drawRoadSprites } from './roadsprites.js';
+import { buildRoadSprites, drawRoadSprites, buildRoadside, drawRoadside } from './roadsprites.js';
 import { LAND_RINGS, BBOX } from './data/land.js';
 import { RIVERS, MOUNTS } from './data/relief.js';
 import { REGION_LABELS } from './data/labels.js';
@@ -411,7 +411,7 @@ export class MapRenderer {
       return { lvl: Number(lvl), color, path };
     });
     this.seaGroups = [...sea].map(([lvl, path]) => ({ lvl, path }));
-    this.roadSprites = null;
+    this.roadSprites = null; this.roadSide = null;
     this.roadVersion = g.version; this.roadFog = this.fogKey();
   }
 
@@ -759,12 +759,20 @@ export class MapRenderer {
     ctx.lineJoin = 'round';
     const base = clamp(1.1 + s * 0.012, 1.3, 2.6) * (this.style.roadScale || 1);
     // liseré clair pour détacher le chemin du papier (routes en sprites : déjà cuites dans le fond)
-    if (this.useSprites && !this._rtl) { this._rtl = true; this.loadRoadTex().then(() => { this.roadSprites = null; this.requestDraw(); }).catch(() => {}); }
+    if (this.useSprites && !this._rtl) { this._rtl = true; this.loadRoadTex().then(() => { this.roadSprites = null; this.roadSide = null; this.requestDraw(); }).catch(() => {}); }
     const T = this.roadTex, tex = this.useSprites && T && s >= 9;
     if (tex) {
       if (!this.roadSprites) this.roadSprites = buildRoadSprites(this.game, T, (st) => this.siteShown(st));
       const cm = this.cam, v = [cm.cx - cm.w / 2 / s - 1, cm.cy - cm.h / 2 / s - 1, cm.cx + cm.w / 2 / s + 1, cm.cy + cm.h / 2 / s + 1];
       drawRoadSprites(ctx, this.roadSprites, s, this.roadW ?? 0.1, v, (q) => 0.62 * (Math.max(siteLevel(q.a), siteLevel(q.b)) > vis ? 0.3 : 1));   // même pâlissement (0,62) que le fond
+    }
+    if (tex && s >= 26) {
+      if (!this.rsImgs) { this.rsImgs = {}; fetch('assets/v2/roadside/manifest.json').then((x) => x.json()).then((man) => Promise.all(man.map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { this.rsImgs[n] = im; res(); }; im.onerror = res; im.src = `assets/v2/roadside/${n}.webp?v=1`; })))).then(() => { this.roadSide = null; this.requestDraw(); }).catch(() => {}); }
+      if (!this.roadSide && Object.keys(this.rsImgs).length) this.roadSide = buildRoadside(this.roadSprites, new Set(Object.keys(this.rsImgs)));
+      if (this.roadSide) {
+        const cm = this.cam, v = [cm.cx - cm.w / 2 / s - 1, cm.cy - cm.h / 2 / s - 1, cm.cx + cm.w / 2 / s + 1, cm.cy + cm.h / 2 / s + 1];
+        drawRoadside(ctx, this.roadSide, this.rsImgs, v, this.roadDecoW ?? 1, 0.62);
+      }
     }
     for (const g of (tex ? [] : this.roadGroups)) {
       if (g.lvl > vis) continue;

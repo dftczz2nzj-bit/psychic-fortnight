@@ -57,7 +57,7 @@ export function buildRoadSprites(game, T, shown) {
     const tex = hid ? arr[(hid.length * 3) % arr.length] : arr[hh % arr.length];
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
-    out.push({ pts, tex, wd: hid ? 0.5 : WID[imp], imp, a, b, x0, y0, x1, y1 });
+    out.push({ pts, tex, wd: hid ? 0.5 : WID[imp], imp, a, b, x0, y0, x1, y1, ri, hid, lat, lon });
   });
   return out;
 }
@@ -86,6 +86,60 @@ export function drawRoadSprites(c, list, s, mult, view, alphaOf) {
       }
       prev = p;
     }
+  }
+  c.globalAlpha = 1;
+}
+
+// ---------- décors de bord de route (petits, de part et d'autre, jamais sur la route) ----------
+const STYLES = (lat, lon) => {
+  if (lon >= 128 && lat >= 30) return ['torii', 'lanterne', 'bouddha', 'panneau'];
+  if (lat >= 27 && lat <= 37 && lon >= 78 && lon < 100) return ['chorten', 'mani', 'cairn', 'bouddha'];
+  if (lon >= 100 && lat >= 20 && lat < 44) return ['paifang', 'lanterne', 'tour', 'bouddha', 'terrasse', 'auberge', 'peage'];
+  if (lat < 22 && lon >= 95) return ['bouddha', 'terrasse', 'etal', 'stele', 'arbre'];
+  if (lat < 31 && lon >= 66 && lon < 98) return ['borne', 'arbre', 'abreuvoir', 'stele', 'relais', 'halte', 'etal', 'marabout'];
+  if (lon >= 36 && lon < 76) return ['relais', 'halte', 'marabout', 'tour', 'abreuvoir', 'cairn', 'charrette'];
+  if (lon < 36 && lat >= 34) return ['croix', 'borne', 'moulin', 'auberge', 'panneau', 'forge', 'gibet', 'peage'];
+  if (lon < 50 && lat < 34) return ['arbre', 'relais', 'halte', 'etal', 'marabout'];
+  return ['borne', 'arbre', 'croix', 'relais', 'halte'];
+};
+const hsh = (a, b, c = 0) => { let h = (Math.imul(a + 11, 2654435761) ^ Math.imul(b + 5, 40503) ^ Math.imul(c + 3, 73856093)) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; return (h >>> 0) / 4294967296; };
+/** Liste des décors de bord de route : {x, y, n (nom de fichier), w}. */
+export function buildRoadside(list, have) {
+  const out = [];
+  for (const r of list) {
+    const st = STYLES(r.lat, r.lon), a = r.a.id ?? 0, b = r.b.id ?? 0;
+    const ia = Math.floor(hsh(r.ri, 1) * st.length), style = st[ia];
+    const hxName = r.hid ? `ro_hx_${r.hid}` : null;
+    const pick = (base, k) => { const v = 1 + Math.floor(hsh(r.ri, k) * 3); return have.has(`${base}_${v}`) ? `${base}_${v}` : have.has(`${base}_1`) ? `${base}_1` : null; };
+    const step = r.hid ? 0.9 : r.imp >= 3 ? 1.1 : 1.7;
+    let dist = 0, next = 0.35 + hsh(r.ri, 2) * 0.5, prev = r.pts[0], side = hsh(r.ri, 3) < 0.5 ? 1 : -1, k = 0, nhx = 0;
+    for (let i = 1; i < r.pts.length; i++) {
+      const p = r.pts[i], seg = Math.hypot(p[0] - prev[0], p[1] - prev[1]); if (seg < 1e-6) continue;
+      while (dist + seg >= next) {
+        const t = (next - dist) / seg, x = prev[0] + (p[0] - prev[0]) * t, y = prev[1] + (p[1] - prev[1]) * t;
+        const nx = -(p[1] - prev[1]) / seg, ny = (p[0] - prev[0]) / seg;
+        // pas trop près des lieux
+        const da = Math.hypot(x - r.pts[0][0], y - r.pts[0][1]), db = Math.hypot(x - r.pts[r.pts.length - 1][0], y - r.pts[r.pts.length - 1][1]);
+        if (da > 0.3 && db > 0.3) {
+          const isHx = hxName && (k % 3 === 2);
+          const n = isHx ? pick(hxName, 10 + k) : pick(`ro_x_${style}`, 20 + k);
+          if (n) { const w = isHx ? 0.2 : 0.12 * (0.85 + 0.3 * hsh(r.ri, 30 + k)), off = r.wd * 0.5 * 0.1 + w * 0.42 + 0.025; out.push({ x: x + nx * off * side, y: y + ny * off * side, n, w }); }
+        }
+        side = -side; k++; next += step * (0.8 + 0.4 * hsh(r.ri, 40 + k));
+      }
+      dist += seg; prev = p;
+    }
+  }
+  out.sort((p, q) => p.y - q.y);
+  return out;
+}
+export function drawRoadside(c, items, imgs, view, mult, alpha) {
+  c.globalAlpha = alpha;
+  for (const it of items) {
+    if (it.x < view[0] || it.x > view[2] || it.y < view[1] || it.y > view[3] + 0.3) continue;
+    const im = imgs[it.n]; if (!im) continue;
+    const w = it.w * mult, h = w * im.height / im.width;
+    c.drawImage(im, it.x - w / 2, it.y - h * 0.9, w, h);
   }
   c.globalAlpha = 1;
 }

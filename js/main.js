@@ -209,6 +209,15 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
     row.querySelector('input').onchange = (e) => { try { localStorage.setItem('inde2_dev', e.target.checked ? '1' : '0'); } catch (_) {} window.__dev = e.target.checked; };
     window.__dev = dv;
   }
+  { // taille des décors de bord de route
+    let rd = 1; try { const v = localStorage.getItem('inde2_roaddeco'); if (v !== null) rd = +v; } catch (_) {}
+    renderer.roadDecoW = rd;
+    const row = document.createElement('div'); row.style.margin = '6px 0 10px';
+    row.innerHTML = `<label>Décors de route : <b>${rd.toFixed(2)}</b>×</label><input type="range" min="0.3" max="3" step="0.05" value="${rd}" style="width:100%">`;
+    box.insertBefore(row, box.firstChild);
+    const el = row.querySelector('input');
+    el.oninput = () => { renderer.roadDecoW = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_roaddeco', el.value); } catch (_) {} };
+  }
   { // courbes de niveau (0 = masquées)
     let ca = 0.7; try { const v = localStorage.getItem('inde2_cont'); if (v !== null) ca = +v; } catch (_) {}
     renderer.contourA = ca;
