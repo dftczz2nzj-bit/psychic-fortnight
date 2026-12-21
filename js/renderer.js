@@ -13,7 +13,7 @@ import { siteBuildingKey } from './icons.js';
 import { reliefKey } from './relief_keys.js';
 import { loadDecorSprites, decorKey, mountKey, decorImg, assignVariants, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
-import { drawPennant } from './flags.js';
+import { drawPennant, flagDisc } from './flags.js';
 import { STYLES, STYLE_ORDER } from './styles.js';
 import { buildEngravedSprites, drawEngravedScene, drawEngravedFlag, drawHill } from './engraved.js';
 
@@ -125,7 +125,8 @@ function lowerBound(arr, v) {
 }
 
 // Niveaux de détail : plus on zoome, plus de lieux apparaissent.
-const LOD_STEPS = [0, 8, 16, 26, 38];
+const LOD_STEPS = [0, 8, 18, 28, 40];
+const SPRITE_MIN = 14; // échelle à partir de laquelle les lieux passent de pastilles à sprites
 const SCENE_MIN = 19; // échelle à partir de laquelle les lieux sont dessinés en petites scènes
 
 export function visibleLevel(scale) {
@@ -880,9 +881,8 @@ export class MapRenderer {
       const rural = site.kind !== 'ville';
       const selected = game.selected === site.index;
 
-      // sprites : seuls les lieux stratégiques s'affichent de loin, les autres à fort zoom
-      const need = site.kind === 'ville' ? ({ 1: 9, 2: 16, 3: 24, 4: 34 }[site.tier] || 34) : 19;
-      const wantSprite = cam.scale >= need;
+      // deux modes, jamais mêlés : en dessous de SPRITE_MIN toutes les pastilles (drapeaux), au-dessus tous les sprites
+      const wantSprite = cam.scale >= SPRITE_MIN;
       const bk = wantSprite ? siteBuildingKey(site) : null;
       if (bk) {
         let im = this.bimgs.get(bk);
@@ -894,7 +894,7 @@ export class MapRenderer {
           ctx.shadowColor = 'rgba(30,20,10,0.45)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
           ctx.drawImage(im, -w / 2, -h * 0.86, w, h);
           ctx.shadowColor = 'transparent';
-          ctx.beginPath(); ctx.arc(w * 0.34, -h * 0.08, 4.5, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#fffaf0'; ctx.stroke();
+          { const fr = clamp(6.5 + (30 - cam.scale) * 0.12, 6.5, 10.5); ctx.drawImage(flagDisc(site.owner, color), w * 0.34 - fr, -h * 0.08 - fr, fr * 2, fr * 2); }
           ctx.restore();
           continue;
         }
@@ -934,28 +934,26 @@ export class MapRenderer {
       ctx.shadowColor = 'rgba(30,20,10,0.45)';
       ctx.shadowBlur = 3;
       ctx.shadowOffsetY = 1;
-      ctx.beginPath();
+      const disc = flagDisc(site.owner, color);
       if (rural) {
-        const d = r * 1.18;
-        ctx.moveTo(0, -d); ctx.lineTo(d, 0); ctx.lineTo(0, d); ctx.lineTo(-d, 0); ctx.closePath();
+        const d = r * 1.22;
+        ctx.beginPath(); ctx.moveTo(0, -d); ctx.lineTo(d, 0); ctx.lineTo(0, d); ctx.lineTo(-d, 0); ctx.closePath();
+        ctx.fillStyle = color; ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.save(); ctx.clip(); ctx.drawImage(disc, -d, -d, d * 2, d * 2); ctx.restore();
+        ctx.lineWidth = 1.6; ctx.strokeStyle = '#fffaf0'; ctx.stroke();
+        const glyph = GLYPHS[glyphFor(site)];
+        if (glyph && r >= 6) {
+          ctx.globalAlpha = site.building === 'none' ? 0.7 : 1;
+          ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 2;
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff';
+          glyph(ctx, r * 0.5);
+          ctx.globalAlpha = 1; ctx.shadowColor = 'transparent';
+        }
       } else {
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-      }
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = '#fffaf0';
-      ctx.stroke();
-
-      const glyph = GLYPHS[glyphFor(site)];
-      if (glyph && r >= 6) {
-        const faded = rural && site.building === 'none';
-        ctx.globalAlpha = faded ? 0.6 : 1;
-        ctx.fillStyle = '#fff';
-        ctx.strokeStyle = '#fff';
-        glyph(ctx, r * (rural ? 0.52 : 0.62));
-        ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.drawImage(disc, -r * 1.06, -r * 1.06, r * 2.12, r * 2.12);
       }
       ctx.restore();
     }

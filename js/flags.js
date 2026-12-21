@@ -88,3 +88,17 @@ export function drawPennant(c, pid, x, y, h, color, ink = '#2b1d12') {
   c.quadraticCurveTo(x + w * 0.5, top + ph * 0.8, x, top + ph); c.closePath();
   c.lineWidth = 0.9; c.strokeStyle = ink; c.stroke();
 }
+
+const discs = {};
+/** Pastille ronde au drapeau du royaume (image en cache, 96 px) ; sans drapeau connu : couleur unie. */
+export function flagDisc(pid, color) {
+  const key = (pid || '') + '|' + color; if (discs[key]) return discs[key];
+  const S = 96, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const c = cv.getContext('2d');
+  c.save(); c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 6, 0, Math.PI * 2); c.clip();
+  if (pid && (FLAGS[pid] || POLITIES2[pid])) drawFlag(c, pid, S / 2 - S * 0.75, 0, S * 1.5, S, color); else { c.fillStyle = color; c.fillRect(0, 0, S, S); }
+  c.restore();
+  c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 6, 0, Math.PI * 2); c.lineWidth = 7; c.strokeStyle = '#fffaf0'; c.stroke();
+  c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 2.5, 0, Math.PI * 2); c.lineWidth = 3; c.strokeStyle = 'rgba(30,20,10,0.85)'; c.stroke();
+  return (discs[key] = cv);
+}
