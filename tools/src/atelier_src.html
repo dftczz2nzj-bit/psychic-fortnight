@@ -587,13 +587,14 @@ $('mkzip').onclick=async function(){
   var z=$('zips');
   z.innerHTML='';
   var nparts=Math.ceil(keys.length/ZN), nf=noteFiles();
+  var dt=new Date(), pad=function(x){return (x<10?'0':'')+x;}, STAMP='Lot'+pad(dt.getMonth()+1)+pad(dt.getDate())+'-'+pad(dt.getHours())+pad(dt.getMinutes());
   if(!nparts&&!nf.length){$('st').textContent='Rien à télécharger.';return;}
   function addLink(blob,label,ks,notes){
     var a=document.createElement('a');
     a.className='zl';
     a.textContent=label;
     a.href=URL.createObjectURL(blob);
-    a.download=label.replace(/[^A-Za-z0-9_-]/g,'_')+'.zip';
+    a.download=STAMP+'_'+label.replace(/[^A-Za-z0-9_-]/g,'_')+'.zip';
     a.onclick=function(){
       setTimeout(function(){
         ks.forEach(function(k){dl[k]=1;idbDel(k);});
@@ -613,7 +614,7 @@ $('mkzip').onclick=async function(){
     $('st').textContent='Zip '+(p+1)+'/'+nparts+'…';
     var ks=keys.slice(p*ZN,(p+1)*ZN), list=new Array();
     for(var i=0;i<ks.length;i++)list.push(await toEntry(ks[i]+entries[ks[i]].ext,entries[ks[i]].blob));
-    addLink(buildZip(list),'Sprites '+(p+1)+' ('+ks.length+')',ks,false);
+    addLink(buildZip(list),'Sprites '+(p+1)+' sur '+nparts+' ('+ks.length+')',ks,false);
   }
   $('st').textContent='Zips prêts : touchez chaque lien.';
 };
