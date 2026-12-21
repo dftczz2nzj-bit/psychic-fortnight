@@ -14,7 +14,7 @@ DEST = {'buildings': 'assets/v2/buildings', 'resources': 'assets/v2/resources', 
 SRC = {'buildings': 'assets/v2/buildings_src', 'resources': 'assets/v2/resources_src', 'portraits': 'assets/v2/portraits_src', 'decor': 'assets/v2/decor_src'}
 
 def split(stem):
-    m = re.match(r'^(.*)_(\d)$', stem)
+    m = re.match(r'^(.*)_(\d+)$', stem)
     return (m.group(1), int(m.group(2))) if m and m.group(1) in TAB else (stem, 1)
 
 def outname(tab, key, v):
@@ -50,6 +50,11 @@ for zp in sys.argv[1:]:
             for e in CAT:
                 if e[0] in P: e[3] = P[e[0]]
             print('prompts mis à jour:', len(P))
+        elif b.lower().endswith('.webp'):   # déjà détouré (detourer.py) : copie directe
+            key, v = split(os.path.splitext(b)[0]); tab = TAB.get(key)
+            if not tab: print('clé inconnue', b); continue
+            n = outname(tab, key, v); os.makedirs(DEST[tab], exist_ok=True)
+            Image.open(f).save(f'{DEST[tab]}/{n}.webp', 'WEBP', quality=90, method=4); HAVE[n] = f'{DEST[tab]}/{n}.webp'
         elif b.lower().endswith(('.jpg', '.png')):
             key, v = split(os.path.splitext(b)[0])
             tab = TAB.get(key)
