@@ -192,6 +192,15 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
       el.oninput = () => { UI_SCALE[k] = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_u_' + k, el.value); } catch (_) {} };
     }
   }
+  { // largeur des routes (sprites)
+    let rw = 0.5; try { const v = localStorage.getItem('inde2_roadw'); if (v !== null) rw = +v; } catch (_) {}
+    renderer.roadW = rw;
+    const row = document.createElement('div'); row.style.margin = '6px 0 10px';
+    row.innerHTML = `<label>Largeur des routes : <b>${rw.toFixed(2)}</b>×</label><input type="range" min="0.1" max="1.5" step="0.05" value="${rw}" style="width:100%">`;
+    box.insertBefore(row, box.firstChild);
+    const el = row.querySelector('input');
+    el.oninput = () => { renderer.roadW = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_roadw', el.value); } catch (_) {} };
+  }
   { // courbes de niveau (0 = masquées)
     let ca = 0.7; try { const v = localStorage.getItem('inde2_cont'); if (v !== null) ca = +v; } catch (_) {}
     renderer.contourA = ca;
