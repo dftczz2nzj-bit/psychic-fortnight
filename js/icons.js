@@ -49,8 +49,13 @@ export const buildingKey = (cat, culture, lv) => {
   return null;
 };
 /** Image de bâtiment représentant un lieu sur la carte (urbain d'abord, sinon défense), ou null. */
+const RURAL = { ferme: 'b_ferme', plantation: 'b_plant', mine: 'b_mine', saline: 'b_saline', perles: 'b_perles', foret: 'b_foret' };
 export function siteBuildingKey(site) {
-  if (site.kind !== 'ville') return null;
+  if (site.kind !== 'ville') {
+    const pre = RURAL[site.kind]; if (!pre) return null;
+    const k = `${pre}_${site.building === 'rural2' ? 2 : 1}`;
+    return BIMG.has(k) ? k : null;
+  }
   const lv = site.lv || {};
   const cult = site.culture || 'hi';
   // un seul bâtiment : on montre celui-là ; plusieurs : urbain d'abord, puis défense, religion, port, ressource

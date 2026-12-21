@@ -125,7 +125,7 @@ function lowerBound(arr, v) {
 }
 
 // Niveaux de détail : plus on zoome, plus de lieux apparaissent.
-const LOD_STEPS = [0, 8, 14, 22, 34];
+const LOD_STEPS = [0, 8, 16, 26, 38];
 const SCENE_MIN = 19; // échelle à partir de laquelle les lieux sont dessinés en petites scènes
 
 export function visibleLevel(scale) {
@@ -234,7 +234,6 @@ export class MapRenderer {
         { items: this.fauna, key: (f) => f.k, pos: (f) => [f.x, f.y], seed: (f, i) => i },
       ]);
     }
-    if (!this._vaT && this.tiny) { this._vaT = true; assignVariants(this.dimg, [{ items: this.tiny, key: (t) => t.k, pos: (t) => [t.x, t.y], seed: (t) => t.seed }]); }
   }
 
   drawFauna(sea) {
@@ -259,28 +258,8 @@ export class MapRenderer {
     ctx.globalAlpha = 1;
   }
 
-  /** Petits animaux : seulement quand on zoome, apparition progressive. */
-  drawTiny() {
-    const { ctx, cam } = this, s = cam.scale;
-    if (s < 7 || !this.layers.relief || !this.useSprites) return;
-    if (!this.dimg) {
-      if (!this._dl) this._dl = loadDecorSprites().then(async (d) => { await d.__ready; this.dimg = d; this.requestDraw(); });
-      return;
-    }
-    if (!this.tiny) this.tiny = tinyFauna(this);
-    this.ensureVariants();
-    const a = clamp((s - 8) / 6, 0, 1) * 0.85;
-    const x0 = cam.cx - cam.w / 2 / s - 2, x1 = cam.cx + cam.w / 2 / s + 2, y0 = cam.cy - cam.h / 2 / s - 2, y1 = cam.cy + cam.h / 2 / s + 3;
-    ctx.globalAlpha = a;
-    for (const t of this.tiny) {
-      if (t.y < y0) continue; if (t.y > y1) break;
-      if (t.x < x0 || t.x > x1) continue;
-      const img = t._img || decorImg(this.dimg, t.k, t.seed); if (!img) continue;
-      const h = t.w * img.height / img.width;
-      ctx.drawImage(img, t.x - t.w / 2, t.y - h * 0.88, t.w, h);
-    }
-    ctx.globalAlpha = 1;
-  }
+  /** Les petits animaux automatiques ont été supprimés (la faune est placée par province). */
+  drawTiny() {}
 
   setStyle(id) {
     if (!STYLES[id]) return;
@@ -901,7 +880,10 @@ export class MapRenderer {
       const rural = site.kind !== 'ville';
       const selected = game.selected === site.index;
 
-      const bk = (scenes || cam.scale >= 14 || (cam.scale >= 16 && site.tier <= 2) || (cam.scale >= 9 && site.tier <= 1)) ? siteBuildingKey(site) : null;
+      // sprites : seuls les lieux stratégiques s'affichent de loin, les autres à fort zoom
+      const need = site.kind === 'ville' ? ({ 1: 9, 2: 16, 3: 24, 4: 34 }[site.tier] || 34) : 19;
+      const wantSprite = cam.scale >= need;
+      const bk = wantSprite ? siteBuildingKey(site) : null;
       if (bk) {
         let im = this.bimgs.get(bk);
         if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp?v=4`; this.bimgs.set(bk, im); }
@@ -917,7 +899,7 @@ export class MapRenderer {
           continue;
         }
       }
-      if (scenes) {
+      if (scenes && !(site.kind === 'ville' && !wantSprite)) {
         const S = this.sceneSize(site);
         ctx.save();
         ctx.translate(sx, sy);

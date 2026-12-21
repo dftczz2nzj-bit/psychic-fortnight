@@ -175,12 +175,12 @@ export class Overlay {
       const ca = own.get(c.a), cb = own.get(c.b), col = ca || cb;
       if (col) {
         const [h, sa, l] = POLITIES[col].hsl;
-        ctx.strokeStyle = `hsla(${h} ${sa}% ${l}% / 0.22)`; ctx.lineWidth = 9 * px; ctx.stroke(c.path);
-        ctx.strokeStyle = `hsla(${h} ${Math.min(80, sa)}% ${Math.max(18, l - 22)}% / 0.85)`; ctx.lineWidth = 2.1 * px; ctx.stroke(c.path);
+        ctx.strokeStyle = `hsla(${h} ${sa}% ${l}% / 0.10)`; ctx.lineWidth = 6 * px; ctx.stroke(c.path);
+        ctx.strokeStyle = `hsla(${h} ${Math.min(80, sa)}% ${Math.max(18, l - 22)}% / 0.5)`; ctx.lineWidth = 1.5 * px; ctx.stroke(c.path);
       }
-      ctx.strokeStyle = 'rgba(26,18,12,0.12)'; ctx.lineWidth = 3.4 * px; ctx.stroke(c.path);   // bavure de l'encre
-      ctx.save(); ctx.translate(0.5 * px, 0.35 * px); ctx.strokeStyle = 'rgba(26,18,12,0.35)'; ctx.lineWidth = 0.9 * px; ctx.stroke(c.path); ctx.restore();
-      ctx.strokeStyle = 'rgba(26,18,12,0.78)'; ctx.lineWidth = 1.25 * px; ctx.stroke(c.path);
+      ctx.strokeStyle = 'rgba(26,18,12,0.05)'; ctx.lineWidth = 2.6 * px; ctx.stroke(c.path);   // bavure de l'encre
+      ctx.save(); ctx.translate(0.5 * px, 0.35 * px); ctx.strokeStyle = 'rgba(26,18,12,0.15)'; ctx.lineWidth = 0.8 * px; ctx.stroke(c.path); ctx.restore();
+      ctx.strokeStyle = 'rgba(26,18,12,0.38)'; ctx.lineWidth = 1.0 * px; ctx.stroke(c.path);
     }
     ctx.restore();
   }
