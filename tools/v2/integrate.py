@@ -36,7 +36,7 @@ todo = {}   # tab -> [(src_file, key, v)]
 for zp in sys.argv[1:]:
     tmp = tempfile.mkdtemp(prefix='integ_')
     zipfile.ZipFile(zp).extractall(tmp)
-    for f in sorted(glob.glob(tmp + '/*')):
+    for f in sorted(glob.glob(tmp + '/*') + glob.glob(tmp + '/*/*')):
         b = os.path.basename(f)
         if b == '_supprimer.txt':
             for line in open(f).read().split():

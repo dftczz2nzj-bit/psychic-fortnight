@@ -4,7 +4,7 @@ import { ALIAS } from './data/portrait_alias.js';
 
 const HAVE = new Set();
 let ready = false;
-if (typeof fetch === 'function') fetch('assets/v2/portraits/manifest.json?v=3').then((r) => (r.ok ? r.json() : [])).then((a) => { a.forEach((k) => { HAVE.add(k); HAVE.add(k.replace(/_1$/, '')); }); ready = true; }).catch(() => {});
+if (typeof fetch === 'function') fetch('assets/v2/portraits/manifest.json?v=4').then((r) => (r.ok ? r.json() : [])).then((a) => { a.forEach((k) => { HAVE.add(k); HAVE.add(k.replace(/_1$/, '')); }); ready = true; }).catch(() => {});
 
 // civilisation d'un lieu / puissance -> jeu de portraits ; à défaut on emprunte un jeu voisin
 const CULT = { eu: 'eu', ar: 'ar', pe: 'pe', mu: 'pe', hi: 'hi', sk: 'sk', zh: 'zh', ja: 'ja', ko: 'ko', no: 'no', bu: 'bu', ma: 'ma', af: 'af', tr: 'hi' };
@@ -23,14 +23,14 @@ function countOf(c, cat) {
 export function portraitUrl(kind, x) {
   if (!ready) return '';
   if (!x.fictional) {
-    for (const id of [x.id, ALIAS[x.id]]) if (id && HAVE.has(`p_${id}`)) return `assets/v2/portraits/p_${id}_1.webp?v=5`;
+    for (const id of [x.id, ALIAS[x.id]]) if (id && HAVE.has(`p_${id}`)) return `assets/v2/portraits/p_${id}_1.webp?v=6`;
   }
   const pol = POLITIES[x.k];
   const base = CULT[pol ? pol.culture : 'hi'] || 'hi';
   const cat = (kind === 'v' ? 'a' : 'g') + (x.female ? 'f' : 'm');
   for (const c of [base, ...(NEAR[base] || [])]) {
     const n = countOf(c, cat);
-    if (n) return `assets/v2/portraits/p_${c}_${cat}_${1 + (hash(x.id) % n)}.webp?v=5`;
+    if (n) return `assets/v2/portraits/p_${c}_${cat}_${1 + (hash(x.id) % n)}.webp?v=6`;
   }
   return '';
 }
