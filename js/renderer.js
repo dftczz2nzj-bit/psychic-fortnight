@@ -1027,7 +1027,7 @@ export class MapRenderer {
     ctx.textAlign = 'center';
     ctx.lineJoin = 'round';
     for (const c of candidates) {
-      const size = clamp(10 + s * 0.04, 10.5, 13.5);
+      const size = clamp(10 + s * 0.04, 10.5, 13.5) * (this.nameSize || 1);
       const bold = c.priority >= 50;
       const L = this.style.label;
       const cf = CULT_FONT[c.site.culture];

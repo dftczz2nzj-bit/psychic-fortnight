@@ -164,6 +164,23 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
     const el = row.querySelector('input');
     el.oninput = () => { renderer.citySize = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_city', el.value); } catch (_) {} };
   }
+  { // taille des noms de lieux
+    let v = 1; try { v = +localStorage.getItem('inde2_names') || 1; } catch (_) {}
+    renderer.nameSize = v;
+    const row = document.createElement('div'); row.style.margin = '6px 0 10px';
+    row.innerHTML = `<label>Noms de lieux : <b>${v.toFixed(2)}</b>×</label><input type="range" min="0.6" max="1.8" step="0.05" value="${v}" style="width:100%">`;
+    box.insertBefore(row, box.firstChild);
+    const el = row.querySelector('input');
+    el.oninput = () => { renderer.nameSize = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_names', el.value); } catch (_) {} };
+  }
+  { // fermeture automatique : toucher la carte ou 6 s sans réglage
+    let tm = 0;
+    const close = () => { box.style.display = 'none'; clearTimeout(tm); };
+    const arm = () => { clearTimeout(tm); if (box.style.display !== 'none') tm = setTimeout(close, 6000); };
+    box.addEventListener('input', arm); box.addEventListener('pointerdown', arm);
+    document.addEventListener('pointerdown', (e) => { if (box.style.display !== 'none' && !box.contains(e.target) && e.target.id !== 'cfg') close(); }, true);
+    new MutationObserver(arm).observe(box, { attributes: true, attributeFilter: ['style'] });
+  }
   { // taille des armées et des flottes
     for (const [k, label] of [['fleet', 'Flottes'], ['army', 'Armées']]) {
       let v = 1; try { v = +localStorage.getItem('inde2_u_' + k) || 1; } catch (_) {}
