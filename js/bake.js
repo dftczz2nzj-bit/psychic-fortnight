@@ -1,5 +1,5 @@
 // Fige tous les décors illustrés en UNE image (fond de carte) : tailles très variées, découpe par la côte.
-import { WORLD_W, WORLD_H, clamp, project, mulberry32 } from './geo.js';
+import { WORLD_W, WORLD_H, clamp, project, unproject, mulberry32 } from './geo.js';
 import { BBOX } from './data/land.js';
 import { FAUNE, ALIAS, SIZE, RARETE } from './data/faune_regions.js';
 import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage, decorKey, mountKey } from './decorsprites.js';
@@ -80,6 +80,38 @@ export function bakeDecor(r, W = 4096, o = {}) {
     SS.tryPlace(f.k, f.x, f.y, w, i);
   });
   for (const q of SS.placed) { put(q.img, q.x, q.y, q.w, q.anchor); cnt(q.k); }
+  // côtes : beaucoup de petits décors marins (poissons, tortues, barques, rochers…) selon la latitude, sans chevaucher
+  if (o.seaFill ?? 1) {
+    const CS = 0.3, cols = Math.ceil(WORLD_W / CS) + 1, rows = Math.ceil(WORLD_H / CS) + 1, occ = new Uint8Array(cols * rows);
+    const mark = (x0, y0, x1, y1) => { for (let j = Math.max(0, Math.floor(y0 / CS)); j <= Math.min(rows - 1, Math.floor(y1 / CS)); j++) for (let i = Math.max(0, Math.floor(x0 / CS)); i <= Math.min(cols - 1, Math.floor(x1 / CS)); i++) occ[j * cols + i] = 1; };
+    const free = (x0, y0, x1, y1) => { for (let j = Math.max(0, Math.floor(y0 / CS)); j <= Math.min(rows - 1, Math.floor(y1 / CS)); j++) for (let i = Math.max(0, Math.floor(x0 / CS)); i <= Math.min(cols - 1, Math.floor(x1 / CS)); i++) if (occ[j * cols + i]) return false; return true; };
+    for (const q of SS.rects) mark(q.x0, q.y0, q.x1, q.y1);
+    const COLD = ['phoque', 'esturgeon', 'dauphins', 'barque_peche', 'rochers', 'poisson_lune', 'barque_peche'];
+    const TEMP = ['dauphins', 'tortue', 'raie', 'barque_peche', 'jonque', 'poisson_volant', 'meduse', 'rochers', 'esturgeon', 'barque_peche'];
+    const TROP = ['poisson_volant', 'tortue', 'meduse', 'raie', 'poisson_lune', 'dauphins', 'hippocampe', 'nautile', 'barque_peche', 'rochers', 'jonque', 'poisson_volant'];
+    const SPN = 0.3; let nsf = 0, si = 0;
+    for (let y = 0.2; y < WORLD_H; y += SPN) for (let x = 0.2; x < WORLD_W; x += SPN) {
+      si++; const px = x + (rnd(si * 3 + 5) - 0.5) * SPN, py = y + (rnd(si * 7 + 1) - 0.5) * SPN;
+      stats.sf0 = (stats.sf0 || 0) + 1;
+      if (landTest(px, py)) continue;
+      stats.sf1 = (stats.sf1 || 0) + 1;
+      let dist = 9; for (const rr of [1.2, 2.6, 4.2, 6]) { let hit = false; for (let a = 0; a < 8 && !hit; a++) hit = landTest(px + Math.cos(a * 0.785) * rr, py + Math.sin(a * 0.785) * rr); if (hit) { dist = rr; break; } }
+      if (dist > 7) continue;
+      stats.sf2 = (stats.sf2 || 0) + 1;
+      if (rnd(si * 11 + 2) > (dist < 1.5 ? 0.9 : dist < 3 ? 0.6 : dist < 5 ? 0.3 : 0.12)) continue;
+      const lat = unproject(px, py)[0], L = lat > 40 ? COLD : lat > 25 ? TEMP : TROP;
+      const kk = L[Math.floor(rnd(si * 13 + 3) * L.length)];
+      const img = decorImg(dimg, kk, si, px, py); if (!img) { stats['sfmiss_' + kk] = (stats['sfmiss_' + kk] || 0) + 1; continue; }
+      stats.sf3 = (stats.sf3 || 0) + 1;
+      const w = (kk === 'barque_peche' || kk === 'jonque' ? 1.2 : 0.75) * (0.6 + 0.8 * rnd(si * 17 + 4)), h = w * img.height / img.width;
+      const bx0 = px - w * 0.5, bx1 = px + w * 0.5, by0 = py - h * 0.85, by1 = py + h * 0.15;
+      if (landTest(bx0, py) || landTest(bx1, py)) continue;
+      stats.sf4 = (stats.sf4 || 0) + 1;
+      if (!free(bx0 + w * 0.3, by0 + h * 0.3, bx1 - w * 0.3, by1 - h * 0.3)) continue;
+      mark(bx0 + w * 0.3, by0 + h * 0.3, bx1 - w * 0.3, by1 - h * 0.3); put(img, px, py, w, 0.85); nsf++;
+    }
+    stats.SEAFILL = nsf;
+  }
   c.restore();
   // terre
   c.save(); c.setTransform(k, 0, 0, k, -OX, -OY); c.clip(r.landPath);
