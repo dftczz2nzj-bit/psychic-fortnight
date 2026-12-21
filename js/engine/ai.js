@@ -216,7 +216,7 @@ export const ai = {
     // coalition : un voisin dépasse 16 % de la carte ; les autres, seuls ou alliés, osent le défier
     if (wars.length < 2 && this.t >= 12 && this.rand() < 0.06) {
       const total = this.totalPoints();
-      const giant = neigh.find((q) => q !== pid && this.points(q) / Math.max(1, total) > 0.16);
+      const giant = neigh.find((q) => q !== pid && this.points(q) / Math.max(1, total) > (this.TUNE_COAL || 0.22));
       if (giant && !this.pair(pid, giant).war && !(this.pair(pid, giant).truce > 0) && !this.canDeclare(pid, giant) && !(giant === this.player && this.t < 12)) {
         const bloc = this.power(pid) + this.alliesOf(pid).filter((q) => !this.pair(q, giant).alliance).reduce((a, q) => a + this.power(q), 0);
         if (bloc > this.power(giant) * 0.35 && this.canReach(pid, giant)) {
