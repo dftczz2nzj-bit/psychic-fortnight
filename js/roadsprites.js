@@ -62,13 +62,14 @@ export function buildRoadSprites(game, T, shown) {
   return out;
 }
 /** Dessine les routes visibles ; `mult` = réglage de largeur, `vis(site)` niveau d'affichage. */
+export const ROAD_STRETCH = 1.8;   // allonge les motifs le long de la route (plus d'espace entre les pointillés)
 export function drawRoadSprites(c, list, s, mult, view, alphaOf) {
   const step = Math.max(0.05, 3 / s);
   for (const r of list) {
     if (r.x1 < view[0] || r.x0 > view[2] || r.y1 < view[1] || r.y0 > view[3]) continue;
     const al = alphaOf(r); if (al <= 0) continue;
     c.globalAlpha = al;
-    const { pts, tex } = r, wd = r.wd * mult, pxu = tex.width / wd, Th = tex.height;
+    const { pts, tex } = r, wd = r.wd * mult, pxu = tex.width / wd / ROAD_STRETCH, Th = tex.height;
     let dist = 0, prev = pts[0], acc = 0;
     for (let i = 1; i < pts.length; i++) {
       const p = pts[i], seg = Math.hypot(p[0] - prev[0], p[1] - prev[1]); if (seg < 1e-6) continue;
