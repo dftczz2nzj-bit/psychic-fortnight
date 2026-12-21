@@ -126,7 +126,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   c.restore();
   // terre
   c.save(); c.setTransform(k, 0, 0, k, -OX, -OY); c.clip(r.landPath);
-  if (!o.noRelief && (o.routes ?? 1) && r.roadTex) { const rs = buildRoadSprites(r.game, r.roadTex, () => true); drawRoadSprites(c, rs, 1000, o.roadW ?? 0.1, [-9, -9, 999, 999], () => 1); stats.ROUTES = rs.length; }
+  if (!o.noRelief && (o.routes ?? 0) && r.roadTex) { const rs = buildRoadSprites(r.game, r.roadTex, () => true); drawRoadSprites(c, rs, 1000, o.roadW ?? 0.1, [-9, -9, 999, 999], () => 1); stats.ROUTES = rs.length; }
   const items = [];
   if (!o.noRelief) r.decor.forEach((d, i) => { const dk = decorKey(d); if (d.fade > (o.fade ?? 0.3) || !dk) return; const img = decorImg(dimg, dk, d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(dk), items.push({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }); });
   if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % (o.mstep ?? 2)) return; const img = decorImg(dimg, mountKey(m, i), i, m.x, m.y); if (img) items.push({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }); });

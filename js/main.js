@@ -193,7 +193,7 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
     }
   }
   { // largeur des routes (sprites)
-    let rw = 0.5; try { const v = localStorage.getItem('inde2_roadw'); if (v !== null) rw = +v; } catch (_) {}
+    let rw = 0.1; try { const v = localStorage.getItem('inde2_roadw'); if (v !== null) rw = +v; } catch (_) {}
     renderer.roadW = rw;
     const row = document.createElement('div'); row.style.margin = '6px 0 10px';
     row.innerHTML = `<label>Largeur des routes : <b>${rw.toFixed(2)}</b>×</label><input type="range" min="0.1" max="1.5" step="0.05" value="${rw}" style="width:100%">`;

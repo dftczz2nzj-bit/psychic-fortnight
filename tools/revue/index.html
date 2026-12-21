@@ -8,7 +8,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 #grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:8px}
 @media(min-width:700px){#grid{grid-template-columns:repeat(5,1fr)}}
 .card{border:3px solid #4a3d28;border-radius:10px;overflow:hidden;background:#2b241a}
-.card.regen{border-color:#e03030}.card.del{border-color:#777;opacity:.5}.card.dev{border-color:#3a8cff}.card.passed{opacity:.55}
+.card.regen,.card.fond{border-color:#e03030}.card.del{border-color:#777;opacity:.5}.card.dev{border-color:#3a8cff}.card.passed{opacity:.55}
 .img{height:150px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
 .img img{max-width:100%;max-height:100%;object-fit:contain}
 .meta{padding:4px 6px;font-size:11px;word-break:break-all}.meta b{display:block;font-size:12px}
@@ -49,9 +49,9 @@ fetch('data.json?' + Date.now()).then((r) => r.json()).then((D) => {
       const s = stateOf(it), passed = !!PASSED[it.n] && s === 'ok';
       if (hide.checked && passed) continue;
       const c = document.createElement('div'); c.className = 'card ' + (s !== 'ok' ? s : '') + (passed ? ' passed' : '');
-      const badges = it.f.map((f) => `<span class="badge b-${f}">${f}</span>`).join('') + (ST[it.n] === 'regen' && !it.f.length ? '<span class="badge b-man">à régénérer</span>' : '');
+      const badges = it.f.map((f) => `<span class="badge b-${f}">${f}</span>`).join('') + (ST[it.n] === 'regen' && !it.f.length ? '<span class="badge b-man">à régénérer</span>' : '') + (ST[it.n] === 'fond' ? '<span class="badge b-man">fond à supprimer</span>' : '');
       c.innerHTML = `<div class="img"><img loading="lazy" src="../../${it.p}"></div><div class="meta"><b>${it.l}</b>${it.n}<br>${badges}</div>
-      <div class="btns"><button class="o ${s === 'ok' ? 'on' : ''}" data-a="ok">✓</button><button class="r ${s === 'regen' ? 'on' : ''}" data-a="regen">↻ Régénérer</button></div>` +
+      <div class="btns"><button class="o ${s === 'ok' ? 'on' : ''}" data-a="ok">✓</button><button class="r ${s === 'regen' ? 'on' : ''}" data-a="regen">↻ Régénérer</button><button class="r ${s === 'fond' ? 'on' : ''}" data-a="fond">Fond</button></div>` +
         (dev.checked ? `<div class="btns"><button class="d ${s === 'del' ? 'on' : ''}" data-a="del">🗑 Supprimer</button><button class="v ${s === 'dev' ? 'on' : ''}" data-a="dev">DEV</button></div>` : '');
       c.querySelectorAll('button').forEach((b) => b.onclick = () => { const a = b.dataset.a; if (a === 'ok') { ST[it.n] = 'ok'; PASSED[it.n] = 1; } else ST[it.n] = ST[it.n] === a ? 'ok' : a; AUTO[it.n] = 1; SV('revue_st', ST); SV('revue_passed', PASSED); SV('revue_auto_seen', AUTO); render(); });
       grid.appendChild(c);
@@ -67,7 +67,7 @@ fetch('data.json?' + Date.now()).then((r) => r.json()).then((D) => {
   pg.onchange = () => { passPage(); go(+pg.value); };
   hide.onchange = bg.onchange = render;
   document.getElementById('exp').onclick = () => {
-    const by = { regen: [], del: [], dev: [] };
+    const by = { regen: [], fond: [], del: [], dev: [] };
     for (const it of D) { const s = stateOf(it); if (by[s]) by[s].push(it.n + (it.f.length ? ' [' + it.f.join(',') + ']' : '')); }
     document.getElementById('ta').value = JSON.stringify(by, null, 1);
     grid.style.display = 'none'; document.getElementById('out').style.display = 'block';
