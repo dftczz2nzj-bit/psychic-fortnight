@@ -6,7 +6,7 @@ import { Camera } from './camera.js';
 import { MapRenderer } from './renderer.js';
 import { UI } from './ui.js';
 import { Overlay } from './overlay.js';
-import { ICON, unitIcon, catIcon } from './icons.js';
+import { ICON, unitIcon, catIcon, UI_SCALE } from './icons.js';
 import { computeTerritory, paintTerritory, traceBorders } from './territory.js';
 
 await loadBiomes();
@@ -163,6 +163,17 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
     box.insertBefore(row, box.firstChild);
     const el = row.querySelector('input');
     el.oninput = () => { renderer.citySize = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_city', el.value); } catch (_) {} };
+  }
+  { // taille des armées et des flottes
+    for (const [k, label] of [['fleet', 'Flottes'], ['army', 'Armées']]) {
+      let v = 1; try { v = +localStorage.getItem('inde2_u_' + k) || 1; } catch (_) {}
+      UI_SCALE[k] = v;
+      const row = document.createElement('div'); row.style.margin = '6px 0 10px';
+      row.innerHTML = `<label>${label} : <b>${v.toFixed(2)}</b>×</label><input type="range" min="0.5" max="2" step="0.05" value="${v}" style="width:100%">`;
+      box.insertBefore(row, box.firstChild);
+      const el = row.querySelector('input');
+      el.oninput = () => { UI_SCALE[k] = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_u_' + k, el.value); } catch (_) {} };
+    }
   }
   { // courbes de niveau (0 = masquées)
     let ca = 0.7; try { const v = localStorage.getItem('inde2_cont'); if (v !== null) ca = +v; } catch (_) {}

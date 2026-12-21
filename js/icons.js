@@ -101,9 +101,11 @@ export const resIcon = (res) => BASE.res;
 export const resImg = (id, cls = '') => `<img class="rimg ${cls}" src="assets/v2/resources/r_${id}_1.webp?v=2" alt="" onerror="this.remove()">`;
 
 /** Dessine un petit étendard de force sur le canvas (provisoire). */
+export const UI_SCALE = { army: 1, fleet: 1 }; // curseurs de taille des armées et des flottes
 export function drawBanner(ctx, x, y, color, men, opts = {}) {
   const { fleet = false, selected = false, enemy = false, pid = null, cls = fleet ? 'ship' : 'inf', cult = 'hi' } = opts;
   ctx.save(); ctx.translate(x, y);
+  { const k = fleet ? UI_SCALE.fleet : UI_SCALE.army; ctx.scale(k, k); }
   if (selected) { ctx.beginPath(); ctx.arc(0, -8, 20, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1b1a17'; ctx.stroke(); }
   // sprite de l'unité dominante, fanion du royaume planté à côté, effectif en dessous
   const big = hasUnitImage(cls, cult);

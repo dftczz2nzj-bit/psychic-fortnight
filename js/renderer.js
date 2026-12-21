@@ -897,7 +897,7 @@ export class MapRenderer {
           ctx.drawImage(this.softImg(bk, im), -w / 2, -h * 0.86, w, h);
           ctx.shadowColor = 'transparent';
           { const fr = clamp(5 + (30 - cam.scale) * 0.08, 4.5, 8) * (0.8 + 0.2 * Math.min(1.4, tf)); ctx.drawImage(flagDisc(site.owner, color), w * 0.36 - fr, -h * 0.08 - fr, fr * 2, fr * 2); }
-          { const lvN = site.kind === 'pont' ? 0 : site.kind === 'ville' ? site.lv.urb : site.lv.res; if (lvN > 0 && w >= 20) drawLevelBadge(ctx, lvN, -w / 2, -h * 0.86, w, h); }
+          { const lvN = site.kind === 'pont' ? 0 : site.kind === 'ville' ? site.lv.urb : site.lv.res; if (lvN > 0 && cam.scale >= 32 && w >= 20) drawLevelBadge(ctx, lvN, -w / 2, -h * 0.86, w, h); }
           ctx.restore();
           continue;
         }
