@@ -8,7 +8,7 @@ const KEYS = ['mont_neige', 'mont_rocs', 'mont_rond', 'colline', 'foret_feuillus
   'boutre', 'jonque', 'caraque', 'galion', 'pirogue', 'sampan', 'felouque', 'galere', 'barque_peche', 'radeau',
   'baleine', 'serpent_mer', 'kraken', 'dauphins', 'tortue', 'poisson_volant', 'sirene', 'leviathan', 'requin', 'raie',
   'elephant', 'tigre', 'chameau', 'yack', 'panda', 'rhino', 'lion', 'crocodile', 'singe', 'grues', 'antilope', 'ours', 'cheval',
-  'ours_polaire', 'esturgeon', 'phoque', 'dragon', 'phenix', 'astrolabe', 'boussole', 'sextant', 'rose_1', 'rose_2', 'cartouche', 'ancre', 'lanterne', 'anguille', 'baleine_ile', 'crabe_geant', 'galere_fantome', 'hippocampe', 'hydre_mer', 'leviathan_chinois', 'makara', 'meduse', 'naga', 'narval', 'nautile', 'orque', 'poisson_lune', 'poulpe_geant', 'requin_baleine', 'roc', 'serpent_bicephale', 'triton',
+  'ours_polaire', 'esturgeon', 'phoque', 'dragon', 'phenix', 'astrolabe', 'boussole', 'sextant', 'rose_1', 'rose_2', 'cadran', 'sablier', 'globe_arm', 'cartouche', 'ancre', 'lanterne', 'anguille', 'baleine_ile', 'crabe_geant', 'galere_fantome', 'hippocampe', 'hydre_mer', 'leviathan_chinois', 'makara', 'meduse', 'naga', 'narval', 'nautile', 'orque', 'poisson_lune', 'poulpe_geant', 'requin_baleine', 'roc', 'serpent_bicephale', 'triton',
   'chaine_aride', 'chaine_forestiere', 'chaine_himalaya', 'chaine_karst', 'chaine_steppe', 'chaine_volcanique',
   'colline_aride', 'colline_boreale', 'colline_mediterraneenne', 'colline_rizieres', 'colline_steppe', 'colline_tempere', 'colline_tropicale',
   'desert_erg', 'desert_gobi', 'desert_hamada', 'desert_iranien', 'desert_rocheux', 'desert_sel', 'desert_taklamakan', 'desert_thar'];
@@ -72,13 +72,13 @@ const RAW_FAUNA = [
   ['x',0,0,0],
   ['anguille', 8, 60, 1], ['baleine_ile', 33, 140, 1.3], ['crabe_geant', 18, 112, 1], ['galere_fantome', 33, 30, 1], ['hippocampe', -2, 88, 0.8], ['hydre_mer', 21, 63, 1.2], ['leviathan_chinois', 26, 127, 1.3], ['makara', -8, 92, 0.8], ['meduse', 6, 126, 0.8], ['naga', 16, 90, 1], ['narval', 47, 140, 1], ['nautile', -8, 104, 0.8], ['orque', 43, 147, 1], ['poisson_lune', -4, 68, 1], ['poulpe_geant', 2, 80, 1.1], ['requin_baleine', 12, 56, 1.2], ['roc', -5, 52, 1.4], ['serpent_bicephale', 31, 133, 1.1], ['triton', 18, 58, 0.8],
   // cartes
-  ['rose_2', 37, 61, 1.6], ['astrolabe', -9, 55, 1.2], ['sextant', 40, 146, 1.2], ['ancre', -9.5, 135, 1], ['boussole', -9, 82, 1.1],
+  ['rose_2', 37, 61, 1.6], ['cadran', -3, 76, 1.1], ['sablier', -11, 96, 1.1], ['globe_arm', 17, 66, 1.2], ['rose_1', 24, 140, 1.5], ['astrolabe', -9, 55, 1.2], ['sextant', 40, 146, 1.2], ['ancre', -9.5, 135, 1], ['boussole', -9, 82, 1.1],
   ['cartouche', -9.5, 70, 1.8],
   // mers intérieures (Caspienne, mer Noire) : hors du test de mer ouverte
   ['esturgeon', 41.5, 50.7, 0.75], ['esturgeon', 38.5, 51.5, 0.65], ['dauphins', 43.2, 34.5, 0.8], ['esturgeon', 44.5, 33, 0.6], ['phoque', 44.8, 51.2, 0.6]
 ];
 export const INLAND_SEA = new Set(['esturgeon@41.5', 'esturgeon@38.5', 'dauphins@43.2', 'esturgeon@44.5', 'phoque@44.8']);
-export const SEA_KINDS = new Set(['esturgeon', 'phoque', 'baleine', 'dauphins', 'tortue', 'poisson_volant', 'serpent_mer', 'kraken', 'leviathan', 'sirene', 'requin', 'raie', 'dragon', 'anguille', 'baleine_ile', 'crabe_geant', 'galere_fantome', 'hippocampe', 'hydre_mer', 'leviathan_chinois', 'makara', 'meduse', 'naga', 'narval', 'nautile', 'orque', 'poisson_lune', 'poulpe_geant', 'requin_baleine', 'roc', 'serpent_bicephale', 'triton', 'rose_2', 'astrolabe', 'sextant', 'ancre', 'boussole', 'cartouche']);
+export const SEA_KINDS = new Set(['esturgeon', 'phoque', 'baleine', 'dauphins', 'tortue', 'poisson_volant', 'serpent_mer', 'kraken', 'leviathan', 'sirene', 'requin', 'raie', 'dragon', 'anguille', 'baleine_ile', 'crabe_geant', 'galere_fantome', 'hippocampe', 'hydre_mer', 'leviathan_chinois', 'makara', 'meduse', 'naga', 'narval', 'nautile', 'orque', 'poisson_lune', 'poulpe_geant', 'requin_baleine', 'roc', 'serpent_bicephale', 'triton', 'rose_2', 'rose_1', 'cadran', 'sablier', 'globe_arm', 'astrolabe', 'sextant', 'ancre', 'boussole', 'cartouche']);
 export const FAUNA = RAW_FAUNA.map(([k, lat, lon, size]) => { const [x, y] = project(lat, lon); return { k, lat, lon, x, y, size, inland: INLAND_SEA.has(`${k}@${lat}`) }; }).sort((a, b) => a.y - b.y);
 
 /** Une des 4 versions d'un sprite de décor, choisie de façon stable par `seed`. */
