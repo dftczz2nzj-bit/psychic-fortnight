@@ -1,0 +1,32 @@
+"""Détourage par lot (rembg, carte NVIDIA) — Windows/Linux.
+Installation (une fois) :   pip install "rembg[gpu]" pillow
+Usage :                      python detourer.py <dossier_images> <dossier_sortie>
+Les images d_*.jpg (décors, animaux) sortent à 768 px max, les autres (bâtiments b_*, ressources r_*) à 512 px.
+Sortie : WebP avec fond transparent, rogné au plus près du dessin, mêmes noms que les entrées."""
+import sys, os, glob
+from PIL import Image
+from rembg import remove, new_session
+
+src, out = sys.argv[1], sys.argv[2]
+os.makedirs(out, exist_ok=True)
+s = new_session('isnet-general-use', providers=['CUDAExecutionProvider', 'CPUExecutionProvider'])
+fs = sorted(f for f in glob.glob(os.path.join(src, '*')) if f.lower().endswith(('.jpg', '.jpeg', '.png')))
+for i, f in enumerate(fs):
+    stem = os.path.splitext(os.path.basename(f))[0]
+    dst = os.path.join(out, stem + '.webp')
+    if os.path.exists(dst):
+        continue
+    o = remove(Image.open(f).convert('RGB'), session=s)
+    a = o.getchannel('A').point(lambda v: 0 if v < 24 else v)   # retire le voile très faible
+    o.putalpha(a)
+    bb = o.getbbox()
+    if bb:
+        o = o.crop(bb)
+    mx = 768 if stem.startswith('d_') else 512
+    sc = mx / max(o.size)
+    if sc < 1:
+        o = o.resize((max(1, round(o.width * sc)), max(1, round(o.height * sc))), Image.LANCZOS)
+    o.save(dst, 'WEBP', quality=90, method=4)
+    if i % 20 == 0:
+        print(i + 1, '/', len(fs), flush=True)
+print('fini :', len(fs), 'images ->', out)
