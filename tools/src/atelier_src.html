@@ -6,6 +6,7 @@ button.main{background:#c9822b;color:#fff}
 #grid details{margin-top:6px}
 #grid summary{font-size:15px;font-weight:600;padding:6px;background:#f2f2f2;border-radius:8px}
 .gr{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
+.c.full{display:none}body.showfull .c.full{display:block;opacity:.55}
 .c{border:1px solid #ccc;border-radius:8px;padding:3px;font-size:11px;text-align:center}
 .vg{display:grid;grid-template-columns:1fr 1fr;gap:2px}
 .vg.one{grid-template-columns:1fr}
@@ -62,7 +63,7 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 <label>Taille (auto : décors et unités 768, bâtiments et ressources 512, portraits 512x768)</label>
 <input id="res" value="auto">
 <label>Sujet</label>
-<select id="tab"></select>
+<select id="tab"></select><label style="font-size:12px"><input type="checkbox" onchange="document.body.classList.toggle('showfull',this.checked)"> complets</label>
 <label>Groupe</label>
 <select id="grp"></select>
 <div>
@@ -341,7 +342,7 @@ function drawCard(it){
     '<button data-a="delall" data-k="'+it.k+'">🗑</button>'+
     '<div class="pe" id="pe_'+it.k+'" style="display:none"><textarea rows="5" data-t="'+it.k+
     '"></textarea></div>';
-  d.className='c'+(it.f==='portraits'?' pt':'')+(N>4?' wide':'');
+  d.className='c'+(it.f==='portraits'?' pt':'')+(N>4?' wide':'')+(cnt>=N?' full':'');
   d.innerHTML=html;
   progSoon();
   $('pe_'+it.k).firstChild.value=pfor(it);
