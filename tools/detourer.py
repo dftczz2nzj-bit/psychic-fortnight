@@ -1,10 +1,17 @@
 """Détourage par lot (rembg, carte NVIDIA) — Windows/Linux.
-Installation (une fois) :   pip install "rembg[gpu]" pillow
+Installation GPU (une fois) :
+   pip uninstall -y onnxruntime onnxruntime-gpu
+   pip install "onnxruntime-gpu[cuda,cudnn]==1.22.0" rembg pillow
 Usage :                      python detourer.py <dossier_images> <dossier_sortie>
 Les images d_*.jpg (décors, animaux) sortent à 768 px max, les autres (bâtiments b_*, ressources r_*) à 512 px.
 Sortie : WebP avec fond transparent, rogné au plus près du dessin, mêmes noms que les entrées."""
 import sys, os, glob
 from PIL import Image
+try:
+    import onnxruntime
+    onnxruntime.preload_dlls()          # charge CUDA/cuDNN installés par pip (onnxruntime-gpu >= 1.21)
+except Exception as e:
+    print('preload_dlls :', e)
 from rembg import remove, new_session
 
 src, out = sys.argv[1], sys.argv[2]
@@ -29,4 +36,6 @@ for i, f in enumerate(fs):
     o.save(dst, 'WEBP', quality=90, method=4)
     if i % 20 == 0:
         print(i + 1, '/', len(fs), flush=True)
+import onnxruntime as _o
+print('fournisseurs :', _o.get_available_providers())
 print('fini :', len(fs), 'images ->', out)
