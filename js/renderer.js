@@ -10,6 +10,7 @@ import { paintWash, scatterDecor, isLandAt } from './terrain.js';
 import { bakeDecor, tinyFauna } from './bake.js';
 import { CULT_FONT } from './fonts.js';
 import { siteBuildingKey } from './icons.js';
+import { reliefKey } from './relief_keys.js';
 import { loadDecorSprites, decorKey, mountKey, decorImg, assignVariants, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
 import { drawPennant } from './flags.js';
@@ -111,6 +112,7 @@ function generateMountains() {
   out.forEach((m, i) => {
     if (VOLC.slice(0, 10).some(([la, lo]) => Math.hypot(m.lat - la, m.lon - lo) < 0.9) && !m.snow) m.key = 'volcan';
     else if (!m.snow && m.s <= 1.05 && m.lat > 14 && m.lat < 33 && m.lon > 34 && m.lon < 58 && ((i * 37) % 10) < 4) m.key = 'mesa';
+    else { const k = reliefKey(m, i); if (k) m.key = k; }
   });
   return out;
 }
@@ -210,10 +212,10 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=17'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=18'; });
     }
     if (this.bakedFauna === undefined) {
-      this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=13'; });
+      this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=14'; });
     }
     if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;
@@ -902,7 +904,7 @@ export class MapRenderer {
       const bk = (scenes || cam.scale >= 14 || (cam.scale >= 16 && site.tier <= 2) || (cam.scale >= 9 && site.tier <= 1)) ? siteBuildingKey(site) : null;
       if (bk) {
         let im = this.bimgs.get(bk);
-        if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp?v=3`; this.bimgs.set(bk, im); }
+        if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${bk}_1.webp?v=4`; this.bimgs.set(bk, im); }
         if (im.complete && im.naturalWidth) {
           const w = (scenes ? clamp(this.sceneSize(site) * 1.5, 56, 150) : clamp(16 + cam.scale * 1.15, 28, 76)) * (this.citySize || 1) * ({ 1: 1.3, 2: 1.1, 3: 0.9, 4: 0.75 }[site.tier] || 1), h = w * im.naturalHeight / im.naturalWidth;
           ctx.save(); ctx.translate(sx, sy);

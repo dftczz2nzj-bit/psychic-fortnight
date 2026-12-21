@@ -1,3 +1,4 @@
+import { desertKey } from './relief_keys.js';
 // Terrains (v2) : la carte des biomes (assets/v2/biomes.png, une case = 0,1°) colore le lavis et décide des décors.
 import { BBOX } from './data/land.js';
 import { WORLD_W, WORLD_H, mulberry32, unproject } from './geo.js';
@@ -140,6 +141,7 @@ export function scatterDecor(sites) {
       else if (kind === 'broad' && lat > 22 && lat < 33 && lon > 100 && lon < 122 && rr < 0.25) key = 'bambous';
       else if ((kind === 'broad' || kind === 'palm') && lat < 26 && rr < 0.5 && [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([a, b]) => !isLandAt(lat + a, lon + b))) key = 'mangrove';
       else if (kind === 'dune' && rr < 0.025) key = 'oasis';
+      else if (kind === 'dune' && desertKey(lat, lon)) key = desertKey(lat, lon);
       else key = regionTree(kind, lat, lon, rr);
       out.push({ x: px, y: py, kind, variant, size, fade: rnd(), key });
     }

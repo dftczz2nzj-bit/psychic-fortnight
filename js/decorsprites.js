@@ -7,7 +7,10 @@ const KEYS = ['mont_neige', 'mont_rocs', 'mont_rond', 'colline', 'foret_feuillus
   'boutre', 'jonque', 'caraque', 'galion', 'pirogue', 'sampan', 'felouque', 'galere', 'barque_peche', 'radeau',
   'baleine', 'serpent_mer', 'kraken', 'dauphins', 'tortue', 'poisson_volant', 'sirene', 'leviathan', 'requin', 'raie',
   'elephant', 'tigre', 'chameau', 'yack', 'panda', 'rhino', 'lion', 'crocodile', 'singe', 'grues', 'antilope', 'ours', 'cheval',
-  'ours_polaire', 'esturgeon', 'phoque', 'dragon', 'phenix', 'astrolabe', 'boussole', 'sextant', 'rose_1', 'rose_2', 'cartouche', 'ancre', 'lanterne', 'anguille', 'baleine_ile', 'crabe_geant', 'galere_fantome', 'hippocampe', 'hydre_mer', 'leviathan_chinois', 'makara', 'meduse', 'naga', 'narval', 'nautile', 'orque', 'poisson_lune', 'poulpe_geant', 'requin_baleine', 'roc', 'serpent_bicephale', 'triton'];
+  'ours_polaire', 'esturgeon', 'phoque', 'dragon', 'phenix', 'astrolabe', 'boussole', 'sextant', 'rose_1', 'rose_2', 'cartouche', 'ancre', 'lanterne', 'anguille', 'baleine_ile', 'crabe_geant', 'galere_fantome', 'hippocampe', 'hydre_mer', 'leviathan_chinois', 'makara', 'meduse', 'naga', 'narval', 'nautile', 'orque', 'poisson_lune', 'poulpe_geant', 'requin_baleine', 'roc', 'serpent_bicephale', 'triton',
+  'chaine_aride', 'chaine_forestiere', 'chaine_himalaya', 'chaine_karst', 'chaine_steppe', 'chaine_volcanique',
+  'colline_aride', 'colline_boreale', 'colline_mediterraneenne', 'colline_rizieres', 'colline_steppe', 'colline_tempere', 'colline_tropicale',
+  'desert_erg', 'desert_gobi', 'desert_hamada', 'desert_iranien', 'desert_rocheux', 'desert_sel', 'desert_taklamakan', 'desert_thar'];
 
 const TREES = ['bouleau', 'meleze', 'pin_parasol', 'cypres', 'olivier', 'acacia', 'baobab', 'palmier_dattier', 'cocotier', 'erable', 'cerisier', 'pin_japonais', 'teck', 'banian', 'peuplier', 'camphrier', 'manguier', 'saxaoul'];
 const MYTH = ['amazones', 'griffon', 'licorne', 'sphinx', 'centaure', 'harpie', 'chimere', 'manticore', 'simurgh', 'garuda', 'qilin', 'yeti', 'kitsune', 'haetae', 'fourmis_geantes', 'cynocephale', 'basilic', 'bai_ze', 'tengu', 'lamassu'];
@@ -18,7 +21,7 @@ export async function loadDecorSprites() {
     const im = new Image();
     im.onload = () => { out[key] = im; res(); };
     im.onerror = () => res();
-    im.src = `assets/v2/decor/${name}.webp?v=12`;
+    im.src = `assets/v2/decor/${name}.webp?v=13`;
   });
   const ALL = [...new Set([...KEYS, ...MYTH, ...TREES, ...Object.values(FAUNE).flat()])];
   await Promise.all(ALL.map((k) => load(`d_${k}`, k).then(() => (out[k] ? null : load(`d_${k}_1`, k)))));
