@@ -51,7 +51,13 @@ export const buildingKey = (cat, culture, lv) => {
 /** Image de bâtiment représentant un lieu sur la carte (urbain d'abord, sinon défense), ou null. */
 const RURAL = { ferme: 'b_ferme', plantation: 'b_plant', mine: 'b_mine', saline: 'b_saline', perles: 'b_perles', foret: 'b_foret' };
 export function siteBuildingKey(site) {
-  if (site.kind === 'pont') { const k = `b_pont_${{ none: 1, fort: 2 }[site.building] || 3}`; return BIMG.has(k) ? k : null; }
+  if (site.kind === 'pont') {
+    const n = { none: 1, fort: 2 }[site.building] || 3, la = site.lat, lo = site.lon;
+    // style selon la région : Himalaya, Asie de l'Est, Asie du Sud-Est, sinon Perse / Inde / monde ottoman
+    const st = la >= 27 && lo >= 70 && lo <= 100 ? 'hm' : lo >= 100 && la >= 22 ? 'ea' : lo >= 95 && la < 22 ? 'sea' : 'pm';
+    for (const k of [`b_pont_${st}_${n}`, `b_pont_${n}`]) if (BIMG.has(k)) return k;
+    return null;
+  }
   if (site.kind !== 'ville') {
     const pre = RURAL[site.kind]; if (!pre) return null;
     const k = `${pre}_${site.building === 'rural2' ? 2 : 1}`;
