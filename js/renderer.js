@@ -521,7 +521,19 @@ export class MapRenderer {
     const liveDecor = s >= 9 && this.dimg && this.dimg.__var && this.bakedFauna;   // de près : relief et végétation en pleine définition
     if (this.useSprites && this.layers.relief && this.baked && liveDecor) {
       ctx.save(); world(); ctx.globalAlpha = 0.62; ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(this.bakedFauna, 0, 0, WORLD_W, WORLD_H);
+      let hd = false;
+      if (s >= 16) {   // fort zoom : tuiles haute définition (chargées à la demande), le fond léger sert de repli
+        if (!this.ftiles) this.ftiles = {};
+        const hw = WORLD_W / 2, hh = WORLD_H / 2, vx0 = cam.cx - cam.w / 2 / s, vx1 = cam.cx + cam.w / 2 / s, vy0 = cam.cy - cam.h / 2 / s, vy1 = cam.cy + cam.h / 2 / s;
+        hd = true;
+        for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+          if (vx1 < i * hw || vx0 > (i + 1) * hw || vy1 < j * hh || vy0 > (j + 1) * hh) continue;
+          const k = `${i}${j}`; let t = this.ftiles[k];
+          if (t === undefined) { t = this.ftiles[k] = null; const im = new Image(); im.onload = () => { this.ftiles[k] = im; this.requestDraw(); }; im.src = `assets/v2/fauna_t${k}.webp?v=1`; }
+          if (t) { ctx.drawImage(t, i * hw, j * hh, hw + 0.02, hh + 0.02); } else { ctx.save(); ctx.beginPath(); ctx.rect(i * hw, j * hh, hw, hh); ctx.clip(); ctx.drawImage(this.bakedFauna, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
+        }
+      }
+      if (!hd) ctx.drawImage(this.bakedFauna, 0, 0, WORLD_W, WORLD_H);
       ctx.restore();
       ctx.save(); world(); ctx.clip(this.landPath); screen();
       this.bgA = 0.58; this.drawDecor(); this.drawMountains(); this.bgA = 1;
