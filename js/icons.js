@@ -51,6 +51,7 @@ export const buildingKey = (cat, culture, lv) => {
 /** Image de bâtiment représentant un lieu sur la carte (urbain d'abord, sinon défense), ou null. */
 const RURAL = { ferme: 'b_ferme', plantation: 'b_plant', mine: 'b_mine', saline: 'b_saline', perles: 'b_perles', foret: 'b_foret' };
 export function siteBuildingKey(site) {
+  if (site.kind === 'pont') { const k = `b_pont_${{ none: 1, fort: 2 }[site.building] || 3}`; return BIMG.has(k) ? k : null; }
   if (site.kind !== 'ville') {
     const pre = RURAL[site.kind]; if (!pre) return null;
     const k = `${pre}_${site.building === 'rural2' ? 2 : 1}`;
