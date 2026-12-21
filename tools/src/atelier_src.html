@@ -460,9 +460,9 @@ $('nv').onchange=function(){renderGrid();};
 function loadAll(){
   fetch(HAVE_BASE+'tools/map_counts.json').then(function(r){return r.json();})
   .then(function(m){mapc=m;}).catch(function(){})
-  .then(function(){return fetch(HAVE_BASE+'tools/sprites_have.json');}).then(function(r){return r.json();})
+  .then(function(){return fetch(HAVE_BASE+'tools/sprites_have.json?t='+Date.now(),{cache:'no-store'});}).then(function(r){return r.json();})
   .then(function(m){have=m;}).catch(function(){}).then(function(){
-    return fetch(CAT_URL).then(function(r){return r.json();});
+    return fetch(CAT_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();});
   }).then(function(a){
     setItems(a.map(function(x){return {k:x[0],p:x[3],f:x[4],g:x[2],n:x[5]||0};}));
   }).catch(function(e){
