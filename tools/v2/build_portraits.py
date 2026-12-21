@@ -1,5 +1,7 @@
-"""Ajoute au catalogue 32 portraits par civilisation : 8 généraux, 8 générales, 8 gouverneurs, 8 gouverneures.
-Clés : p_<culture>_<gm|gf|am|af><01..08>. Idempotent."""
+"""Catalogue des portraits (v2.18) : colorisés, contour noir, fond blanc uni (détourés ensuite).
+Une entrée par catégorie et par civilisation : p_<culture>_<gm|gf|am|af> avec n versions (n = nombre de personnages
+fictifs vus en partie, mesuré en simulation). Une entrée par personnage historique : p_<id> (généraux), p_<id> des gouverneurs 'gv_*'.
+Fichiers : p_<culture>_<cat>_<1..n>.webp. Idempotent."""
 import json, re, os
 CAT = os.path.join(os.path.dirname(__file__), '..', 'sprites.json')
 CULT = {
@@ -107,33 +109,61 @@ CULT = {
    ['woman in a white shamma with a gold cross', 'woman in a long wrap and a head scarf with gold earrings', 'woman in a kanga with beaded jewelry',
     'woman in a silk robe and a turban with a pendant'])
 }
-BG = {'eu':'deep navy blue','ar':'deep emerald green','pe':'turquoise blue','hi':'saffron orange','sk':'royal blue and gold','zh':'imperial red','ja':'indigo and pale grey','ko':'jade green','no':'steppe ochre brown','bu':'deep burgundy','ma':'tropical teal','af':'terracotta brown'}
+
 MF = ['young man, clean shaven', 'middle aged with a thick moustache', 'elderly with a long white beard', 'stern scarred face, short beard',
-      'trimmed pointed beard, calm gaze', 'shaved head and a sharp gaze', 'sideburns and a calm face', 'mature, grey beard, wise look']
+      'trimmed pointed beard, calm gaze', 'shaved head and a sharp gaze', 'sideburns and a calm face', 'mature, grey beard, wise look',
+      'broad face, braided moustache', 'lean face, thin beard', 'heavy build, round face, short beard', 'tired eyes, grey stubble',
+      'high cheekbones, goatee', 'weathered tanned face', 'young, determined, light moustache', 'scar over the eyebrow, trimmed beard']
 FF = ['young woman, serene face', 'middle aged woman with a proud look', 'elderly woman with a wise face', 'severe expression, hair tied back',
-      'gentle smile, braided hair', 'sharp intelligent gaze', 'long hair and a calm face', 'mature woman, determined look']
-MF += ['broad face, braided moustache', 'lean face, thin beard', 'heavy build, round face, short beard', 'tired eyes, grey stubble',
-        'high cheekbones, goatee', 'weathered tanned face', 'young, determined, light moustache', 'scar over the eyebrow, trimmed beard']
-FF += ['round face, warm eyes', 'high cheekbones, hair in a bun', 'weathered face, grey streaks', 'young, bold look',
-       'strong jaw, hair pulled back', 'oval face, thoughtful look', 'freckled, soft smile', 'dark eyes, stern mouth']
-BIG = {'pe', 'hi', 'ja'}  # civilisations a nombreux royaumes : 16 par categorie
+      'gentle smile, braided hair', 'sharp intelligent gaze', 'long hair and a calm face', 'mature woman, determined look',
+      'round face, warm eyes', 'high cheekbones, hair in a bun', 'weathered face, grey streaks', 'young, bold look',
+      'strong jaw, hair pulled back', 'oval face, thoughtful look', 'freckled, soft smile', 'dark eyes, stern mouth']
+STYLE = 'colorized illustration, vivid natural colors, bold black outline'
+BG = 'plain solid white background, no scenery, no frame, no text'
+# nombre de versions par civilisation : mesure en simulation (2 parties de 50 ans : max vu) x ~1,3
+N = {  # gm, gf, am, af
+ 'eu': (36, 12, 4, 2), 'pe': (30, 10, 4, 2), 'hi': (32, 12, 4, 2), 'bu': (26, 8, 4, 2), 'no': (22, 4, 4, 2), 'ma': (18, 6, 4, 2),
+ 'ja': (22, 9, 4, 2), 'zh': (16, 4, 4, 2), 'ar': (12, 4, 4, 2), 'ko': (8, 4, 4, 2), 'af': (8, 5, 4, 2), 'sk': (10, 3, 4, 2)}
+FEMALE = ('Malahayati', 'Lakshmibai', 'Durgavati', 'Chand Bibi', 'Tarabai', 'Ahilyabai', 'Taytu', 'Cut Nyak')
 cat = json.load(open(CAT))
-cat = [e for e in cat if not re.match(r'^p_[a-z]{2}_(gm|gf|am|af)\d\d$', e[0])]
-for e in cat:
-    if e[4] == 'portraits' and len(e) < 6: e.append(1)
+cat = [e for e in cat if e[4] != 'portraits']
 new = []
 for c, (nm, adj, gm, gf, am, af) in CULT.items():
-    assert all(len(x) == 4 for x in (gm, gf, am, af)), c
+    if c not in N: continue
     grp = f'Portraits : {nm}'
-    for pre, lst, feats, role in (('gm', gm, MF, f'{adj} military commander'), ('gf', gf, FF, f'{adj} female military commander'),
-                                  ('am', am, MF, f'{adj} governor or administrator'), ('af', af, FF, f'{adj} female governor or administrator')):
-        nn = 16 if c in BIG else 8
-        # un seul prompt par categorie : les {a|b|c} sont tires au hasard a chaque generation (atelier)
-        fl = '{' + '|'.join(feats[:nn if nn < 16 else 16]) + '}'
-        ol = '{' + '|'.join(lst) + '}'
-        pr = f'head and shoulders portrait of a {role}, {fl}, wearing {ol}, dignified, facing slightly sideways, period 1500-1900, plain flat {BG[c]} background, no scenery'
-        for i in range(nn):
-            new.append([f'p_{c}_{pre}{i+1:02d}', f'{nm} {pre}{i+1}', grp, pr, 'portraits', 1])
+    for i, (pre, lst, feats, role, lab) in enumerate((
+            ('gm', gm, MF, f'{adj} military commander', 'généraux'), ('gf', gf, FF, f'{adj} female military commander', 'générales'),
+            ('am', am, MF, f'{adj} governor or administrator', 'gouverneurs'), ('af', af, FF, f'{adj} female governor or administrator', 'gouverneures'))):
+        fl = '{' + '|'.join(feats) + '}'; ol = '{' + '|'.join(lst) + '}'
+        pr = f'{STYLE}, head and shoulders portrait of a {role}, {fl}, wearing {ol}, dignified, facing slightly sideways, period 1500-1900, {BG}'
+        new.append([f'p_{c}_{pre}', f'{nm} : {lab}', grp, pr, 'portraits', N[c][i]])
+# personnages historiques
+people = json.load(open(os.path.join(os.path.dirname(__file__), 'people.json')))
+gnames = {p['name']: p['id'] for p in people if p['kind'] == 'g'}
+alias = {}
+for p in people:
+    if p['kind'] == 'v' and p['name'] in gnames: alias[p['id']] = gnames[p['name']]
+def mid(d):
+    import re as _r
+    y = [int(x) for x in _r.findall(r'\d{3,4}', d or '')]
+    return (y[0] + 35) if y else 1700
+for p in people:
+    if p['kind'] == 'v' and p['id'] in alias: continue
+    c = p['cult']
+    if c not in CULT: continue
+    nm, adj, gm, gf, am, af = CULT[c]
+    fem = any(f in p['name'] for f in FEMALE)
+    lst = (gf if fem else gm) if p['kind'] == 'g' else (af if fem else am)
+    y = mid(p['dates']); b = 0 if y < 1550 else 1 if y < 1700 else 2 if y < 1800 else 3
+    costume = lst[min(b, len(lst) - 1)]
+    role = ('military commander' if p['kind'] == 'g' else 'statesman and governor')
+    who = 'woman' if fem else 'man'
+    pr = (f'{STYLE}, head and shoulders portrait of {p["name"]}, {'an' if adj[0] in 'AEIOU' else 'a'} {adj} {role}, {who}, dressed as {costume}, '
+          f'dignified, facing slightly sideways, period {p["dates"]}, {BG}')
+    key = f'p_{p["id"]}'
+    new.append([key, p['name'], 'Généraux' if p['kind'] == 'g' else 'Gouverneurs', pr, 'portraits', 1])
 cat += new
 json.dump(cat, open(CAT, 'w'), ensure_ascii=False, separators=(',', ':'))
-print(len(new), 'portraits ajoutes; total', len(cat))
+os.makedirs(os.path.dirname(os.path.abspath(__file__)), exist_ok=True)
+open(os.path.join(os.path.dirname(__file__), '..', '..', 'js', 'data', 'portrait_alias.js'), 'w').write('// portrait d\u2019un gouverneur = celui du g\u00e9n\u00e9ral du m\u00eame nom (g\u00e9n\u00e9r\u00e9 par tools/v2/build_portraits.py)\nexport const ALIAS = ' + json.dumps(alias, ensure_ascii=False) + ';\n')
+print(len(new), 'entrées portraits ; total', len(cat), '; alias', len(alias))

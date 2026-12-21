@@ -3,7 +3,7 @@ Installation GPU (une fois) :
    pip uninstall -y onnxruntime onnxruntime-gpu
    pip install "onnxruntime-gpu[cuda,cudnn]==1.22.0" rembg pillow
 Usage :                      python detourer.py <dossier_images> <dossier_sortie>
-Les images d_*.jpg (décors, animaux) sortent à 768 px max, les autres (bâtiments b_*, ressources r_*) à 512 px.
+Les images d_*.jpg et p_*.jpg (décors, animaux, portraits) sortent à 768 px max, les autres (bâtiments b_*, ressources r_*) à 512 px.
 Sortie : WebP avec fond transparent, rogné au plus près du dessin, mêmes noms que les entrées."""
 import sys, os, glob
 from PIL import Image
@@ -29,7 +29,7 @@ for i, f in enumerate(fs):
     bb = o.getbbox()
     if bb:
         o = o.crop(bb)
-    mx = 768 if stem.startswith('d_') else 512
+    mx = 768 if stem.startswith(('d_', 'p_')) else 512
     sc = mx / max(o.size)
     if sc < 1:
         o = o.resize((max(1, round(o.width * sc)), max(1, round(o.height * sc))), Image.LANCZOS)

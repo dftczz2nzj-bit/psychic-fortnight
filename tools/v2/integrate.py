@@ -61,21 +61,15 @@ for tab, lst in todo.items():
     for f, key, v in lst:
         n = outname(tab, key, v)
         Image.open(f).convert('RGB').save(f'{sd}/{n}.jpg', quality=93)
-        if tab == 'portraits':
-            im = Image.open(f).convert('RGB'); im.thumbnail((576, 768))
-            im.save(f'{DEST[tab]}/{n}.webp', 'WEBP', quality=88, method=4)
-            HAVE[n] = f'{DEST[tab]}/{n}.webp'
-        else:
-            Image.open(f).convert('RGB').save(f'{stage}/{n}.jpg', quality=93)
-    if tab != 'portraits':
-        env = dict(os.environ, MAXPX='768' if tab == 'terrain' else '512')
-        if tab in ('beasts', 'sea'): env.update(TOL='32', HOLES='700')
-        out = tempfile.mkdtemp(prefix='cut_')
-        subprocess.run([sys.executable, '-I', 'tools/v2/cutout.py', stage, out], check=True, env=env)
-        for png in sorted(glob.glob(out + '/*.png')):
-            n = os.path.basename(png)[:-4]
-            Image.open(png).save(f'{DEST[tab]}/{n}.webp', 'WEBP', quality=90, method=4)
-            HAVE[n] = f'{DEST[tab]}/{n}.webp'
+        Image.open(f).convert('RGB').save(f'{stage}/{n}.jpg', quality=93)
+    env = dict(os.environ, MAXPX='768' if tab in ('terrain', 'portraits') else '512')
+    if tab in ('beasts', 'sea'): env.update(TOL='32', HOLES='700')
+    out = tempfile.mkdtemp(prefix='cut_')
+    subprocess.run([sys.executable, '-I', 'tools/v2/cutout.py', stage, out], check=True, env=env)
+    for png in sorted(glob.glob(out + '/*.png')):
+        n = os.path.basename(png)[:-4]
+        Image.open(png).save(f'{DEST[tab]}/{n}.webp', 'WEBP', quality=90, method=4)
+        HAVE[n] = f'{DEST[tab]}/{n}.webp'
     print(tab, len(lst), 'images')
 json.dump(HAVE, open('tools/sprites_have.json', 'w'), ensure_ascii=False, indent=0)
 json.dump(CAT, open('tools/sprites.json', 'w'), ensure_ascii=False, separators=(',', ':'))

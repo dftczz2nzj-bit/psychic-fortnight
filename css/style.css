@@ -130,7 +130,7 @@ select { background: #3a2f22; border: 1px solid var(--glass-line); border-radius
 
 details.eco{border-top:1px solid #4a3f2a;margin-top:6px}details.eco>summary{list-style:none;cursor:pointer;padding:9px 2px;color:#d6b66a;font:600 14px Georgia,serif}details.eco>summary::before{content:'▸ '}details.eco[open]>summary::before{content:'▾ '}details.eco a{color:inherit;text-decoration:underline dotted}
 
-.pf { width: 40px; height: 54px; object-fit: cover; border-radius: 6px; border: 2px solid var(--c, #888); background: #e8dcc0; flex: none; margin-right: 8px; }
+.pf { width: 40px; height: 54px; object-fit: cover; border-radius: 6px; border: 2px solid var(--c, #888); background: #e8dcc0; background: color-mix(in srgb, var(--c, #888) 38%, #f3ead2); object-position: center top; flex: none; margin-right: 8px; }
 .pf.none { display: inline-flex; align-items: center; justify-content: center; color: var(--c); font-size: 18px; }
 .pf.big { width: 132px; height: 176px; border-width: 3px; border-radius: 10px; margin: 0; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .person { display: flex; gap: 12px; align-items: flex-start; }
