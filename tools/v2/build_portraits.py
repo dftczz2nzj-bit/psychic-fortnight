@@ -1,4 +1,4 @@
-"""Catalogue des portraits (v2.18) : colorisés, contour noir, fond blanc uni (détourés ensuite).
+"""Catalogue des portraits (v2.18) : style général + « colorized, ink colors », buste jusqu'au bas de l'image, fond blanc uni (détourés ensuite).
 Une entrée par catégorie et par civilisation : p_<culture>_<gm|gf|am|af> avec n versions (n = nombre de personnages
 fictifs vus en partie, mesuré en simulation). Une entrée par personnage historique : p_<id> (généraux), p_<id> des gouverneurs 'gv_*'.
 Fichiers : p_<culture>_<cat>_<1..n>.webp. Idempotent."""
@@ -118,7 +118,7 @@ FF = ['young woman, serene face', 'middle aged woman with a proud look', 'elderl
       'gentle smile, braided hair', 'sharp intelligent gaze', 'long hair and a calm face', 'mature woman, determined look',
       'round face, warm eyes', 'high cheekbones, hair in a bun', 'weathered face, grey streaks', 'young, bold look',
       'strong jaw, hair pulled back', 'oval face, thoughtful look', 'freckled, soft smile', 'dark eyes, stern mouth']
-STYLE = 'colorized illustration, vivid natural colors, bold black outline'
+STYLE = 'colorized, ink colors'
 BG = 'plain solid white background, no scenery, no frame, no text'
 # nombre de versions par civilisation : mesure en simulation (2 parties de 50 ans : max vu) x ~1,3
 N = {  # gm, gf, am, af = plafonds du jeu (Game.spawnPool) : 28 + 12 généraux, 15 + 10 gouverneurs par civilisation ; plus pour les civilisations nombreuses
@@ -135,7 +135,7 @@ for c, (nm, adj, gm, gf, am, af) in CULT.items():
             ('gm', gm, MF, f'{adj} military commander', 'généraux'), ('gf', gf, FF, f'{adj} female military commander', 'générales'),
             ('am', am, MF, f'{adj} governor or administrator', 'gouverneurs'), ('af', af, FF, f'{adj} female governor or administrator', 'gouverneures'))):
         fl = '{' + '|'.join(feats) + '}'; ol = '{' + '|'.join(lst) + '}'
-        pr = f'{STYLE}, head and shoulders portrait of a {role}, {fl}, wearing {ol}, dignified, facing slightly sideways, period 1500-1900, {BG}'
+        pr = f'{STYLE}, bust portrait of a {role}, {fl}, wearing {ol}, dignified, facing slightly sideways, chest and shoulders visible, the bust extends to the bottom edge of the image and is cut off by it, period 1500-1900, {BG}'
         new.append([f'p_{c}_{pre}', f'{nm} : {lab}', grp, pr, 'portraits', N[c][i]])
 # personnages historiques
 people = json.load(open(os.path.join(os.path.dirname(__file__), 'people.json')))
@@ -158,8 +158,8 @@ for p in people:
     costume = lst[min(b, len(lst) - 1)]
     role = ('military commander' if p['kind'] == 'g' else 'statesman and governor')
     who = 'woman' if fem else 'man'
-    pr = (f'{STYLE}, head and shoulders portrait of {p["name"]}, {'an' if adj[0] in 'AEIOU' else 'a'} {adj} {role}, {who}, dressed as {costume}, '
-          f'dignified, facing slightly sideways, period {p["dates"]}, {BG}')
+    pr = (f'{STYLE}, bust portrait of {p["name"]}, {'an' if adj[0] in 'AEIOU' else 'a'} {adj} {role}, {who}, dressed as {costume}, '
+          f'dignified, facing slightly sideways, chest and shoulders visible, the bust extends to the bottom edge of the image and is cut off by it, period {p["dates"]}, {BG}')
     key = f'p_{p["id"]}'
     new.append([key, p['name'], 'Généraux' if p['kind'] == 'g' else 'Gouverneurs', pr, 'portraits', 1])
 cat += new
