@@ -627,6 +627,8 @@ $('cldl').onclick=function(){
 function resFor(it){
   var v=$('res').value.trim();
   if(v&&v!=='auto')return v;
+  if(/^ro_(x|hx)_/.test(it.k))return '512x512';   // éléments de bord de route
+  if(/^ro_/.test(it.k))return '512x768';           // tronçons de route en portrait
   return RES[it.f]||'768x768';
 }
 function prefFor(it){
