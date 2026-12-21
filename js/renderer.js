@@ -160,7 +160,7 @@ export class MapRenderer {
     this.ctx = canvas.getContext('2d');
     this.game = game;
     this.cam = camera;
-    this.layers = { territory: false, roads: true, relief: true, labels: true };
+    this.layers = { territory: true, roads: true, relief: true, labels: true };
     this.landPath = buildLandPath();
     this.simple = {};
     { const tot = {}; for (const r of RIVERS) if (r.name) tot[r.name] = (tot[r.name] || 0) + r.pts.length; const mx = Math.max(...Object.values(tot));
@@ -479,33 +479,36 @@ export class MapRenderer {
     world();
 
     if (this.layers.territory) {
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.globalAlpha = st.terrAlpha;
-      ctx.drawImage(this.terrCanvas, 0, 0, WORLD_W, WORLD_H);
-      ctx.globalAlpha = 1;
-      // frontières pointillées
-      ctx.lineJoin = 'round';
-      for (const b of this.borders) {
-        const [hh, sa, l] = POLITIES[b.polity].hsl;
-        ctx.setLineDash([]);
-        if (st.engraved) {
-          ctx.lineWidth = 13 / s;
-          ctx.strokeStyle = `hsla(${hh} ${sa}% ${l}% / 0.32)`;
-          ctx.stroke(b.path);
+      // territoires et frontières dessinés à part, puis les terres inconnues en sont retirées (rien à deviner hors de la zone explorée)
+      const base = ctx, T = this.terrTmp || (this.terrTmp = document.createElement('canvas'));
+      if (T.width !== base.canvas.width || T.height !== base.canvas.height) { T.width = base.canvas.width; T.height = base.canvas.height; }
+      const tc = T.getContext('2d');
+      tc.setTransform(1, 0, 0, 1, 0, 0); tc.clearRect(0, 0, T.width, T.height); tc.setTransform(base.getTransform());
+      {
+        const ctx = tc;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.globalAlpha = Math.min(0.62, st.terrAlpha);
+        ctx.drawImage(this.terrCanvas, 0, 0, WORLD_W, WORLD_H);
+        ctx.globalAlpha = 1;
+        // frontières : un liseré fin pointillé, discret
+        ctx.lineJoin = 'round';
+        for (const b of this.borders) {
+          const [hh, sa, l] = POLITIES[b.polity].hsl;
+          ctx.setLineDash([]);
           ctx.lineWidth = 6 / s;
-          ctx.strokeStyle = `hsla(${hh} ${sa}% ${l}% / 0.38)`;
+          ctx.strokeStyle = `hsla(${hh} ${sa}% ${l}% / 0.20)`;
+          ctx.stroke(b.path);
+          ctx.lineWidth = 1.8 / s;
+          ctx.strokeStyle = `hsla(${hh} ${Math.min(90, sa + 8)}% ${Math.max(16, l - 22)}% / 0.75)`;
+          ctx.setLineDash([8 / s, 6 / s]);
           ctx.stroke(b.path);
         }
-        ctx.lineWidth = 4.4 / s;
-        ctx.strokeStyle = 'rgba(252,246,228,0.55)';
-        ctx.stroke(b.path);
-        ctx.lineWidth = 2.6 / s;
-        ctx.strokeStyle = `hsl(${hh} ${Math.min(90, sa + 8)}% ${Math.max(16, l - 22)}%)`;
-        ctx.setLineDash([9 / s, 6 / s]);
-        ctx.stroke(b.path);
+        ctx.setLineDash([]);
       }
-      ctx.setLineDash([]);
+      const ov = this.overlayObj;
+      if (ov && ov.fogOn) { tc.globalCompositeOperation = 'destination-out'; tc.imageSmoothingEnabled = true; tc.drawImage(ov.unknownMask(), 0, 0, WORLD_W, WORLD_H); tc.globalCompositeOperation = 'source-over'; }
+      base.save(); base.setTransform(1, 0, 0, 1, 0, 0); base.drawImage(T, 0, 0); base.restore();
     }
     ctx.restore(); // fin du clip sur les terres
 
@@ -821,7 +824,9 @@ export class MapRenderer {
     if (fade <= 0) return;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
+    const ov = this.overlayObj, kr = ov && ov.fogOn ? (this.game.knownReg || new Set()) : null; let li = -1;
     for (const [text, lat, lon, type] of REGION_LABELS) {
+      if (type !== 'sea') li++;
       const [x, y] = project(lat, lon);
       const [sx, sy] = cam.toScreen(x, y);
       if (sx < -200 || sy < -50 || sx > cam.w + 200 || sy > cam.h + 50) continue;
@@ -833,6 +838,7 @@ export class MapRenderer {
         ctx.font = `600 ${clamp(s * 0.55, 10, 17)}px Georgia, 'Times New Roman', serif`;
         ctx.fillStyle = `rgba(86,62,34,${0.5 * fade})`;
         this.drawSpaced(text.toUpperCase(), sx, sy, 4);
+        if (kr && !kr.has(li)) { ctx.font = `italic ${clamp(s * 0.5, 9, 14)}px Georgia, serif`; ctx.fillStyle = `rgba(110,70,30,${0.85 * fade})`; ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(243,234,208,${0.85 * fade})`; ctx.shadowColor = 'rgba(243,234,208,.9)'; ctx.shadowBlur = 4; ctx.restore(); this.drawSpaced('terres à explorer', sx, sy + clamp(s * 0.75, 13, 22), 1); }
       }
     }
   }

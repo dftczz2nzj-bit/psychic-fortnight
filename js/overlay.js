@@ -204,11 +204,22 @@ export class Overlay {
     if (!this.fiCv) { this.fiCv = document.createElement('canvas'); this.fiCv.width = W; this.fiCv.height = H; }
     const c = this.fiCv.getContext('2d'), im = c.createImageData(W, H);
     for (let i = 0; i < W * H; i++) {
-      const a = land[i] ? Math.min(1, near[i] * 1.15) * 0.0 : Math.min(0.55, Math.max(0, far[i] * 1.5 - 0.12));
+      const a = land[i] ? Math.min(1, near[i] * 1.15) * 0.2 : Math.min(0.55, Math.max(0, far[i] * 1.5 - 0.12));
       im.data[i * 4] = 226; im.data[i * 4 + 1] = 211; im.data[i * 4 + 2] = 172; im.data[i * 4 + 3] = Math.round(a * 255);
     }
     c.putImageData(im, 0, 0);
     this.fiVer = g.fogVer; return (this.fi = this.fiCv);
+  }
+  /** Masque (alpha) des terres inconnues : sert à cacher territoires et frontières hors de la zone explorée. */
+  unknownMask() {
+    const g = this.game;
+    if (this.um && this.umVer === g.fogVer) return this.um;
+    const { W, H, reg, land } = this.regionGrid(), known = g.knownReg || new Set();
+    if (!this.umCv) { this.umCv = document.createElement('canvas'); this.umCv.width = W; this.umCv.height = H; }
+    const c = this.umCv.getContext('2d'), im = c.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) { im.data[i * 4 + 3] = land[i] && !known.has(reg[i]) ? 255 : 0; }
+    c.putImageData(im, 0, 0);
+    this.umVer = g.fogVer; return (this.um = this.umCv);
   }
   /** Masque (grille du territoire) des terres tenues par nous et nos alliés : le brouillard s'y dissipe entièrement. */
   heldMask() {
