@@ -205,7 +205,15 @@ export class MapRenderer {
     this.requestDraw();
   }
 
+  async loadRoadTex() {
+    if (this.roadTex) return;
+    const man = await (await fetch('assets/v2/roads/manifest.json')).json(); this.roadTex = {};
+    await Promise.all(Object.entries(man).flatMap(([k, ns]) => ns.map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { (this.roadTex[k] = this.roadTex[k] || []).push([n, im]); res(); }; im.onerror = () => res(); im.src = `assets/v2/roads/${k}_${n}.webp`; }))));
+    for (const k of Object.keys(this.roadTex)) this.roadTex[k] = this.roadTex[k].sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+  }
+
   async bake(W, o = {}) {
+    await this.loadRoadTex();
     if (!this.dimg) this.dimg = await loadDecorSprites();
     await this.dimg.__ready;
     const cv = bakeDecor(this, W, o); window.__bakeStats = cv.stats; if (!o.tile) window.__placements = cv.placements;
@@ -214,7 +222,7 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=26'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=29'; });
     }
     if (this.bakedFauna === undefined) {
       this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=15'; });
@@ -273,7 +281,7 @@ export class MapRenderer {
       const x0 = i * tw, y0 = j * th;
       if (vx1 < x0 || vx0 > x0 + tw || vy1 < y0 || vy0 > y0 + th) continue;
       const key = `${lvl}${i}${j}`; let t = this.ltiles.get(key);
-      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/lv${lvl}_${i}${j}.webp?v=3`; }
+      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/lv${lvl}_${i}${j}.webp?v=4`; }
       t.f = this._lf;
       if (t.im) ctx.drawImage(t.im, x0, y0, tw + 0.02, th + 0.02);
       else { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, tw, th); ctx.clip(); ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
@@ -748,14 +756,15 @@ export class MapRenderer {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     const base = clamp(1.1 + s * 0.012, 1.3, 2.6) * (this.style.roadScale || 1);
-    // liseré clair pour détacher le chemin du papier
-    for (const g of this.roadGroups) {
+    // liseré clair pour détacher le chemin du papier (routes en sprites : déjà cuites dans le fond)
+    const roadsBaked = this.useSprites && this.layers.relief && !!this.baked;
+    for (const g of (roadsBaked ? [] : this.roadGroups)) {
       if (g.lvl > vis) continue;
       ctx.lineWidth = (base + 1.8) / s;
       ctx.strokeStyle = 'rgba(250,244,225,0.7)';
       ctx.stroke(g.path);
     }
-    for (const g of this.roadGroups) {
+    for (const g of (roadsBaked ? [] : this.roadGroups)) {
       const faded = g.lvl > vis;
       ctx.globalAlpha = faded ? 0.28 : 1;
       ctx.lineWidth = (faded ? base * 0.6 : base) / s;
