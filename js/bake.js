@@ -56,7 +56,9 @@ export function bakeDecor(r, W = 4096, o = {}) {
   setVariantUsage(true);
   const KA = o.animaux ?? 2.3, KR = o.relief ?? 0.6, KM = o.mer ?? 1.15; // facteurs de taille réglables
   const H = Math.round(W * WORLD_H / WORLD_W), k = W / WORLD_W;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const [ti, tj, tn] = o.tile || [0, 0, 1];   // tuile (ti,tj) d'une grille tn×tn : même placement, seul le cadrage change
+  const TWd = Math.ceil(W / tn), THd = Math.ceil(H / tn), OX = ti * TWd, OY = tj * THd;
+  const cv = document.createElement('canvas'); cv.width = tn > 1 ? TWd : W; cv.height = tn > 1 ? THd : H;
   const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
   const dimg = r.dimg;
   const put = (img, x, y, w, anchor = 0.88) => { const h = w * img.height / img.width; c.drawImage(img, x - w / 2, y - h * anchor, w, h); };
@@ -64,7 +66,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   const fa = r.fauna.map((f, i) => ({ f, i }));
   const sea = new Path2D(); sea.rect(-50, -50, WORLD_W + 100, WORLD_H + 100); sea.addPath(r.landPath);
   // mer
-  c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.clip(sea, 'evenodd');
+  c.save(); c.setTransform(k, 0, 0, k, -OX, -OY); c.clip(sea, 'evenodd');
   // masque de terre rapide (1 px = 1/12 d'unité)
   const MK = 12, mw = Math.ceil(WORLD_W * MK), mh = Math.ceil(WORLD_H * MK);
   const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh;
@@ -80,7 +82,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   for (const q of SS.placed) { put(q.img, q.x, q.y, q.w, q.anchor); cnt(q.k); }
   c.restore();
   // terre
-  c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.clip(r.landPath);
+  c.save(); c.setTransform(k, 0, 0, k, -OX, -OY); c.clip(r.landPath);
   const items = [];
   if (!o.noRelief) r.decor.forEach((d, i) => { const dk = decorKey(d); if (d.fade > (o.fade ?? 0.3) || !dk) return; const img = decorImg(dimg, dk, d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(dk), items.push({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }); });
   if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % (o.mstep ?? 2)) return; const img = decorImg(dimg, mountKey(m, i), i, m.x, m.y); if (img) items.push({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }); });

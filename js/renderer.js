@@ -208,7 +208,7 @@ export class MapRenderer {
   async bake(W, o = {}) {
     if (!this.dimg) this.dimg = await loadDecorSprites();
     await this.dimg.__ready;
-    const cv = bakeDecor(this, W, o); window.__bakeStats = cv.stats; window.__placements = cv.placements;
+    const cv = bakeDecor(this, W, o); window.__bakeStats = cv.stats; if (!o.tile) window.__placements = cv.placements;
     return cv.toDataURL('image/png');
   }
 
@@ -261,6 +261,29 @@ export class MapRenderer {
   }
 
   /** Les petits animaux automatiques ont été supprimés (la faune est placée par province). */
+  /** Tuiles du fond figé au niveau lvl (1 : 2×2, 2 : 4×4), chargées à la demande ; le niveau 0 sert de repli. */
+  drawLevel(lvl, s) {
+    const { ctx, cam } = this;
+    const n = lvl === 1 ? 2 : 4, W = lvl === 1 ? 8192 : 16384, kk = W / WORLD_W;
+    const tw = WORLD_W / n, th = Math.ceil(Math.round(W * WORLD_H / WORLD_W) / n) / kk;
+    const vx0 = cam.cx - cam.w / 2 / s, vx1 = cam.cx + cam.w / 2 / s, vy0 = cam.cy - cam.h / 2 / s, vy1 = cam.cy + cam.h / 2 / s;
+    if (!this.ltiles) this.ltiles = new Map();
+    this._lf = (this._lf || 0) + 1;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const x0 = i * tw, y0 = j * th;
+      if (vx1 < x0 || vx0 > x0 + tw || vy1 < y0 || vy0 > y0 + th) continue;
+      const key = `${lvl}${i}${j}`; let t = this.ltiles.get(key);
+      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/lv${lvl}_${i}${j}.webp?v=1`; }
+      t.f = this._lf;
+      if (t.im) ctx.drawImage(t.im, x0, y0, tw + 0.02, th + 0.02);
+      else { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, tw, th); ctx.clip(); ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
+    }
+    if (this.ltiles.size > 14) {   // mémoire : on libère les tuiles les plus anciennes
+      const old = [...this.ltiles].filter(([, t]) => t.f < this._lf - 30).sort((p, q) => p[1].f - q[1].f);
+      for (const [k] of old.slice(0, this.ltiles.size - 14)) this.ltiles.delete(k);
+    }
+  }
+
   drawTiny() {}
 
   setStyle(id) {
@@ -354,7 +377,7 @@ export class MapRenderer {
         p.quadraticCurveTo(mx - dy * bend, my + dx * bend, b.x, b.y);
         continue;
       }
-      const color = a.owner && a.owner === b.owner ? a.owner : '-';
+      const color = '-';   // une route est une route : même aspect quel que soit le propriétaire
       const key = `${lvl}|${color}`;
       if (!groups.has(key)) groups.set(key, new Path2D());
       const p = groups.get(key);
@@ -517,54 +540,11 @@ export class MapRenderer {
       if (this.contourImg === undefined) { this.contourImg = null; const im = new Image(); im.onload = () => { this.contourImg = im; this.requestDraw(); }; im.src = 'assets/v2/contours.webp?v=1'; }
       if (this.contourImg) { ctx.save(); world(); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = this.contourA; ctx.drawImage(this.contourImg, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
     }
-    if (s >= 14 && this.useSprites && !this.dimg && !this._dimgLoading) {   // fort zoom : sprites d'origine chargés à la demande (décor net)
-      this._dimgLoading = true;
-      loadDecorSprites().then(async (d) => { await d.__ready; this.dimg = d; this.requestDraw(); }).catch(() => {});
-    }
     // décors illustrés : tout au fond, pâlis, sous méridiens, côtes, routes et lieux
-    const liveDecor = s >= 9 && this.dimg && this.dimg.__var && this.bakedFauna;   // de près : relief et végétation en pleine définition
-    if (this.useSprites && this.layers.relief && this.baked && liveDecor) {
+    if (this.useSprites && this.layers.relief && this.baked) {
       ctx.save(); world(); ctx.globalAlpha = 0.62; ctx.imageSmoothingQuality = 'high';
-      let hd = false;
-      if (s >= 22 && this.dimg) {   // très fort zoom : animaux redessinés en direct depuis leurs sprites d'origine (nets à toute échelle)
-        if (this.placeList === undefined) { this.placeList = null; fetch('assets/v2/fauna_place.json?v=1').then((r) => r.json()).then((j) => { this.placeList = j; this.requestDraw(); }).catch(() => {}); }
-        if (this.placeList) {
-          hd = true;
-          const vx0 = cam.cx - cam.w / 2 / s - 8, vx1 = cam.cx + cam.w / 2 / s + 8, vy0 = cam.cy - cam.h / 2 / s - 8, vy1 = cam.cy + cam.h / 2 / s + 8;
-          const seaClip = new Path2D(); seaClip.rect(-50, -50, WORLD_W + 100, WORLD_H + 100); seaClip.addPath(this.landPath);
-          for (const sea of [1, 0]) {
-            ctx.save(); if (sea) ctx.clip(seaClip, 'evenodd'); else ctx.clip(this.landPath);
-            for (const [k, vi, x, y, w, a, isSea] of this.placeList) {
-              if (isSea !== sea || x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
-              const v = this.dimg.__var && this.dimg.__var[k]; const img = (vi >= 0 && v && v[vi]) || this.dimg[k]; if (!img) continue;
-              const h = w * img.height / img.width; ctx.drawImage(img, x - w / 2, y - h * a, w, h);
-            }
-            ctx.restore();
-          }
-        }
-      }
-      if (!hd && s >= 16) {   // fort zoom : tuiles haute définition (chargées à la demande), le fond léger sert de repli
-        if (!this.ftiles) this.ftiles = {};
-        const hw = WORLD_W / 2, hh = WORLD_H / 2, vx0 = cam.cx - cam.w / 2 / s, vx1 = cam.cx + cam.w / 2 / s, vy0 = cam.cy - cam.h / 2 / s, vy1 = cam.cy + cam.h / 2 / s;
-        hd = true;
-        for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
-          if (vx1 < i * hw || vx0 > (i + 1) * hw || vy1 < j * hh || vy0 > (j + 1) * hh) continue;
-          const k = `${i}${j}`; let t = this.ftiles[k];
-          if (t === undefined) { t = this.ftiles[k] = null; const im = new Image(); im.onload = () => { this.ftiles[k] = im; this.requestDraw(); }; im.src = `assets/v2/fauna_t${k}.webp?v=1`; }
-          if (t) { ctx.drawImage(t, i * hw, j * hh, hw + 0.02, hh + 0.02); } else { ctx.save(); ctx.beginPath(); ctx.rect(i * hw, j * hh, hw, hh); ctx.clip(); ctx.drawImage(this.bakedFauna, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
-        }
-      }
-      if (!hd) ctx.drawImage(this.bakedFauna, 0, 0, WORLD_W, WORLD_H);
-      ctx.restore();
-      ctx.save(); world(); ctx.clip(this.landPath); screen();
-      this.bgA = 0.58; this.drawDecor(); this.drawMountains(); this.bgA = 1;
-      ctx.restore();
-      ctx.save(); world(); this.drawTiny(); ctx.restore();
-      world();
-    } else if (this.useSprites && this.layers.relief && this.baked) {
-      ctx.save(); world(); ctx.globalAlpha = 0.62; ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H);
-      this.drawTiny();
+      const lvl = s >= 36 ? 2 : s >= 22 ? 1 : 0;   // fond figé à niveaux : plus on zoome, plus il est détaillé (tuiles à la demande)
+      if (lvl === 0) ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H); else this.drawLevel(lvl, s);
       ctx.restore();
     } else if (this.useSprites && this.layers.relief && this.dimg) {
       this.bgA = 0.58;
