@@ -9,6 +9,8 @@ button.main{background:#c9822b;color:#fff}
 .c{border:1px solid #ccc;border-radius:8px;padding:3px;font-size:11px;text-align:center}
 .vg{display:grid;grid-template-columns:1fr 1fr;gap:2px}
 .vg.one{grid-template-columns:1fr}
+.c.wide{grid-column:1/-1}
+.c.wide .vg{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 .v{border:2px solid #ddd;border-radius:4px;position:relative}
 .v img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#fff}
 .gp{padding:6px;border:1px solid #bbb;border-radius:8px;margin:6px 0}.gp textarea{width:100%}
@@ -37,6 +39,7 @@ body{max-width:1500px;margin:6px auto;font-size:13px}
 textarea,input,select,button,#grid summary{font-size:13px}
 .gp,.fr{max-width:900px}
 body>textarea,body>input,body>select{max-width:560px;display:block}
+.c.wide .vg{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .gp textarea{height:90px}
 #grid>details>.gr{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .vg{grid-template-columns:repeat(2,1fr)}
@@ -338,7 +341,7 @@ function drawCard(it){
     '<button data-a="delall" data-k="'+it.k+'">\ud83d\uddd1</button>'+
     '<div class="pe" id="pe_'+it.k+'" style="display:none"><textarea rows="5" data-t="'+it.k+
     '"></textarea></div>';
-  d.className='c'+(it.f==='portraits'?' pt':'');
+  d.className='c'+(it.f==='portraits'?' pt':'')+(N>4?' wide':'');
   d.innerHTML=html;
   progSoon();
   $('pe_'+it.k).firstChild.value=pfor(it);
