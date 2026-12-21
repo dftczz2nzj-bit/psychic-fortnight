@@ -691,7 +691,7 @@ async function run(list){
   runList=list;
   var ok=0, fails=0, last='', next=0, tot=list.length;runTot=tot;
   var P=parseInt($('par').value,10);
-  if(!(P>0&&P<17))P=8;
+  if(!(P>0&&P<41))P=8;
   async function worker(){
     while(next<runList.length&&!stopped&&fails<3*P){
       var it=runList[next][0], v=runList[next][1];
