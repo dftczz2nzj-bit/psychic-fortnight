@@ -201,6 +201,14 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
     const el = row.querySelector('input');
     el.oninput = () => { renderer.roadW = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_roadw', el.value); } catch (_) {} };
   }
+  { // mode DEV : affiche les outils de revue (partagé avec la page de revue des sprites)
+    let dv = false; try { dv = localStorage.getItem('inde2_dev') === '1'; } catch (_) {}
+    const row = document.createElement('div'); row.style.margin = '6px 0 10px';
+    row.innerHTML = `<label><input type="checkbox" ${dv ? 'checked' : ''}> Mode DEV</label>`;
+    box.insertBefore(row, box.firstChild);
+    row.querySelector('input').onchange = (e) => { try { localStorage.setItem('inde2_dev', e.target.checked ? '1' : '0'); } catch (_) {} window.__dev = e.target.checked; };
+    window.__dev = dv;
+  }
   { // courbes de niveau (0 = masquées)
     let ca = 0.7; try { const v = localStorage.getItem('inde2_cont'); if (v !== null) ca = +v; } catch (_) {}
     renderer.contourA = ca;

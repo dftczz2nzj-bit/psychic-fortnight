@@ -22,7 +22,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 <select id="pg"></select><button id="prev">◀</button><button id="next">Suivante ▶</button>
 <select id="bg"><option value="#d9caa0">Fond terre</option><option value="#bcd3d6">Fond mer</option><option value="#3b3b3b">Fond sombre</option></select>
 <label><input type="checkbox" id="hide"> cacher les validés</label>
-<label><input type="checkbox" id="dev"> DEV</label>
+<label id="devl"></label>
 <button id="exp">Exporter</button><span id="cnt"></span>
 </header>
 <div id="grid"></div>
@@ -40,8 +40,8 @@ fetch('data.json?' + Date.now()).then((r) => r.json()).then((D) => {
   const stateOf = (it) => ST[it.n] || (it.f.some((f) => f === 'carré' || f === 'mer') && !(it.n in AUTO) ? 'regen' : 'ok');
   const fillSel = () => { const cur = pg.value; pg.innerHTML = names.map((n, i) => { const L = groups.get(n), nf = L.filter((x) => stateOf(x) !== 'ok').length, np = L.filter((x) => PASSED[x.n]).length; return `<option value="${i}">${np === L.length ? '✓ ' : ''}${n} (${L.length}${nf ? ' · ' + nf + ' 🚩' : ''})</option>`; }).join(''); pg.value = cur || LS('revue_page', 0); };
   let cur = +LS('revue_page', 0);
-  const hide = document.getElementById('hide'), dev = document.getElementById('dev'), bg = document.getElementById('bg');
-  hide.checked = LS('revue_hide', false); dev.checked = LS('revue_dev', false); bg.value = LS('revue_bg', '#d9caa0');
+  const devOn = () => { try { return localStorage.getItem('inde2_dev') === '1'; } catch (_) { return false; } }; const dev = { get checked() { return devOn(); } }; document.getElementById('devl').textContent = devOn() ? 'DEV actif' : 'DEV (à activer dans le jeu)'; const hide = document.getElementById('hide'), bg = document.getElementById('bg');
+  hide.checked = LS('revue_hide', false);  bg.value = LS('revue_bg', '#d9caa0');
   const render = () => {
     document.documentElement.style.setProperty('--bg', bg.value);
     const L = groups.get(names[cur]); fillSel(); pg.value = cur; grid.innerHTML = '';
@@ -58,14 +58,14 @@ fetch('data.json?' + Date.now()).then((r) => r.json()).then((D) => {
     }
     const nOk = D.filter((x) => PASSED[x.n] && stateOf(x) === 'ok').length, nF = D.filter((x) => stateOf(x) !== 'ok').length;
     document.getElementById('cnt').textContent = `${nOk}/${D.length} validés · ${nF} 🚩`;
-    SV('revue_page', cur); SV('revue_hide', hide.checked); SV('revue_dev', dev.checked); SV('revue_bg', bg.value);
+    SV('revue_page', cur); SV('revue_hide', hide.checked); SV('revue_bg', bg.value);
   };
   const go = (n) => { cur = Math.max(0, Math.min(names.length - 1, n)); render(); scrollTo(0, 0); };
   const passPage = () => { for (const it of groups.get(names[cur])) if (stateOf(it) === 'ok') PASSED[it.n] = 1; SV('revue_passed', PASSED); };
   document.getElementById('next').onclick = () => { passPage(); go(cur + 1); };
   document.getElementById('prev').onclick = () => go(cur - 1);
   pg.onchange = () => { passPage(); go(+pg.value); };
-  hide.onchange = dev.onchange = bg.onchange = render;
+  hide.onchange = bg.onchange = render;
   document.getElementById('exp').onclick = () => {
     const by = { regen: [], del: [], dev: [] };
     for (const it of D) { const s = stateOf(it); if (by[s]) by[s].push(it.n + (it.f.length ? ' [' + it.f.join(',') + ']' : '')); }
