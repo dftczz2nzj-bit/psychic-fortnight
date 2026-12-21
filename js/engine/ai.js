@@ -403,6 +403,7 @@ export const ai = {
     const notes = []; this.pendingNotes = notes;
     const before = Math.round(this.polities[this.player].gold);
     const sitesBefore = this.countOwned(this.player);
+    this.spawnPool();
     for (const [pid, p] of Object.entries(this.polities)) if (p.alive && pid !== this.player) this.aiMonth(pid, notes);
     for (const [pid, p] of Object.entries(this.polities)) if (p.alive) this.governorsMonth(pid, notes);
     this.moveForces(notes);

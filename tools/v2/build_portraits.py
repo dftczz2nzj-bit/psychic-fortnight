@@ -121,9 +121,9 @@ FF = ['young woman, serene face', 'middle aged woman with a proud look', 'elderl
 STYLE = 'colorized illustration, vivid natural colors, bold black outline'
 BG = 'plain solid white background, no scenery, no frame, no text'
 # nombre de versions par civilisation : mesure en simulation (2 parties de 50 ans : max vu) x ~1,3
-N = {  # gm, gf, am, af
- 'eu': (36, 12, 4, 2), 'pe': (30, 10, 4, 2), 'hi': (32, 12, 4, 2), 'bu': (26, 8, 4, 2), 'no': (22, 4, 4, 2), 'ma': (18, 6, 4, 2),
- 'ja': (22, 9, 4, 2), 'zh': (16, 4, 4, 2), 'ar': (12, 4, 4, 2), 'ko': (8, 4, 4, 2), 'af': (8, 5, 4, 2), 'sk': (10, 3, 4, 2)}
+N = {  # gm, gf, am, af = plafonds du jeu (Game.spawnPool) : 28 + 12 généraux, 15 + 10 gouverneurs par civilisation ; plus pour les civilisations nombreuses
+ 'eu': (36, 12, 15, 10), 'pe': (30, 12, 15, 10), 'hi': (32, 12, 15, 10), 'bu': (28, 12, 15, 10), 'no': (28, 12, 15, 10), 'ma': (28, 12, 15, 10),
+ 'ja': (28, 12, 15, 10), 'zh': (28, 12, 15, 10), 'ar': (28, 12, 15, 10), 'ko': (28, 12, 15, 10), 'af': (28, 12, 15, 10), 'sk': (28, 12, 15, 10)}
 FEMALE = ('Malahayati', 'Lakshmibai', 'Durgavati', 'Chand Bibi', 'Tarabai', 'Ahilyabai', 'Taytu', 'Cut Nyak')
 cat = json.load(open(CAT))
 cat = [e for e in cat if e[4] != 'portraits']

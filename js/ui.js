@@ -325,10 +325,10 @@ export class UI {
     for (const x of mv) b += `<div class="row link" data-act="openPerson" data-k="v" data-g="${x.id}">${this.pf('v', x)}<span class="grow"><b>${esc(x.name)}</b> <small>niv. ${x.lvl} · A${x.admin} B${x.build} O${x.order}${x.region != null && g.regions[x.region] ? ' · ' + esc(g.regions[x.region].name) : ''}</small></span><span>›</span></div>`;
     if (!mv.length) b += '<p class="muted small">Aucun gouverneur engagé.</p>';
     b += '<h4>Mercenaires disponibles</h4>';
-    const free = [...g.gen.values()].filter((x) => x.status === 'free').sort((a, c) => (a.k === me ? -1 : 0) - (c.k === me ? -1 : 0) || c.lvl - a.lvl).slice(0, 12);
+    const free = [...g.gen.values()].filter((x) => x.status === 'free').sort((a, c) => (a.k === me ? -1 : 0) - (c.k === me ? -1 : 0) || c.lvl - a.lvl).slice(0, 40);
     for (const x of free) b += `<div class="row link" data-act="openPerson" data-k="g" data-g="${x.id}">${this.pf('g', x)}<span class="grow"><b>${esc(x.name)}</b> <small>${esc(g.polityName(x.k))} · niv. ${x.lvl} · T${x.tact} S${x.siege} M${x.march} C${x.cha}</small></span><button class="mini" data-act="hireG" data-g="${x.id}">${g.hireCost(x, me)} or</button></div>`;
     b += '<h4>Gouverneurs disponibles</h4>';
-    const fv = [...g.gov.values()].filter((x) => x.status === 'free').sort((a, c) => (a.k === me ? -1 : 0) - (c.k === me ? -1 : 0) || c.lvl - a.lvl).slice(0, 10);
+    const fv = [...g.gov.values()].filter((x) => x.status === 'free').sort((a, c) => (a.k === me ? -1 : 0) - (c.k === me ? -1 : 0) || c.lvl - a.lvl).slice(0, 40);
     for (const x of fv) b += `<div class="row link" data-act="openPerson" data-k="v" data-g="${x.id}">${this.pf('v', x)}<span class="grow"><b>${esc(x.name)}</b> <small>${esc(g.polityName(x.k))} · A${x.admin} B${x.build} O${x.order}</small></span><button class="mini" data-act="hireV" data-g="${x.id}">${g.hireCost(x, me)} or</button></div>`;
     return b;
   }

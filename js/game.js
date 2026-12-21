@@ -179,6 +179,38 @@ export class Game {
     return v;
   }
 
+  /** Réserve de généraux et gouverneurs fictifs à engager : par civilisation, plafonnée (30 généraux dont 12 femmes, 25 gouverneurs dont 10 femmes). */
+  spawnPool() {
+    const CAP = { g: [28, 12], v: [15, 10] };
+    const reps = {};
+    for (const pid of Object.keys(this.polities)) { const c = POLITIES[pid].culture; if (c !== 'tr' && !reps[c]) reps[c] = pid; }
+    const cnt = {};
+    for (const [map, kind] of [[this.gen, 'g'], [this.gov, 'v']]) {
+      for (const x of map.values()) {
+        if (!x.fictional || x.status === 'dead') continue;
+        const c = POLITIES[x.k] ? POLITIES[x.k].culture : null; if (!c) continue;
+        const k = c + kind + (x.female ? 'f' : 'm'); const e = cnt[k] || (cnt[k] = { n: 0, free: 0 });
+        e.n++; if (x.status === 'free') e.free++;
+      }
+    }
+    for (const [c, pid] of Object.entries(reps)) {
+      for (const kind of ['g', 'v']) {
+        const nm = cnt[c + kind + 'm'] || { n: 0, free: 0 }, nf = cnt[c + kind + 'f'] || { n: 0, free: 0 };
+        if (nm.free + nf.free >= 2) continue;
+        const [cm, cf] = CAP[kind];
+        if (nm.n >= cm && nf.n >= cf) continue;
+        // alternance hommes / femmes en proportion des plafonds
+        const fem = nf.n < cf && (nm.n >= cm || nf.n / cf < nm.n / cm);
+        const k = this.nextId++;
+        const seed = fem ? 4 * (k + 1) : 4 * k + 1 + (k % 3);
+        const f = fictional(kind === 'g' ? 'general' : 'governor', c, seed);
+        f.female = fem; f.id = `${kind === 'g' ? 'fg' : 'fv'}${k}`; f.k = pid;
+        if (kind === 'g') this.gen.set(f.id, { ...f, xp: 0, owner: null, force: null, status: 'free', wounds: 0 });
+        else this.gov.set(f.id, { ...f, xp: 0, owner: null, region: null, status: 'free' });
+      }
+    }
+  }
+
   // ---------- accès ----------
   site(i) { return this.sites[i]; }
   polity(id) { return this.polities[id]; }
