@@ -7,6 +7,7 @@ import { clamp, isMonsoon, MONTHS } from './util.js';
 
 const AFG = new Set(['kaboul', 'ghazni', 'jalalabad', 'bamiyan', 'faizabad', 'panjshir', 'logar', 'sar_e_sang']);
 const TIER_W = [4, 3, 2, 1];
+const PORT_GOLD = [0, 3.5, 7, 11, 15, 19]; // rendement décroissant : les grands ports ne dominent pas toute l'économie
 const WALL_TECH = [0, 2, 6, 12];
 
 export const economy = {
@@ -71,8 +72,8 @@ export const economy = {
     const adm = 1 + 0.02 * this.govBonus(owner, s.region, 'admin');
     P.need = s.pop / 130;
     P.base = 0.85 * s.pop / 100;
-    if (s.lv.urb > 0) P.taxCity = 0.75 * (s.pop / 100) * taxF * cf * (1 + nat('cityGold') / 100) * (cult === 'eu' ? 1.1 : 1) * adm; else P.taxRural = (s.pop / 100) * 0.1 * taxF;
-    if (s.lv.port > 0) P.port = s.lv.port * 6 * (1 + (nat('portGold') + nat('trade')) / 100) * (cult === 'eu' ? 1.15 : 1) * adm;
+    if (s.lv.urb > 0) P.taxCity = 1.1 * (s.pop / 100) * taxF * cf * (1 + nat('cityGold') / 100) * (cult === 'eu' ? 1.1 : 1) * adm; else P.taxRural = (s.pop / 100) * 0.1 * taxF;
+    if (s.lv.port > 0) P.port = PORT_GOLD[s.lv.port] * (1 + (nat('portGold') + nat('trade')) / 100) * (cult === 'eu' ? 1.15 : 1) * adm;
     if (s.lv.res > 0 && s.res) {
       const r = RESOURCES[s.res];
       if (r.food) P.farm = FOOD_PROD[s.lv.res] * cf; else P.resGold = GOLD_MULT[r.cat] * s.lv.res * cf * adm;
@@ -163,9 +164,9 @@ export const economy = {
     const need = s.pop / 130;
     out.food -= need;
     out.food += 0.85 * s.pop / 100; // l'arrière-pays nourrit la ville : sans siège ni pillage, la population se maintient
-    if (s.lv.urb > 0) out.gold += 0.75 * (s.pop / 100) * taxF * cf * (1 + nat('cityGold') / 100) * (ownerCult === 'eu' ? 1.1 : 1) * adm;
+    if (s.lv.urb > 0) out.gold += 1.1 * (s.pop / 100) * taxF * cf * (1 + nat('cityGold') / 100) * (ownerCult === 'eu' ? 1.1 : 1) * adm;
     else out.gold += (s.pop / 100) * 0.1 * taxF;
-    if (s.lv.port > 0) out.gold += s.lv.port * 6 * (1 + (nat('portGold') + nat('trade')) / 100) * (ownerCult === 'eu' ? 1.15 : 1) * adm;
+    if (s.lv.port > 0) out.gold += PORT_GOLD[s.lv.port] * (1 + (nat('portGold') + nat('trade')) / 100) * (ownerCult === 'eu' ? 1.15 : 1) * adm;
     if (s.lv.res > 0 && s.res) {
       const r = RESOURCES[s.res];
       if (r.food) out.food += FOOD_PROD[s.lv.res] * cf; else out.gold += GOLD_MULT[r.cat] * s.lv.res * cf * adm;
@@ -507,7 +508,7 @@ export const economy = {
     const popMax = s.kind === 'ville' ? Math.max(POP_MAX[s.lv.urb], [3200, 1500, 600, 250][clamp(s.tier, 1, 4) - 1]) : 150 + 150 * s.lv.res;
     if (s.food < 0) { s.pop = Math.round(s.pop * 0.985); s.content = Math.max(0, s.content - 1.5); s.food = Math.max(s.food, -s.pop / 20); }
     else if (s.pop > popMax) s.popCap = true; // plafond atteint : elle ne grandit plus mais ne se vide pas
-    else if (s.content >= 40) { s.pop = Math.round(s.pop * (1 + 0.0015 * (1 + nat / 100) * (s.content > 70 ? 1.5 : 1))); if (s.pop < popMax * 0.6) s.pop += Math.max(2, Math.round(s.pop * 0.005)); } // un lieu vidé se repeuple
+    else if (s.content >= 40) { s.pop = Math.round(s.pop * (1 + 0.0009 * (1 + nat / 100) * (s.content > 70 ? 1.5 : 1))); if (s.pop < popMax * 0.5) s.pop += Math.max(2, Math.round(s.pop * 0.003)); } // un lieu vidé se repeuple
     s.food = Math.min(s.food, s.pop / 100 * 12 + 20);
     s.popD = s.pop - pop0;
   },

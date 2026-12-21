@@ -89,9 +89,10 @@ export const ai = {
     if (p.net < 6 && p.gold < (POLITIES[pid].culture === 'eu' ? 250 : 700)) return;
     const prio = PROFILE_PRIO[prof] || 'bal';
     let tries = 0;
-    const order = [...owned].sort(() => this.rand() - 0.5).slice(0, 16);
+    const rich = Math.min(14, Math.floor(budget / 2500)); // les royaumes fortunés investissent davantage au lieu de thésauriser
+    const order = [...owned].sort(() => this.rand() - 0.5).slice(0, 16 + rich * 2);
     for (const s of order) {
-      if (budget < 40 || tries++ > 5) break;
+      if (budget < 40 || tries++ > 5 + rich) break;
       if (s.queue.length >= 2) continue;
       const pk = s.food < 0 ? 'food' : this.neighborsAtWar(pid, s) ? 'def' : prio;
       const b = this.bestBuild(pid, s, pk, budget);
@@ -122,7 +123,7 @@ export const ai = {
     const popTot = owned.reduce((a, s) => a + s.pop, 0);
     const menTot = units.reduce((a, u) => a + u.men, 0);
     // les riches louent des mercenaires quand leurs hommes sont épuisés ou leur armée trop mince
-    if (p.gold > 1200 + p.upkeep * 10 && units.length < target * (p.gold > 3000 + p.upkeep * 12 ? 2.2 : 1.2) + (p.gold > 1500 ? Math.min(40, p.gold / 250) : 0) && this.t % 2 === 0) {
+    if (p.gold > 1200 + p.upkeep * 10 && units.length < target * (p.gold > 3000 + p.upkeep * 12 ? 2.2 : 1.2) + (p.gold > 1500 ? Math.min(90, p.gold / 300) : 0) && this.t % 2 === 0) {
       let hired = 0;
       for (const s of [...owned].sort(() => this.rand() - 0.5).slice(0, 12)) {
         if (hired >= (mob ? 3 : 2) + Math.floor(Math.min(p.gold, 12000) / 4000)) break;

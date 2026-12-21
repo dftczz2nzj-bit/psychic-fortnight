@@ -29,7 +29,7 @@ const RESOURCES_V1 = {
 };
 export const FOOD_PROD = [0, 4, 8, 14, 22, 32];
 export const GOLD_MULT = { 1: 2, 2: 6, 3: 16 };
-export const NAT_CAP = { popGrowth: 15 };
+export const NAT_CAP = { popGrowth: 15, trade: 40, portGold: 40, cityGold: 40, content: 15, techPts: 60 };
 
 const SPEC = { sp: 'poivre', cn: 'cannelle', pe: 'perles', ge: 'diamants', sf: 'safran', co: 'coton', si: 'soie', sa: 'salpetre', in: 'indigo', cs: 'canne', op: 'opium', me: 'wootz', te: 'teck', el: 'elephants', sl: 'sel', ri: 'riz', ho: 'chevaux' };
 const FORCED = {
