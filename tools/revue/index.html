@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites</title>
+<title>Revue des sprites v3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -28,6 +28,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 <div id="grid"></div>
 <div id="out"><button id="back">Retour</button> <button id="copy">Copier</button> <button id="dl">Télécharger</button><textarea id="ta" readonly></textarea></div>
 <script>
+try { const q = new URLSearchParams(location.search).get('dev'); if (q !== null) localStorage.setItem('inde2_dev', q === '1' ? '1' : '0'); } catch (_) {}
 const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
 const SV = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
 let ST = LS('revue_st', {}), PASSED = LS('revue_passed', {}), AUTO = LS('revue_auto_seen', {});
