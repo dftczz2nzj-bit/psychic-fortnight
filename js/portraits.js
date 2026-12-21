@@ -3,7 +3,7 @@ import { POLITIES } from './data/polities.js';
 
 const HAVE = new Set();
 let ready = false;
-if (typeof fetch === 'function') fetch('assets/v2/portraits/manifest.json').then((r) => (r.ok ? r.json() : [])).then((a) => { a.forEach((k) => HAVE.add(k.replace(/_1$/, ''))); ready = true; }).catch(() => {});
+if (typeof fetch === 'function') fetch('assets/v2/portraits/manifest.json?v=2').then((r) => (r.ok ? r.json() : [])).then((a) => { a.forEach((k) => HAVE.add(k.replace(/_1$/, ''))); ready = true; }).catch(() => {});
 
 // civilisation d'un lieu / puissance -> jeu de portraits ; à défaut on emprunte un jeu voisin
 const CULT = { eu: 'eu', ar: 'ar', pe: 'pe', mu: 'pe', hi: 'hi', sk: 'sk', zh: 'zh', ja: 'ja', ko: 'ko', no: 'no', bu: 'bu', ma: 'ma', af: 'af', tr: 'hi' };
