@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v3</title>
+<title>Revue des sprites v4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -19,7 +19,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 #out{display:none;padding:10px}textarea{width:100%;height:50vh;background:#111;color:#ddd}
 </style></head><body>
 <header>
-<select id="pg"></select><button id="prev">◀</button><button id="next">Suivante ▶</button>
+<input id="q" type="search" placeholder="Rechercher un sprite…" style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#1d1812;color:#eee;flex:1;min-width:140px"><select id="pg"></select><button id="prev">◀</button><button id="next">Suivante ▶</button>
 <select id="bg"><option value="#d9caa0">Fond terre</option><option value="#bcd3d6">Fond mer</option><option value="#3b3b3b">Fond sombre</option></select>
 <label><input type="checkbox" id="hide"> cacher les validés</label>
 <label id="devl"></label>
@@ -41,11 +41,12 @@ fetch('data.json?' + Date.now()).then((r) => r.json()).then((D) => {
   const stateOf = (it) => ST[it.n] || (it.f.some((f) => f === 'carré' || f === 'mer') && !(it.n in AUTO) ? 'regen' : 'ok');
   const fillSel = () => { const cur = pg.value; pg.innerHTML = names.map((n, i) => { const L = groups.get(n), nf = L.filter((x) => stateOf(x) !== 'ok').length, np = L.filter((x) => PASSED[x.n]).length; return `<option value="${i}">${np === L.length ? '✓ ' : ''}${n} (${L.length}${nf ? ' · ' + nf + ' 🚩' : ''})</option>`; }).join(''); pg.value = cur || LS('revue_page', 0); };
   let cur = +LS('revue_page', 0);
-  const devOn = () => { try { return localStorage.getItem('inde2_dev') === '1'; } catch (_) { return false; } }; const dev = { get checked() { return devOn(); } }; document.getElementById('devl').textContent = devOn() ? 'DEV actif' : 'DEV (à activer dans le jeu)'; const hide = document.getElementById('hide'), bg = document.getElementById('bg');
+  const devOn = () => { try { return localStorage.getItem('inde2_dev') === '1'; } catch (_) { return false; } }; const dev = { get checked() { return devOn(); } }; document.getElementById('devl').textContent = devOn() ? 'DEV actif' : 'DEV (à activer dans le jeu)'; const qi = document.getElementById('q'); qi.oninput = () => render(); const hide = document.getElementById('hide'), bg = document.getElementById('bg');
   hide.checked = LS('revue_hide', false);  bg.value = LS('revue_bg', '#d9caa0');
   const render = () => {
     document.documentElement.style.setProperty('--bg', bg.value);
-    const L = groups.get(names[cur]); fillSel(); pg.value = cur; grid.innerHTML = '';
+    const qv = qi.value.trim().toLowerCase(); const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const words = norm(qv).split(/\s+/).filter(Boolean);
+    const L = words.length ? D.filter((x) => { const h = norm(x.n + ' ' + x.l + ' ' + x.g + ' ' + x.f.join(' ')); return words.every((w) => h.includes(w)); }).slice(0, 300) : groups.get(names[cur]); fillSel(); pg.value = cur; grid.innerHTML = '';
     for (const it of L) {
       const s = stateOf(it), passed = !!PASSED[it.n] && s === 'ok';
       if (hide.checked && passed) continue;
