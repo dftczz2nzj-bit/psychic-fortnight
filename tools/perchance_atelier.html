@@ -6,7 +6,7 @@ button.main{background:#c9822b;color:#fff}
 #grid details{margin-top:6px}
 #grid summary{font-size:15px;font-weight:600;padding:6px;background:#f2f2f2;border-radius:8px}
 .gr{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
-.c.full{opacity:.6}body.hidefull .c.full{display:none}
+.c.full{opacity:.6}body.hidefull .c.hz{display:none}body.hidefull #grid>details.hz{display:none}
 .c{border:1px solid #ccc;border-radius:8px;padding:3px;font-size:11px;text-align:center}
 .vg{display:grid;grid-template-columns:1fr 1fr;gap:2px}
 .vg.one{grid-template-columns:1fr}
@@ -65,7 +65,7 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 <label>Taille (auto : d&#233;cors et unit&#233;s 768, b&#226;timents et ressources 512, portraits 512x768)</label>
 <input id="res" value="auto">
 <label>Sujet</label>
-<select id="tab"></select><label style="font-size:12px"><input type="checkbox" onchange="document.body.classList.toggle('hidefull',this.checked)"> masquer les complets</label>
+<select id="tab"></select><label style="font-size:12px"><input type="checkbox" id="hfc" onchange="document.body.classList.toggle('hidefull',this.checked);snapHide()"> masquer les complets (&#224; 100 % au lancement)</label>
 <label>Groupe</label>
 <select id="grp"></select>
 <div>
@@ -352,7 +352,7 @@ function drawCard(it){
     '<button data-a="delall" data-k="'+it.k+'">\ud83d\uddd1</button>'+
     '<div class="pe" id="pe_'+it.k+'" style="display:none"><textarea rows="5" data-t="'+it.k+
     '"></textarea></div>';
-  d.className='c'+(it.f==='portraits'?' pt':'')+(N>4?' wide':'')+(cnt>=N?' full':'');
+  d.className='c'+(it.f==='portraits'?' pt':'')+(N>4?' wide':'')+(cnt>=N?' full':'')+(HZ[it.k]?' hz':'');
   d.innerHTML=html;
   progSoon();
   $('pe_'+it.k).firstChild.value=pfor(it);
@@ -375,8 +375,28 @@ function groupsOf(tab){
   });
   return out;
 }
+var HZ={}, HG={};
+function snapHide(){
+  HZ={};HG={};var gg={};
+  items.forEach(function(it){
+    var p=itemProg(it), full=(p[1]>0&&p[0]>=p[1]), n=it.g||'Divers';
+    if(full)HZ[it.k]=1;
+    if(!gg[n])gg[n]=[0,0];
+    gg[n][1]++; if(full)gg[n][0]++;
+  });
+  for(var n in gg){if(gg[n][0]===gg[n][1])HG[n]=1;}
+  applyHide();
+}
+function applyHide(){
+  var dets=document.querySelectorAll('#grid>details');
+  for(var i=0;i<dets.length;i++){var gn=dets[i].getAttribute('data-g');dets[i].classList.toggle('hz',!!HG[gn]);}
+  var cs=document.querySelectorAll('#grid .c');
+  for(var j=0;j<cs.length;j++){var k=cs[j].id.slice(2);cs[j].classList.toggle('hz',!!HZ[k]);}
+  fillGroups();
+}
 function fillGroups(){
   var tab=$('tab').value, g=groupsOf(tab), old=$('grp').value;
+  if($('hfc')&&$('hfc').checked)g=g.filter(function(x){return !HG[x];});
   $('grp').innerHTML='<option value="">Tous les groupes ('+g.length+')</option>'+
     g.map(function(x){var e=x.replace(/&/g,'&amp;').replace(/"/g,'&quot;');return '<option value="'+e+'">'+e+'</option>';}).join('');
   if(g.indexOf(old)>=0)$('grp').value=old;
@@ -431,6 +451,7 @@ function renderGrid(){
   });
   order.forEach(function(n){
     var det=document.createElement('details');
+    det.setAttribute('data-g',n);if(HG[n])det.className='hz';
     var sm=document.createElement('summary');
     sm.textContent=n+' ('+groups[n].length+')';
     det.appendChild(sm);sums[n]=sm;
@@ -715,6 +736,7 @@ var GEN_MSG='Le g\u00e9n\u00e9rateur d\u2019images n\u2019est pas branch\u00e9. 
 var runList=new Array(), runTot=0;
 async function run(list){
   if(!genOk()){$('st').textContent=GEN_MSG;return;}
+  if(!busy)snapHide();
   if(busy){
     // une g\u00e9n\u00e9ration tourne d\u00e9j\u00e0 : on ajoute les nouvelles t\u00e2ches \u00e0 la file (sans doublon)
     var inq={};for(var q=0;q<runList.length;q++)inq[vkey(runList[q][0],runList[q][1])]=1;
