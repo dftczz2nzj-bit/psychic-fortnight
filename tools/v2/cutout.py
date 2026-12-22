@@ -10,7 +10,7 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     bg = np.median(b, 0)
     d = np.sqrt(((a.astype(float) - bg) ** 2).sum(2))
     # fond chroma (vert ou magenta) : détection automatique
-    chroma = 'g' if (bg[1] > bg[0] + 70 and bg[1] > bg[2] + 70) else 'm' if (bg[0] > bg[1] + 70 and bg[2] > bg[1] + 70) else None
+    chroma = 'g' if (bg[1] > bg[0] + 40 and bg[1] > bg[2] + 40) else 'm' if (bg[0] > bg[1] + 40 and bg[2] > bg[1] + 40) else None
     def keyf(x):
         x = x.astype(float)
         return x[..., 1] - np.maximum(x[..., 0], x[..., 2]) if chroma == 'g' else np.minimum(x[..., 0], x[..., 2]) - x[..., 1]
@@ -26,7 +26,12 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
         n3, l3, st3, _ = cv2.connectedComponentsWithStats(strict, connectivity=4)
         for i in range(1, n3):
             if st3[i, 4] >= int(os.environ['HOLES']): bgm[l3 == i] = 1
-    if chroma: os.environ['PEEL'] = '0'
+    if chroma:
+        os.environ['PEEL'] = '0'
+        kbb = float(keyf(bg[None, None])[0, 0])
+        inner = ((keyf(a) >= 0.5 * kbb) & (d < 1.15 * float(os.environ.get('CTOL', '80')))).astype(np.uint8)   # fond chroma enfermé (entre les pattes, les branches…)
+        inner = cv2.morphologyEx(inner, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+        bgm = bgm | inner
     # 1) petits interstices de fond pur coincés entre traits (cordages...) près de la silhouette
     gap = float(os.environ.get('GAP', '6')); band = float(os.environ.get('GAPBAND', '40'))
     if gap > 0:
@@ -45,7 +50,7 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
         bgm = bgm | (ring.astype(bool) & light).astype(np.uint8)
     if chroma:   # clé chromatique douce sur la lisière + retrait de la dominante de couleur (despill)
         kb = float(keyf(bg[None, None])[0, 0]); k0 = 22.0
-        band = (cv2.dilate(bgm, np.ones((9, 9), np.uint8)) & (1 - bgm)).astype(bool)
+        band = (cv2.dilate(bgm, np.ones((11, 11), np.uint8)) & (1 - bgm)).astype(bool)
         k = keyf(a)
         alpha = (1 - bgm).astype(np.float32)
         soft = np.clip(1 - (k - k0) / max(1.0, kb - k0), 0, 1).astype(np.float32)
