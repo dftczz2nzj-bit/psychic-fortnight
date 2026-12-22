@@ -209,7 +209,7 @@ export class MapRenderer {
   async loadRoadTex() {
     if (this.roadTex) return;
     const man = await (await fetch('assets/v2/roads/manifest.json')).json(); this.roadTex = {};
-    await Promise.all(Object.entries(man).flatMap(([k, ns]) => ns.map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { (this.roadTex[k] = this.roadTex[k] || []).push([n, im]); res(); }; im.onerror = () => res(); im.src = `assets/v2/roads/${k}_${n}.webp`; }))));
+    await Promise.all(Object.entries(man).flatMap(([k, ns]) => ns.map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { (this.roadTex[k] = this.roadTex[k] || []).push([n, im]); res(); }; im.onerror = () => res(); im.src = `assets/v2/roads/${k}_${n}.webp?v=2`; }))));
     for (const k of Object.keys(this.roadTex)) this.roadTex[k] = this.roadTex[k].sort((p, q) => p[0] - q[0]).map((x) => x[1]);
   }
 
@@ -781,7 +781,7 @@ export class MapRenderer {
       drawRoadSprites(ctx, this.roadSprites, s, this.roadW ?? 0.1, v, (q) => 0.62 * (Math.max(siteLevel(q.a), siteLevel(q.b)) > vis ? 0.3 : 1));   // même pâlissement (0,62) que le fond
     }
     if (tex && s >= 26) {
-      if (!this.rsImgs) { this.rsImgs = {}; fetch('assets/v2/roadside/manifest.json').then((x) => x.json()).then((man) => Promise.all(man.map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { this.rsImgs[n] = im; res(); }; im.onerror = res; im.src = `assets/v2/roadside/${n}.webp?v=1`; })))).then(() => { this.roadSide = null; this.requestDraw(); }).catch(() => {}); }
+      if (!this.rsImgs) { this.rsImgs = {}; fetch('assets/v2/roadside/manifest.json').then((x) => x.json()).then((man) => Promise.all(man.map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { this.rsImgs[n] = im; res(); }; im.onerror = res; im.src = `assets/v2/roadside/${n}.webp?v=2`; })))).then(() => { this.roadSide = null; this.requestDraw(); }).catch(() => {}); }
       if (!this.roadSide && Object.keys(this.rsImgs).length) this.roadSide = buildRoadside(this.roadSprites, new Set(Object.keys(this.rsImgs)));
       if (this.roadSide) {
         const cm = this.cam, v = [cm.cx - cm.w / 2 / s - 1, cm.cy - cm.h / 2 / s - 1, cm.cx + cm.w / 2 / s + 1, cm.cy + cm.h / 2 / s + 1];
