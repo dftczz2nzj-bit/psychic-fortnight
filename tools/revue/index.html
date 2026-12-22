@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v9</title>
+<title>Revue des sprites v10</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -23,7 +23,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 <select id="bg"><option value="#d9caa0">Fond terre</option><option value="#bcd3d6">Fond mer</option><option value="#3b3b3b">Fond sombre</option></select>
 <label><input type="checkbox" id="hide"> cacher les validés</label>
 <label id="devl"></label>
-<button id="exp">Exporter</button><button id="imp">Importer</button><button id="csv">CSV</button><span id="cnt"></span>
+<button id="exp">Exporter</button><button id="imp">Importer</button><button id="csv">CSV</button><button id="sync">☁ Synchro</button><button id="unsync" style="display:none">✕ jeton</button><span id="syn" style="font-size:12px"></span><span id="cnt"></span>
 </header>
 <div id="grid"></div>
 <div id="out"><button id="back">Retour</button> <button id="copy">Copier</button> <button id="dl">Télécharger</button><textarea id="ta" readonly></textarea></div>
@@ -45,7 +45,7 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   let OPEN = new Set(LS('revue_open', []));
   const devOn = () => { try { return localStorage.getItem('inde2_dev') === '1'; } catch (_) { return false; } }; const dev = { get checked() { return devOn(); } }; document.getElementById('devl').textContent = devOn() ? 'DEV actif' : 'DEV (à activer dans le jeu)'; const qi = document.getElementById('q'); qi.oninput = () => render(); const hide = document.getElementById('hide'), bg = document.getElementById('bg');
   hide.checked = LS('revue_hide', false); bg.value = LS('revue_bg', '#d9caa0');
-  const saveAll = () => { SV('revue_st', ST); SV('revue_passed', PASSED); SV('revue_auto_seen', AUTO); };
+  const saveAll = () => { SV('revue_st', ST); SV('revue_passed', PASSED); SV('revue_auto_seen', AUTO); if (typeof later === 'function') later(); };
   const mkCard = (it) => {
     const s = stateOf(it), passed = !!PASSED[it.n] && s === 'ok';
     const c = document.createElement('div'); c.className = 'card ' + (s !== 'ok' ? s : '') + (passed ? ' passed' : '');
@@ -81,6 +81,42 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
     document.getElementById('cnt').textContent = `${nOk}/${D.length} validés · ${nF} 🚩`;
     SV('revue_hide', hide.checked); SV('revue_bg', bg.value);
   };
+
+  // ---- synchro GitHub (branche revue-data, jamais main) : le jeton reste dans ce navigateur ----
+  const GH = { repo: 'dftczz2nzj-bit/psychic-fortnight', br: 'revue-data', path: 'tools/revue/etat.json' };
+  const tok = () => { try { return localStorage.getItem('revue_gh') || ''; } catch (_) { return ''; } };
+  const ghf = (u, o = {}) => fetch('https://api.github.com/repos/' + GH.repo + u, { ...o, headers: { Authorization: 'Bearer ' + tok(), Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } });
+  const syn = document.getElementById('syn'), setSyn = (t) => { syn.textContent = t; };
+  const b64 = (s) => btoa(unescape(encodeURIComponent(s))), unb64 = (s) => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+  let sha = null, timer = null, busy = false;
+  const showTok = () => { document.getElementById('unsync').style.display = tok() ? '' : 'none'; };
+  const ensureBranch = async () => {
+    let r = await ghf('/git/ref/heads/' + GH.br); if (r.ok) return;
+    const m = await (await ghf('/git/ref/heads/main')).json();
+    r = await ghf('/git/refs', { method: 'POST', body: JSON.stringify({ ref: 'refs/heads/' + GH.br, sha: m.object.sha }) }); if (!r.ok) throw new Error('branche ' + r.status);
+  };
+  const pull = async () => {
+    const r = await ghf('/contents/' + GH.path + '?ref=' + GH.br + '&t=' + Date.now());
+    if (r.status === 404) { sha = null; return null; } if (!r.ok) throw new Error('lecture ' + r.status);
+    const j = await r.json(); sha = j.sha; return JSON.parse(unb64(j.content));
+  };
+  const merge = (o) => { if (!o) return; Object.assign(PASSED, { ...o.passed, ...PASSED }); ST = { ...o.st, ...ST }; AUTO = { ...o.auto, ...AUTO }; saveAll(); };
+  const push = async () => {
+    if (!tok() || busy) return; busy = true; setSyn('☁ envoi…');
+    try {
+      await ensureBranch(); const remote = await pull(); merge(remote);
+      const body = { message: 'Revue : état', content: b64(JSON.stringify({ t: Date.now(), st: ST, passed: PASSED, auto: AUTO })), branch: GH.br }; if (sha) body.sha = sha;
+      const r = await ghf('/contents/' + GH.path, { method: 'PUT', body: JSON.stringify(body) });
+      if (!r.ok) throw new Error('écriture ' + r.status); sha = (await r.json()).content.sha; setSyn('☁ ok ' + new Date().toLocaleTimeString().slice(0, 5));
+    } catch (e) { setSyn('☁ erreur : ' + e.message); } busy = false;
+  };
+  const later = () => { if (!tok()) return; clearTimeout(timer); timer = setTimeout(push, 4000); };
+  document.getElementById('sync').onclick = async () => {
+    if (!tok()) { const t = prompt('Colle ton jeton GitHub (limité à ce dépôt, permission Contents lecture/écriture). Il reste sur cet appareil.'); if (!t) return; try { localStorage.setItem('revue_gh', t.trim()); } catch (_) {} showTok(); }
+    await push(); render();
+  };
+  document.getElementById('unsync').onclick = () => { try { localStorage.removeItem('revue_gh'); } catch (_) {} showTok(); setSyn('jeton retiré'); };
+  showTok(); if (tok()) pull().then((o) => { merge(o); render(); setSyn('☁ à jour'); }).catch((e) => setSyn('☁ ' + e.message));
   hide.onchange = bg.onchange = render;
   document.getElementById('exp').onclick = () => {
     const by = { valides: [], adopter: [], regen: [], fond: [], del: [], dev: [] };
