@@ -76,7 +76,7 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 <label>Sprites par lot</label>
 <input id="lot" value="50">
 <div>
-<button id="mkzip">Pr&#233;parer les zips</button>
+<button id="mkzip">Pr&#233;parer les zips</button> <label style="font-size:12px">max par zip <input id="zn" type="number" min="0" placeholder="tous" style="width:60px"></label>
 <button id="cldl">Oublier t&#233;l&#233;charg&#233;s</button>
 </div>
 <div id="zips"></div>
@@ -592,7 +592,7 @@ $('mkzip').onclick=async function(){
   var keys=Object.keys(entries).filter(function(k){return !dl[k];}).sort();
   var z=$('zips');
   z.innerHTML='';
-  var nparts=Math.ceil(keys.length/ZN), nf=noteFiles();
+  var zmax=parseInt($('zn').value,10); ZN=(zmax>0)?zmax:Math.max(1,keys.length); var nparts=Math.ceil(keys.length/ZN), nf=noteFiles();
   var dt=new Date(), pad=function(x){return (x<10?'0':'')+x;}, STAMP='Lot'+pad(dt.getMonth()+1)+pad(dt.getDate())+'-'+pad(dt.getHours())+pad(dt.getMinutes());
   if(!nparts&&!nf.length){$('st').textContent='Rien \u00e0 t\u00e9l\u00e9charger.';return;}
   function addLink(blob,label,ks,notes){
