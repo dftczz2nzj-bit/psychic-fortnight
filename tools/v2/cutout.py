@@ -10,6 +10,15 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     bg = np.median(b, 0)
     d = np.sqrt(((a.astype(float) - bg) ** 2).sum(2))
     # fond chroma (vert ou magenta) : détection automatique
+    # liseré clair autour d'un fond chroma (le générateur laisse parfois une marge crème) : on prend la couleur d'un anneau intérieur
+    isch = lambda c: (c[1] > c[0] + 40 and c[1] > c[2] + 40) or (c[0] > c[1] + 40 and c[2] > c[1] + 40)
+    if not isch(bg):
+        H0, W0 = a.shape[:2]; i0 = max(3, int(min(H0, W0) * 0.05))
+        ring = np.concatenate([a[i0:i0 + 4, i0:-i0].reshape(-1, 3), a[-i0 - 4:-i0, i0:-i0].reshape(-1, 3), a[i0:-i0, i0:i0 + 4].reshape(-1, 3), a[i0:-i0, -i0 - 4:-i0].reshape(-1, 3)])
+        bg2 = np.median(ring, 0)
+        if isch(bg2):
+            bg1 = bg; bg = bg2
+            d = np.minimum(np.sqrt(((a.astype(float) - bg2) ** 2).sum(2)), np.sqrt(((a.astype(float) - bg1) ** 2).sum(2)))
     chroma = 'g' if (bg[1] > bg[0] + 40 and bg[1] > bg[2] + 40) else 'm' if (bg[0] > bg[1] + 40 and bg[2] > bg[1] + 40) else None
     def keyf(x):
         x = x.astype(float)
