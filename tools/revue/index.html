@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v10</title>
+<title>Revue des sprites v11</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -23,7 +23,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 <select id="bg"><option value="#d9caa0">Fond terre</option><option value="#bcd3d6">Fond mer</option><option value="#3b3b3b">Fond sombre</option></select>
 <label><input type="checkbox" id="hide"> cacher les validés</label>
 <label id="devl"></label>
-<button id="exp">Exporter</button><button id="imp">Importer</button><button id="csv">CSV</button><button id="sync">☁ Synchro</button><button id="unsync" style="display:none">✕ jeton</button><span id="syn" style="font-size:12px"></span><span id="cnt"></span>
+<button id="exp">Exporter</button><button id="imp">Importer</button><button id="csv">CSV</button><button id="maj">⟳ Maj</button><button id="sync">☁ Synchro</button><button id="unsync" style="display:none">✕ jeton</button><span id="syn" style="font-size:12px"></span><span id="cnt"></span>
 </header>
 <div id="grid"></div>
 <div id="out"><button id="back">Retour</button> <button id="copy">Copier</button> <button id="dl">Télécharger</button><textarea id="ta" readonly></textarea></div>
@@ -43,7 +43,7 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   const stateOf = (it) => ST[it.n] || (it.o ? 'regen' : null) || (it.f.some((f) => f === 'carré' || f === 'mer') && !(it.n in AUTO) ? 'regen' : 'ok');
   let curBig = LS('revue_big', BIGS[0]); if (!BIGS.includes(curBig)) curBig = BIGS[0];
   let OPEN = new Set(LS('revue_open', []));
-  const devOn = () => { try { return localStorage.getItem('inde2_dev') === '1'; } catch (_) { return false; } }; const dev = { get checked() { return devOn(); } }; document.getElementById('devl').textContent = devOn() ? 'DEV actif' : 'DEV (à activer dans le jeu)'; const qi = document.getElementById('q'); qi.oninput = () => render(); const hide = document.getElementById('hide'), bg = document.getElementById('bg');
+  const devOn = () => { try { return localStorage.getItem('inde2_dev') === '1'; } catch (_) { return false; } }; const dev = { checked: true }; document.getElementById('devl').style.display = 'none'; const qi = document.getElementById('q'); qi.oninput = () => render(); const hide = document.getElementById('hide'), bg = document.getElementById('bg');
   hide.checked = LS('revue_hide', false); bg.value = LS('revue_bg', '#d9caa0');
   const saveAll = () => { SV('revue_st', ST); SV('revue_passed', PASSED); SV('revue_auto_seen', AUTO); if (typeof later === 'function') later(); };
   const mkCard = (it) => {
@@ -134,6 +134,12 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
     for (const it of D) { if (it.o) { rows.push([it.base, it.l, it.g, stateOf(it) === 'adopt' ? 'adopter' : 'essai', '']); continue; } const s = stateOf(it); rows.push([it.n, it.l, it.g, s === 'ok' ? (PASSED[it.n] ? 'valide' : 'a_voir') : s === 'regen' ? 'regenerer' : s === 'del' ? 'supprimer' : s, it.f.join(' ')]); }
     const q = (v) => '"' + String(v).replace(/"/g, '""') + '"', txt = rows.map((x) => x.map(q).join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/csv' })); a.download = 'revue.csv'; a.click();
+  };
+  document.getElementById('maj').onclick = async () => {
+    try { saveAll(); if (typeof push === 'function' && tok()) await push(); } catch (_) {}
+    try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (_) {}
+    try { for (const r of await (navigator.serviceWorker?.getRegistrations?.() || [])) await r.unregister(); } catch (_) {}
+    const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString());
   };
   document.getElementById('back').onclick = () => { grid.style.display = ''; document.getElementById('out').style.display = 'none'; };
   document.getElementById('copy').onclick = () => { const t = document.getElementById('ta'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (_) { document.execCommand('copy'); } };
