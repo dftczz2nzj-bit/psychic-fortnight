@@ -2863,9 +2863,7 @@
 "d_port_manille_2": "assets/v2/decor/d_port_manille_2.webp",
 "b_def_eu_4_1": "assets/v2/buildings/b_def_eu_4_1.webp",
 "d_carrelets_chinois": "assets/v2/decor/d_carrelets_chinois.webp",
-"d_chantier_naval_2": "assets/v2/decor/d_chantier_naval_2.webp",
 "d_pieges_poissons_3": "assets/v2/decor/d_pieges_poissons_3.webp",
-"b_chantier_1": "assets/v2/buildings/b_chantier_1.webp",
 "d_port_manille": "assets/v2/decor/d_port_manille.webp",
 "d_pieges_poissons_2": "assets/v2/decor/d_pieges_poissons_2.webp",
 "b_urb_ma_1_1": "assets/v2/buildings/b_urb_ma_1_1.webp",
@@ -2877,5 +2875,7 @@
 "d_tigre_mangrove": "assets/v2/decor/d_tigre_mangrove.webp",
 "d_carrelets_chinois_2": "assets/v2/decor/d_carrelets_chinois_2.webp",
 "d_h_chaikhana": "assets/v2/decor/d_h_chaikhana.webp",
-"d_h_lettres_hanbok_3": "assets/v2/decor/d_h_lettres_hanbok_3.webp"
+"d_h_lettres_hanbok_3": "assets/v2/decor/d_h_lettres_hanbok_3.webp",
+"b_comptoir_1_1": "assets/v2/buildings/b_comptoir_1_1.webp",
+"d_joueurs_echecs": "assets/v2/decor/d_joueurs_echecs.webp"
 }
