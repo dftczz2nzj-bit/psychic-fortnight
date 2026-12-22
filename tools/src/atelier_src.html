@@ -13,7 +13,7 @@ button.main{background:#c9822b;color:#fff}
 .c.wide{grid-column:1/-1}
 .c.wide .vg{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 .v{border:2px solid #ddd;border-radius:4px;position:relative}
-.v img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#fff}
+.v img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background-color:#fff;background-image:linear-gradient(45deg,#c9c9c9 25%,transparent 25%,transparent 75%,#c9c9c9 75%),linear-gradient(45deg,#c9c9c9 25%,transparent 25%,transparent 75%,#c9c9c9 75%);background-size:16px 16px;background-position:0 0,8px 8px}
 .gp{padding:6px;border:1px solid #bbb;border-radius:8px;margin:6px 0}.gp textarea{width:100%}
 .pt .v img{aspect-ratio:3/4}
 .v .ph{aspect-ratio:1;background:#f2f2f2}
@@ -33,7 +33,7 @@ button.main{background:#c9822b;color:#fff}
 text-decoration:none;font-size:15px;margin:2px}
 .zl.used{background:#aaa}
 #zm{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:9}
-#zm img{width:100%;height:100%;object-fit:contain}
+#zm img{background-color:#fff;background-image:linear-gradient(45deg,#c9c9c9 25%,transparent 25%,transparent 75%,#c9c9c9 75%),linear-gradient(45deg,#c9c9c9 25%,transparent 25%,transparent 75%,#c9c9c9 75%);background-size:20px 20px;background-position:0 0,10px 10px;width:100%;height:100%;object-fit:contain}
 .fr{border:1px solid #ccc;border-radius:8px;padding:6px;margin-top:6px}
 @media(min-width:800px){
 body{max-width:1500px;margin:6px auto;font-size:13px}
@@ -501,7 +501,8 @@ function loadAll(){
   .then(function(){return fetch('https://api.github.com/repos/dftczz2nzj-bit/psychic-fortnight/contents/tools/revue/etat.json?ref=revue-data&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});})
   .then(function(r){return r.ok?r.json():null;}).then(function(o){
     if(!o||!o.st)return; var c=0;
-    for(var k in o.st){var s=o.st[k]; if((s==='regen'||s==='fond')&&k.indexOf('\u00b7')<0&&have[k]){delete have[k];c++;}}
+    var clr={};(o.cleared||[]).forEach(function(x){clr[x]=1;});
+    for(var k in o.st){var s=o.st[k]; if(clr[k])continue; if((s==='regen'||s==='fond')&&k.indexOf('\u00b7')<0&&have[k]){delete have[k];c++;}}
     if(c)setTimeout(function(){$('st').textContent+=' '+c+' sprite(s) à refaire d\u2019après la revue.';},900);
   }).catch(function(){}).then(function(){
     return fetch(CAT_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();});

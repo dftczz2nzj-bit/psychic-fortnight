@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v16</title>
+<title>Revue des sprites v17</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -122,12 +122,12 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
     if (r.status === 404) { sha = null; return null; } if (!r.ok) throw new Error('lecture ' + r.status);
     const j = await r.json(); sha = j.sha; return JSON.parse(unb64(j.content));
   };
-  const merge = (o) => { if (!o) return; Object.assign(PASSED, { ...o.passed, ...PASSED }); ST = { ...o.st, ...ST }; AUTO = { ...o.auto, ...AUTO }; EDITS = { ...(o.edits || {}), ...EDITS }; SV('revue_edits', EDITS); saveAll(); };
+  const merge = (o) => { if (!o) return; Object.assign(PASSED, { ...o.passed, ...PASSED }); ST = { ...o.st, ...ST }; AUTO = { ...o.auto, ...AUTO }; EDITS = { ...(o.edits || {}), ...EDITS }; SV('revue_edits', EDITS); { const cl = new Set([...(LS('revue_cleared', [])), ...(o.cleared || [])]); SV('revue_cleared', [...cl]); for (const n of cl) if (ST[n] === 'regen' || ST[n] === 'fond') delete ST[n]; } saveAll(); };
   const push = async () => {
     if (!tok() || busy) return; busy = true; setSyn('☁ envoi…');
     try {
       await ensureBranch(); const remote = await pull(); merge(remote);
-      const body = { message: 'Revue : état', content: b64(JSON.stringify({ t: Date.now(), st: ST, passed: PASSED, auto: AUTO, edits: EDITS })), branch: GH.br }; if (sha) body.sha = sha;
+      const body = { message: 'Revue : état', content: b64(JSON.stringify({ t: Date.now(), st: ST, passed: PASSED, auto: AUTO, edits: EDITS, cleared: LS('revue_cleared', []) })), branch: GH.br }; if (sha) body.sha = sha;
       const r = await ghf('/contents/' + GH.path, { method: 'PUT', body: JSON.stringify(body) });
       if (!r.ok) throw new Error('écriture ' + r.status); sha = (await r.json()).content.sha; setSyn('☁ ok ' + new Date().toLocaleTimeString().slice(0, 5));
     } catch (e) { setSyn('☁ erreur : ' + e.message); } busy = false;

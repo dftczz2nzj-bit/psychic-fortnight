@@ -21,6 +21,22 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
         n3, l3, st3, _ = cv2.connectedComponentsWithStats(strict, connectivity=4)
         for i in range(1, n3):
             if st3[i, 4] >= int(os.environ['HOLES']): bgm[l3 == i] = 1
+    # 1) petits interstices de fond pur coincés entre traits (cordages...) près de la silhouette
+    gap = float(os.environ.get('GAP', '6')); band = float(os.environ.get('GAPBAND', '40'))
+    if gap > 0:
+        pure = ((d < float(os.environ.get('HTOL', '14'))) & (bgm == 0)).astype(np.uint8)
+        dt = cv2.distanceTransform(pure, cv2.DIST_L2, 3)
+        dout = cv2.distanceTransform((bgm == 0).astype(np.uint8), cv2.DIST_L2, 3)   # distance au fond extérieur
+        n4, l4 = cv2.connectedComponents(pure, connectivity=4)
+        mx = np.zeros(n4); np.maximum.at(mx, l4.ravel(), dt.ravel())
+        mn = np.full(n4, 1e9); np.minimum.at(mn, l4.ravel(), dout.ravel())
+        for i in range(1, n4):
+            if mx[i] <= gap and mn[i] <= band: bgm[l4 == i] = 1
+    # 2) pelure : on retire, couche par couche, les pixels clairs collés au bord (liseré blanc)
+    light = (d < float(os.environ.get('TOL', '26')) * float(os.environ.get('PEELK', '2.2')))
+    for _ in range(int(os.environ.get('PEEL', '3'))):
+        ring = cv2.dilate(bgm, np.ones((3, 3), np.uint8)) & (1 - bgm)
+        bgm = bgm | (ring.astype(bool) & light).astype(np.uint8)
     bgm = cv2.dilate(bgm, np.ones((3, 3), np.uint8))          # mange le liseré clair
     alpha = (1 - bgm).astype(np.float32)
     alpha = cv2.GaussianBlur(alpha, (0, 0), 0.9)

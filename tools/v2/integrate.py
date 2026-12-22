@@ -69,6 +69,8 @@ for tab, lst in todo.items():
         Image.open(f).convert('RGB').save(f'{stage}/{n}.jpg', quality=93)
     env = dict(os.environ, MAXPX='768' if tab in ('terrain', 'portraits') else '512')
     if tab in ('beasts', 'sea'): env.update(TOL='32', HOLES='700')
+    if tab in ('beasts', 'sea', 'ships', 'instr', 'terrain'): env.update(GAP='10', GAPBAND='70', PEEL='4')   # cordages, interstices, liseré blanc
+    elif tab == 'portraits': env.update(GAP='0', PEEL='2')
     out = tempfile.mkdtemp(prefix='cut_')
     subprocess.run([sys.executable, '-I', 'tools/v2/cutout.py', stage, out], check=True, env=env)
     for png in sorted(glob.glob(out + '/*.png')):
