@@ -465,7 +465,13 @@ function loadAll(){
   fetch(HAVE_BASE+'tools/map_counts.json').then(function(r){return r.json();})
   .then(function(m){mapc=m;}).catch(function(){})
   .then(function(){return fetch(HAVE_BASE+'tools/sprites_have.json?t='+Date.now(),{cache:'no-store'});}).then(function(r){return r.json();})
-  .then(function(m){have=m;}).catch(function(){}).then(function(){
+  .then(function(m){have=m;}).catch(function(){})
+  .then(function(){return fetch('https://api.github.com/repos/dftczz2nzj-bit/psychic-fortnight/contents/tools/revue/etat.json?ref=revue-data&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});})
+  .then(function(r){return r.ok?r.json():null;}).then(function(o){
+    if(!o||!o.st)return; var c=0;
+    for(var k in o.st){var s=o.st[k]; if((s==='regen'||s==='fond'||s==='del')&&k.indexOf('\u00b7')<0&&have[k]){delete have[k];c++;}}
+    if(c)setTimeout(function(){$('st').textContent+=' '+c+' sprite(s) à refaire d\u2019après la revue.';},900);
+  }).catch(function(){}).then(function(){
     return fetch(CAT_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();});
   }).then(function(a){
     setItems(a.map(function(x){return {k:x[0],p:x[3],f:x[4],g:x[2],n:x[5]||0};}));
