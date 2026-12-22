@@ -1,12 +1,12 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v13</title>
+<title>Revue des sprites v14</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 select,button{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#3a3020;color:#eee}
 button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;gap:4px}
 #grid{padding:8px}#cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:8px 0}
-@media(min-width:700px){#cards{grid-template-columns:repeat(5,1fr)}}.sub{margin-bottom:6px;border:1px solid #4a3d28;border-radius:10px;padding:0 8px}.subhd{display:flex;align-items:center;gap:8px;padding:10px 0;cursor:pointer}.subhd .tt{flex:1}.subhd small{opacity:.7}.vall{background:#3a9a4a;color:#fff;border-color:#3a9a4a;font-size:12px;padding:6px 8px}
+@media(min-width:700px){#cards{grid-template-columns:repeat(5,1fr)}}.one{grid-template-columns:1fr!important}.one .img{height:240px}.sub{margin-bottom:6px;border:1px solid #4a3d28;border-radius:10px;padding:0 8px}.subhd{display:flex;align-items:center;gap:8px;padding:10px 0;cursor:pointer}.subhd .tt{flex:1}.subhd small{opacity:.7}.vall{background:#3a9a4a;color:#fff;border-color:#3a9a4a;font-size:12px;padding:6px 8px}
 .card{border:3px solid #4a3d28;border-radius:10px;overflow:hidden;background:#2b241a}
 .card.regen,.card.fond{border-color:#e03030}.card.adopt{border-color:#3a9a4a}.card.del{border-color:#777;opacity:.5}.card.dev{border-color:#3a8cff}.card.passed{opacity:.55}
 .img{height:150px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
@@ -51,7 +51,7 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
     const c = document.createElement('div'); c.className = 'card ' + (s !== 'ok' ? s : '') + (passed ? ' passed' : '');
     const badges = it.f.map((f) => `<span class="badge b-${f}">${f}</span>`).join('') + (ST[it.n] === 'regen' && !it.f.length ? '<span class="badge b-man">à régénérer</span>' : '') + (ST[it.n] === 'fond' ? '<span class="badge b-man">fond à supprimer</span>' : '');
     c.innerHTML = `<div class="img">${it.o ? `<img loading="lazy" src="../../${it.o}" style="max-width:49%"><img loading="lazy" src="../../${it.p}" style="max-width:49%">` : `<img loading="lazy" src="../../${it.p}">`}</div><div class="meta"><b>${it.l}</b>${it.n}<br>${badges}</div>
-      <div class="btns"><button class="o ${(s === 'ok' && PASSED[it.n]) || s === 'adopt' ? 'on' : ''}" data-a="${it.o ? 'adopt' : 'ok'}">${it.o ? '✓ Adopter' : '✓'}</button><button class="r ${s === 'regen' ? 'on' : ''}" data-a="regen">↻ Régénérer</button>${it.o ? '' : `<button class="r ${s === 'fond' ? 'on' : ''}" data-a="fond">Fond</button>`}</div>` +
+      <div class="btns"><button class="o ${(s === 'ok' && PASSED[it.n]) || s === 'adopt' ? 'on' : ''}" data-a="${it.o ? 'adopt' : 'ok'}">${it.o ? '✓ Valider' : '✓'}</button><button class="r ${s === 'regen' ? 'on' : ''}" data-a="regen">↻ Régénérer</button>${it.o ? '' : `<button class="r ${s === 'fond' ? 'on' : ''}" data-a="fond">Fond</button>`}</div>` +
       (dev.checked ? `<div class="btns"><button class="d ${s === 'del' ? 'on' : ''}" data-a="del">🗑 Supprimer</button><button class="v ${s === 'dev' ? 'on' : ''}" data-a="dev">DEV</button></div>` : '');
     c.querySelectorAll('button').forEach((b) => b.onclick = () => { const a = b.dataset.a; if (a === 'ok') { ST[it.n] = 'ok'; PASSED[it.n] = 1; } else ST[it.n] = ST[it.n] === a ? 'ok' : a; AUTO[it.n] = 1; saveAll(); const y = scrollY; render(); scrollTo(0, y); });
     return c;
@@ -70,13 +70,13 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
       if (hide.checked && !nf && !pend) continue;
       const box = document.createElement('div'); box.className = 'sub';
       const hd = document.createElement('div'); hd.className = 'subhd';
-      hd.innerHTML = `<span class="arrow">${open ? '▾' : '▸'}</span><span class="tt">${np === L.length ? '✓ ' : ''}${sg} <small>(${L.length}${nf ? ' · ' + nf + '🚩' : ''}${pend ? ' · ' + pend + ' à valider' : ''})</small></span>` + (L[0].o ? (open ? '' : '<button class="vall">Tout adopter</button>') : !pend || open ? '' : '<button class="vall">Valider tout</button>');
+      hd.innerHTML = `<span class="arrow">${open ? '▾' : '▸'}</span><span class="tt">${np === L.length ? '✓ ' : ''}${sg} <small>(${L.length}${nf ? ' · ' + nf + '🚩' : ''}${pend ? ' · ' + pend + ' à valider' : ''})</small></span>` + (L[0].o ? (open ? '' : '<button class="vall">Tout valider</button>') : !pend || open ? '' : '<button class="vall">Valider tout</button>');
       hd.onclick = () => { open ? OPEN.delete(key) : OPEN.add(key); SV('revue_open', [...OPEN]); render(); };
       const vb = hd.querySelector('.vall'); if (vb) vb.onclick = (e) => { e.stopPropagation(); if (L[0].o) { for (const it of L) { ST[it.n] = 'adopt'; AUTO[it.n] = 1; } } else for (const it of L) if (stateOf(it) === 'ok') PASSED[it.n] = 1; saveAll(); render(); };
       box.appendChild(hd);
-      if (open) { const g = document.createElement('div'); g.id = 'cards'; for (const it of L) { const s = stateOf(it); if (hide.checked && PASSED[it.n] && s === 'ok') continue; g.appendChild(mkCard(it)); } box.appendChild(g);
+      if (open) { const g = document.createElement('div'); g.id = 'cards'; if (L[0].o) g.className = 'one'; for (const it of L) { const s = stateOf(it); if (hide.checked && PASSED[it.n] && s === 'ok') continue; g.appendChild(mkCard(it)); } box.appendChild(g);
         if (L[0].o) { const nA = L.filter((x) => stateOf(x) !== 'adopt').length; const bar2 = document.createElement('div'); bar2.style.cssText = 'display:flex;gap:8px;padding:6px 0 12px';
-          bar2.innerHTML = `<button class="vall" style="flex:1;padding:12px">${nA ? 'Tout adopter (' + nA + ')' : '✓ Tout adopté'}</button><button style="flex:1;padding:12px" class="fold">▴ Replier</button>`;
+          bar2.innerHTML = `<button class="vall" style="flex:1;padding:12px">${nA ? 'Tout valider (' + nA + ')' : '✓ Tout validé'}</button><button style="flex:1;padding:12px" class="fold">▴ Replier</button>`;
           bar2.querySelector('.vall').onclick = () => { for (const it of L) { ST[it.n] = 'adopt'; AUTO[it.n] = 1; } saveAll(); render(); };
           bar2.querySelector('.fold').onclick = () => { OPEN.delete(key); SV('revue_open', [...OPEN]); render(); };
           box.appendChild(bar2); }
