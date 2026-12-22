@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v12</title>
+<title>Revue des sprites v13</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -33,12 +33,12 @@ const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } 
 const SV = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
 let ST = LS('revue_st', {}), PASSED = LS('revue_passed', {}), AUTO = LS('revue_auto_seen', {});
 const TABN = { buildings: 'Bâtiments', resources: 'Ressources', units: 'Unités', beasts: 'Terre & faune', terrain: 'Terrains', sea: 'Mer', ships: 'Navires', instr: 'Instruments', portraits: 'Portraits' };
-Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond.json?' + Date.now()).then((r) => r.json()).catch(() => [])]).then(([D0, F]) => {
-  const D = [...F.map((x) => ({ ...x, n: x.n + '·essai', base: x.n })), ...D0];
+Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond.json?' + Date.now()).then((r) => r.json()).catch(() => []), fetch('fond_blanc.json?' + Date.now()).then((r) => r.json()).catch(() => [])]).then(([D0, F, FB]) => {
+  const D = [...F.map((x) => ({ ...x, n: x.n + '·essai', base: x.n })), ...FB.map((x) => ({ ...x, n: x.n + '·blanc', base: x.n })), ...D0];
   const bigOf = (it) => it.o ? '★ Essai' : it.t === 'units' ? 'Unités' : it.t === 'portraits' ? 'Portraits' : (it.t === 'buildings' || it.t === 'resources') ? 'Bâtiments' : 'Décors';
   const BIGS = ['★ Essai', 'Décors', 'Bâtiments', 'Unités', 'Portraits'].filter((b) => D.some((x) => bigOf(x) === b));
   const subs = new Map();   // grand groupe -> Map(sous-groupe -> items)
-  for (const it of D) { const bg0 = bigOf(it), sg = it.o ? 'Fonds retirés (avant | après)' : (TABN[it.t] || it.t) + ' — ' + it.g; if (!subs.has(bg0)) subs.set(bg0, new Map()); const m = subs.get(bg0); if (!m.has(sg)) m.set(sg, []); m.get(sg).push(it); }
+  for (const it of D) { const bg0 = bigOf(it), sg = it.o ? (it.g.indexOf('blanches') > 0 ? 'Taches blanches retirées (avant | après)' : 'Fonds retirés (avant | après)') : (TABN[it.t] || it.t) + ' — ' + it.g; if (!subs.has(bg0)) subs.set(bg0, new Map()); const m = subs.get(bg0); if (!m.has(sg)) m.set(sg, []); m.get(sg).push(it); }
   const grid = document.getElementById('grid');
   const stateOf = (it) => ST[it.n] || (it.o ? 'regen' : null) || (it.f.some((f) => f === 'carré' || f === 'mer') && !(it.n in AUTO) ? 'regen' : 'ok');
   let curBig = LS('revue_big', BIGS[0]); if (!BIGS.includes(curBig)) curBig = BIGS[0];
@@ -70,11 +70,16 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
       if (hide.checked && !nf && !pend) continue;
       const box = document.createElement('div'); box.className = 'sub';
       const hd = document.createElement('div'); hd.className = 'subhd';
-      hd.innerHTML = `<span class="arrow">${open ? '▾' : '▸'}</span><span class="tt">${np === L.length ? '✓ ' : ''}${sg} <small>(${L.length}${nf ? ' · ' + nf + '🚩' : ''}${pend ? ' · ' + pend + ' à valider' : ''})</small></span>` + (L[0].o || !pend || open ? '' : '<button class="vall">Valider tout</button>');
+      hd.innerHTML = `<span class="arrow">${open ? '▾' : '▸'}</span><span class="tt">${np === L.length ? '✓ ' : ''}${sg} <small>(${L.length}${nf ? ' · ' + nf + '🚩' : ''}${pend ? ' · ' + pend + ' à valider' : ''})</small></span>` + (L[0].o ? (open ? '' : '<button class="vall">Tout adopter</button>') : !pend || open ? '' : '<button class="vall">Valider tout</button>');
       hd.onclick = () => { open ? OPEN.delete(key) : OPEN.add(key); SV('revue_open', [...OPEN]); render(); };
-      const vb = hd.querySelector('.vall'); if (vb) vb.onclick = (e) => { e.stopPropagation(); for (const it of L) if (stateOf(it) === 'ok') PASSED[it.n] = 1; saveAll(); render(); };
+      const vb = hd.querySelector('.vall'); if (vb) vb.onclick = (e) => { e.stopPropagation(); if (L[0].o) { for (const it of L) { ST[it.n] = 'adopt'; AUTO[it.n] = 1; } } else for (const it of L) if (stateOf(it) === 'ok') PASSED[it.n] = 1; saveAll(); render(); };
       box.appendChild(hd);
       if (open) { const g = document.createElement('div'); g.id = 'cards'; for (const it of L) { const s = stateOf(it); if (hide.checked && PASSED[it.n] && s === 'ok') continue; g.appendChild(mkCard(it)); } box.appendChild(g);
+        if (L[0].o) { const nA = L.filter((x) => stateOf(x) !== 'adopt').length; const bar2 = document.createElement('div'); bar2.style.cssText = 'display:flex;gap:8px;padding:6px 0 12px';
+          bar2.innerHTML = `<button class="vall" style="flex:1;padding:12px">${nA ? 'Tout adopter (' + nA + ')' : '✓ Tout adopté'}</button><button style="flex:1;padding:12px" class="fold">▴ Replier</button>`;
+          bar2.querySelector('.vall').onclick = () => { for (const it of L) { ST[it.n] = 'adopt'; AUTO[it.n] = 1; } saveAll(); render(); };
+          bar2.querySelector('.fold').onclick = () => { OPEN.delete(key); SV('revue_open', [...OPEN]); render(); };
+          box.appendChild(bar2); }
         if (!L[0].o) { const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:8px;padding:6px 0 12px';
           bar.innerHTML = `<button class="vall" style="flex:1;padding:12px">${pend ? 'Valider tout (' + pend + ')' : '✓ Tout validé'}</button><button style="flex:1;padding:12px" class="fold">▴ Replier</button>`;
           bar.querySelector('.vall').onclick = () => { for (const it of L) if (stateOf(it) === 'ok') PASSED[it.n] = 1; saveAll(); render(); };
@@ -126,7 +131,7 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   document.getElementById('exp').onclick = () => {
     const by = { valides: [], adopter: [], regen: [], fond: [], del: [], dev: [] };
     for (const it of D) if (PASSED[it.n] && stateOf(it) === 'ok') by.valides.push(it.n);
-    for (const it of D) { const s = stateOf(it); if (it.o) { if (s === 'adopt') by.adopter.push(it.base); continue; } if (by[s]) by[s].push(it.n + (it.f.length ? ' [' + it.f.join(',') + ']' : '')); }
+    for (const it of D) { const s = stateOf(it); if (it.o) { if (s === 'adopt') by.adopter.push(it.base + (it.n.endsWith('·blanc') ? '·blanc' : '')); continue; } if (by[s]) by[s].push(it.n + (it.f.length ? ' [' + it.f.join(',') + ']' : '')); }
     document.getElementById('ta').value = JSON.stringify(by, null, 1);
     grid.style.display = 'none'; document.getElementById('out').style.display = 'block';
   };
