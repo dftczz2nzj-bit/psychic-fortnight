@@ -9,7 +9,12 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     b = np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3), a[:, -6:].reshape(-1, 3)])
     bg = np.median(b, 0)
     d = np.sqrt(((a.astype(float) - bg) ** 2).sum(2))
-    near = (d < float(os.environ.get('TOL', '26'))).astype(np.uint8)
+    # fond chroma (vert ou magenta) : détection automatique
+    chroma = 'g' if (bg[1] > bg[0] + 70 and bg[1] > bg[2] + 70) else 'm' if (bg[0] > bg[1] + 70 and bg[2] > bg[1] + 70) else None
+    def keyf(x):
+        x = x.astype(float)
+        return x[..., 1] - np.maximum(x[..., 0], x[..., 2]) if chroma == 'g' else np.minimum(x[..., 0], x[..., 2]) - x[..., 1]
+    near = (d < (float(os.environ.get('CTOL', '80')) if chroma else float(os.environ.get('TOL', '26')))).astype(np.uint8)
     near = cv2.morphologyEx(near, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
     n, lab = cv2.connectedComponents(near, connectivity=4)
     edge = set(lab[0]) | set(lab[-1]) | set(lab[:, 0]) | set(lab[:, -1])
@@ -21,6 +26,7 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
         n3, l3, st3, _ = cv2.connectedComponentsWithStats(strict, connectivity=4)
         for i in range(1, n3):
             if st3[i, 4] >= int(os.environ['HOLES']): bgm[l3 == i] = 1
+    if chroma: os.environ['PEEL'] = '0'
     # 1) petits interstices de fond pur coincés entre traits (cordages...) près de la silhouette
     gap = float(os.environ.get('GAP', '6')); band = float(os.environ.get('GAPBAND', '40'))
     if gap > 0:
@@ -37,9 +43,24 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     for _ in range(int(os.environ.get('PEEL', '3'))):
         ring = cv2.dilate(bgm, np.ones((3, 3), np.uint8)) & (1 - bgm)
         bgm = bgm | (ring.astype(bool) & light).astype(np.uint8)
-    bgm = cv2.dilate(bgm, np.ones((3, 3), np.uint8))          # mange le liseré clair
-    alpha = (1 - bgm).astype(np.float32)
-    alpha = cv2.GaussianBlur(alpha, (0, 0), 0.9)
+    if chroma:   # clé chromatique douce sur la lisière + retrait de la dominante de couleur (despill)
+        kb = float(keyf(bg[None, None])[0, 0]); k0 = 22.0
+        band = (cv2.dilate(bgm, np.ones((9, 9), np.uint8)) & (1 - bgm)).astype(bool)
+        k = keyf(a)
+        alpha = (1 - bgm).astype(np.float32)
+        soft = np.clip(1 - (k - k0) / max(1.0, kb - k0), 0, 1).astype(np.float32)
+        alpha[band] = soft[band]
+        af = a.astype(float)
+        if chroma == 'g':
+            lim = np.maximum(af[..., 0], af[..., 2]) + 4; af[..., 1] = np.where(band, np.minimum(af[..., 1], lim), af[..., 1])
+        else:
+            lim = af[..., 1] + 4; af[..., 0] = np.where(band, np.minimum(af[..., 0], lim), af[..., 0]); af[..., 2] = np.where(band, np.minimum(af[..., 2], lim), af[..., 2])
+        a = np.clip(af, 0, 255).astype(np.uint8)
+        alpha = cv2.GaussianBlur(alpha, (0, 0), 0.6)
+    else:
+        bgm = cv2.dilate(bgm, np.ones((3, 3), np.uint8))          # mange le liseré clair
+        alpha = (1 - bgm).astype(np.float32)
+        alpha = cv2.GaussianBlur(alpha, (0, 0), 0.9)
     # ombres portées claires isolées : on retire les petits îlots
     n2, l2, st, _ = cv2.connectedComponentsWithStats((alpha > 0.5).astype(np.uint8), connectivity=8)
     keep = np.zeros(n2, bool)
