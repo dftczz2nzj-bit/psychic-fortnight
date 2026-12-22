@@ -10,6 +10,7 @@ import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor, isLandAt } from './terrain.js';
 import { bakeDecor, tinyFauna } from './bake.js';
 import { CULT_FONT } from './fonts.js';
+import { seasonLayer } from './saisons.js';
 import { siteBuildingKey } from './icons.js';
 import { drawLevelBadge } from './unitsprites.js';
 import { reliefKey } from './relief_keys.js';
@@ -573,6 +574,10 @@ export class MapRenderer {
       world();
     }
 
+    // saison (test) : teinte climatique du mois, sur la terre
+    if (this.season >= 0 && this.useSprites) {
+      ctx.save(); world(); ctx.clip(this.landPath); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = Math.min(1, this.seasonA ?? 1); ctx.drawImage(seasonLayer(this.season), 0, 0, WORLD_W, WORLD_H); ctx.restore();
+    }
     // fleuves : par-dessus le décor, largeur selon l'importance
     if (this.layers.relief) {
       ctx.save(); world(); ctx.clip(this.landPath); ctx.lineCap = 'round'; ctx.lineJoin = 'round';

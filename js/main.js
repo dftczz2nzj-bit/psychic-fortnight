@@ -1,3 +1,4 @@
+import { MOIS } from './saisons.js';
 import { loadFonts } from './fonts.js';
 import { VERSION, BUILD_DATE } from './version.js';
 import { loadBiomes } from './terrain.js';
@@ -200,6 +201,16 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
     box.insertBefore(row, box.firstChild);
     const el = row.querySelector('input');
     el.oninput = () => { renderer.roadW = +el.value; row.querySelector('b').textContent = (+el.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_roadw', el.value); } catch (_) {} };
+  }
+  { // saison (test) : mois + intensité
+    let mo = -1, ia = 1; try { const v = localStorage.getItem('inde2_mois'); if (v !== null) mo = +v; const w = localStorage.getItem('inde2_saisonA'); if (w !== null) ia = +w; } catch (_) {}
+    renderer.season = mo; renderer.seasonA = ia;
+    const row = document.createElement('div'); row.style.margin = '6px 0 10px';
+    row.innerHTML = `<label>Saison (test) : <select><option value="-1">Aucune</option>${MOIS.map((n, i) => `<option value="${i}" ${i === mo ? 'selected' : ''}>${n}</option>`).join('')}</select></label> <label>Intensité <b>${ia.toFixed(2)}</b></label><input type="range" min="0" max="2" step="0.05" value="${ia}" style="width:100%">`;
+    box.insertBefore(row, box.firstChild);
+    const se = row.querySelector('select'), ri = row.querySelector('input');
+    se.onchange = () => { renderer.season = +se.value; renderer.requestDraw(); try { localStorage.setItem('inde2_mois', se.value); } catch (_) {} };
+    ri.oninput = () => { renderer.seasonA = +ri.value; row.querySelector('b').textContent = (+ri.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_saisonA', ri.value); } catch (_) {} };
   }
   { // mode DEV : affiche les outils de revue (partagé avec la page de revue des sprites)
     let dv = false; try { dv = localStorage.getItem('inde2_dev') === '1'; } catch (_) {}
