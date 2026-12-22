@@ -469,7 +469,7 @@ function loadAll(){
   .then(function(){return fetch('https://api.github.com/repos/dftczz2nzj-bit/psychic-fortnight/contents/tools/revue/etat.json?ref=revue-data&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});})
   .then(function(r){return r.ok?r.json():null;}).then(function(o){
     if(!o||!o.st)return; var c=0;
-    for(var k in o.st){var s=o.st[k]; if((s==='regen'||s==='fond'||s==='del')&&k.indexOf('\u00b7')<0&&have[k]){delete have[k];c++;}}
+    for(var k in o.st){var s=o.st[k]; if((s==='regen'||s==='fond')&&k.indexOf('\u00b7')<0&&have[k]){delete have[k];c++;}}
     if(c)setTimeout(function(){$('st').textContent+=' '+c+' sprite(s) \u00e0 refaire d\u2019apr\u00e8s la revue.';},900);
   }).catch(function(){}).then(function(){
     return fetch(CAT_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();});
