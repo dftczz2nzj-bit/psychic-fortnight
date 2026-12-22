@@ -40,7 +40,7 @@ body{max-width:1500px;margin:6px auto;font-size:13px}
 textarea,input,select,button,#grid summary{font-size:13px}
 .gp,.fr{max-width:900px}
 body>textarea,body>input,body>select{max-width:560px;display:block}
-#pre,#neg,#gpa,#gpb{min-height:130px}
+#pre,#pre2,#neg,#gpa,#gpb{min-height:130px}
 .c.wide .vg{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .gp textarea{height:90px}
 #grid>details>.gr{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
@@ -51,17 +51,19 @@ body>textarea,body>input,body>select{max-width:560px;display:block}
 </style>
 <div id="zm"><img id="zi"></div>
 <label>Style (préfixe)</label>
-<textarea id="pre" rows="6">antique copperplate engraving illustration, fine ink hatching,
-single isolated subject, plain white background, no ground,
-no landscape, no map, no text, no border, no shadow</textarea>
+<textarea id="pre" rows="6">antique copperplate engraving illustration, fine ink hatching, colorised, ink colors,
+single isolated subject floating on a plain white background, no ground,
+no landscape, no map, no text, no border, no shadow, no frame, no vignette, the subject touches none of the image edges</textarea>
+<label>Style (fond coloré : sprites blancs sur fond vert ou magenta)</label>
+<textarea id="pre2" rows="6">antique copperplate engraving illustration, fine ink hatching, colorised, ink colors,
+single isolated subject floating on a flat solid chroma-key background, no ground,
+no landscape, no map, no text, no border, no shadow, no frame, no vignette, the subject touches none of the image edges</textarea>
 <label>Prompt négatif</label>
 <label style="font-size:12px"><input type="checkbox" id="nomv" checked> envoyer en négatif tous les « no … » des prompts</label>
 <textarea id="neg" rows="6">map, parchment, terrain, ground patch, frame, border, circle, text, letters, caption, shadow,
 background scenery, photo, multiple subjects, 3d render, blurry, modern</textarea>
 <label>Générations en parallèle</label>
-<input id="par" value="8">
-<label>Versions par sprite (défaut)</label>
-<input id="nv" value="4">
+<input id="par" value="32">
 <label>Taille (auto : décors et unités 768, bâtiments et ressources 512, portraits 512x768)</label>
 <input id="res" value="auto">
 <label>Sujet</label>
@@ -134,10 +136,12 @@ nx=lsGet('pa2_nx',{});
 custom=lsGet('pa2_custom',new Array());
 try{
   var a0=localStorage.getItem('pa2_pre'), b0=localStorage.getItem('pa2_neg');
-  if(a0)$('pre').value=a0;
+  if(a0){if(a0.indexOf('colorised')<0)a0=a0.replace(/\s*$/,'')+', colorised, ink colors';$('pre').value=a0;}
+  var c0=localStorage.getItem('pa2_pre2');if(c0)$('pre2').value=c0;
   if(b0)$('neg').value=b0;
 }catch(e){}
 $('pre').onchange=function(){try{localStorage.setItem('pa2_pre',$('pre').value);}catch(e){}};
+$('pre2').onchange=function(){try{localStorage.setItem('pa2_pre2',$('pre2').value);}catch(e){}};
 $('neg').onchange=function(){try{localStorage.setItem('pa2_neg',$('neg').value);}catch(e){}};
 
 // ---------- zip (sans compression) ----------
@@ -271,10 +275,7 @@ function pfor(it){
   try{o=localStorage.getItem('pa2_p_'+it.k);}catch(e){}
   return o||it.p;
 }
-function defN(){
-  var n=parseInt($('nv').value,10);
-  return (n>0&&n<9)?n:4;
-}
+function defN(){return 4;}
 function nOf(it){
   var n=nx[it.k]||it.n||defN();
   for(var v=n+1;v<=8;v++){if(have[it.k+'_'+v])n=v;}
@@ -492,7 +493,6 @@ function setItems(arr){
 }
 $('tab').onchange=function(){fillGroups();renderGrid();gpLoad();};
 $('grp').onchange=function(){renderGrid();gpLoad();};
-$('nv').onchange=function(){renderGrid();};
 function loadAll(){
   fetch(HAVE_BASE+'tools/map_counts.json').then(function(r){return r.json();})
   .then(function(m){mapc=m;}).catch(function(){})
@@ -672,7 +672,7 @@ function resFor(it){
   return RES[it.f]||'768x768';
 }
 function prefFor(it){
-  var t=$('pre').value.replace(/\n/g,' ').trim();
+  var t=(pfor(it).indexOf('chroma-key')>=0?$('pre2'):$('pre')).value.replace(/\n/g,' ').trim();
   if(it.f==='portraits')t=t.replace('plain white background, ','').replace('single isolated subject, ','');
   return t;
 }

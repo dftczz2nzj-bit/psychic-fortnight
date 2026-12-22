@@ -3,7 +3,7 @@ import json, os, re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 W = re.compile(r'snow|frost|ice\b|icy|iceberg|glacier|white|cloud|swan|foam|mist|fog|smoke|steam|avalanche|aurora|hoar|blizzard|snowflake|geese|goose|crane|egret|heron', re.I)
 GREEN = re.compile(r'green|conifer|pine|fir\b|cedar|bamboo|foliage|leaves|grass|moss|rice|tea |jungle|palm|forest|terrace|crop|field|meadow', re.I)
-OLD = 'ISOLATED CUT-OUT on a pure plain white background'
+OLD = 'ISOLATED CUT-OUT on a pure plain white background'  # (obsolète : les prompts n'ont plus cette clause)
 S = json.load(open('tools/sprites.json')); n = {'g': 0, 'm': 0}
 for e in S:
     body = e[3].split(', ISOLATED CUT-OUT')[0]

@@ -2,7 +2,7 @@
 et écrit tools/saisons_plan.json (mois + régions où chaque sprite doit apparaître).  Relançable : saute les clés déjà présentes."""
 import json, os, re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-NOBG = ', ISOLATED CUT-OUT on a pure plain white background, no frame, no border, no vignette, no ground plane, no scenery or sky behind the subject, the subject touches none of the image edges'
+NOBG = ''   # le fond (blanc flottant) est dans le style général de l'atelier
 REG = {n for n, *_ in json.loads(re.search(r'=\s*(\[\[.*\]\]);', open('js/data/labels.js').read()).group(1))}
 def M(a, b):  # mois a..b (1-12), avec passage de l'année
     return list(range(a, b + 1)) if a <= b else list(range(a, 13)) + list(range(1, b + 1))
