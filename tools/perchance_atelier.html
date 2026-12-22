@@ -319,6 +319,14 @@ function updateProg(){
     if(nm===null){nm=opts[i].textContent;opts[i].setAttribute('data-n',nm);}
     opts[i].textContent=nm+' \u00b7 '+progOf(l);
   }
+  var go=$('grp').options;
+  for(var j=1;j<go.length;j++){
+    var gv=go[j].value||go[j].textContent;
+    if(go[j].getAttribute('data-n')===null)go[j].setAttribute('data-n',gv);
+    var gn=go[j].getAttribute('data-n');
+    var gl2=items.filter(function(it){return inSel0(it)&&(it.g||'Divers')===gn;});
+    go[j].textContent=gn+' \u00b7 '+progOf(gl2);
+  }
   for(var g in sums){
     var gl=items.filter(function(it){return inSel(it)&&(it.g||'Divers')===g;});
     sums[g].textContent=g+' ('+gl.length+') \u00b7 '+progOf(gl);
@@ -349,6 +357,7 @@ function drawCard(it){
 }
 function findItem(k){return items.filter(function(x){return x.k===k;})[0];}
 function sel(){return {tab:$('tab').value,grp:$('grp').value};}
+function inSel0(it){var s=sel();return !(s.tab&&it.f!==s.tab);}
 function inSel(it){
   var s=sel();
   if(s.tab&&it.f!==s.tab)return false;
@@ -367,7 +376,7 @@ function groupsOf(tab){
 function fillGroups(){
   var tab=$('tab').value, g=groupsOf(tab), old=$('grp').value;
   $('grp').innerHTML='<option value="">Tous les groupes ('+g.length+')</option>'+
-    g.map(function(x){return '<option>'+x.replace(/&/g,'&amp;')+'</option>';}).join('');
+    g.map(function(x){var e=x.replace(/&/g,'&amp;').replace(/"/g,'&quot;');return '<option value="'+e+'">'+e+'</option>';}).join('');
   if(g.indexOf(old)>=0)$('grp').value=old;
   $('gl').innerHTML=g.map(function(x){return '<option value="'+x.replace(/"/g,'')+'">';}).join('');
 }
