@@ -775,6 +775,660 @@
 "Égypte"
 ]
 },
+"d_s_meleze_dore": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+9,
+10
+],
+"regions": [
+"Cachemire",
+"Mandchourie",
+"Mongolie",
+"Sibérie",
+"Steppe kirghize",
+"Tibet"
+]
+},
+"d_s_meleze_nu": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+3,
+11,
+12
+],
+"regions": [
+"Mandchourie",
+"Mongolie",
+"Sibérie",
+"Steppe kirghize"
+]
+},
+"d_s_meleze_neige": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+12
+],
+"regions": [
+"Mandchourie",
+"Mongolie",
+"Sibérie"
+]
+},
+"d_s_meleze_printemps": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+4,
+5
+],
+"regions": [
+"Mandchourie",
+"Mongolie",
+"Sibérie",
+"Steppe kirghize"
+]
+},
+"d_s_bouleau_printemps": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+4,
+5
+],
+"regions": [
+"Corée",
+"Mandchourie",
+"Mongolie",
+"Sibérie",
+"Steppe kirghize"
+]
+},
+"d_s_bouleau_nu": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+3,
+11,
+12
+],
+"regions": [
+"Corée",
+"Mandchourie",
+"Mongolie",
+"Sibérie",
+"Steppe kirghize"
+]
+},
+"d_s_chene_printemps": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+4,
+5
+],
+"regions": [
+"Anatolie",
+"Caucase",
+"Chine du Nord",
+"Corée",
+"Japon"
+]
+},
+"d_s_chene_neige": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+12
+],
+"regions": [
+"Anatolie",
+"Caucase",
+"Chine du Nord",
+"Corée",
+"Japon"
+]
+},
+"d_s_pin_parasol_sec": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+6,
+7,
+8,
+9
+],
+"regions": [
+"Anatolie",
+"Caucase",
+"Syrie"
+]
+},
+"d_s_pin_parasol_neige": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+12
+],
+"regions": [
+"Anatolie",
+"Caucase"
+]
+},
+"d_s_cypres_givre": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+12
+],
+"regions": [
+"Anatolie",
+"Caucase",
+"Perse",
+"Syrie"
+]
+},
+"d_s_cypres_printemps": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+3,
+4,
+5
+],
+"regions": [
+"Anatolie",
+"Caucase",
+"Perse",
+"Syrie"
+]
+},
+"d_s_olivier_fleurs": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+4,
+5
+],
+"regions": [
+"Anatolie",
+"Syrie"
+]
+},
+"d_s_acacia_sec": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+3,
+4,
+11,
+12
+],
+"regions": [
+"Abyssinie",
+"Arabie",
+"Côte swahilie",
+"Nubie",
+"Somalie",
+"Soudan",
+"Yémen"
+]
+},
+"d_s_acacia_vert": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+5,
+6,
+7,
+8,
+9,
+10
+],
+"regions": [
+"Abyssinie",
+"Côte swahilie",
+"Somalie",
+"Soudan",
+"Yémen"
+]
+},
+"d_s_acacia_fleurs": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+3,
+4
+],
+"regions": [
+"Abyssinie",
+"Côte swahilie",
+"Somalie",
+"Soudan",
+"Yémen"
+]
+},
+"d_s_baobab_nu": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+3,
+4,
+11,
+12
+],
+"regions": [
+"Abyssinie",
+"Côte swahilie",
+"Somalie",
+"Soudan"
+]
+},
+"d_s_baobab_vert": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+5,
+6,
+7,
+8,
+9,
+10
+],
+"regions": [
+"Abyssinie",
+"Côte swahilie",
+"Somalie",
+"Soudan"
+]
+},
+"d_s_baobab_fleurs": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+9,
+10,
+11
+],
+"regions": [
+"Abyssinie",
+"Côte swahilie",
+"Somalie"
+]
+},
+"d_s_cocotier_recolte": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"regions": [
+"Bornéo",
+"Carnatic",
+"Ceylan",
+"Célèbes",
+"Côte swahilie",
+"Deccan",
+"Java",
+"Malabar",
+"Malaisie",
+"Nouvelle-Guinée",
+"Philippines",
+"Sumatra"
+]
+},
+"d_s_cocotier_mousson": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+6,
+7,
+8,
+9
+],
+"regions": [
+"Bornéo",
+"Carnatic",
+"Ceylan",
+"Célèbes",
+"Côte swahilie",
+"Deccan",
+"Java",
+"Malabar",
+"Malaisie",
+"Nouvelle-Guinée",
+"Philippines",
+"Sumatra"
+]
+},
+"d_s_palmiers_secs": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+2,
+3,
+4,
+5
+],
+"regions": [
+"Annam",
+"Assam",
+"Bengale",
+"Birmanie",
+"Cambodge",
+"Carnatic",
+"Ceylan",
+"Deccan",
+"Gujarat",
+"Hindoustan",
+"Malabar",
+"Malwa",
+"Orissa",
+"Pendjab",
+"Rajputana",
+"Siam",
+"Sindh",
+"Tonkin"
+]
+},
+"d_s_palmiers_mousson": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+6,
+7,
+8,
+9,
+10
+],
+"regions": [
+"Annam",
+"Assam",
+"Bengale",
+"Birmanie",
+"Bornéo",
+"Cambodge",
+"Carnatic",
+"Ceylan",
+"Célèbes",
+"Deccan",
+"Gujarat",
+"Hindoustan",
+"Java",
+"Malabar",
+"Malaisie",
+"Malwa",
+"Nouvelle-Guinée",
+"Orissa",
+"Pendjab",
+"Philippines",
+"Rajputana",
+"Siam",
+"Sindh",
+"Sumatra",
+"Tonkin"
+]
+},
+"d_s_jungle_mousson": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+6,
+7,
+8,
+9,
+10
+],
+"regions": [
+"Annam",
+"Assam",
+"Bengale",
+"Birmanie",
+"Bornéo",
+"Cambodge",
+"Célèbes",
+"Java",
+"Malabar",
+"Malaisie",
+"Nouvelle-Guinée",
+"Orissa",
+"Philippines",
+"Siam",
+"Sumatra",
+"Tonkin"
+]
+},
+"d_s_jungle_seche": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+3,
+4,
+12
+],
+"regions": [
+"Annam",
+"Assam",
+"Bengale",
+"Birmanie",
+"Bornéo",
+"Cambodge",
+"Célèbes",
+"Java",
+"Malabar",
+"Malaisie",
+"Nouvelle-Guinée",
+"Orissa",
+"Philippines",
+"Siam",
+"Sumatra",
+"Tonkin"
+]
+},
+"d_s_jungle_fleurs": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+3,
+4,
+5
+],
+"regions": [
+"Annam",
+"Assam",
+"Bengale",
+"Birmanie",
+"Bornéo",
+"Cambodge",
+"Célèbes",
+"Java",
+"Malaisie",
+"Nouvelle-Guinée",
+"Orissa",
+"Philippines",
+"Siam",
+"Sumatra",
+"Tonkin"
+]
+},
+"d_s_bambous_pousses": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+4,
+5,
+6
+],
+"regions": [
+"Annam",
+"Chine du Nord",
+"Chine du Sud",
+"Corée",
+"Japon",
+"Sichuan",
+"Tonkin",
+"Yunnan"
+]
+},
+"d_s_bambous_dores": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+12
+],
+"regions": [
+"Chine du Nord",
+"Chine du Sud",
+"Corée",
+"Japon",
+"Sichuan",
+"Yunnan"
+]
+},
+"d_s_oasis_seche": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+6,
+7,
+8,
+9
+],
+"regions": [
+"Afghanistan",
+"Arabie",
+"Baloutchistan",
+"Hedjaz",
+"Khorassan",
+"Nubie",
+"Oman",
+"Perse",
+"Plateau iranien",
+"Soudan",
+"Yémen",
+"Égypte"
+]
+},
+"d_s_oasis_hiver": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+1,
+2,
+11,
+12
+],
+"regions": [
+"Afghanistan",
+"Arabie",
+"Baloutchistan",
+"Hedjaz",
+"Khorassan",
+"Nubie",
+"Oman",
+"Perse",
+"Plateau iranien",
+"Soudan",
+"Yémen",
+"Égypte"
+]
+},
+"d_s_pin_japonais_pousses": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+4,
+5
+],
+"regions": [
+"Corée",
+"Formose",
+"Japon"
+]
+},
+"d_s_banian_sec": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+2,
+3,
+4,
+5
+],
+"regions": [
+"Assam",
+"Bengale",
+"Carnatic",
+"Ceylan",
+"Deccan",
+"Gujarat",
+"Hindoustan",
+"Malabar",
+"Malwa",
+"Orissa",
+"Pendjab",
+"Rajputana",
+"Sindh"
+]
+},
+"d_s_banian_fruits": {
+"g": "Saisons · Arbres",
+"n": 2,
+"mois": [
+4,
+5,
+6
+],
+"regions": [
+"Assam",
+"Bengale",
+"Carnatic",
+"Ceylan",
+"Deccan",
+"Gujarat",
+"Hindoustan",
+"Malabar",
+"Malwa",
+"Orissa",
+"Pendjab",
+"Rajputana",
+"Sindh"
+]
+},
 "d_s_ble_labour": {
 "g": "Saisons · Champs et récoltes",
 "n": 3,
