@@ -734,51 +734,48 @@ function genOk(){
 var GEN_MSG='Le générateur d’images n’est pas branché. Dans le panneau GAUCHE de '+
 'Perchance (la liste), ajoutez la ligne :  generateImage = {import:text-to-image-plugin}  '+
 'puis rechargez la page.';
-var runList=new Array(), runTot=0;
+var queue=new Array(), active=0, inflight={}, okN=0, failN=0, runTot=0, lastErr='';
+function parN(){var P=parseInt($('par').value,10);return (P>0&&P<65)?P:32;}
+function status(){
+  var q=queue.length;
+  $('st').textContent='En cours '+active+'/'+parN()+' · en attente '+q+' · terminées '+okN+'/'+runTot+(failN?' · erreurs '+failN:'')+(lastErr?' · '+lastErr:'');
+}
+function finishRun(){
+  busy=false;
+  for(var c in cellst){if(cellst[c]==='gen')cellst[c]='';}
+  $('st').textContent='Terminé : '+okN+'/'+runTot+' image(s).'+(lastErr?' Dernière '+lastErr:' Touchez « Préparer les zips ».');
+}
+function pump(){
+  var P=parN();
+  while(!stopped&&active<P&&queue.length&&failN<3*P){
+    var t=queue.shift(), it=t[0], v=t[1], key=vkey(it,v);
+    active++;
+    (function(it,v,key){
+      genOne(it,v,function(){return '';}).then(function(){okN++;failN=0;}).catch(function(e){
+        lastErr='Erreur '+key+' : '+(e.message||e);
+        cellst[key]='err';drawCard(it);failN++;
+      }).then(function(){
+        active--;delete inflight[key];
+        status();
+        if(stopped||failN>=3*P){queue=new Array();inflight={};}
+        if(active===0&&!queue.length)finishRun();else pump();
+      });
+    })(it,v,key);
+  }
+  status();
+}
 async function run(list){
   if(!genOk()){$('st').textContent=GEN_MSG;return;}
-  if(!busy)snapHide();
-  if(busy){
-    // une génération tourne déjà : on ajoute les nouvelles tâches à la file (sans doublon)
-    var inq={};for(var q=0;q<runList.length;q++)inq[vkey(runList[q][0],runList[q][1])]=1;
-    var add=0;
-    for(var q2=0;q2<list.length;q2++){var kk=vkey(list[q2][0],list[q2][1]);if(!inq[kk]){runList.push(list[q2]);inq[kk]=1;add++;}}
-    runTot+=add;
-    $('st').textContent='Ajouté à la file : '+add+' image(s) ('+runTot+' au total).';
-    return;
+  if(!busy){snapHide();busy=true;stopped=false;queue=new Array();inflight={};okN=0;failN=0;runTot=0;lastErr='';}
+  // on ajoute à la file (sans doublon avec ce qui attend ou tourne), puis on remplit jusqu'au nombre de générations en parallèle
+  var add=0;
+  for(var i=0;i<list.length;i++){
+    var kk=vkey(list[i][0],list[i][1]);
+    if(inflight[kk])continue;
+    inflight[kk]=1;queue.push(list[i]);add++;
   }
-  busy=true;
-  stopped=false;
-  runList=list;
-  var ok=0, fails=0, last='', next=0, tot=list.length;runTot=tot;
-  var P=parseInt($('par').value,10);
-  if(!(P>0&&P<41))P=8;
-  async function worker(){
-    while(next<runList.length&&!stopped&&fails<3*P){
-      var it=runList[next][0], v=runList[next][1];
-      next++;
-      try{
-        await genOne(it,v,function(){return '('+ok+'/'+runTot+')';});
-        ok++;
-        fails=0;
-      }catch(e){
-        last='Erreur '+vkey(it,v)+' : '+(e.message||e);
-        cellst[vkey(it,v)]='err';
-        drawCard(it);
-        $('st').textContent=last;
-        fails++;
-      }
-    }
-  }
-  var ws=new Array();
-  for(var w=0;w<P;w++)ws.push(worker());
-  await Promise.all(ws);
-  for(var c in cellst){if(cellst[c]==='gen')cellst[c]='';}
-  busy=false;
-  var msg='Terminé : '+ok+'/'+runTot+' image(s).';
-  if(last)msg+=' Dernière '+last;
-  else msg+=' Touchez « Préparer les zips ».';
-  $('st').textContent=msg;
+  runTot+=add;
+  pump();
 }
 function todo(){
   var out=new Array();
@@ -818,7 +815,7 @@ $('batch').onclick=function(){
 };
 $('t3').onclick=function(){run(todo().slice(0,3));};
 $('stop').onclick=function(){
-  stopped=true;
-  $('st').textContent='Arrêt après l’image en cours…';
+  stopped=true;queue=new Array();
+  $('st').textContent='Arrêt : on attend les '+active+' image(s) en cours…';
 };
 </script>
