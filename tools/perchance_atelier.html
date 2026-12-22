@@ -40,6 +40,7 @@ body{max-width:1500px;margin:6px auto;font-size:13px}
 textarea,input,select,button,#grid summary{font-size:13px}
 .gp,.fr{max-width:900px}
 body>textarea,body>input,body>select{max-width:560px;display:block}
+#pre,#neg,#gpa,#gpb{min-height:130px}
 .c.wide .vg{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .gp textarea{height:90px}
 #grid>details>.gr{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
@@ -50,11 +51,12 @@ body>textarea,body>input,body>select{max-width:560px;display:block}
 </style>
 <div id="zm"><img id="zi"></div>
 <label>Style (pr&#233;fixe)</label>
-<textarea id="pre" rows="2">antique copperplate engraving illustration, fine ink hatching,
+<textarea id="pre" rows="6">antique copperplate engraving illustration, fine ink hatching,
 single isolated subject, plain white background, no ground,
 no landscape, no map, no text, no border, no shadow</textarea>
 <label>Prompt n&#233;gatif</label>
-<textarea id="neg" rows="2">map, parchment, terrain, ground patch, frame, border, circle, text, letters, caption, shadow,
+<label style="font-size:12px"><input type="checkbox" id="nomv" checked> envoyer en n&#233;gatif tous les &#171; no &#8230; &#187; des prompts</label>
+<textarea id="neg" rows="6">map, parchment, terrain, ground patch, frame, border, circle, text, letters, caption, shadow,
 background scenery, photo, multiple subjects, 3d render, blurry, modern</textarea>
 <label>G&#233;n&#233;rations en parall&#232;le</label>
 <input id="par" value="8">
@@ -84,9 +86,9 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 <details class="fr" id="gpd">
 <summary id="gps">Prompts du sujet / groupe affich&#233;</summary>
 <label>Ajouter au d&#233;but (apr&#232;s le style g&#233;n&#233;ral)</label>
-<textarea id="gpa" rows="2"></textarea>
+<textarea id="gpa" rows="5"></textarea>
 <label>Ajouter &#224; la fin</label>
-<textarea id="gpb" rows="2"></textarea>
+<textarea id="gpb" rows="5"></textarea>
 <label>Remplacer dans tous les prompts affich&#233;s</label>
 <input id="gfr" placeholder="texte &#224; chercher">
 <input id="gto" placeholder="remplacer par (vide = supprimer)">
@@ -660,14 +662,34 @@ function rc(t){
   }
   return t;
 }
+function splitNo(t){
+  var pos=[],neg=[];
+  t.split(',').forEach(function(s){
+    var m=/^\s*no\s+([^:]+?)\s*(?::\s*(.*))?$/i.exec(s);
+    if(m){neg.push(m[1]);if(m[2])pos.push(m[2]);}
+    else if(s.trim())pos.push(s.trim());
+  });
+  return {pos:pos.join(', '),neg:neg};
+}
+function buildP(it){
+  var pr=rc([prefFor(it),gpFor(it,'a'),pfor(it),gpFor(it,'b')].filter(function(x){return x;}).join(', '));
+  var ng=$('neg').value.replace(/\n/g,' ').trim();
+  if($('nomv').checked){
+    var s=splitNo(pr);pr=s.pos;
+    var have0=ng.toLowerCase();
+    s.neg.forEach(function(x){if(have0.indexOf(x.toLowerCase())<0){ng+=(ng?', ':'')+x;have0+=', '+x.toLowerCase();}});
+  }
+  return {p:pr,n:ng};
+}
 async function genOne(it,v,prog){
   var key=vkey(it,v);
   $('st').textContent='G\u00e9n\u00e9ration : '+key+'\u2026 '+prog();
   cellst[key]='gen';
   drawCard(it);
+  var bp=buildP(it);
   var res=await root.generateImage({
-    prompt:rc([prefFor(it),gpFor(it,'a'),pfor(it),gpFor(it,'b')].filter(function(x){return x;}).join(', ')),
-    negativePrompt:$('neg').value.replace(/\n/g,' ').trim(),
+    prompt:bp.p,
+    negativePrompt:bp.n,
     resolution:resFor(it)
   });
   var url=res.dataUrl||res;
