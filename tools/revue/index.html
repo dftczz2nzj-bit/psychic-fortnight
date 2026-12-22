@@ -1,12 +1,12 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v7</title>
+<title>Revue des sprites v8</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 select,button{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#3a3020;color:#eee}
 button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;gap:4px}
-#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:8px}
-@media(min-width:700px){#grid{grid-template-columns:repeat(5,1fr)}}
+#grid{padding:8px}#cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:8px 0}
+@media(min-width:700px){#cards{grid-template-columns:repeat(5,1fr)}}.sub{margin-bottom:6px;border:1px solid #4a3d28;border-radius:10px;padding:0 8px}.subhd{display:flex;align-items:center;gap:8px;padding:10px 0;cursor:pointer}.subhd .tt{flex:1}.subhd small{opacity:.7}.vall{background:#3a9a4a;color:#fff;border-color:#3a9a4a;font-size:12px;padding:6px 8px}
 .card{border:3px solid #4a3d28;border-radius:10px;overflow:hidden;background:#2b241a}
 .card.regen,.card.fond{border-color:#e03030}.card.adopt{border-color:#3a9a4a}.card.del{border-color:#777;opacity:.5}.card.dev{border-color:#3a8cff}.card.passed{opacity:.55}
 .img{height:150px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
@@ -19,7 +19,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 #out{display:none;padding:10px}textarea{width:100%;height:50vh;background:#111;color:#ddd}
 </style></head><body>
 <header>
-<input id="q" type="search" placeholder="Rechercher un sprite…" style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#1d1812;color:#eee;flex:1;min-width:140px"><select id="pg"></select><button id="prev">◀</button><button id="next">Suivante ▶</button>
+<input id="q" type="search" placeholder="Rechercher un sprite…" style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#1d1812;color:#eee;flex:1;min-width:140px"><div id="bigs" style="display:flex;gap:6px;flex-wrap:wrap;width:100%"></div>
 <select id="bg"><option value="#d9caa0">Fond terre</option><option value="#bcd3d6">Fond mer</option><option value="#3b3b3b">Fond sombre</option></select>
 <label><input type="checkbox" id="hide"> cacher les validés</label>
 <label id="devl"></label>
@@ -35,39 +35,52 @@ let ST = LS('revue_st', {}), PASSED = LS('revue_passed', {}), AUTO = LS('revue_a
 const TABN = { buildings: 'Bâtiments', resources: 'Ressources', units: 'Unités', beasts: 'Terre & faune', terrain: 'Terrains', sea: 'Mer', ships: 'Navires', instr: 'Instruments', portraits: 'Portraits' };
 Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond.json?' + Date.now()).then((r) => r.json()).catch(() => [])]).then(([D0, F]) => {
   const D = [...F.map((x) => ({ ...x, n: x.n + '·essai', base: x.n })), ...D0];
-  const groups = new Map();
-  for (const it of D) { const k = it.o ? '★ Essai : fonds retirés (avant | après)' : (TABN[it.t] || it.t) + ' — ' + it.g; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
-  const names = [...groups.keys()];
-  const pg = document.getElementById('pg'), grid = document.getElementById('grid');
+  const bigOf = (it) => it.o ? '★ Essai' : it.t === 'units' ? 'Unités' : it.t === 'portraits' ? 'Portraits' : (it.t === 'buildings' || it.t === 'resources') ? 'Bâtiments' : 'Décors';
+  const BIGS = ['★ Essai', 'Décors', 'Bâtiments', 'Unités', 'Portraits'].filter((b) => D.some((x) => bigOf(x) === b));
+  const subs = new Map();   // grand groupe -> Map(sous-groupe -> items)
+  for (const it of D) { const bg0 = bigOf(it), sg = it.o ? 'Fonds retirés (avant | après)' : (TABN[it.t] || it.t) + ' — ' + it.g; if (!subs.has(bg0)) subs.set(bg0, new Map()); const m = subs.get(bg0); if (!m.has(sg)) m.set(sg, []); m.get(sg).push(it); }
+  const grid = document.getElementById('grid');
   const stateOf = (it) => ST[it.n] || (it.o ? 'regen' : null) || (it.f.some((f) => f === 'carré' || f === 'mer') && !(it.n in AUTO) ? 'regen' : 'ok');
-  const fillSel = () => { const cur = pg.value; pg.innerHTML = names.map((n, i) => { const L = groups.get(n), nf = L.filter((x) => stateOf(x) !== 'ok').length, np = L.filter((x) => PASSED[x.n]).length; return `<option value="${i}">${np === L.length ? '✓ ' : ''}${n} (${L.length}${nf ? ' · ' + nf + ' 🚩' : ''})</option>`; }).join(''); pg.value = cur; };
-  let cur = Math.max(0, names.indexOf(LS('revue_pagen', names[0])));
+  let curBig = LS('revue_big', BIGS[0]); if (!BIGS.includes(curBig)) curBig = BIGS[0];
+  let OPEN = new Set(LS('revue_open', []));
   const devOn = () => { try { return localStorage.getItem('inde2_dev') === '1'; } catch (_) { return false; } }; const dev = { get checked() { return devOn(); } }; document.getElementById('devl').textContent = devOn() ? 'DEV actif' : 'DEV (à activer dans le jeu)'; const qi = document.getElementById('q'); qi.oninput = () => render(); const hide = document.getElementById('hide'), bg = document.getElementById('bg');
-  hide.checked = LS('revue_hide', false);  bg.value = LS('revue_bg', '#d9caa0');
+  hide.checked = LS('revue_hide', false); bg.value = LS('revue_bg', '#d9caa0');
+  const saveAll = () => { SV('revue_st', ST); SV('revue_passed', PASSED); SV('revue_auto_seen', AUTO); };
+  const mkCard = (it) => {
+    const s = stateOf(it), passed = !!PASSED[it.n] && s === 'ok';
+    const c = document.createElement('div'); c.className = 'card ' + (s !== 'ok' ? s : '') + (passed ? ' passed' : '');
+    const badges = it.f.map((f) => `<span class="badge b-${f}">${f}</span>`).join('') + (ST[it.n] === 'regen' && !it.f.length ? '<span class="badge b-man">à régénérer</span>' : '') + (ST[it.n] === 'fond' ? '<span class="badge b-man">fond à supprimer</span>' : '');
+    c.innerHTML = `<div class="img">${it.o ? `<img loading="lazy" src="../../${it.o}" style="max-width:49%"><img loading="lazy" src="../../${it.p}" style="max-width:49%">` : `<img loading="lazy" src="../../${it.p}">`}</div><div class="meta"><b>${it.l}</b>${it.n}<br>${badges}</div>
+      <div class="btns"><button class="o ${(s === 'ok' && PASSED[it.n]) || s === 'adopt' ? 'on' : ''}" data-a="${it.o ? 'adopt' : 'ok'}">${it.o ? '✓ Adopter' : '✓'}</button><button class="r ${s === 'regen' ? 'on' : ''}" data-a="regen">↻ Régénérer</button>${it.o ? '' : `<button class="r ${s === 'fond' ? 'on' : ''}" data-a="fond">Fond</button>`}</div>` +
+      (dev.checked ? `<div class="btns"><button class="d ${s === 'del' ? 'on' : ''}" data-a="del">🗑 Supprimer</button><button class="v ${s === 'dev' ? 'on' : ''}" data-a="dev">DEV</button></div>` : '');
+    c.querySelectorAll('button').forEach((b) => b.onclick = () => { const a = b.dataset.a; if (a === 'ok') { ST[it.n] = 'ok'; PASSED[it.n] = 1; } else ST[it.n] = ST[it.n] === a ? 'ok' : a; AUTO[it.n] = 1; saveAll(); const y = scrollY; render(); scrollTo(0, y); });
+    return c;
+  };
   const render = () => {
     document.documentElement.style.setProperty('--bg', bg.value);
-    const qv = qi.value.trim().toLowerCase(); const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const words = norm(qv).split(/\s+/).filter(Boolean);
-    const L = words.length ? D.filter((x) => { const h = norm(x.n + ' ' + x.l + ' ' + x.g + ' ' + x.f.join(' ')); return words.every((w) => h.includes(w)); }).slice(0, 300) : groups.get(names[cur]); fillSel(); pg.value = cur; grid.innerHTML = '';
-    for (const it of L) {
-      const s = stateOf(it), passed = !!PASSED[it.n] && s === 'ok';
-      if (hide.checked && passed) continue;
-      const c = document.createElement('div'); c.className = 'card ' + (s !== 'ok' ? s : '') + (passed ? ' passed' : '');
-      const badges = it.f.map((f) => `<span class="badge b-${f}">${f}</span>`).join('') + (ST[it.n] === 'regen' && !it.f.length ? '<span class="badge b-man">à régénérer</span>' : '') + (ST[it.n] === 'fond' ? '<span class="badge b-man">fond à supprimer</span>' : '');
-      c.innerHTML = `<div class="img">${it.o ? `<img loading="lazy" src="../../${it.o}" style="max-width:49%"><img loading="lazy" src="../../${it.p}" style="max-width:49%">` : `<img loading="lazy" src="../../${it.p}">`}</div><div class="meta"><b>${it.l}</b>${it.n}<br>${badges}</div>
-      <div class="btns"><button class="o ${s === 'ok' || s === 'adopt' ? 'on' : ''}" data-a="${it.o ? 'adopt' : 'ok'}">${it.o ? '✓ Adopter' : '✓'}</button><button class="r ${s === 'regen' ? 'on' : ''}" data-a="regen">↻ Régénérer</button>${it.o ? '' : `<button class="r ${s === 'fond' ? 'on' : ''}" data-a="fond">Fond</button>`}</div>` +
-        (dev.checked ? `<div class="btns"><button class="d ${s === 'del' ? 'on' : ''}" data-a="del">🗑 Supprimer</button><button class="v ${s === 'dev' ? 'on' : ''}" data-a="dev">DEV</button></div>` : '');
-      c.querySelectorAll('button').forEach((b) => b.onclick = () => { const a = b.dataset.a; if (a === 'ok') { ST[it.n] = 'ok'; PASSED[it.n] = 1; } else ST[it.n] = ST[it.n] === a ? 'ok' : a; AUTO[it.n] = 1; SV('revue_st', ST); SV('revue_passed', PASSED); SV('revue_auto_seen', AUTO); render(); });
-      grid.appendChild(c);
+    const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const words = norm(qi.value.trim()).split(/\s+/).filter(Boolean);
+    document.getElementById('bigs').innerHTML = BIGS.map((b) => { const all = [...subs.get(b).values()].flat(), nf = all.filter((x) => stateOf(x) !== 'ok').length; return `<button class="${!words.length && b === curBig ? 'on' : ''}" data-b="${b}">${b} (${all.length}${nf ? ' · ' + nf + '🚩' : ''})</button>`; }).join('');
+    document.querySelectorAll('#bigs button').forEach((b) => b.onclick = () => { curBig = b.dataset.b; qi.value = ''; SV('revue_big', curBig); render(); scrollTo(0, 0); });
+    grid.innerHTML = ''; grid.style.display = 'block';
+    if (words.length) {
+      const L = D.filter((x) => { const h = norm(x.n + ' ' + x.l + ' ' + x.g + ' ' + x.f.join(' ')); return words.every((w) => h.includes(w)); }).slice(0, 300);
+      const g = document.createElement('div'); g.id = 'cards'; for (const it of L) g.appendChild(mkCard(it)); grid.appendChild(g);
+    } else for (const [sg, L] of subs.get(curBig)) {
+      const key = curBig + '|' + sg, open = OPEN.has(key), nf = L.filter((x) => stateOf(x) !== 'ok').length, np = L.filter((x) => PASSED[x.n] && stateOf(x) === 'ok').length, pend = L.filter((x) => stateOf(x) === 'ok' && !PASSED[x.n]).length;
+      if (hide.checked && !nf && !pend) continue;
+      const box = document.createElement('div'); box.className = 'sub';
+      const hd = document.createElement('div'); hd.className = 'subhd';
+      hd.innerHTML = `<span class="arrow">${open ? '▾' : '▸'}</span><span class="tt">${np === L.length ? '✓ ' : ''}${sg} <small>(${L.length}${nf ? ' · ' + nf + '🚩' : ''}${pend ? ' · ' + pend + ' à valider' : ''})</small></span>` + (L[0].o || !pend ? '' : '<button class="vall">Valider tout</button>');
+      hd.onclick = () => { open ? OPEN.delete(key) : OPEN.add(key); SV('revue_open', [...OPEN]); render(); };
+      const vb = hd.querySelector('.vall'); if (vb) vb.onclick = (e) => { e.stopPropagation(); for (const it of L) if (stateOf(it) === 'ok') PASSED[it.n] = 1; saveAll(); render(); };
+      box.appendChild(hd);
+      if (open) { const g = document.createElement('div'); g.id = 'cards'; for (const it of L) { const s = stateOf(it); if (hide.checked && PASSED[it.n] && s === 'ok') continue; g.appendChild(mkCard(it)); } box.appendChild(g); }
+      grid.appendChild(box);
     }
     const nOk = D.filter((x) => !x.o && PASSED[x.n] && stateOf(x) === 'ok').length, nF = D.filter((x) => stateOf(x) !== 'ok').length;
     document.getElementById('cnt').textContent = `${nOk}/${D.length} validés · ${nF} 🚩`;
-    SV('revue_pagen', names[cur]); SV('revue_hide', hide.checked); SV('revue_bg', bg.value);
+    SV('revue_hide', hide.checked); SV('revue_bg', bg.value);
   };
-  const go = (n) => { cur = Math.max(0, Math.min(names.length - 1, n)); render(); scrollTo(0, 0); };
-  const passPage = () => { for (const it of groups.get(names[cur])) if (stateOf(it) === 'ok') PASSED[it.n] = 1; SV('revue_passed', PASSED); };
-  document.getElementById('next').onclick = () => { passPage(); go(cur + 1); };
-  document.getElementById('prev').onclick = () => go(cur - 1);
-  pg.onchange = () => { passPage(); go(+pg.value); };
   hide.onchange = bg.onchange = render;
   document.getElementById('exp').onclick = () => {
     const by = { valides: [], adopter: [], regen: [], fond: [], del: [], dev: [] };
