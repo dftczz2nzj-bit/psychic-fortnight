@@ -2,7 +2,7 @@
 import { WORLD_W, WORLD_H, clamp, project, unproject, mulberry32 } from './geo.js';
 import { BBOX } from './data/land.js';
 import { FAUNE, ALIAS, SIZE, RARETE } from './data/faune_regions.js';
-import { seaExtra, SEA_W } from './data/placement2.js';
+import { seaExtra, SEA_W, DEV_SWAP } from './data/placement2.js';
 import { buildRoadSprites, drawRoadSprites } from './roadsprites.js';
 import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage, decorKey, mountKey } from './decorsprites.js';
 
@@ -82,7 +82,9 @@ export function bakeDecor(r, W = 4096, o = {}) {
     if (f.inland) { const img = decorImg(dimg, f.k, i, f.x, f.y); if (img) { put(img, f.x, f.y, w * 0.6, 0.85); cnt(f.k); } return; }
     SS.tryPlace(f.k, f.x, f.y, w, i);
   });
-  for (const q of SS.placed) { put(q.img, q.x, q.y, q.w, q.anchor); cnt(q.k); }
+  const devSwap = (q) => { const ph = DEV_SWAP[q.k]; if (!ph) return; q.orig = q.img; const v = dimg.__var && dimg.__var[ph]; q.img = v && v.length ? v[Math.abs(Math.round(q.x * 7 + q.y * 13)) % v.length] : dimg[ph] || null; };
+  SS.placed.forEach(devSwap);
+  for (const q of SS.placed) { if (q.img) put(q.img, q.x, q.y, q.w, q.anchor); cnt(q.k); }
   // côtes : beaucoup de petits décors marins (poissons, tortues, barques, rochers…) selon la latitude, sans chevaucher
   if (o.seaFill ?? 1) {
     const CS = 0.3, cols = Math.ceil(WORLD_W / CS) + 1, rows = Math.ceil(WORLD_H / CS) + 1, occ = new Uint8Array(cols * rows);
@@ -190,12 +192,13 @@ export function bakeDecor(r, W = 4096, o = {}) {
       if (!okp) cnt('ECHEC_' + k + '_r' + id);
     } }
   for (const q of SL.placed) cnt(q.k);
-  for (const q of SL.placed) items.push({ y: q.y, img: q.img, x: q.x, w: q.w, a: q.anchor, an: true });
+  SL.placed.forEach(devSwap);
+  for (const q of SL.placed) if (q.img) items.push({ y: q.y, img: q.img, x: q.x, w: q.w, a: q.anchor, an: true });
   items.sort((a, b) => a.y - b.y);
   for (const it of items) if (!it.an) put(it.img, it.x, it.y, it.w, it.a);
   for (const it of items) if (it.an) put(it.img, it.x, it.y, it.w, it.a);
   c.restore();
-  { const pk = (q, sea) => { const v = dimg.__var && dimg.__var[q.k]; const vi = v ? v.indexOf(q.img) : -1; return [q.k, vi, +q.x.toFixed(3), +q.y.toFixed(3), +q.w.toFixed(3), q.anchor, sea ? 1 : 0]; };
+  { const pk = (q, sea) => { const v = dimg.__var && dimg.__var[q.k]; const vi = v ? v.indexOf(q.orig || q.img) : -1; return [q.k, vi, +q.x.toFixed(3), +q.y.toFixed(3), +q.w.toFixed(3), q.anchor, sea ? 1 : 0]; };
     cv.placements = [...SS.placed.map((q) => pk(q, true)), ...SL.placed.map((q) => pk(q, false))].sort((a, b) => a[3] - b[3]); }
   cv.stats = stats; setVariantUsage(false);
   return cv;

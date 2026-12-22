@@ -25,7 +25,7 @@ export async function loadDecorSprites() {
     const im = new Image();
     im.onload = () => { out[key] = im; res(); };
     im.onerror = () => res();
-    im.src = `assets/v2/decor/${name}.webp?v=14`;
+    im.src = `assets/v2/decor/${name}.webp?v=15`;
   });
   const ALL = [...new Set([...KEYS, ...MYTH, ...TREES, ...Object.values(FAUNE).flat(), ...SEA_ALL])];
   await Promise.all(ALL.map((k) => load(`d_${k}`, k).then(() => (out[k] ? null : load(`d_${k}_1`, k)))));
