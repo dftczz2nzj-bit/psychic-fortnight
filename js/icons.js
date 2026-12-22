@@ -79,7 +79,7 @@ export const catIcon = (cat, culture = 'hi', lv = 0) => {
   const key = buildingKey(cat, culture, lv);
   if (!key) return cat === 'rel' ? REL[culture] || REL.hi : BASE[cat] || BASE.res;
   const num = lv > 0 ? `<i class="rn">${ROMAN[Math.min(lv, 5)]}</i>` : '';
-  return `<span class="bicw" style="--bc:${CAT_COLOR[cat] || '#888'}"><img class="bic" src="assets/v2/buildings/${key}_1.webp?v=5" alt="">${num}</span>`;
+  return `<span class="bicw" style="--bc:${CAT_COLOR[cat] || '#888'}"><img class="bic" src="assets/v2/buildings/${key}_1.webp?v=6" alt="">${num}</span>`;
 };
 
 
