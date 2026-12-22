@@ -41,3 +41,6 @@ export function seaExtra(lat, lon) {
 // Sprites DEV : la carte affiche un placeholder (ph_*) ; le mode DEV du jeu remet le vrai sprite à sa place.
 export const DEV_SWAP = { amazones: 'ph_amazones', sirene: 'ph_sirene' };
 export const DEV_PH = Object.values(DEV_SWAP);
+
+/** Navires et embarcations : plus aucun ne décore l'eau (les unités navales du jeu ne sont pas concernées). */
+export const SHIP_KEYS = new Set(['boutre', 'jonque', 'caraque', 'galion', 'pirogue', 'sampan', 'felouque', 'galere', 'barque_peche', 'radeau', 'galere_fantome', 'baghlah', 'baochuan', 'boutre_voile', 'brulot', 'corsaire_europeen', 'fluyt', 'galere_ottomane', 'kora_kora', 'jonque_pirate', 'mazu_barque', 'pirogue_balancier', 'h_pinisi_bugis', 'h_dhow_marchand', 'h_insulaires_pirogue', 'sampan_famille', 'radeau_bambou', 'baleiniers_japonais', 'bajau_maison_bateau', 'marche_flottant']);

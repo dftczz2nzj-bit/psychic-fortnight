@@ -2,7 +2,7 @@
 import { WORLD_W, WORLD_H, clamp, project, unproject, mulberry32 } from './geo.js';
 import { BBOX } from './data/land.js';
 import { FAUNE, ALIAS, SIZE, RARETE } from './data/faune_regions.js';
-import { seaExtra, SEA_W, DEV_SWAP } from './data/placement2.js';
+import { seaExtra, SEA_W, DEV_SWAP, SHIP_KEYS } from './data/placement2.js';
 import { buildRoadSprites, drawRoadSprites } from './roadsprites.js';
 import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage, decorKey, mountKey } from './decorsprites.js';
 
@@ -83,6 +83,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
     SS.tryPlace(f.k, f.x, f.y, w, i);
   });
   const devSwap = (q) => { const ph = DEV_SWAP[q.k]; if (!ph) return; q.orig = q.img; const v = dimg.__var && dimg.__var[ph]; q.img = v && v.length ? v[Math.abs(Math.round(q.x * 7 + q.y * 13)) % v.length] : dimg[ph] || null; };
+  for (const L2 of [SS.placed]) for (let i = L2.length - 1; i >= 0; i--) if (SHIP_KEYS.has(L2[i].k)) L2.splice(i, 1);
   SS.placed.forEach(devSwap);
   for (const q of SS.placed) { if (q.img) put(q.img, q.x, q.y, q.w, q.anchor); cnt(q.k); }
   // côtes : beaucoup de petits décors marins (poissons, tortues, barques, rochers…) selon la latitude, sans chevaucher
@@ -114,6 +115,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
       else if (lon < 42 && lat >= 30) L = [...L, 'galere', 'galere', 'felouque'];                            // Méditerranée orientale, mer Noire
       let kk = L[Math.floor(rnd(si * 13 + 3) * L.length)];
       if (rnd(si * 19 + 9) < 0.3) { const X = seaExtra(lat, lon); if (X.length) kk = X[Math.floor(rnd(si * 23 + 1) * X.length)]; }
+      if (SHIP_KEYS.has(kk)) continue;
       const img = decorImg(dimg, kk, si, px, py); if (!img) { stats['sfmiss_' + kk] = (stats['sfmiss_' + kk] || 0) + 1; continue; }
       stats.sf3 = (stats.sf3 || 0) + 1;
       const w = (SEA_W[kk] ? 0.75 * SEA_W[kk] : ['barque_peche', 'jonque', 'boutre', 'galere', 'sampan', 'pirogue', 'felouque'].includes(kk) ? 1.2 : 0.75) * (0.6 + 0.8 * rnd(si * 17 + 4)), h = w * img.height / img.width;
@@ -192,6 +194,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
       if (!okp) cnt('ECHEC_' + k + '_r' + id);
     } }
   for (const q of SL.placed) cnt(q.k);
+  for (let i = SL.placed.length - 1; i >= 0; i--) if (SHIP_KEYS.has(SL.placed[i].k)) SL.placed.splice(i, 1);
   SL.placed.forEach(devSwap);
   for (const q of SL.placed) if (q.img) items.push({ y: q.y, img: q.img, x: q.x, w: q.w, a: q.anchor, an: true });
   items.sort((a, b) => a.y - b.y);

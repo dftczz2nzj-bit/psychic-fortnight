@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v4</title>
+<title>Revue des sprites v5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -23,7 +23,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 <select id="bg"><option value="#d9caa0">Fond terre</option><option value="#bcd3d6">Fond mer</option><option value="#3b3b3b">Fond sombre</option></select>
 <label><input type="checkbox" id="hide"> cacher les validés</label>
 <label id="devl"></label>
-<button id="exp">Exporter</button><span id="cnt"></span>
+<button id="exp">Exporter</button><button id="imp">Importer</button><span id="cnt"></span>
 </header>
 <div id="grid"></div>
 <div id="out"><button id="back">Retour</button> <button id="copy">Copier</button> <button id="dl">Télécharger</button><textarea id="ta" readonly></textarea></div>
@@ -69,10 +69,15 @@ fetch('data.json?' + Date.now()).then((r) => r.json()).then((D) => {
   pg.onchange = () => { passPage(); go(+pg.value); };
   hide.onchange = bg.onchange = render;
   document.getElementById('exp').onclick = () => {
-    const by = { regen: [], fond: [], del: [], dev: [] };
+    const by = { valides: [], regen: [], fond: [], del: [], dev: [] };
+    for (const it of D) if (PASSED[it.n] && stateOf(it) === 'ok') by.valides.push(it.n);
     for (const it of D) { const s = stateOf(it); if (by[s]) by[s].push(it.n + (it.f.length ? ' [' + it.f.join(',') + ']' : '')); }
     document.getElementById('ta').value = JSON.stringify(by, null, 1);
     grid.style.display = 'none'; document.getElementById('out').style.display = 'block';
+  };
+  document.getElementById('imp').onclick = () => {
+    const t = prompt('Colle ici l\'export (JSON) pour restaurer valides / régénérer / fond / supprimer / DEV'); if (!t) return;
+    try { const o = JSON.parse(t); for (const n of o.valides || []) { PASSED[n] = 1; ST[n] = 'ok'; AUTO[n] = 1; } for (const k of ['regen', 'fond', 'del', 'dev']) for (const x of o[k] || []) { const n = x.split(' ')[0]; ST[n] = k; AUTO[n] = 1; } SV('revue_st', ST); SV('revue_passed', PASSED); SV('revue_auto_seen', AUTO); render(); } catch (_) { alert('JSON invalide'); }
   };
   document.getElementById('back').onclick = () => { grid.style.display = ''; document.getElementById('out').style.display = 'none'; };
   document.getElementById('copy').onclick = () => { const t = document.getElementById('ta'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (_) { document.execCommand('copy'); } };
