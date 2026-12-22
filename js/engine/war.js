@@ -1,5 +1,6 @@
 import { POLITIES } from '../data/polities.js';
 import { CLASSES, BEATS, TECH_ART_MIN } from '../data/troops.js';
+import { weatherOfSite, edgeClosed } from '../climat.js';
 import { clamp, KM, isMonsoon, isHarvest, MONTHS } from './util.js';
 
 const BEATEN_BY = { cav: 'inf', art: 'cav', inf: 'art' };
@@ -71,7 +72,7 @@ export const war = {
     let v = Math.min(...us.filter((u) => (fleet ? u.cls === 'ship' : true)).map((u) => CLASSES[u.cls].speed));
     const g = f.general ? this.gen.get(f.general) : null;
     v *= 1 + 0.05 * (g ? g.march : 0);
-    if (!fleet && isMonsoon(this.month)) v *= 0.6;
+    { const ws = weatherOfSite(this.forceSite(f), this.month); v *= fleet ? ws.sea : ws.speed; } // météo de la région : neige, boue, pluies, crues, chaleur, tempêtes
     if (!g) v *= 0.85;
     return v;
   },
@@ -217,6 +218,7 @@ export const war = {
       done[u] = true;
       for (const e of sea ? this.seaEdges(u, polity) : this.adj[u]) {
         if (sea ? e.kind !== 'sea' : e.kind !== 'land') continue;
+        if (!sea && edgeClosed(this.sites[u], this.sites[e.to], this.month)) continue; // col fermé par la neige
         const t = this.sites[e.to];
         if (!this.canEnter(polity, t.owner) && t.owner !== allow) continue;
         const d = dist[u] + this.edgeKm(u, e.to, e);
@@ -251,6 +253,10 @@ export const war = {
         if (!f.edge) {
           const next = f.route[0];
           const e = sea ? { to: next, kind: 'sea', km: this.seaKm(f.at, next, f.owner) } : this.adj[f.at].find((x) => x.to === next && x.kind === 'land');
+          if (e && !sea && edgeClosed(this.sites[f.at], this.sites[next], this.month)) {
+            if (f.owner === this.player) notes.push({ type: 'move', text: `${f.name} : col fermé par la neige vers ${this.sites[next].name}` });
+            break; // on attend la belle saison au pied du col
+          }
           if (!e || !this.canEnter(f.owner, this.sites[next].owner)) {
             if (f.owner === this.player) notes.push({ type: 'move', text: `${f.name} : route fermée vers ${this.sites[next].name}` });
             f.route = []; f.mode = 'hold'; break;

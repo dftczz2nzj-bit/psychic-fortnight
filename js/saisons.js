@@ -1,4 +1,5 @@
 // Saisons : teinte climatique par région et par mois (calque basse résolution, dessiné sur la terre au-dessus du fond cuit).
+import { weather, regionsNear } from './climat.js';
 import { WORLD_W, WORLD_H, unproject } from './geo.js';
 
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -15,32 +16,28 @@ function ramp(stops, T) {
   }
   const l = stops[stops.length - 1]; return [l[1], l[2]];
 }
-// température moyenne d'un lieu en °C pour le mois m (0 = janvier), saisonnalité continentale
-function temp(lat, lon, m) {
-  const a = Math.abs(lat), north = lat >= 0 ? 1 : -1;
-  const cont = 0.7 + 0.9 * gauss(lat, 52, 14) * sm(40, 80, lon) * (1 - 0.6 * sm(125, 145, lon)) + 0.5 * gauss(lat, 45, 10) * gauss(lon, 105, 22);   // Sibérie, Mongolie, Mandchourie
-  const mean = 27.5 - 0.0074 * a * a, amp = 0.28 * a * cont;
-  return mean + north * amp * Math.cos(((m + 0.5 - 6.5) / 12) * Math.PI * 2);
+// teinte d'une région (météo de js/climat.js) : neige, boue du dégel, verdure, pluies, crue, récolte, sécheresse
+function regionColor(w) {
+  const T = w.T;
+  let [cr, ar] = ramp(RISE, T), [cf, af] = ramp(FALL, T);
+  const k = w.rising ? 1 : 0;
+  let col = [lerp(cf[0], cr[0], k), lerp(cf[1], cr[1], k), lerp(cf[2], cr[2], k)], al = lerp(af, ar, k);
+  const d = w.ar;
+  if (T > 4 && d > 0.3) { const u = Math.min(1, (d - 0.3) / 0.6); col = [lerp(col[0], 214, u), lerp(col[1], 190, u), lerp(col[2], 140, u)]; al *= 1 - 0.5 * u; }
+  const mix = (c, a2, u) => { col = [lerp(col[0], c[0], u), lerp(col[1], c[1], u), lerp(col[2], c[2], u)]; al = lerp(al, a2, u); };
+  if (T > 8 && d < 0.8) {
+    if (w.wet > 0) mix([40, 120, 100], 0.3 + 0.28 * w.wet, w.wet * (1 - d));                       // saison des pluies : vert sombre
+    else if (T > 20 && d < 0.6) mix([196, 160, 90], 0.34, 0.7 * (1 - d));                           // saison sèche chaude : brun
+  }
+  if (w.harvest > 0 && T > 6) mix([226, 188, 60], 0.5, 0.75 * w.harvest);                            // moissons dorées
+  if (w.flood > 0) mix([120, 130, 80], 0.42, 0.6 * w.flood);                                          // crue : limon et eau
+  if (w.snow > 0.15) mix([240, 246, 255], 0.86, w.snow);
+  return [col, al];
 }
 function colorAt(lat, lon, m) {
-  const T = temp(lat, lon, m), Tn = temp(lat, lon, (m + 1) % 12), Tp = temp(lat, lon, (m + 11) % 12);
-  const w = sm(-0.6, 0.6, (Tn - Tp) / 2);                    // 1 = on se réchauffe
-  let [cr, ar] = ramp(RISE, T), [cf, af] = ramp(FALL, T);
-  let col = [lerp(cf[0], cr[0], w), lerp(cf[1], cr[1], w), lerp(cf[2], cr[2], w)], al = lerp(af, ar, w);
-  // déserts : peu d'effet (sauf froid)
-  const des = Math.max(gauss(lat, 24, 8) * sm(-18, 0, lon) * (1 - sm(62, 70, lon)) + gauss(lat, 24, 8) * sm(30, 40, lon) * (1 - sm(60, 66, lon)), 0.85 * gauss(lat, 42, 4) * gauss(lon, 98, 18), 0.8 * gauss(lat, 36, 4) * gauss(lon, 85, 8), 0.7 * gauss(lat, 27, 3) * gauss(lon, 71, 5));
-  if (T > 4) { const d = Math.min(1, des); col = [lerp(col[0], 214, d), lerp(col[1], 190, d), lerp(col[2], 140, d)]; al *= 1 - 0.55 * d; }
-  // mousson d'Asie : saison sèche brune, moiteur verte et sombre en juin-septembre
-  const mon = gauss(lat, 18, 11) * sm(66, 78, lon) * (1 - sm(128, 140, lon)) * (1 - 0.5 * des);
-  if (mon > 0.05) {
-    const wet = Math.max(0, Math.cos(((m - 7.2) / 12) * Math.PI * 2)), pre = gauss(m, 4, 1.2);
-    const tm = wet > 0.35 ? [[40, 120, 100], 0.26 + 0.3 * wet] : pre > 0.5 ? [[214, 160, 70], 0.28 + 0.15 * pre] : [[196, 160, 90], 0.3 * (1 - wet)];
-    col = [lerp(col[0], tm[0][0], mon), lerp(col[1], tm[0][1], mon), lerp(col[2], tm[0][2], mon)]; al = lerp(al, tm[1], mon);
-  }
-  // Insulinde / équatorial : pluies toute l'année, léger vert
-  const eq = gauss(lat, 0, 8) * sm(95, 105, lon);
-  if (eq > 0.05) { col = [lerp(col[0], 70, eq * 0.8), lerp(col[1], 130, eq * 0.8), lerp(col[2], 92, eq * 0.8)]; al = lerp(al, 0.3, eq * 0.8); }
-  return [col, al];
+  const near = regionsNear(lat, lon); let r = 0, g = 0, b = 0, al = 0;
+  for (const [n, wt] of near) { const [c, a] = regionColor(weather(n, lat, m)); r += c[0] * wt; g += c[1] * wt; b += c[2] * wt; al += a * wt; }
+  return [[r, g, b], al];
 }
 const cache = new Map();
 export function seasonLayer(m) {

@@ -3,6 +3,7 @@ import { RESOURCES, FOOD_PROD, GOLD_MULT, NAT_CAP } from '../data/resources.js';
 import { COST, PORT_COST, WALL_COST, BUILD_MONTHS, TECH_REQ, POP_MAX, displayBuilding, slotName, wallName } from '../data/slots.js';
 import { CLASSES, TECH_ART_MIN } from '../data/troops.js';
 import { TROOP_NAMES, ART_NAMES, SHIP_NAMES, tierOf } from '../data/cultures.js';
+import { weatherOfSite } from '../climat.js';
 import { clamp, isMonsoon, MONTHS } from './util.js';
 
 const AFG = new Set(['kaboul', 'ghazni', 'jalalabad', 'bamiyan', 'faizabad', 'panjshir', 'logar', 'sar_e_sang']);
@@ -76,7 +77,7 @@ export const economy = {
     if (s.lv.port > 0) P.port = PORT_GOLD[s.lv.port] * (1 + (nat('portGold') + nat('trade')) / 100) * (cult === 'eu' ? 1.15 : 1) * adm;
     if (s.lv.res > 0 && s.res) {
       const r = RESOURCES[s.res];
-      if (r.food) P.farm = FOOD_PROD[s.lv.res] * cf; else P.resGold = GOLD_MULT[r.cat] * s.lv.res * cf * adm;
+      if (r.food) P.farm = FOOD_PROD[s.lv.res] * cf * this.harvestMul(s); else P.resGold = GOLD_MULT[r.cat] * s.lv.res * cf * adm;
       P.resBase = s.lv.res * (1 + 0.05 * Math.max(0, s.tech - 1)) * cf * adm;
     }
     if (s.lv.rel > 0) { P.relCost = s.lv.rel * 2; P.relFood = s.lv.rel * Math.min(1, s.pop / 1500); }
@@ -150,6 +151,8 @@ export const economy = {
     }
   },
 
+  /** récoltes et vendanges : vivres abondants au mois de récolte de la région, plus maigres entre deux (moyenne annuelle ≈ 1) */
+  harvestMul(s) { const h = weatherOfSite(s, this.month).harvest; return h >= 1 ? 1.7 : h > 0 ? 1.15 : 0.85; },
   // ---------- économie d'un lieu ----------
   siteEco(s) {
     const out = { gold: 0, food: 0, up: 0, tech: 0 };
@@ -169,7 +172,7 @@ export const economy = {
     if (s.lv.port > 0) out.gold += PORT_GOLD[s.lv.port] * (1 + (nat('portGold') + nat('trade')) / 100) * (ownerCult === 'eu' ? 1.15 : 1) * adm;
     if (s.lv.res > 0 && s.res) {
       const r = RESOURCES[s.res];
-      if (r.food) out.food += FOOD_PROD[s.lv.res] * cf; else out.gold += GOLD_MULT[r.cat] * s.lv.res * cf * adm;
+      if (r.food) out.food += FOOD_PROD[s.lv.res] * cf * this.harvestMul(s); else out.gold += GOLD_MULT[r.cat] * s.lv.res * cf * adm;
       out.gold += s.lv.res * (1 + 0.05 * Math.max(0, s.tech - 1)) * cf * adm; // revenu de base de toute exploitation
     }
     if (s.lv.rel > 0) {
