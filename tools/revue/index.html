@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v26</title>
+<title>Revue des sprites v27</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -25,6 +25,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 </style></head><body>
 <header>
 <input id="q" type="search" placeholder="Rechercher un sprite…" style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#1d1812;color:#eee;flex:1;min-width:140px"><div id="bigs" style="display:flex;gap:6px;flex-wrap:wrap;width:100%"></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;width:100%"><select id="flt"><option value="all">Tous les états</option><option value="aval">À valider</option><option value="val">Validés</option><option value="regen">À régénérer / fond</option><option value="dev">DEV</option><option value="del">À supprimer</option></select><input id="sgq" type="search" placeholder="Chercher un groupe…" style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#1d1812;color:#eee;flex:1;min-width:120px"><select id="sgsel" style="flex:2;min-width:160px;max-width:100%"></select></div>
 <select id="bg"><option value="#d9caa0">Fond terre</option><option value="#bcd3d6">Fond mer</option><option value="#3b3b3b">Fond sombre</option></select>
 <label><input type="checkbox" id="hide"> cacher les validés et ceux déjà marqués (à régénérer, fond, DEV, supprimer)</label>
 <label id="devl"></label>
@@ -72,25 +73,33 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
     c.querySelectorAll('button').forEach((b) => b.onclick = () => { const a = b.dataset.a; if (a === 'edit') { openEd(it); return; } if (a === 'ok') { if (ST[it.n] === 'dev') PASSED[it.n] = 1; else { ST[it.n] = 'ok'; PASSED[it.n] = 1; } } else { ST[it.n] = ST[it.n] === a ? 'ok' : a; if (ST[it.n] === 'regen' || ST[it.n] === 'fond') { const rt = LS('revue_retag', {}); rt[it.n] = Date.now(); SV('revue_retag', rt); const cl0 = LS('revue_cleared', []).filter((x) => ![it.n, it.n + '_1', it.n.replace(/_1$/, '')].includes(x)); SV('revue_cleared', cl0); } } AUTO[it.n] = 1; saveAll(); const y = scrollY; render(); scrollTo(0, y); });
     return c;
   };
+  let FILT = LS('revue_flt', 'all'), SG = '';
+  const fltEl = document.getElementById('flt'), sgq = document.getElementById('sgq'), sgsel = document.getElementById('sgsel'); fltEl.value = FILT;
+  const passF = (x) => { if (FILT === 'all') return true; const s = stateOf(x); return FILT === 'val' ? (s === 'ok' && !!PASSED[x.n]) : FILT === 'aval' ? ((s === 'ok' && !PASSED[x.n]) || s === 'adopt') : FILT === 'regen' ? (s === 'regen' || s === 'fond') : s === FILT; };
+  fltEl.onchange = () => { FILT = fltEl.value; SV('revue_flt', FILT); render(); scrollTo(0, 0); };
+  sgq.oninput = () => fillSg(); sgsel.onchange = () => { SG = sgsel.value; if (SG) OPEN.add(curBig + '|' + SG); render(); scrollTo(0, 0); };
+  const fillSg = () => { const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), w = norm(sgq.value.trim()).split(/\s+/).filter(Boolean); let h = `<option value="">Tous les groupes (${subs.get(curBig).size})</option>`; for (const [sg, L] of subs.get(curBig)) { if (w.length && !w.every((x) => norm(sg).includes(x)) && sg !== SG) continue; const n = L.filter(passF).length; h += `<option value="${sg.replace(/"/g, '&quot;')}"${sg === SG ? ' selected' : ''}>${sg} (${FILT === 'all' ? L.length : n + '/' + L.length})</option>`; } sgsel.innerHTML = h; };
   const render = () => {
+    if (!subs.get(curBig) || !subs.get(curBig).has(SG)) SG = '';
     document.documentElement.style.setProperty('--bg', bg.value);
     const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const words = norm(qi.value.trim()).split(/\s+/).filter(Boolean);
     document.getElementById('bigs').innerHTML = BIGS.map((b) => { const all = [...subs.get(b).values()].flat(), nf = all.filter((x) => stateOf(x) !== 'ok').length; return `<button class="${!words.length && b === curBig ? 'on' : ''}" data-b="${b}">${b} (${all.length}${nf ? ' · ' + nf + '🚩' : ''})</button>`; }).join('');
-    document.querySelectorAll('#bigs button').forEach((b) => b.onclick = () => { curBig = b.dataset.b; qi.value = ''; SV('revue_big', curBig); render(); scrollTo(0, 0); });
-    grid.innerHTML = ''; grid.style.display = 'block';
+    document.querySelectorAll('#bigs button').forEach((b) => b.onclick = () => { curBig = b.dataset.b; SG = ''; sgq.value = ''; qi.value = ''; SV('revue_big', curBig); render(); scrollTo(0, 0); });
+    fillSg(); grid.innerHTML = ''; grid.style.display = 'block';
     if (words.length) {
-      const L = D.filter((x) => { const h = norm(x.n + ' ' + x.l + ' ' + x.g + ' ' + x.f.join(' ')); return words.every((w) => h.includes(w)); }).slice(0, 300);
+      const L = D.filter((x) => { const h = norm(x.n + ' ' + x.l + ' ' + x.g + ' ' + x.f.join(' ')); return passF(x) && words.every((w) => h.includes(w)); }).slice(0, 300);
       const g = document.createElement('div'); g.id = 'cards'; for (const it of L) g.appendChild(mkCard(it)); grid.appendChild(g);
     } else for (const [sg, L] of subs.get(curBig)) {
-      const key = curBig + '|' + sg, open = OPEN.has(key), nf = L.filter((x) => stateOf(x) !== 'ok').length, np = L.filter((x) => PASSED[x.n] && stateOf(x) === 'ok').length, pend = L.filter((x) => stateOf(x) === 'ok' && !PASSED[x.n]).length;
-      if (hide.checked && !pend && !L.some((x) => stateOf(x) === 'adopt' || x.o)) continue;
+      if (SG && sg !== SG) continue; const Lf = L.filter(passF); if (!Lf.length) continue;
+      const key = curBig + '|' + sg, open = OPEN.has(key) || !!SG, nf = L.filter((x) => stateOf(x) !== 'ok').length, np = L.filter((x) => PASSED[x.n] && stateOf(x) === 'ok').length, pend = L.filter((x) => stateOf(x) === 'ok' && !PASSED[x.n]).length;
+      if (FILT === 'all' && hide.checked && !pend && !L.some((x) => stateOf(x) === 'adopt' || x.o)) continue;
       const box = document.createElement('div'); box.className = 'sub';
       const hd = document.createElement('div'); hd.className = 'subhd';
-      hd.innerHTML = `<span class="arrow">${open ? '▾' : '▸'}</span><span class="tt">${np === L.length ? '✓ ' : ''}${sg} <small>(${L.length}${nf ? ' · ' + nf + '🚩' : ''}${pend ? ' · ' + pend + ' à valider' : ''})</small></span>` + (L[0].o ? (open ? '' : '<button class="vall">Tout valider</button>') : !pend || open ? '' : '<button class="vall">Valider tout</button>');
+      hd.innerHTML = `<span class="arrow">${open ? '▾' : '▸'}</span><span class="tt">${np === L.length ? '✓ ' : ''}${sg} <small>(${FILT === 'all' ? L.length : Lf.length + '/' + L.length}${nf ? ' · ' + nf + '🚩' : ''}${pend ? ' · ' + pend + ' à valider' : ''})</small></span>` + (L[0].o ? (open ? '' : '<button class="vall">Tout valider</button>') : !pend || open ? '' : '<button class="vall">Valider tout</button>');
       hd.onclick = () => { open ? OPEN.delete(key) : OPEN.add(key); SV('revue_open', [...OPEN]); render(); };
       const vb = hd.querySelector('.vall'); if (vb) vb.onclick = (e) => { e.stopPropagation(); if (L[0].o) { for (const it of L) { ST[it.n] = 'adopt'; AUTO[it.n] = 1; } } else for (const it of L) if (stateOf(it) === 'ok') PASSED[it.n] = 1; saveAll(); render(); };
       box.appendChild(hd);
-      if (open) { const g = document.createElement('div'); g.id = 'cards'; if (L[0].o) g.className = 'one'; for (const it of L) { const s = stateOf(it); if (hide.checked && ((PASSED[it.n] && s === 'ok') || s === 'regen' || s === 'fond' || s === 'dev' || s === 'del')) continue; g.appendChild(mkCard(it)); } box.appendChild(g);
+      if (open) { const g = document.createElement('div'); g.id = 'cards'; if (L[0].o) g.className = 'one'; for (const it of Lf) { const s = stateOf(it); if (FILT === 'all' && hide.checked && ((PASSED[it.n] && s === 'ok') || s === 'regen' || s === 'fond' || s === 'dev' || s === 'del')) continue; g.appendChild(mkCard(it)); } box.appendChild(g);
         if (L[0].o) { const nA = L.filter((x) => stateOf(x) !== 'adopt').length; const bar2 = document.createElement('div'); bar2.style.cssText = 'display:flex;gap:8px;padding:6px 0 12px';
           bar2.innerHTML = `<button class="vall" style="flex:1;padding:12px">${nA ? 'Tout valider (' + nA + ')' : '✓ Tout validé'}</button><button style="flex:1;padding:12px" class="fold">▴ Replier</button>`;
           bar2.querySelector('.vall').onclick = () => { for (const it of L) { ST[it.n] = 'adopt'; AUTO[it.n] = 1; } saveAll(); render(); };
