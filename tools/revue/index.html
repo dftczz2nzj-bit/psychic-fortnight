@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v21</title>
+<title>Revue des sprites v22</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -47,12 +47,14 @@ const SV = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 let EDITS = LS('revue_edits', {}); let ST = LS('revue_st', {}), PASSED = LS('revue_passed', {}), AUTO = LS('revue_auto_seen', {});
 const TABN = { buildings: 'Bâtiments', resources: 'Ressources', units: 'Unités', beasts: 'Terre & faune', terrain: 'Terrains', sea: 'Mer', ships: 'Navires', instr: 'Instruments', portraits: 'Portraits' };
 Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond.json?' + Date.now()).then((r) => r.json()).catch(() => []), fetch('fond_blanc.json?' + Date.now()).then((r) => r.json()).catch(() => []), fetch('fond_manuel.json?' + Date.now()).then((r) => r.json()).catch(() => [])]).then(([D0, F, FB, FM]) => {
-  const D = [...F.map((x) => ({ ...x, n: x.n + '·essai', base: x.n })), ...FB.map((x) => ({ ...x, n: x.n + '·blanc', base: x.n })), ...D0];
+  // essais : l'ancienne version (déjà dans son groupe) et la nouvelle (variation « essai ») sont deux cartes du même groupe d'origine ; valider l'essai = l'adopter
+  const idx0 = new Map(D0.map((x) => [x.n, x]));
+  const mkEss = (x, suf, txt) => { const b = idx0.get(x.n) || idx0.get(x.n + '_1') || idx0.get(x.n.replace(/_1$/, '')) || x, n = x.n + suf; if (ST[n] === 'adopt') { ST[n] = 'ok'; PASSED[n] = 1; } return { ...b, o: undefined, n, p: x.p, k: b.k, base: x.n, ess: 1, l: (b.l || x.l) + ' · ' + txt, f: [], i: x.i || b.i, g: b === x ? 'Essais (sans original)' : b.g }; };
+  const D = [...F.map((x) => mkEss(x, '·essai', 'essai fond retiré')), ...FB.map((x) => mkEss(x, '·blanc', 'essai taches blanches retirées')), ...D0];
   const bigOf = (it) => it.o ? '★ Essai' : it.t === 'units' ? 'Unités' : it.t === 'portraits' ? 'Portraits' : (it.t === 'buildings' || it.t === 'resources') ? 'Bâtiments' : 'Décors';
   const BIGS = ['★ Essai', 'Décors', 'Bâtiments', 'Unités', 'Portraits'].filter((b) => D.some((x) => bigOf(x) === b));
   const subs = new Map();   // grand groupe -> Map(sous-groupe -> items)
   for (const it of D) { const bg0 = bigOf(it), sg = it.o ? (it.g.indexOf('blanches') > 0 ? 'Taches blanches retirées (avant | après)' : 'Fonds retirés (avant | après)') : (TABN[it.t] || it.t) + ' — ' + it.g; if (!subs.has(bg0)) subs.set(bg0, new Map()); const m = subs.get(bg0); if (!m.has(sg)) m.set(sg, []); m.get(sg).push(it); }
-  { const idx = new Map(D.map((x) => [x.n, x])); const L2 = FM.map((n) => idx.get(n)).filter(Boolean); if (L2.length) { if (!subs.has('★ Essai')) subs.set('★ Essai', new Map()); subs.get('★ Essai').set('À retoucher à la main (aucune tache blanche détectée)', L2); if (!BIGS.includes('★ Essai')) BIGS.unshift('★ Essai'); } }
   const grid = document.getElementById('grid');
   const stateOf = (it) => ST[it.n] || (it.o ? 'regen' : null) || (it.f.some((f) => f === 'carré' || f === 'mer') && !(it.n in AUTO) ? 'regen' : 'ok');
   let curBig = LS('revue_big', BIGS[0]); if (!BIGS.includes(curBig)) curBig = BIGS[0];
@@ -209,7 +211,7 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   document.getElementById('exp').onclick = () => {
     const by = { valides: [], adopter: [], regen: [], fond: [], del: [], dev: [] };
     for (const it of D) if (PASSED[it.n] && stateOf(it) === 'ok') by.valides.push(it.n);
-    for (const it of D) { const s = stateOf(it); if (it.o) { if (s === 'adopt') by.adopter.push(it.base + (it.n.endsWith('·blanc') ? '·blanc' : '')); continue; } if (by[s]) by[s].push(it.n + (it.f.length ? ' [' + it.f.join(',') + ']' : '')); }
+    for (const it of D) { const s = stateOf(it); if (it.ess) { if (s === 'ok' && PASSED[it.n]) by.adopter.push(it.base + (it.n.endsWith('·blanc') ? '·blanc' : '')); continue; } if (by[s]) by[s].push(it.n + (it.f.length ? ' [' + it.f.join(',') + ']' : '')); }
     by.retouches = EDITS; document.getElementById('ta').value = JSON.stringify(by, null, 1);
     grid.style.display = 'none'; document.getElementById('out').style.display = 'block';
   };
@@ -219,7 +221,7 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   };
   document.getElementById('csv').onclick = () => {
     const rows = [['sprite', 'libelle', 'groupe', 'statut', 'drapeaux_auto']];
-    for (const it of D) { if (it.o) { rows.push([it.base, it.l, it.g, stateOf(it) === 'adopt' ? 'adopter' : 'essai', '']); continue; } const s = stateOf(it); rows.push([it.n, it.l, it.g, s === 'ok' ? (PASSED[it.n] ? 'valide' : 'a_voir') : s === 'regen' ? 'regenerer' : s === 'del' ? 'supprimer' : s, it.f.join(' ')]); }
+    for (const it of D) { if (it.ess) { rows.push([it.base, it.l, it.g, stateOf(it) === 'ok' && PASSED[it.n] ? 'adopter' : 'essai', '']); continue; } const s = stateOf(it); rows.push([it.n, it.l, it.g, s === 'ok' ? (PASSED[it.n] ? 'valide' : 'a_voir') : s === 'regen' ? 'regenerer' : s === 'del' ? 'supprimer' : s, it.f.join(' ')]); }
     const q = (v) => '"' + String(v).replace(/"/g, '""') + '"', txt = rows.map((x) => x.map(q).join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/csv' })); a.download = 'revue.csv'; a.click();
   };
