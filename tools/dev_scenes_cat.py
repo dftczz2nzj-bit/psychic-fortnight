@@ -11,6 +11,70 @@ MODE = {
  'b': ('bathers at the water in traditional bathing wraps', 'pilgrims fully clothed standing at the water'),
  'h': ('hunters in minimal traditional attire with a kill', 'hunters fully clothed in furs and tunics, tracking game'),
 }
+ETH = {
+ 'Égypte': 'Egyptian fellahin, dark brown skin, black hair, white cotton galabiyas and headcloths',
+ 'Nubie': 'Nubian people, very dark skin, short curly hair, ornaments of beads and leather',
+ 'Soudan': 'Sudanese Nuba and Baggara people, dark skin, cicatrices, cotton wraps',
+ 'Abyssinie': 'Ethiopian highlanders, brown skin, slender faces, white shamma cloaks',
+ 'Somalie': 'Somali people, tall slender, dark brown skin, wrapped cloths and short curly hair',
+ 'Côte swahilie': 'Swahili coast people, brown skin, kanzu robes and kikoi wraps, caps',
+ 'Hedjaz': 'Arab Hejazi people, olive skin, dark beards, white thobes and keffiyeh',
+ 'Arabie': 'Bedouin Arabs, tanned olive skin, dark beards, brown abayas and checkered keffiyeh',
+ 'Yémen': 'Yemeni highlanders, olive brown skin, turbans, curved jambiya daggers on belts',
+ 'Oman': 'Omani Arabs, olive skin, beards, white dishdasha and embroidered caps',
+ 'Syrie': 'Levantine Arabs, olive skin, mustaches, striped robes and red tarbooshes',
+ 'Mésopotamie': 'Mesopotamian Arabs and marsh Arabs, tanned skin, dark robes and headcloths',
+ 'Anatolie': 'Ottoman Turks, fair olive skin, thick mustaches, turbans and baggy shalwar trousers',
+ 'Caucase': 'Caucasian highlanders, fair skin, dark beards, papakha fur hats and chokha coats',
+ 'Perse': 'Persians, olive skin, dark almond eyes, black beards, tall felt hats and long coats',
+ 'Khorassan': 'Khorasani Persians and Turkmen, olive skin, sheepskin hats, striped robes',
+ 'Transoxiane': 'Uzbek and Tajik people, Central Asian faces, striped silk robes and embroidered skullcaps',
+ 'Steppe kirghize': 'Kyrgyz nomads, Central Asian Turkic faces, white felt kalpak hats, quilted coats',
+ 'Turkestan oriental': 'Uyghur people, Central Asian faces with fair olive skin, embroidered doppa caps',
+ 'Tibet': 'Tibetan people, ruddy sun-weathered faces, black braided hair, chubas robes with turquoise',
+ 'Gobi': 'Mongol nomads, East Asian faces, deel robes, fur-trimmed hats and leather boots',
+ 'Mongolie': 'Mongols, East Asian faces, deel robes with sashes, pointed hats and tall boots',
+ 'Mandchourie': 'Manchu people, East Asian faces, shaved forehead and long braided queue, fur-lined coats',
+ 'Corée': 'Koreans, East Asian faces, white hanbok clothes and topknots with horsehair gat hats',
+ 'Japon': 'Japanese people, East Asian faces, topknot hair, kimono, hakama and straw sandals',
+ 'Chine du Nord': 'Han Chinese, East Asian faces, queue braids of the Qing era, padded blue cotton clothes',
+ 'Chine du Sud': 'Han Chinese of Jiangnan and Canton, East Asian faces, queues, conical straw hats and cotton tunics',
+ 'Sichuan': 'Sichuanese Han Chinese, East Asian faces, blue head wraps, hemp clothes and straw sandals',
+ 'Yunnan': 'Dai and Yi people of Yunnan, East Asian faces, sarong skirts, embroidered jackets and silver headdresses',
+ 'Annam': 'Vietnamese people, East Asian Southeast faces, brown skin, conical hats and brown tunics',
+ 'Tonkin': 'Vietnamese Kinh people, brown skin, black tunics, turbans and conical hats',
+ 'Cambodge': 'Khmer people, brown skin, sampot wrappers and krama scarves',
+ 'Siam': 'Thai people, brown skin, panung wrappers, topknots',
+ 'Birmanie': 'Burmese people, brown skin, longyi sarongs, cloth turbans, thanaka on faces',
+ 'Malaisie': 'Malay people, brown skin, sarong, songkok caps and sashes',
+ 'Sumatra': 'Sumatran Malay and Batak people, brown skin, woven ulos cloths and headbands',
+ 'Java': 'Javanese people, brown skin, batik sarongs and blangkon headcloths',
+ 'Bornéo': 'Dayak people, brown skin, long black hair, tattoos, hornbill feather headdresses and woven cloth',
+ 'Célèbes': 'Bugis and Toraja people, brown skin, woven sarongs, songkok caps',
+ 'Philippines': 'Filipino people, brown skin, bahag cloth and salakot hats, tattooed warriors',
+ 'Formose': 'Formosan aboriginal people, brown skin, tattoos, woven tunics and feather caps',
+ 'Nouvelle-Guinée': 'Papuan people, very dark skin, tight curly hair, shell and feather ornaments, body paint',
+ 'Sibérie': 'Siberian peoples (Yakut, Evenk), Northeast Asian faces, reindeer fur parkas and boots; Russian Cossacks with beards and fur hats',
+ 'Plateau iranien': 'Persians, olive skin, dark eyes, black beards, tall felt hats and long coats',
+ 'Hindoustan': 'North Indian Hindus and Mughal courtiers, brown skin, dhoti and turbans, Mughal jama coats',
+ 'Pendjab': 'Punjabi people, brown skin, tall turbans, full beards, kurta and loose trousers',
+ 'Rajputana': 'Rajput people, brown skin, upturned mustaches, bright turbans and angarkha coats',
+ 'Gujarat': 'Gujarati people, brown skin, white dhoti and short jackets, round turbans',
+ 'Malwa': 'Malwa villagers, brown skin, dhoti and bright turbans, women in colourful saris',
+ 'Deccan': 'Deccani Telugu and Muslim people, brown skin, turbans, dhoti and long coats',
+ 'Carnatic': 'Tamil people, dark brown skin, white dhoti and vertical sandal-paste marks on foreheads',
+ 'Bengale': 'Bengali people, brown skin, black hair, white dhoti and gamchha cloths',
+ 'Assam': 'Assamese Ahom people, brown skin with East Asian features, mekhela cloths and gamosa scarves',
+ 'Orissa': 'Odia people, brown skin, white dhoti, forehead marks and shaved heads with tufts',
+ 'Malabar': 'Malayali people, dark brown skin, white mundu wraps, hair knots on the side',
+ 'Sindh': 'Sindhi people, brown skin, ajrak shawls and round caps, beards',
+ 'Cachemire': 'Kashmiri people, fair skin, pheran robes, skullcaps and light eyes',
+ 'Afghanistan': 'Pashtun and Afghan people, fair olive skin, dark beards, loose turbans and long shirts',
+ 'Baloutchistan': 'Baloch people, tanned olive skin, black beards, large turbans and long loose tunics',
+ 'Népal': 'Nepali hill people (Gurkha, Newar), East Asian and Indian features, brown skin, daura-suruwal and topi caps',
+ 'Ceylan': 'Sinhalese and Tamil people of Ceylon, dark brown skin, sarongs and hair buns',
+ 'Himalaya': 'Himalayan peoples (Sherpa, Bhutia), East Asian features, ruddy cheeks, wool chubas and boots',
+}
 # (région, clé, libellé, sujet anglais, mode, mois[1-12])
 SC = [
  ('Égypte', 'nil_halage', 'Halage sur le Nil', 'peasants hauling a heavy stone block with ropes beside the Nile', 'a', [1, 2, 3, 11, 12]),
@@ -140,13 +204,19 @@ SC = [
 ]
 S = json.load(open('tools/sprites.json')); have = {e[0] for e in S}
 GD, GP = 'DEV · Scènes par province', 'DEV · Placeholders des scènes (habillés)'
+H = json.load(open('tools/sprites_have.json'))
+NOIMG = {e[0] for e in S if e[0] not in H and e[0] + '_1' not in H}
 plan = {}; add = 0
 for reg, key, lab, subj, m, mo in SC:
     dev_s, ph_s = MODE[m]
     kd, kp = 'd_dv_' + key, 'd_dvp_' + key
     plan[kd] = {'region': reg, 'mois': mo, 'ph': kp, 'label': lab}
-    if kd not in have: S.append([kd, lab, GD, f'{subj}, {dev_s}, {T}', 'beasts', 2]); add += 1
-    if kp not in have: S.append([kp, lab + ' (placeholder)', GP, f'{subj}, {ph_s}, {T}', 'beasts', 1]); add += 1
+    pd, pp = f'{subj}, {ETH[reg]}, {dev_s}, {T}', f'{subj}, {ETH[reg]}, {ph_s}, {T}'
+    for k, lb, g, pr, n in ((kd, lab, GD, pd, 2), (kp, lab + ' (placeholder)', GP, pp, 1)):
+        if k not in have: S.append([k, lb, g, pr, 'beasts', n]); add += 1
+        elif k in NOIMG:
+            for e in S:
+                if e[0] == k: e[3] = pr
 json.dump(S, open('tools/sprites.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(plan, open('tools/dev_scenes_plan.json', 'w'), ensure_ascii=False, indent=0)
 print(len(SC), 'scènes,', add, 'entrées ajoutées,', len({r for r, *_ in SC}), 'régions')
