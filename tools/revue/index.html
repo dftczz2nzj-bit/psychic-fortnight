@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v25</title>
+<title>Revue des sprites v26</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -36,7 +36,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 <div class="edsl"><label>Tolérance <b id="edtolv">40</b><span class="stp"><button data-s="edtol" data-d="-1">−</button><button data-s="edtol" data-d="1">＋</button></span><input id="edtol" type="range" min="1" max="150" step="1" value="40"></label>
 <label>Mange (px autour) <b id="edgrv">1</b><span class="stp"><button data-s="edgr" data-d="-1">−</button><button data-s="edgr" data-d="1">＋</button></span><input id="edgr" type="range" min="0" max="8" step="1" value="1"></label>
 <label>Pinceau <b id="edbrv">14</b><span class="stp"><button data-s="edbr" data-d="-2">−</button><button data-s="edbr" data-d="2">＋</button></span><input id="edbr" type="range" min="2" max="80" value="14"></label></div>
-<button id="edundo">↶ Annuler</button><button id="edzm">＋</button><button id="edzl">－</button><select id="edbg"><option value="#d9caa0">terre</option><option value="#bcd3d6">mer</option><option value="#333">sombre</option><option value="#ff00ff">magenta</option></select>
+<button id="edundo">↶ Annuler</button><button id="edraw" title="Charger l’image brute, non détourée">📄 Brut</button><button id="edzm">＋</button><button id="edzl">－</button><select id="edbg"><option value="#d9caa0">terre</option><option value="#bcd3d6">mer</option><option value="#333">sombre</option><option value="#ff00ff">magenta</option></select>
 <button id="edsave" style="background:#3a9a4a;color:#fff">✓ Enregistrer</button><button id="edcancel">✕</button><span id="edinfo" style="font-size:12px"></span></div>
 <div class="edwrap" id="edwrap"><canvas id="edc"></canvas></div></div>
 <div id="out"><button id="back">Retour</button> <button id="copy">Copier</button> <button id="dl">Télécharger</button><textarea id="ta" readonly></textarea></div>
@@ -170,11 +170,16 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
     for (let i = 0; i < w * h; i++) if (m2[i]) d[i * 4 + 3] = 0;
   };
   const edRebuild = () => { EJ.data = new ImageData(new Uint8ClampedArray(EJ.base.data), EJ.w, EJ.h); for (const op of EJ.ops) edApply(EJ.data, EJ.base, op); edDraw(); edInfo(EJ.ops.length + ' action(s)'); };
-  const openEd = (it) => {
-    const src = '../../' + it.p, im = new Image(); im.onload = () => {
+  const rawCands = (it) => { const n0 = it.n.split('·')[0], ns = [n0, n0.replace(/_1$/, '')], ds = ['decor_src', 'buildings_src', 'resources_src', 'portraits_src'], o = []; for (const d of ds) for (const n of ns) o.push('assets/v2/' + d + '/' + n + '.jpg'); return [...new Set(o)]; };
+  const openRaw = (it, k) => { const c = rawCands(it); if (k >= c.length) { alert('Pas d’image brute trouvée pour ce sprite.'); return; } const t = new Image(); t.onload = () => openEd(it, c[k]); t.onerror = () => openRaw(it, k + 1); t.src = '../../' + c[k]; };
+  document.getElementById('edraw').onclick = () => { if (!EJ.it) return; if (EJ.raw && !confirm('Revenir à l’image détourée ? (les actions non enregistrées sont perdues)')) return; if (EJ.raw) openEd(EJ.it); else if (!EJ.ops.length || confirm('Charger l’image brute ? (les actions non enregistrées sont perdues)')) openRaw(EJ.it, 0); };
+  const openEd = (it, rawPath) => {
+    if (!rawPath && EDITS[it.n] && /_src\//.test(EDITS[it.n].src || '')) rawPath = EDITS[it.n].src;
+    const srcP = rawPath || it.p, src = '../../' + srcP, im = new Image(); im.onload = () => {
+      EJ.raw = !!rawPath; EJ.srcP = srcP; document.getElementById('edraw').classList.toggle('on', EJ.raw);
       EJ.it = it; EJ.img = im; EJ.w = im.naturalWidth; EJ.h = im.naturalHeight; edc.width = EJ.w; edc.height = EJ.h;
       ectx.clearRect(0, 0, EJ.w, EJ.h); ectx.drawImage(im, 0, 0); EJ.base = ectx.getImageData(0, 0, EJ.w, EJ.h);
-      EJ.ops = (EDITS[it.n] && EDITS[it.n].src === it.p) ? JSON.parse(JSON.stringify(EDITS[it.n].ops)) : [];
+      EJ.ops = (EDITS[it.n] && EDITS[it.n].src === srcP) ? JSON.parse(JSON.stringify(EDITS[it.n].ops)) : [];
       document.getElementById('ed').classList.add('on');
       const W = edw.clientWidth, H = edw.clientHeight; EJ.z = Math.min(W / EJ.w, H / EJ.h) * 0.95; EJ.ox = (W - EJ.w * EJ.z) / 2; EJ.oy = (H - EJ.h * EJ.z) / 2; edView(); edRebuild();
       document.getElementById('ed').classList.add('on');
@@ -188,7 +193,7 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   document.getElementById('edzm').onclick = () => { const W = edw.clientWidth / 2, H = edw.clientHeight / 2, k = 1.4; EJ.ox = W - (W - EJ.ox) * k; EJ.oy = H - (H - EJ.oy) * k; EJ.z *= k; edView(); };
   document.getElementById('edzl').onclick = () => { const W = edw.clientWidth / 2, H = edw.clientHeight / 2, k = 1 / 1.4; EJ.ox = W - (W - EJ.ox) * k; EJ.oy = H - (H - EJ.oy) * k; EJ.z *= k; edView(); };
   document.getElementById('edcancel').onclick = () => { document.getElementById('ed').classList.remove('on'); };
-  document.getElementById('edsave').onclick = () => { const it = EJ.it; if (EJ.ops.length) EDITS[it.n] = { src: it.p, ops: EJ.ops, w: EJ.w, h: EJ.h }; else delete EDITS[it.n]; SV('revue_edits', EDITS); if (EJ.ops.length) { ST[it.n] = 'ok'; PASSED[it.n] = 1; AUTO[it.n] = 1; } saveAll(); document.getElementById('ed').classList.remove('on'); render(); };
+  document.getElementById('edsave').onclick = () => { const it = EJ.it; if (EJ.ops.length) EDITS[it.n] = { src: EJ.srcP || it.p, ops: EJ.ops, w: EJ.w, h: EJ.h }; else delete EDITS[it.n]; SV('revue_edits', EDITS); if (EJ.ops.length) { ST[it.n] = 'ok'; PASSED[it.n] = 1; AUTO[it.n] = 1; } saveAll(); document.getElementById('ed').classList.remove('on'); render(); };
   { // gestes : toucher (action), glisser (gomme ou déplacement), pincer (zoom)
     const P = new Map(); let moved = false, last = null, pinch = 0, cur = null;
     const toImg = (e) => { const rc = edw.getBoundingClientRect(); return [Math.floor((e.clientX - rc.left - EJ.ox) / EJ.z), Math.floor((e.clientY - rc.top - EJ.oy) / EJ.z)]; };

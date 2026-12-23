@@ -29,4 +29,11 @@ if __name__ == '__main__':
     E = json.load(open(sys.argv[1])).get('edits', {}); os.makedirs('assets/v2/retouche', exist_ok=True)
     for n, e in E.items():
         a = np.array(Image.open(e['src']).convert('RGBA')); out = replay(a, e['ops'])
-        base = n.split('·')[0]; Image.fromarray(out).save(f'assets/v2/retouche/{base}.webp', 'WEBP', quality=92, method=4); print('ok', n, len(e['ops']))
+        base = n.split('·')[0]
+        if '_src/' in e['src']:  # image brute : même taille et rognage que le détourage automatique
+            im = Image.fromarray(out); bb = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+            if bb: im = im.crop(bb)
+            mx = int(os.environ.get('MAXPX', '768' if 'portraits' in e['src'] else '512'))
+            if max(im.size) > mx: k = mx / max(im.size); im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+            out = np.array(im)
+        Image.fromarray(out).save(f'assets/v2/retouche/{base}.webp', 'WEBP', quality=92, method=4); print('ok', n, len(e['ops']))
