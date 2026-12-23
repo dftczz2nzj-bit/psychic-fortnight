@@ -2,6 +2,7 @@
 import { SAISONS_PLAN } from './data/saisons_plan.js';
 import { project, mulberry32, WORLD_W, WORLD_H } from './geo.js';
 import { regionAt } from './climat.js';
+import { DEV_FILES } from './data/dev_files.js';
 const IMG = new Map();
 function img(f, redraw) {
   let o = IMG.get(f); if (o) return o.ok ? o.im : null;
@@ -39,6 +40,7 @@ export function drawSeasonSprites(ctx, m, landPath, region, redraw, alpha = 1) {
   const L = placements(m, region, landPath);
   ctx.save(); ctx.globalAlpha = Math.min(1, alpha);
   for (const p of L) {
+    if (DEV_FILES.has(p.f) && !window.__dev) continue;
     const im = img(p.f, redraw); if (!im) continue;
     const w = p.s, h = w * im.naturalHeight / im.naturalWidth;
     ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();

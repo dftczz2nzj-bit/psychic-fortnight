@@ -2,7 +2,7 @@
 import { WORLD_W, WORLD_H, clamp, project, unproject, mulberry32 } from './geo.js';
 import { BBOX } from './data/land.js';
 import { FAUNE, ALIAS, SIZE, RARETE } from './data/faune_regions.js';
-import { seaExtra, SEA_W, DEV_SWAP, SHIP_KEYS } from './data/placement2.js';
+import { seaExtra, SEA_W, DEV_SWAP, DEV_VARS, SHIP_KEYS } from './data/placement2.js';
 import { buildRoadSprites, drawRoadSprites } from './roadsprites.js';
 import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage, decorKey, mountKey } from './decorsprites.js';
 
@@ -82,7 +82,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
     if (f.inland) { const img = decorImg(dimg, f.k, i, f.x, f.y); if (img) { put(img, f.x, f.y, w * 0.6, 0.85); cnt(f.k); } return; }
     SS.tryPlace(f.k, f.x, f.y, w, i);
   });
-  const devSwap = (q) => { const ph = DEV_SWAP[q.k]; if (!ph) return; q.orig = q.img; const v = dimg.__var && dimg.__var[ph]; q.img = v && v.length ? v[Math.abs(Math.round(q.x * 7 + q.y * 13)) % v.length] : dimg[ph] || null; };
+  const devSwap = (q) => { const ph = DEV_SWAP[q.k]; if (!ph) return; if (DEV_VARS[q.k]) { const vs = dimg.__var && dimg.__var[q.k]; const ix = vs ? vs.indexOf(q.img) : 0; if (!DEV_VARS[q.k].includes((ix < 0 ? 0 : ix) + 1)) return; } const v = dimg.__var && dimg.__var[ph], ni = v && v.length ? v[Math.abs(Math.round(q.x * 7 + q.y * 13)) % v.length] : dimg[ph] || null; if (!ni) return; q.orig = q.img; q.img = ni; };
   for (const L2 of [SS.placed]) for (let i = L2.length - 1; i >= 0; i--) if (SHIP_KEYS.has(L2[i].k)) L2.splice(i, 1);
   SS.placed.forEach(devSwap);
   for (const q of SS.placed) { if (q.img) put(q.img, q.x, q.y, q.w, q.anchor); cnt(q.k); }
