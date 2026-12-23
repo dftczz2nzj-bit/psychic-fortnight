@@ -204,11 +204,11 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
   }
   { // saison (test) : mois + intensité
     let mo = -1, ia = 1; try { const v = localStorage.getItem('inde2_mois'); if (v !== null) mo = +v; const w = localStorage.getItem('inde2_saisonA'); if (w !== null) ia = +w; } catch (_) {}
-    renderer.season = mo; renderer.seasonA = ia;
+    renderer.season = mo; renderer.seasonA = ia; { let ya = 'n'; try { ya = localStorage.getItem('inde2_saisonAn') || 'n'; } catch (_) {} renderer.seasonYear = ya; }
     const row = document.createElement('div'); row.style.margin = '6px 0 10px';
-    row.innerHTML = `<label>Saison (test) : <select><option value="-1">Aucune</option>${MOIS.map((n, i) => `<option value="${i}" ${i === mo ? 'selected' : ''}>${n}</option>`).join('')}</select></label> <label>Intensité <b>${ia.toFixed(2)}</b></label><input type="range" min="0" max="2" step="0.05" value="${ia}" style="width:100%">`;
+    row.innerHTML = `<label>Saison (test) : <select><option value="-1">Aucune</option>${MOIS.map((n, i) => `<option value="${i}" ${i === mo ? 'selected' : ''}>${n}</option>`).join('')}</select></label> <label>Intensité <b>${ia.toFixed(2)}</b></label><input type="range" min="0" max="2" step="0.05" value="${ia}" style="width:100%"><label>Année (test) : <select class="an"><option value="n">Normale</option><option value="e">Hiver précoce et froid</option><option value="l">Hiver tardif et doux</option><option value="a">Selon l’année du jeu</option></select></label>`;
     box.insertBefore(row, box.firstChild);
-    const se = row.querySelector('select'), ri = row.querySelector('input');
+    const se = row.querySelector('select'), ri = row.querySelector('input'), an = row.querySelector('select.an'); an.value = renderer.seasonYear; an.onchange = () => { renderer.seasonYear = an.value; renderer.requestDraw(); try { localStorage.setItem('inde2_saisonAn', an.value); } catch (_) {} };
     se.onchange = () => { renderer.season = +se.value; renderer.requestDraw(); try { localStorage.setItem('inde2_mois', se.value); } catch (_) {} };
     ri.oninput = () => { renderer.seasonA = +ri.value; row.querySelector('b').textContent = (+ri.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_saisonA', ri.value); } catch (_) {} };
   }

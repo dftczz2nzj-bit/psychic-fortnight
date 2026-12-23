@@ -139,3 +139,18 @@ export function describe(s, m) {
   if (w.ty > 0.6) out.push('tempêtes');
   return out;
 }
+
+/** neige au sol (0..1) pour un mois (fractionnaire autorisé) ; dT = écart de température de l'année */
+export function snowAt(reg, lat, me, dT = 0) {
+  const p = prof(reg), i0 = Math.floor(me), w = me - i0, f = (m) => { m = ((m % 12) + 12) % 12; const T = temp(lat, p, m) + dT, win = lat >= 0 ? (m <= 2 || m >= 10) : (m >= 4 && m <= 8); return sm(1, -6, T - (win ? p.sn : 0)) * (1 - 0.6 * p.ar); };
+  return f(i0) * (1 - w) + f(i0 + 1) * w;
+}
+/** climat d'une année : { shift (mois, <0 = saisons en avance), dT (°C) } ; mode n/e/l/a (normale, précoce-froide, tardive-douce, selon l'année) */
+export function yearClimate(mode, year) {
+  if (mode === 'e') return { shift: -0.8, dT: -2 };
+  if (mode === 'l') return { shift: 0.8, dT: 2 };
+  if (mode !== 'a') return { shift: 0, dT: 0 };
+  let h = (Math.imul(year | 0, 2654435761) ^ 0x9e3779b9) >>> 0; const r = () => { h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x7f4a7c15) >>> 0; return h / 4294967296; };
+  const dT = (r() + r() - 1) * 2.2, shift = Math.max(-1, Math.min(1, dT * 0.35 + (r() - 0.5) * 0.5));
+  return { shift, dT };
+}

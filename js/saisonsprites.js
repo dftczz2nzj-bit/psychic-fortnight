@@ -1,7 +1,7 @@
 // Sprites saisonniers (test) : semés de façon stable sur la terre d'une région pour le mois choisi, dessinés en direct.
 import { SAISONS_PLAN } from './data/saisons_plan.js';
 import { project, mulberry32, WORLD_W, WORLD_H } from './geo.js';
-import { regionAt } from './climat.js';
+import { regionAt, snowAt } from './climat.js';
 import { DEV_FILES } from './data/dev_files.js';
 const IMG = new Map();
 function img(f, redraw) {
@@ -17,10 +17,55 @@ function onLand(path, x, y) {
   return landTest.isPointInPath(path, x * 100, y * 100);
 }
 const CACHE = new Map();
+// ---- arbres vivants : chaque arbre a un seuil propre, l'automne / la neige les gagnent un à un ----
+const SP = [  // [poids, vert, automne, nu, neige, lat min, lat max]
+  [4, 'feuillus_printemps', 'feuillus_automne', 'feuillus_nus', 'feuillus_neige', 0, 90], [2, 'chene_printemps', 'chene_automne', 'feuillus_nus', 'chene_neige', 0, 90],
+  [2, 'erable_printemps', 'erable_rouge', 'feuillus_nus', 'feuillus_neige', 0, 90], [1, 'feuillus_printemps', 'ginkgo_dore', 'feuillus_nus', 'feuillus_neige', 0, 40],
+  [1, 'bouleau_printemps', 'bouleau_dore', 'bouleau_nu', 'bouleau_neige', 36, 90], [1, 'feuillus_printemps', 'feuillus_automne', 'kaki_nu', 'feuillus_neige', 0, 37],
+];
+const EVER = [[3, 'conifere_neige'], [2, 'pin_japonais_neige'], [2, 'cedre_neige'], [1, 'bambou_neige']];   // toujours verts : visibles seulement sous la neige
+const TREE_FILE = /^d_s_(feuillus|chene|erable|ginkgo|bouleau|kaki|conifere|pin_japonais|cedre|bambou_neige)_/;
+const fl = (n) => (SAISONS_PLAN['d_s_' + n] || { f: [] }).f;
+const cl = (x) => Math.min(1, Math.max(0, x));
+const TREES = new Map();
+function trees(region, landPath) {
+  if (TREES.has(region)) return TREES.get(region);
+  const rnd = mulberry32(9100), pts = [];
+  for (let lat = 30; lat <= 46; lat += 0.3) for (let lon = 128; lon <= 146.5; lon += 0.3) {
+    const la = lat + (rnd() - 0.5) * 0.28, lo = lon + (rnd() - 0.5) * 0.28;
+    if (regionAt(la, lo) !== region) continue; const [x, y] = project(la, lo); if (onLand(landPath, x, y)) pts.push([x, y, la]);
+  }
+  for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  const L = [];
+  for (const [x, y, la] of pts.slice(0, 210)) {
+    const ev = rnd() < 0.4, ok = ev ? EVER : SP.filter((s) => la >= s[5] && la <= s[6]), tot = ok.reduce((a, s) => a + s[0], 0); let u = rnd() * tot, sp = ok[0];
+    for (const s of ok) { u -= s[0]; if (u <= 0) { sp = s; break; } }
+    L.push({ x, y, la, ev, sp, r: rnd(), r2: rnd(), v: Math.floor(rnd() * 2), s: 0.5 * (0.85 + rnd() * 0.3), flip: rnd() < 0.5 });
+  }
+  L.sort((a, b) => a.y - b.y); TREES.set(region, L); return L;
+}
+const pick = (n, v) => { const f = fl(n); return f.length ? f[Math.min(v, f.length - 1)] : null; };
+function drawTrees(ctx, m, landPath, region, redraw, yc) {
+  const t = m + 0.5 + yc.shift, me = m + yc.shift - 0.0, reg = region, snowCache = new Map();
+  for (const p of trees(region, landPath)) {
+    const k = Math.round(p.la * 2); let S = snowCache.get(k); if (S === undefined) { S = snowAt(reg, p.la, me, yc.dT); snowCache.set(k, S); }
+    const dl = (p.la - 37) * 0.07, tA = t + dl, tS = t - dl; let f = null;
+    if (p.ev) { if (S > p.r2) f = pick(p.sp[1], p.v); }
+    else {
+      const a = cl((tA - 8.0) / 2.6), fa = cl((tA - 9.6) / 1.8), g = cl((tS - 2.8) / 1.8); let st;
+      if (t < 6.5) st = g > p.r ? 'v' : 'n'; else st = a <= p.r ? 'v' : fa <= p.r ? 'a' : 'n';
+      if (st === 'n' && S > p.r2) st = 's';
+      f = pick(st === 'v' ? p.sp[1] : st === 'a' ? p.sp[2] : st === 'n' ? p.sp[3] : p.sp[4], p.v);
+    }
+    if (!f) continue; const im = img(f, redraw); if (!im) continue;
+    const w = p.s, h = w * im.naturalHeight / im.naturalWidth;
+    ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+  }
+}
 function placements(m, region, landPath) {
   const key = m + '|' + region; if (CACHE.has(key)) return CACHE.get(key);
   const rnd = mulberry32(7000 + m * 31), cand = [];
-  const keys = Object.keys(SAISONS_PLAN).filter((k) => SAISONS_PLAN[k].m.includes(m + 1) && SAISONS_PLAN[k].r.includes(region));
+  const keys = Object.keys(SAISONS_PLAN).filter((k) => SAISONS_PLAN[k].m.includes(m + 1) && SAISONS_PLAN[k].r.includes(region) && !TREE_FILE.test(k));
   // points candidats de la région (grille jittérée)
   const pts = [];
   for (let lat = 30; lat <= 46; lat += 0.35) for (let lon = 128; lon <= 146.5; lon += 0.35) {
@@ -36,9 +81,10 @@ function placements(m, region, landPath) {
   }
   cand.sort((a, b) => a.y - b.y); CACHE.set(key, cand); return cand;
 }
-export function drawSeasonSprites(ctx, m, landPath, region, redraw, alpha = 1) {
+export function drawSeasonSprites(ctx, m, landPath, region, redraw, alpha = 1, yc = { shift: 0, dT: 0 }) {
   const L = placements(m, region, landPath);
   ctx.save(); ctx.globalAlpha = Math.min(1, alpha);
+  if (region === 'Japon') drawTrees(ctx, m, landPath, region, redraw, yc);
   for (const p of L) {
     if (DEV_FILES.has(p.f) && !window.__dev) continue;
     const im = img(p.f, redraw); if (!im) continue;
