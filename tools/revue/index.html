@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v22</title>
+<title>Revue des sprites v23</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -126,7 +126,7 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
     if (r.status === 404) { sha = null; return null; } if (!r.ok) throw new Error('lecture ' + r.status);
     const j = await r.json(); sha = j.sha; return JSON.parse(unb64(j.content));
   };
-  const merge = (o) => { if (!o) return; Object.assign(PASSED, { ...o.passed, ...PASSED }); ST = { ...o.st, ...ST }; AUTO = { ...o.auto, ...AUTO }; EDITS = { ...(o.edits || {}), ...EDITS }; SV('revue_edits', EDITS); { const had = new Set(LS('revue_cleared', [])), rt = LS('revue_retag', {}), cl = new Set([...had, ...(o.cleared || [])]); for (const n of Object.keys(rt)) { if (rt[n] > (o.t || 0)) { for (const x of [n, n + '_1', n.replace(/_1$/, '')]) cl.delete(x); } else delete rt[n]; } SV('revue_retag', rt); SV('revue_cleared', [...cl]); for (const n of cl) { const alt = [n, n + '_1', n.replace(/_1$/, ''), n + '·essai', n + '·blanc']; for (const a of alt) { if (ST[a] === 'regen' || ST[a] === 'fond') { delete ST[a]; delete PASSED[a]; } else if (!had.has(n) && PASSED[a] && ST[a] !== 'ok') delete PASSED[a]; } } } saveAll(); };
+  const merge = (o) => { if (!o) return; Object.assign(PASSED, { ...o.passed, ...PASSED }); ST = { ...o.st, ...ST }; AUTO = { ...o.auto, ...AUTO }; EDITS = { ...(o.edits || {}), ...EDITS }; SV('revue_edits', EDITS); { const had = new Set(LS('revue_cleared', [])), rt = LS('revue_retag', {}), cl = new Set([...had, ...(o.cleared || [])]); for (const n of Object.keys(rt)) { if (rt[n] > (o.t || 0)) { for (const x of [n, n + '_1', n.replace(/_1$/, '')]) cl.delete(x); } else delete rt[n]; } SV('revue_retag', rt); SV('revue_cleared', [...cl]); for (const n of cl) { const alt = [n, n + '_1', n.replace(/_1$/, ''), n + '·essai', n + '·blanc']; for (const a of alt) { if (ST[a] === 'regen' || ST[a] === 'fond') { delete ST[a]; delete PASSED[a]; } } } } saveAll(); };
   const push = async () => {
     if (!tok() || busy) return; busy = true; setSyn('☁ envoi…');
     try {
