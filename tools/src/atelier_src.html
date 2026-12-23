@@ -59,6 +59,7 @@ no landscape, no map, no text, no border, no shadow, no frame, no vignette, the 
 single isolated subject floating on a flat solid chroma-key background, no ground,
 no landscape, no map, no text, no border, no shadow, no frame, no vignette, the subject touches none of the image edges</textarea>
 <label>Prompt négatif</label>
+<label style="font-size:12px"><input type="checkbox" id="chauto" checked> fond coloré automatique (vert, ou magenta si le sujet est vert) pour tout sauf les portraits</label>
 <label style="font-size:12px"><input type="checkbox" id="nomv" checked> envoyer en négatif tous les « no … » des prompts</label>
 <textarea id="neg" rows="6">map, parchment, terrain, ground patch, frame, border, circle, text, letters, caption, shadow,
 background scenery, photo, multiple subjects, 3d render, blurry, modern</textarea>
@@ -671,9 +672,22 @@ function resFor(it){
   if(/^ro_/.test(it.k))return '512x768';           // tronçons de route en portrait
   return RES[it.f]||'768x768';
 }
+var GRN=/green|conifer|pine|fir\b|cedar|bamboo|foliage|leaves|grass|moss|rice|tea |jungle|palm|forest|terrace|crop|field|meadow|hill|tree|vine|reed|mangrove|cabbage|lawn/i;
+// fond coloré automatique : vert (#00FF00), ou magenta si le sujet contient du vert ; les prompts qui ont déjà un fond chroma ne changent pas
+function chromaOf(it){
+  var p=pfor(it);
+  if(p.indexOf('chroma-key')>=0)return 'own';
+  if(!$('chauto').checked||it.f==='portraits')return '';
+  return GRN.test(p+' '+(it.l||''))?'m':'g';
+}
+function chromaClause(c){
+  return c==='m'?'on a pure flat solid magenta (#FF00FF) chroma-key background, no magenta or pink anywhere in the subject'
+    :'on a pure flat solid bright green (#00FF00) chroma-key background, no green anywhere in the subject';
+}
 function prefFor(it){
-  var t=(pfor(it).indexOf('chroma-key')>=0?$('pre2'):$('pre')).value.replace(/\n/g,' ').trim();
-  if(it.f==='portraits')t=t.replace('plain white background, ','').replace('single isolated subject, ','');
+  var ch=chromaOf(it);
+  var t=((ch)?$('pre2'):$('pre')).value.replace(/\n/g,' ').trim();
+  if(it.f==='portraits')t=t.replace(/single isolated subject floating on a plain white background,\s*/,'').replace('plain white background, ','').replace('single isolated subject, ','');
   return t;
 }
 function rc(t){
@@ -694,7 +708,8 @@ function splitNo(t){
   return {pos:pos.join(', '),neg:neg};
 }
 function buildP(it){
-  var pr=rc([prefFor(it),gpFor(it,'a'),pfor(it),gpFor(it,'b')].filter(function(x){return x;}).join(', '));
+  var ch=chromaOf(it);
+  var pr=rc([prefFor(it),gpFor(it,'a'),pfor(it),(ch==='g'||ch==='m')?chromaClause(ch):'',gpFor(it,'b')].filter(function(x){return x;}).join(', '));
   var ng=$('neg').value.replace(/\n/g,' ').trim();
   if($('nomv').checked){
     var s=splitNo(pr);pr=s.pos;
