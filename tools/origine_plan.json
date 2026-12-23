@@ -1,0 +1,282 @@
+{
+"d_h_chasse_cheval_arc": {
+"base": "d_h_chasse_cheval_arc",
+"origine": "Mongol"
+},
+"d_h_chasse_cheval_arc_scythe": {
+"base": "d_h_chasse_cheval_arc",
+"origine": "Scythian"
+},
+"d_h_chasse_cheval_arc_turc": {
+"base": "d_h_chasse_cheval_arc",
+"origine": "Turkic"
+},
+"d_h_chasse_cheval_arc_mandchou": {
+"base": "d_h_chasse_cheval_arc",
+"origine": "Manchu"
+},
+"d_h_caravane_chameaux": {
+"base": "d_h_caravane_chameaux",
+"origine": "Persian"
+},
+"d_h_caravane_chameaux_sogdien": {
+"base": "d_h_caravane_chameaux",
+"origine": "Sogdian"
+},
+"d_h_caravane_chameaux_ouighour": {
+"base": "d_h_caravane_chameaux",
+"origine": "Uyghur"
+},
+"d_h_caravane_chameaux_arabe": {
+"base": "d_h_caravane_chameaux",
+"origine": "Arab"
+},
+"d_h_potiers": {
+"base": "d_h_potiers",
+"origine": "Indian"
+},
+"d_h_potiers_chinois": {
+"base": "d_h_potiers",
+"origine": "Chinese"
+},
+"d_h_potiers_persan": {
+"base": "d_h_potiers",
+"origine": "Persian"
+},
+"d_h_potiers_javanais": {
+"base": "d_h_potiers",
+"origine": "Javanese"
+},
+"d_h_tisserandes": {
+"base": "d_h_tisserandes",
+"origine": "Indian"
+},
+"d_h_tisserandes_persan": {
+"base": "d_h_tisserandes",
+"origine": "Persian"
+},
+"d_h_tisserandes_chinois": {
+"base": "d_h_tisserandes",
+"origine": "Chinese"
+},
+"d_h_tisserandes_javanais": {
+"base": "d_h_tisserandes",
+"origine": "Javanese"
+},
+"d_h_tisserandes_ethiopien": {
+"base": "d_h_tisserandes",
+"origine": "Ethiopian"
+},
+"d_sechage_poisson": {
+"base": "d_sechage_poisson",
+"origine": "Japanese"
+},
+"d_sechage_poisson_malais": {
+"base": "d_sechage_poisson",
+"origine": "Malay"
+},
+"d_sechage_poisson_swahili": {
+"base": "d_sechage_poisson",
+"origine": "Swahili"
+},
+"d_sechage_poisson_malabar": {
+"base": "d_sechage_poisson",
+"origine": "Indian Malabari"
+},
+"d_salines_ouvrier": {
+"base": "d_salines_ouvrier",
+"origine": "Chinese"
+},
+"d_salines_ouvrier_indien": {
+"base": "d_salines_ouvrier",
+"origine": "Indian"
+},
+"d_salines_ouvrier_vietnamien": {
+"base": "d_salines_ouvrier",
+"origine": "Vietnamese"
+},
+"d_salines_ouvrier_egyptien": {
+"base": "d_salines_ouvrier",
+"origine": "Egyptian"
+},
+"d_cerf_volant": {
+"base": "d_cerf_volant",
+"origine": "Chinese"
+},
+"d_cerf_volant_japonais": {
+"base": "d_cerf_volant",
+"origine": "Japanese"
+},
+"d_cerf_volant_coreen": {
+"base": "d_cerf_volant",
+"origine": "Korean"
+},
+"d_cerf_volant_indien": {
+"base": "d_cerf_volant",
+"origine": "Indian"
+},
+"d_joueurs_echecs": {
+"base": "d_joueurs_echecs",
+"origine": "Persian"
+},
+"d_joueurs_echecs_indien": {
+"base": "d_joueurs_echecs",
+"origine": "Indian"
+},
+"d_joueurs_echecs_turc": {
+"base": "d_joueurs_echecs",
+"origine": "Turkish"
+},
+"d_joueurs_echecs_arabe": {
+"base": "d_joueurs_echecs",
+"origine": "Arab"
+},
+"d_conteur": {
+"base": "d_conteur",
+"origine": "Persian"
+},
+"d_conteur_arabe": {
+"base": "d_conteur",
+"origine": "Arab"
+},
+"d_conteur_indien": {
+"base": "d_conteur",
+"origine": "Indian"
+},
+"d_conteur_chinois": {
+"base": "d_conteur",
+"origine": "Chinese"
+},
+"d_conteur_turc": {
+"base": "d_conteur",
+"origine": "Turkish"
+},
+"d_h_cueilleuses_the": {
+"base": "d_h_cueilleuses_the",
+"origine": "Chinese"
+},
+"d_h_cueilleuses_the_japonais": {
+"base": "d_h_cueilleuses_the",
+"origine": "Japanese"
+},
+"d_h_cueilleuses_the_assamais": {
+"base": "d_h_cueilleuses_the",
+"origine": "Indian Assamese"
+},
+"d_h_cueilleuses_the_vietnamien": {
+"base": "d_h_cueilleuses_the",
+"origine": "Vietnamese"
+},
+"d_h_priere_cour": {
+"base": "d_h_priere_cour",
+"origine": "Arab"
+},
+"d_h_priere_cour_turc": {
+"base": "d_h_priere_cour",
+"origine": "Turkish"
+},
+"d_h_priere_cour_persan": {
+"base": "d_h_priere_cour",
+"origine": "Persian"
+},
+"d_h_priere_cour_moghol": {
+"base": "d_h_priere_cour",
+"origine": "Indian Mughal"
+},
+"d_s_ble_labour": {
+"base": "d_s_ble_labour",
+"origine": "Chinese"
+},
+"d_s_ble_labour_indien": {
+"base": "d_s_ble_labour",
+"origine": "Indian"
+},
+"d_s_ble_labour_persan": {
+"base": "d_s_ble_labour",
+"origine": "Persian"
+},
+"d_s_ble_labour_turc": {
+"base": "d_s_ble_labour",
+"origine": "Turkish"
+},
+"d_s_lac_peche_glace": {
+"base": "d_s_lac_peche_glace",
+"origine": "Manchu"
+},
+"d_s_lac_peche_glace_mongol": {
+"base": "d_s_lac_peche_glace",
+"origine": "Mongol"
+},
+"d_s_lac_peche_glace_coreen": {
+"base": "d_s_lac_peche_glace",
+"origine": "Korean"
+},
+"d_s_lac_peche_glace_japonais": {
+"base": "d_s_lac_peche_glace",
+"origine": "Japanese"
+},
+"d_s_crue_village": {
+"base": "d_s_crue_village",
+"origine": "Bengali"
+},
+"d_s_crue_village_vietnamien": {
+"base": "d_s_crue_village",
+"origine": "Vietnamese"
+},
+"d_s_crue_village_thai": {
+"base": "d_s_crue_village",
+"origine": "Thai"
+},
+"d_s_crue_village_egyptien": {
+"base": "d_s_crue_village",
+"origine": "Egyptian"
+},
+"d_s_eid_priere": {
+"base": "d_s_eid_priere",
+"origine": "Ottoman Turkish"
+},
+"d_s_eid_priere_persan": {
+"base": "d_s_eid_priere",
+"origine": "Persian"
+},
+"d_s_eid_priere_arabe": {
+"base": "d_s_eid_priere",
+"origine": "Arab"
+},
+"d_s_eid_priere_moghol": {
+"base": "d_s_eid_priere",
+"origine": "Mughal Indian"
+},
+"d_s_cueillette_the": {
+"base": "d_s_cueillette_the",
+"origine": "Chinese"
+},
+"d_s_cueillette_the_japonais": {
+"base": "d_s_cueillette_the",
+"origine": "Japanese"
+},
+"d_s_cueillette_the_assamais": {
+"base": "d_s_cueillette_the",
+"origine": "Assamese Indian"
+},
+"d_s_cueillette_the_vietnamien": {
+"base": "d_s_cueillette_the",
+"origine": "Vietnamese"
+},
+"d_s_semailles_ble": {
+"base": "d_s_semailles_ble",
+"origine": "Chinese"
+},
+"d_s_semailles_ble_indien": {
+"base": "d_s_semailles_ble",
+"origine": "Indian"
+},
+"d_s_semailles_ble_persan": {
+"base": "d_s_semailles_ble",
+"origine": "Persian"
+},
+"d_s_semailles_ble_turc": {
+"base": "d_s_semailles_ble",
+"origine": "Turkish"
+}
+}
