@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v19</title>
+<title>Revue des sprites v21</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -19,21 +19,23 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 #out{display:none;padding:10px}textarea{width:100%;height:50vh;background:#111;color:#ddd}
 .ed{position:fixed;inset:0;background:#14100b;z-index:50;display:none;flex-direction:column}.ed.on{display:flex}
 .edbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#2b241a;border-bottom:1px solid #5a4a30;align-items:center}
-.edbar button.on{background:#a8802c;color:#000}.edbar label{font-size:12px}
+.edbar button.on{background:#a8802c;color:#000}.edsl{display:flex;flex-direction:column;gap:6px;width:100%;order:9}.edsl label{display:flex;align-items:center;gap:8px;font-size:13px}.edsl input[type=range]{flex:1;height:34px;min-width:160px}.edsl b{min-width:24px;text-align:right}.edsl .stp button{padding:2px 10px;font-size:16px}.edbar label{font-size:12px}
 .edwrap{flex:1;overflow:hidden;position:relative;touch-action:none;background:var(--edbg,#d9caa0)}
 .edwrap canvas{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:auto}
 </style></head><body>
 <header>
 <input id="q" type="search" placeholder="Rechercher un sprite…" style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#1d1812;color:#eee;flex:1;min-width:140px"><div id="bigs" style="display:flex;gap:6px;flex-wrap:wrap;width:100%"></div>
 <select id="bg"><option value="#d9caa0">Fond terre</option><option value="#bcd3d6">Fond mer</option><option value="#3b3b3b">Fond sombre</option></select>
-<label><input type="checkbox" id="hide"> cacher les validés</label>
+<label><input type="checkbox" id="hide"> cacher les validés et ceux déjà marqués (à régénérer, fond, DEV, supprimer)</label>
 <label id="devl"></label>
 <button id="exp">Exporter</button><button id="imp">Importer</button><button id="csv">CSV</button><button id="maj">⟳ Maj</button><button id="sync">☁ Synchro</button><button id="unsync" style="display:none">✕ jeton</button><span id="syn" style="font-size:12px"></span><span id="cnt"></span>
 </header>
 <div id="grid"></div>
 <div class="ed" id="ed"><div class="edbar">
-<button data-t="c" class="on">Contigu</button><button data-t="g">Couleur partout</button><button data-t="b">Gomme</button><button data-t="p">✋</button>
-<label>Tolérance <input id="edtol" type="range" min="5" max="120" value="40" style="width:90px"></label><label>Pinceau <input id="edbr" type="range" min="2" max="60" value="14" style="width:70px"></label>
+<button data-t="c" class="on">Contigu</button><button data-t="g">Couleur partout</button><button data-t="b">Gomme</button><button data-t="r">♻ Restaurer</button><button data-t="p">✋</button>
+<div class="edsl"><label>Tolérance <b id="edtolv">40</b><span class="stp"><button data-s="edtol" data-d="-1">−</button><button data-s="edtol" data-d="1">＋</button></span><input id="edtol" type="range" min="1" max="150" step="1" value="40"></label>
+<label>Mange (px autour) <b id="edgrv">1</b><span class="stp"><button data-s="edgr" data-d="-1">−</button><button data-s="edgr" data-d="1">＋</button></span><input id="edgr" type="range" min="0" max="8" step="1" value="1"></label>
+<label>Pinceau <b id="edbrv">14</b><span class="stp"><button data-s="edbr" data-d="-2">−</button><button data-s="edbr" data-d="2">＋</button></span><input id="edbr" type="range" min="2" max="80" value="14"></label></div>
 <button id="edundo">↶ Annuler</button><button id="edzm">＋</button><button id="edzl">－</button><select id="edbg"><option value="#d9caa0">terre</option><option value="#bcd3d6">mer</option><option value="#333">sombre</option><option value="#ff00ff">magenta</option></select>
 <button id="edsave" style="background:#3a9a4a;color:#fff">✓ Enregistrer</button><button id="edcancel">✕</button><span id="edinfo" style="font-size:12px"></span></div>
 <div class="edwrap" id="edwrap"><canvas id="edc"></canvas></div></div>
@@ -79,14 +81,14 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
       const g = document.createElement('div'); g.id = 'cards'; for (const it of L) g.appendChild(mkCard(it)); grid.appendChild(g);
     } else for (const [sg, L] of subs.get(curBig)) {
       const key = curBig + '|' + sg, open = OPEN.has(key), nf = L.filter((x) => stateOf(x) !== 'ok').length, np = L.filter((x) => PASSED[x.n] && stateOf(x) === 'ok').length, pend = L.filter((x) => stateOf(x) === 'ok' && !PASSED[x.n]).length;
-      if (hide.checked && !nf && !pend) continue;
+      if (hide.checked && !pend && !L.some((x) => stateOf(x) === 'adopt' || x.o)) continue;
       const box = document.createElement('div'); box.className = 'sub';
       const hd = document.createElement('div'); hd.className = 'subhd';
       hd.innerHTML = `<span class="arrow">${open ? '▾' : '▸'}</span><span class="tt">${np === L.length ? '✓ ' : ''}${sg} <small>(${L.length}${nf ? ' · ' + nf + '🚩' : ''}${pend ? ' · ' + pend + ' à valider' : ''})</small></span>` + (L[0].o ? (open ? '' : '<button class="vall">Tout valider</button>') : !pend || open ? '' : '<button class="vall">Valider tout</button>');
       hd.onclick = () => { open ? OPEN.delete(key) : OPEN.add(key); SV('revue_open', [...OPEN]); render(); };
       const vb = hd.querySelector('.vall'); if (vb) vb.onclick = (e) => { e.stopPropagation(); if (L[0].o) { for (const it of L) { ST[it.n] = 'adopt'; AUTO[it.n] = 1; } } else for (const it of L) if (stateOf(it) === 'ok') PASSED[it.n] = 1; saveAll(); render(); };
       box.appendChild(hd);
-      if (open) { const g = document.createElement('div'); g.id = 'cards'; if (L[0].o) g.className = 'one'; for (const it of L) { const s = stateOf(it); if (hide.checked && PASSED[it.n] && s === 'ok') continue; g.appendChild(mkCard(it)); } box.appendChild(g);
+      if (open) { const g = document.createElement('div'); g.id = 'cards'; if (L[0].o) g.className = 'one'; for (const it of L) { const s = stateOf(it); if (hide.checked && ((PASSED[it.n] && s === 'ok') || s === 'regen' || s === 'fond' || s === 'dev' || s === 'del')) continue; g.appendChild(mkCard(it)); } box.appendChild(g);
         if (L[0].o) { const nA = L.filter((x) => stateOf(x) !== 'adopt').length; const bar2 = document.createElement('div'); bar2.style.cssText = 'display:flex;gap:8px;padding:6px 0 12px';
           bar2.innerHTML = `<button class="vall" style="flex:1;padding:12px">${nA ? 'Tout valider (' + nA + ')' : '✓ Tout validé'}</button><button style="flex:1;padding:12px" class="fold">▴ Replier</button>`;
           bar2.querySelector('.vall').onclick = () => { for (const it of L) { ST[it.n] = 'adopt'; AUTO[it.n] = 1; } saveAll(); render(); };
@@ -149,14 +151,20 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   // même algorithme en Python (tools/v2/apply_edits.py) : distance RGB euclidienne <= tol, voisinage 4, alpha > 128, dilatation 3x3
   const edApply = (data, base, op) => {
     const { w, h } = EJ, d = data.data, b = base.data, mask = new Uint8Array(w * h);
-    if (op.t === 'b') { const R = op.r, R2 = R * R; for (const [px, py] of op.pts) for (let y = Math.max(0, py - R); y <= Math.min(h - 1, py + R); y++) for (let x = Math.max(0, px - R); x <= Math.min(w - 1, px + R); x++) if ((x - px) ** 2 + (y - py) ** 2 <= R2) mask[y * w + x] = 1; }
+    if (op.t === 'b' || op.t === 'r') { const R = op.r, R2 = R * R; for (const [px, py] of op.pts) for (let y = Math.max(0, py - R); y <= Math.min(h - 1, py + R); y++) for (let x = Math.max(0, px - R); x <= Math.min(w - 1, px + R); x++) if ((x - px) ** 2 + (y - py) ** 2 <= R2) mask[y * w + x] = 1; }
     else {
       const s = (op.y * w + op.x) * 4; if (d[s + 3] <= 128) return; const sr = b[s], sg = b[s + 1], sb = b[s + 2], T2 = op.tol * op.tol;
       const ok = (i) => { const k = i * 4; if (d[k + 3] <= 128) return false; const dr = b[k] - sr, dg = b[k + 1] - sg, db = b[k + 2] - sb; return dr * dr + dg * dg + db * db <= T2; };
       if (op.t === 'g') { for (let i = 0; i < w * h; i++) if (ok(i)) mask[i] = 1; }
       else { const st = [op.y * w + op.x]; mask[st[0]] = 1; while (st.length) { const i = st.pop(), x = i % w, y = (i - x) / w; for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1]) if (j >= 0 && !mask[j] && ok(j)) { mask[j] = 1; st.push(j); } } }
     }
-    const m2 = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!mask[y * w + x]) continue; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h) m2[yy * w + xx] = 1; } }
+    if (op.t === 'r') { for (let i = 0; i < w * h; i++) if (mask[i]) d[i * 4 + 3] = b[i * 4 + 3]; return; }
+    const g = op.gr === undefined ? 1 : op.gr; let m2 = mask;
+    if (g > 0) {
+      const t1 = new Uint8Array(w * h); m2 = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mask[y * w + x]) { for (let xx = Math.max(0, x - g); xx <= Math.min(w - 1, x + g); xx++) t1[y * w + xx] = 1; }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (t1[y * w + x]) { for (let yy = Math.max(0, y - g); yy <= Math.min(h - 1, y + g); yy++) m2[yy * w + x] = 1; }
+    }
     for (let i = 0; i < w * h; i++) if (m2[i]) d[i * 4 + 3] = 0;
   };
   const edRebuild = () => { EJ.data = new ImageData(new Uint8ClampedArray(EJ.base.data), EJ.w, EJ.h); for (const op of EJ.ops) edApply(EJ.data, EJ.base, op); edDraw(); edInfo(EJ.ops.length + ' action(s)'); };
@@ -172,6 +180,8 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   };
   document.querySelectorAll('.edbar [data-t]').forEach((b) => b.onclick = () => { EJ.tool = b.dataset.t; document.querySelectorAll('.edbar [data-t]').forEach((x) => x.classList.toggle('on', x === b)); });
   document.getElementById('edbg').onchange = (e) => { edw.style.setProperty('--edbg', e.target.value); };
+  for (const id of ['edtol', 'edgr', 'edbr']) { const el = document.getElementById(id), sh = () => { document.getElementById(id + 'v').textContent = el.value; }; el.oninput = sh; sh(); }
+  document.querySelectorAll('.edsl [data-s]').forEach((b) => b.onclick = () => { const el = document.getElementById(b.dataset.s); el.value = Math.min(+el.max, Math.max(+el.min, +el.value + +b.dataset.d)); el.oninput(); });
   document.getElementById('edundo').onclick = () => { EJ.ops.pop(); edRebuild(); };
   document.getElementById('edzm').onclick = () => { const W = edw.clientWidth / 2, H = edw.clientHeight / 2, k = 1.4; EJ.ox = W - (W - EJ.ox) * k; EJ.oy = H - (H - EJ.oy) * k; EJ.z *= k; edView(); };
   document.getElementById('edzl').onclick = () => { const W = edw.clientWidth / 2, H = edw.clientHeight / 2, k = 1 / 1.4; EJ.ox = W - (W - EJ.ox) * k; EJ.oy = H - (H - EJ.oy) * k; EJ.z *= k; edView(); };
@@ -180,18 +190,18 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   { // gestes : toucher (action), glisser (gomme ou déplacement), pincer (zoom)
     const P = new Map(); let moved = false, last = null, pinch = 0, cur = null;
     const toImg = (e) => { const rc = edw.getBoundingClientRect(); return [Math.floor((e.clientX - rc.left - EJ.ox) / EJ.z), Math.floor((e.clientY - rc.top - EJ.oy) / EJ.z)]; };
-    edw.addEventListener('pointerdown', (e) => { edw.setPointerCapture(e.pointerId); P.set(e.pointerId, e); moved = false; last = [e.clientX, e.clientY]; if (P.size === 2) { const [a, b] = [...P.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); } if (EJ.tool === 'b' && P.size === 1) { const [x, y] = toImg(e); cur = { t: 'b', r: +document.getElementById('edbr').value, pts: [[x, y]] }; } });
+    edw.addEventListener('pointerdown', (e) => { edw.setPointerCapture(e.pointerId); P.set(e.pointerId, e); moved = false; last = [e.clientX, e.clientY]; if (P.size === 2) { const [a, b] = [...P.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); } if ((EJ.tool === 'b' || EJ.tool === 'r') && P.size === 1) { const [x, y] = toImg(e); cur = { t: EJ.tool, r: +document.getElementById('edbr').value, pts: [[x, y]] }; } });
     edw.addEventListener('pointermove', (e) => {
       if (!P.has(e.pointerId)) return; P.set(e.pointerId, e);
       if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k = d / pinch, rc = edw.getBoundingClientRect(), cx = (a.clientX + b.clientX) / 2 - rc.left, cy = (a.clientY + b.clientY) / 2 - rc.top; EJ.ox = cx - (cx - EJ.ox) * k; EJ.oy = cy - (cy - EJ.oy) * k; EJ.z *= k; pinch = d; edView(); moved = true; cur = null; return; }
       const dx = e.clientX - last[0], dy = e.clientY - last[1]; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
-      if (EJ.tool === 'p' || (EJ.tool !== 'b' && moved)) { EJ.ox += dx; EJ.oy += dy; last = [e.clientX, e.clientY]; edView(); }
-      else if (EJ.tool === 'b' && cur) { const [x, y] = toImg(e); cur.pts.push([x, y]); edApply(EJ.data, EJ.base, { t: 'b', r: cur.r, pts: [[x, y]] }); edDraw(); }
+      if (EJ.tool === 'p' || (EJ.tool !== 'b' && EJ.tool !== 'r' && moved)) { EJ.ox += dx; EJ.oy += dy; last = [e.clientX, e.clientY]; edView(); }
+      else if ((EJ.tool === 'b' || EJ.tool === 'r') && cur) { const [x, y] = toImg(e); cur.pts.push([x, y]); edApply(EJ.data, EJ.base, { t: cur.t, r: cur.r, pts: [[x, y]] }); edDraw(); }
     });
     const up = (e) => {
       if (!P.has(e.pointerId)) return; const n = P.size; P.delete(e.pointerId);
-      if (EJ.tool === 'b') { if (cur && n === 1) { if (cur.pts.length === 1) edApply(EJ.data, EJ.base, cur); if (cur.pts.length > 120) { const s = Math.ceil(cur.pts.length / 120); cur.pts = cur.pts.filter((_, i) => i % s === 0 || i === cur.pts.length - 1); } EJ.ops.push(cur); edRebuild(); } cur = null; return; }
-      if (!moved && n === 1 && EJ.tool !== 'p') { const [x, y] = toImg(e); if (x >= 0 && y >= 0 && x < EJ.w && y < EJ.h) { const op = { t: EJ.tool, x, y, tol: +document.getElementById('edtol').value }; EJ.ops.push(op); edRebuild(); } }
+      if (EJ.tool === 'b' || EJ.tool === 'r') { if (cur && n === 1) { if (cur.pts.length === 1) edApply(EJ.data, EJ.base, cur); if (cur.pts.length > 120) { const s = Math.ceil(cur.pts.length / 120); cur.pts = cur.pts.filter((_, i) => i % s === 0 || i === cur.pts.length - 1); } EJ.ops.push(cur); edRebuild(); } cur = null; return; }
+      if (!moved && n === 1 && EJ.tool !== 'p') { const [x, y] = toImg(e); if (x >= 0 && y >= 0 && x < EJ.w && y < EJ.h) { const op = { t: EJ.tool, x, y, tol: +document.getElementById('edtol').value, gr: +document.getElementById('edgr').value }; EJ.ops.push(op); edRebuild(); } }
     };
     edw.addEventListener('pointerup', up); edw.addEventListener('pointercancel', up);
   }
