@@ -278,5 +278,570 @@
 "d_s_semailles_ble_turc": {
 "base": "d_s_semailles_ble",
 "origine": "Turkish"
+},
+"d_h_chasse_cheval_arc_afghan": {
+"base": "d_h_chasse_cheval_arc",
+"origine": "Afghan Pashtun",
+"region": "Afghanistan"
+},
+"d_h_chasse_cheval_arc_caucasien": {
+"base": "d_h_chasse_cheval_arc",
+"origine": "Caucasian highlander",
+"region": "Caucase"
+},
+"d_h_chasse_cheval_arc_siberien": {
+"base": "d_h_chasse_cheval_arc",
+"origine": "Siberian",
+"region": "Sibérie"
+},
+"d_h_chasse_cheval_arc_baloutche": {
+"base": "d_h_chasse_cheval_arc",
+"origine": "Baloch",
+"region": "Baloutchistan"
+},
+"d_h_caravane_chameaux_afghan": {
+"base": "d_h_caravane_chameaux",
+"origine": "Afghan Pashtun",
+"region": "Afghanistan"
+},
+"d_h_caravane_chameaux_baloutche": {
+"base": "d_h_caravane_chameaux",
+"origine": "Baloch",
+"region": "Baloutchistan"
+},
+"d_h_caravane_chameaux_somali": {
+"base": "d_h_caravane_chameaux",
+"origine": "Somali",
+"region": "Somalie"
+},
+"d_h_caravane_chameaux_soudanais": {
+"base": "d_h_caravane_chameaux",
+"origine": "Sudanese",
+"region": "Soudan"
+},
+"d_h_caravane_chameaux_nubien": {
+"base": "d_h_caravane_chameaux",
+"origine": "Nubian",
+"region": "Nubie"
+},
+"d_h_potiers_birman": {
+"base": "d_h_potiers",
+"origine": "Burmese",
+"region": "Birmanie"
+},
+"d_h_potiers_khmer": {
+"base": "d_h_potiers",
+"origine": "Khmer",
+"region": "Cambodge"
+},
+"d_h_potiers_tibetain": {
+"base": "d_h_potiers",
+"origine": "Tibetan",
+"region": "Tibet"
+},
+"d_h_potiers_afghan": {
+"base": "d_h_potiers",
+"origine": "Afghan Pashtun",
+"region": "Afghanistan"
+},
+"d_h_potiers_philippin": {
+"base": "d_h_potiers",
+"origine": "Filipino",
+"region": "Philippines"
+},
+"d_h_potiers_caucasien": {
+"base": "d_h_potiers",
+"origine": "Caucasian highlander",
+"region": "Caucase"
+},
+"d_h_potiers_cinghalais": {
+"base": "d_h_potiers",
+"origine": "Sinhalese",
+"region": "Ceylan"
+},
+"d_h_potiers_nepalais": {
+"base": "d_h_potiers",
+"origine": "Nepali",
+"region": "Népal"
+},
+"d_h_potiers_nubien": {
+"base": "d_h_potiers",
+"origine": "Nubian",
+"region": "Nubie"
+},
+"d_h_potiers_somali": {
+"base": "d_h_potiers",
+"origine": "Somali",
+"region": "Somalie"
+},
+"d_h_potiers_soudanais": {
+"base": "d_h_potiers",
+"origine": "Sudanese",
+"region": "Soudan"
+},
+"d_h_tisserandes_birman": {
+"base": "d_h_tisserandes",
+"origine": "Burmese",
+"region": "Birmanie"
+},
+"d_h_tisserandes_khmer": {
+"base": "d_h_tisserandes",
+"origine": "Khmer",
+"region": "Cambodge"
+},
+"d_h_tisserandes_tibetain": {
+"base": "d_h_tisserandes",
+"origine": "Tibetan",
+"region": "Tibet"
+},
+"d_h_tisserandes_afghan": {
+"base": "d_h_tisserandes",
+"origine": "Afghan Pashtun",
+"region": "Afghanistan"
+},
+"d_h_tisserandes_philippin": {
+"base": "d_h_tisserandes",
+"origine": "Filipino",
+"region": "Philippines"
+},
+"d_h_tisserandes_cachemiri": {
+"base": "d_h_tisserandes",
+"origine": "Kashmiri",
+"region": "Cachemire"
+},
+"d_h_tisserandes_caucasien": {
+"base": "d_h_tisserandes",
+"origine": "Caucasian highlander",
+"region": "Caucase"
+},
+"d_h_tisserandes_nepalais": {
+"base": "d_h_tisserandes",
+"origine": "Nepali",
+"region": "Népal"
+},
+"d_h_tisserandes_nubien": {
+"base": "d_h_tisserandes",
+"origine": "Nubian",
+"region": "Nubie"
+},
+"d_h_tisserandes_somali": {
+"base": "d_h_tisserandes",
+"origine": "Somali",
+"region": "Somalie"
+},
+"d_h_tisserandes_papou": {
+"base": "d_h_tisserandes",
+"origine": "Papuan",
+"region": "Nouvelle-Guinée"
+},
+"d_sechage_poisson_birman": {
+"base": "d_sechage_poisson",
+"origine": "Burmese",
+"region": "Birmanie"
+},
+"d_sechage_poisson_khmer": {
+"base": "d_sechage_poisson",
+"origine": "Khmer",
+"region": "Cambodge"
+},
+"d_sechage_poisson_philippin": {
+"base": "d_sechage_poisson",
+"origine": "Filipino",
+"region": "Philippines"
+},
+"d_sechage_poisson_cinghalais": {
+"base": "d_sechage_poisson",
+"origine": "Sinhalese",
+"region": "Ceylan"
+},
+"d_sechage_poisson_formosan": {
+"base": "d_sechage_poisson",
+"origine": "Formosan aboriginal",
+"region": "Formose"
+},
+"d_sechage_poisson_bugis": {
+"base": "d_sechage_poisson",
+"origine": "Bugis",
+"region": "Célèbes"
+},
+"d_sechage_poisson_somali": {
+"base": "d_sechage_poisson",
+"origine": "Somali",
+"region": "Somalie"
+},
+"d_sechage_poisson_dayak": {
+"base": "d_sechage_poisson",
+"origine": "Dayak",
+"region": "Bornéo"
+},
+"d_salines_ouvrier_birman": {
+"base": "d_salines_ouvrier",
+"origine": "Burmese",
+"region": "Birmanie"
+},
+"d_salines_ouvrier_khmer": {
+"base": "d_salines_ouvrier",
+"origine": "Khmer",
+"region": "Cambodge"
+},
+"d_salines_ouvrier_philippin": {
+"base": "d_salines_ouvrier",
+"origine": "Filipino",
+"region": "Philippines"
+},
+"d_salines_ouvrier_cinghalais": {
+"base": "d_salines_ouvrier",
+"origine": "Sinhalese",
+"region": "Ceylan"
+},
+"d_salines_ouvrier_somali": {
+"base": "d_salines_ouvrier",
+"origine": "Somali",
+"region": "Somalie"
+},
+"d_cerf_volant_afghan": {
+"base": "d_cerf_volant",
+"origine": "Afghan Pashtun",
+"region": "Afghanistan"
+},
+"d_cerf_volant_nepalais": {
+"base": "d_cerf_volant",
+"origine": "Nepali",
+"region": "Népal"
+},
+"d_cerf_volant_birman": {
+"base": "d_cerf_volant",
+"origine": "Burmese",
+"region": "Birmanie"
+},
+"d_cerf_volant_khmer": {
+"base": "d_cerf_volant",
+"origine": "Khmer",
+"region": "Cambodge"
+},
+"d_cerf_volant_philippin": {
+"base": "d_cerf_volant",
+"origine": "Filipino",
+"region": "Philippines"
+},
+"d_cerf_volant_cachemiri": {
+"base": "d_cerf_volant",
+"origine": "Kashmiri",
+"region": "Cachemire"
+},
+"d_joueurs_echecs_afghan": {
+"base": "d_joueurs_echecs",
+"origine": "Afghan Pashtun",
+"region": "Afghanistan"
+},
+"d_joueurs_echecs_cachemiri": {
+"base": "d_joueurs_echecs",
+"origine": "Kashmiri",
+"region": "Cachemire"
+},
+"d_joueurs_echecs_caucasien": {
+"base": "d_joueurs_echecs",
+"origine": "Caucasian highlander",
+"region": "Caucase"
+},
+"d_joueurs_echecs_tibetain": {
+"base": "d_joueurs_echecs",
+"origine": "Tibetan",
+"region": "Tibet"
+},
+"d_joueurs_echecs_birman": {
+"base": "d_joueurs_echecs",
+"origine": "Burmese",
+"region": "Birmanie"
+},
+"d_joueurs_echecs_cinghalais": {
+"base": "d_joueurs_echecs",
+"origine": "Sinhalese",
+"region": "Ceylan"
+},
+"d_conteur_afghan": {
+"base": "d_conteur",
+"origine": "Afghan Pashtun",
+"region": "Afghanistan"
+},
+"d_conteur_birman": {
+"base": "d_conteur",
+"origine": "Burmese",
+"region": "Birmanie"
+},
+"d_conteur_khmer": {
+"base": "d_conteur",
+"origine": "Khmer",
+"region": "Cambodge"
+},
+"d_conteur_tibetain": {
+"base": "d_conteur",
+"origine": "Tibetan",
+"region": "Tibet"
+},
+"d_conteur_philippin": {
+"base": "d_conteur",
+"origine": "Filipino",
+"region": "Philippines"
+},
+"d_conteur_caucasien": {
+"base": "d_conteur",
+"origine": "Caucasian highlander",
+"region": "Caucase"
+},
+"d_conteur_somali": {
+"base": "d_conteur",
+"origine": "Somali",
+"region": "Somalie"
+},
+"d_conteur_soudanais": {
+"base": "d_conteur",
+"origine": "Sudanese",
+"region": "Soudan"
+},
+"d_conteur_nubien": {
+"base": "d_conteur",
+"origine": "Nubian",
+"region": "Nubie"
+},
+"d_conteur_nepalais": {
+"base": "d_conteur",
+"origine": "Nepali",
+"region": "Népal"
+},
+"d_h_cueilleuses_the_birman": {
+"base": "d_h_cueilleuses_the",
+"origine": "Burmese",
+"region": "Birmanie"
+},
+"d_h_cueilleuses_the_nepalais": {
+"base": "d_h_cueilleuses_the",
+"origine": "Nepali",
+"region": "Népal"
+},
+"d_h_cueilleuses_the_cinghalais": {
+"base": "d_h_cueilleuses_the",
+"origine": "Sinhalese",
+"region": "Ceylan"
+},
+"d_h_cueilleuses_the_formosan": {
+"base": "d_h_cueilleuses_the",
+"origine": "Formosan aboriginal",
+"region": "Formose"
+},
+"d_h_priere_cour_afghan": {
+"base": "d_h_priere_cour",
+"origine": "Afghan Pashtun",
+"region": "Afghanistan"
+},
+"d_h_priere_cour_cachemiri": {
+"base": "d_h_priere_cour",
+"origine": "Kashmiri",
+"region": "Cachemire"
+},
+"d_h_priere_cour_baloutche": {
+"base": "d_h_priere_cour",
+"origine": "Baloch",
+"region": "Baloutchistan"
+},
+"d_h_priere_cour_caucasien": {
+"base": "d_h_priere_cour",
+"origine": "Caucasian highlander",
+"region": "Caucase"
+},
+"d_h_priere_cour_soudanais": {
+"base": "d_h_priere_cour",
+"origine": "Sudanese",
+"region": "Soudan"
+},
+"d_h_priere_cour_somali": {
+"base": "d_h_priere_cour",
+"origine": "Somali",
+"region": "Somalie"
+},
+"d_h_priere_cour_nubien": {
+"base": "d_h_priere_cour",
+"origine": "Nubian",
+"region": "Nubie"
+},
+"d_s_ble_labour_afghan": {
+"base": "d_s_ble_labour",
+"origine": "Afghan Pashtun",
+"region": "Afghanistan"
+},
+"d_s_ble_labour_cachemiri": {
+"base": "d_s_ble_labour",
+"origine": "Kashmiri",
+"region": "Cachemire"
+},
+"d_s_ble_labour_baloutche": {
+"base": "d_s_ble_labour",
+"origine": "Baloch",
+"region": "Baloutchistan"
+},
+"d_s_ble_labour_caucasien": {
+"base": "d_s_ble_labour",
+"origine": "Caucasian highlander",
+"region": "Caucase"
+},
+"d_s_ble_labour_tibetain": {
+"base": "d_s_ble_labour",
+"origine": "Tibetan",
+"region": "Tibet"
+},
+"d_s_ble_labour_nepalais": {
+"base": "d_s_ble_labour",
+"origine": "Nepali",
+"region": "Népal"
+},
+"d_s_ble_labour_nubien": {
+"base": "d_s_ble_labour",
+"origine": "Nubian",
+"region": "Nubie"
+},
+"d_s_lac_peche_glace_tibetain": {
+"base": "d_s_lac_peche_glace",
+"origine": "Tibetan",
+"region": "Tibet"
+},
+"d_s_lac_peche_glace_siberien": {
+"base": "d_s_lac_peche_glace",
+"origine": "Siberian",
+"region": "Sibérie"
+},
+"d_s_lac_peche_glace_caucasien": {
+"base": "d_s_lac_peche_glace",
+"origine": "Caucasian highlander",
+"region": "Caucase"
+},
+"d_s_lac_peche_glace_cachemiri": {
+"base": "d_s_lac_peche_glace",
+"origine": "Kashmiri",
+"region": "Cachemire"
+},
+"d_s_crue_village_birman": {
+"base": "d_s_crue_village",
+"origine": "Burmese",
+"region": "Birmanie"
+},
+"d_s_crue_village_khmer": {
+"base": "d_s_crue_village",
+"origine": "Khmer",
+"region": "Cambodge"
+},
+"d_s_crue_village_cinghalais": {
+"base": "d_s_crue_village",
+"origine": "Sinhalese",
+"region": "Ceylan"
+},
+"d_s_crue_village_nubien": {
+"base": "d_s_crue_village",
+"origine": "Nubian",
+"region": "Nubie"
+},
+"d_s_crue_village_soudanais": {
+"base": "d_s_crue_village",
+"origine": "Sudanese",
+"region": "Soudan"
+},
+"d_s_crue_village_papou": {
+"base": "d_s_crue_village",
+"origine": "Papuan",
+"region": "Nouvelle-Guinée"
+},
+"d_s_crue_village_philippin": {
+"base": "d_s_crue_village",
+"origine": "Filipino",
+"region": "Philippines"
+},
+"d_s_eid_priere_afghan": {
+"base": "d_s_eid_priere",
+"origine": "Afghan Pashtun",
+"region": "Afghanistan"
+},
+"d_s_eid_priere_cachemiri": {
+"base": "d_s_eid_priere",
+"origine": "Kashmiri",
+"region": "Cachemire"
+},
+"d_s_eid_priere_baloutche": {
+"base": "d_s_eid_priere",
+"origine": "Baloch",
+"region": "Baloutchistan"
+},
+"d_s_eid_priere_caucasien": {
+"base": "d_s_eid_priere",
+"origine": "Caucasian highlander",
+"region": "Caucase"
+},
+"d_s_eid_priere_somali": {
+"base": "d_s_eid_priere",
+"origine": "Somali",
+"region": "Somalie"
+},
+"d_s_eid_priere_soudanais": {
+"base": "d_s_eid_priere",
+"origine": "Sudanese",
+"region": "Soudan"
+},
+"d_s_eid_priere_nubien": {
+"base": "d_s_eid_priere",
+"origine": "Nubian",
+"region": "Nubie"
+},
+"d_s_cueillette_the_birman": {
+"base": "d_s_cueillette_the",
+"origine": "Burmese",
+"region": "Birmanie"
+},
+"d_s_cueillette_the_nepalais": {
+"base": "d_s_cueillette_the",
+"origine": "Nepali",
+"region": "Népal"
+},
+"d_s_cueillette_the_cinghalais": {
+"base": "d_s_cueillette_the",
+"origine": "Sinhalese",
+"region": "Ceylan"
+},
+"d_s_cueillette_the_formosan": {
+"base": "d_s_cueillette_the",
+"origine": "Formosan aboriginal",
+"region": "Formose"
+},
+"d_s_semailles_ble_afghan": {
+"base": "d_s_semailles_ble",
+"origine": "Afghan Pashtun",
+"region": "Afghanistan"
+},
+"d_s_semailles_ble_cachemiri": {
+"base": "d_s_semailles_ble",
+"origine": "Kashmiri",
+"region": "Cachemire"
+},
+"d_s_semailles_ble_baloutche": {
+"base": "d_s_semailles_ble",
+"origine": "Baloch",
+"region": "Baloutchistan"
+},
+"d_s_semailles_ble_caucasien": {
+"base": "d_s_semailles_ble",
+"origine": "Caucasian highlander",
+"region": "Caucase"
+},
+"d_s_semailles_ble_tibetain": {
+"base": "d_s_semailles_ble",
+"origine": "Tibetan",
+"region": "Tibet"
+},
+"d_s_semailles_ble_nepalais": {
+"base": "d_s_semailles_ble",
+"origine": "Nepali",
+"region": "Népal"
+},
+"d_s_semailles_ble_nubien": {
+"base": "d_s_semailles_ble",
+"origine": "Nubian",
+"region": "Nubie"
 }
 }
