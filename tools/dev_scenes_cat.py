@@ -146,7 +146,7 @@ for reg, key, lab, subj, m, mo in SC:
     kd, kp = 'd_dv_' + key, 'd_dvp_' + key
     plan[kd] = {'region': reg, 'mois': mo, 'ph': kp, 'label': lab}
     if kd not in have: S.append([kd, lab, GD, f'{subj}, {dev_s}, {T}', 'beasts', 2]); add += 1
-    if kp not in have: S.append([kp, lab + ' (placeholder)', GP, f'{subj}, {ph_s}, {T}', 'beasts', 2]); add += 1
+    if kp not in have: S.append([kp, lab + ' (placeholder)', GP, f'{subj}, {ph_s}, {T}', 'beasts', 1]); add += 1
 json.dump(S, open('tools/sprites.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(plan, open('tools/dev_scenes_plan.json', 'w'), ensure_ascii=False, indent=0)
 print(len(SC), 'scènes,', add, 'entrées ajoutées,', len({r for r, *_ in SC}), 'régions')
