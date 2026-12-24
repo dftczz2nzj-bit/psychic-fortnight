@@ -1,6 +1,6 @@
 """Scènes « DEV » par province (~2 par région) + leurs placeholders habillés / adoucis. Idempotent. Écrit tools/sprites.json et tools/dev_scenes_plan.json.
 Aucun mot explicite : ton ethnographique et historique (tenues minimales d'époque, labeur, rites, guerre, captivité)."""
-import json, os
+import json, re, os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 T = 'engraved illustration, isolated, no ground, centered, natural colors'
 MODE = {
@@ -9,6 +9,8 @@ MODE = {
  'r': ('solemn ritual with priests, offerings and a sacrificial altar', 'peaceful ritual with priests and offerings, no sacrifice'),
  's': ('chained captives led in a column by guards', 'porters carrying loads in a caravan'),
  'b': ('bathers at the water in traditional bathing wraps', 'pilgrims fully clothed standing at the water'),
+ 'f': ('women in light traditional attire and bathing wraps of the period, modest and non-explicit', 'women fully clothed in long robes and veils, covered shoulders'),
+ 'n': ('in traditional dress of the period', 'in traditional dress of the period, fully clothed'),
  'h': ('hunters in minimal traditional attire with a kill', 'hunters fully clothed in furs and tunics, tracking game'),
 }
 ETH = {
@@ -77,16 +79,12 @@ ETH = {
 }
 # (région, clé, libellé, sujet anglais, mode, mois[1-12])
 SC = [
- ('Égypte', 'nil_halage', 'Halage sur le Nil', 'peasants hauling a heavy stone block with ropes beside the Nile', 'a', [1, 2, 3, 11, 12]),
  ('Égypte', 'nil_crue_bain', 'Crue du Nil, baigneurs', 'villagers at the flooded banks of the Nile at high water', 'b', [7, 8, 9, 10]),
  ('Nubie', 'nubie_mines_or', 'Mines d’or de Nubie', 'workers digging and carrying ore in a gold mine of Nubia', 'a', list(range(1, 13))),
  ('Nubie', 'nubie_archers', 'Archers nubiens', 'Nubian archers skirmishing on the Nile cataracts', 'w', list(range(1, 13))),
- ('Soudan', 'soudan_razzia', 'Caravane de captifs au Soudan', 'a slave caravan crossing the Sudanese savanna', 's', [11, 12, 1, 2, 3]),
- ('Soudan', 'soudan_lutte', 'Lutte au Kordofan', 'Nuba wrestlers in a village arena with a cheering crowd', 'a', [11, 12, 1, 2]),
  ('Abyssinie', 'abyssinie_bapteme', 'Bain rituel d’Éthiopie', 'Ethiopian Orthodox faithful at a ritual bath festival in a pool', 'b', [1]),
  ('Abyssinie', 'abyssinie_guerre', 'Guerre éthiopienne', 'Ethiopian highland warriors with shields and spears in battle', 'w', [10, 11, 12, 1]),
  ('Somalie', 'somalie_chameliers', 'Chameliers somalis', 'Somali herders watering camels at a deep well', 'a', [1, 2, 3, 12]),
- ('Somalie', 'somalie_encens', 'Récolte d’encens', 'workers cutting frankincense resin from trees', 'a', [3, 4, 5]),
  ('Côte swahilie', 'swahili_port_esclaves', 'Port swahili', 'porters loading a dhow with ivory and captives at a Swahili port', 's', list(range(1, 13))),
  ('Côte swahilie', 'swahili_plongeurs', 'Plongeurs de la côte', 'fishermen diving from dhows for shells along the Swahili coast', 'a', [11, 12, 1, 2, 3]),
  ('Hedjaz', 'hedjaz_hajj', 'Pèlerinage de la Mecque', 'pilgrims circling the Kaaba during the pilgrimage', 'b', [6, 7, 8]),
@@ -95,33 +93,22 @@ SC = [
  ('Arabie', 'arabie_dattiers', 'Cueillette des dattes', 'workers climbing date palms in an oasis of Arabia', 'a', [8, 9, 10]),
  ('Yémen', 'yemen_cafe', 'Récolte du café au Yémen', 'workers picking coffee cherries on mountain terraces of Yemen', 'a', [10, 11, 12, 1]),
  ('Yémen', 'yemen_mocha_port', 'Port de Moka', 'porters loading coffee sacks onto ships at the port of Mocha', 'a', list(range(1, 13))),
- ('Oman', 'oman_perles', 'Plongeurs de perles d’Oman', 'pearl divers with nose clips and stone weights diving from a boat', 'a', [6, 7, 8, 9]),
  ('Oman', 'oman_dhow_chantier', 'Chantier de boutres', 'shipwrights sewing and caulking a dhow hull on the beach', 'a', [10, 11, 12, 1, 2]),
  ('Syrie', 'syrie_hammam', 'Hammam de Damas', 'men in a Damascus public bathhouse with steam and domed ceiling', 'b', [11, 12, 1, 2]),
- ('Syrie', 'syrie_croises', 'Combat des croisades', 'knights and Saracens fighting before a Syrian castle', 'w', [5, 6, 7]),
  ('Mésopotamie', 'mesopotamie_canaux', 'Curage des canaux', 'labourers digging irrigation canals in Mesopotamia', 'a', [10, 11, 12, 1]),
- ('Mésopotamie', 'mesopotamie_marais', 'Marais de Mésopotamie', 'marsh Arabs poling reed boats among reed houses', 'a', [3, 4, 5, 9, 10]),
- ('Anatolie', 'anatolie_lutte_huile', 'Lutte à l’huile', 'Turkish oil wrestlers in leather breeches before a crowd', 'a', [5, 6]),
  ('Anatolie', 'anatolie_janissaires', 'Janissaires au combat', 'Janissaires in battle with muskets and scimitars', 'w', [4, 5, 6, 7]),
  ('Caucase', 'caucase_vendanges', 'Foulage du raisin', 'peasants treading grapes in stone vats in the Caucasus', 'a', [9, 10]),
  ('Caucase', 'caucase_esclaves', 'Marché de captifs du Caucase', 'captives led down a mountain road by traders', 's', [4, 5, 6, 9, 10]),
- ('Perse', 'perse_zurkhaneh', 'Zurkhaneh', 'Persian athletes exercising in a traditional gymnasium', 'a', list(range(1, 13))),
- ('Perse', 'perse_chasse_royale', 'Chasse royale', 'a Persian royal hunt with archers and beaters and a lion', 'h', [10, 11, 3, 4]),
  ('Khorassan', 'khorassan_turquoise', 'Mines de turquoise', 'miners working turquoise veins in Khorasan', 'a', [4, 5, 6, 9, 10]),
- ('Khorassan', 'khorassan_sieges', 'Siège de Nichapour', 'warriors storming the walls of a Khorasan city', 'w', [3, 4, 5, 10]),
  ('Transoxiane', 'transox_bain_boukhara', 'Bains de Boukhara', 'men in a Bukhara bathhouse with tiled domes', 'b', [11, 12, 1, 2]),
  ('Transoxiane', 'transox_marche_esclaves', 'Marché de Samarcande', 'a slave and silk market in Samarkand', 's', [4, 5, 9, 10]),
  ('Steppe kirghize', 'kirghize_aigle', 'Chasse à l’aigle', 'Kyrgyz hunters with golden eagles on horseback', 'h', [11, 12, 1, 2]),
  ('Steppe kirghize', 'kirghize_koumis', 'Fête du koumis', 'nomads wrestling and drinking kumis at a summer feast', 'a', [6, 7, 8]),
  ('Turkestan oriental', 'turkestan_karez', 'Creusement de karez', 'workers digging underground irrigation channels in the Tarim basin', 'a', [3, 4, 9, 10]),
  ('Turkestan oriental', 'turkestan_jade', 'Chercheurs de jade', 'jade seekers wading in a river bed of Khotan', 'a', [8, 9]),
- ('Tibet', 'tibet_pelerins', 'Pèlerins prosternés', 'pilgrims prostrating on the road to Lhasa', 'r', [6, 7, 8]),
- ('Tibet', 'tibet_funerailles', 'Funérailles célestes', 'a Tibetan sky burial ritual on a mountain ledge with vultures', 'r', list(range(1, 13))),
  ('Gobi', 'gobi_caravane_soif', 'Caravane dans le Gobi', 'a struggling caravan in the Gobi desert, exhausted porters and camels', 's', [4, 5, 9, 10]),
  ('Gobi', 'gobi_nomades_lutte', 'Lutte des steppes', 'Mongol wrestlers in a ring with archers and horse racers', 'a', [7]),
  ('Mongolie', 'mongolie_naadam', 'Naadam', 'Mongol wrestlers, archers and horse riders at the Naadam festival', 'a', [7]),
- ('Mongolie', 'mongolie_batailles', 'Cavalerie mongole', 'Mongol horse archers charging in battle', 'w', [4, 5, 6, 9]),
- ('Mandchourie', 'mandchourie_chasse', 'Chasse au tigre', 'Manchu hunters killing a tiger in a snowy forest', 'h', [11, 12, 1, 2]),
  ('Mandchourie', 'mandchourie_bains_glace', 'Pêche sous la glace', 'fishermen cutting holes in river ice in winter', 'a', [12, 1, 2]),
  ('Corée', 'coree_ssireum', 'Lutte coréenne', 'Korean ssireum wrestlers at a village festival', 'a', [5, 6, 9]),
  ('Corée', 'coree_haenyeo', 'Plongeuses de Jeju', 'Jeju women divers harvesting seaweed and abalone', 'a', [3, 4, 5, 6, 7, 8]),
@@ -133,27 +120,20 @@ SC = [
  ('Chine du Sud', 'chine_sud_cormorans', 'Pêcheurs aux cormorans', 'fishermen with cormorants on bamboo rafts at night', 'a', list(range(1, 13))),
  ('Sichuan', 'sichuan_sel', 'Puits de sel', 'workers drilling and hauling brine from deep salt wells', 'a', list(range(1, 13))),
  ('Sichuan', 'sichuan_bateliers', 'Bateliers des gorges', 'trackers pulling boats up the rapids of the Yangtze gorges', 'a', [5, 6, 7, 8, 9]),
- ('Yunnan', 'yunnan_the_caravane', 'Caravane du thé', 'porters carrying tea bricks on a mountain trail', 'a', [3, 4, 5, 10, 11]),
  ('Yunnan', 'yunnan_fete_eau', 'Fête de l’eau', 'villagers splashing water at the Dai water festival', 'b', [4]),
  ('Annam', 'annam_pecheurs_paniers', 'Pêcheurs aux paniers', 'fishermen in round basket boats casting nets', 'a', [3, 4, 5, 6, 7]),
  ('Annam', 'annam_elephants_guerre', 'Éléphants de guerre', 'war elephants charging with armed riders in Annam', 'w', [10, 11, 12, 1, 2]),
- ('Tonkin', 'tonkin_digues', 'Entretien des digues', 'villagers carrying baskets of earth to repair dikes of the Red River', 'a', [5, 6, 7, 8]),
  ('Tonkin', 'tonkin_marionnettes_eau', 'Marionnettes sur l’eau', 'puppeteers in a flooded pond performing water puppetry', 'b', [3, 4, 5]),
  ('Cambodge', 'cambodge_angkor_bain', 'Bassin d’Angkor', 'villagers bathing at the stepped baray of Angkor', 'b', [3, 4, 5, 11]),
- ('Cambodge', 'cambodge_chantier_temple', 'Chantier de temple khmer', 'labourers hauling sandstone blocks on a temple site', 'a', [11, 12, 1, 2, 3]),
  ('Siam', 'siam_boxe', 'Boxe siamoise', 'Siamese kickboxers in a ring with musicians', 'a', [11, 12, 1, 4]),
  ('Siam', 'siam_marche_flottant', 'Marché flottant', 'vendors on boats at a floating market of Ayutthaya', 'a', [9, 10, 11]),
  ('Birmanie', 'birmanie_tatouages', 'Hommes tatoués de Birmanie', 'Burmese men with traditional tattoos on a pagoda terrace', 'a', [2, 3, 4]),
  ('Birmanie', 'birmanie_pirogues_irrawaddy', 'Pirogues de l’Irrawaddy', 'leg-rowing fishermen on Inle-style boats at dawn', 'a', [10, 11, 12, 1]),
  ('Malaisie', 'malaisie_mines_etain', 'Mines d’étain', 'labourers washing tin ore in sluice channels in Malaya', 'a', list(range(1, 13))),
- ('Malaisie', 'malaisie_pirates', 'Abordage de pirates malais', 'Malay pirates boarding a merchant ship', 'w', [4, 5, 6, 9, 10]),
  ('Sumatra', 'sumatra_poivre', 'Récolte du poivre', 'workers picking pepper vines on Sumatra', 'a', [8, 9, 10]),
- ('Sumatra', 'sumatra_rituel_batak', 'Rite batak', 'Batak villagers in a funeral ritual before carved houses', 'r', [6, 7, 8]),
  ('Java', 'java_borobudur_pelerins', 'Pèlerins de Borobudur', 'pilgrims climbing the stupa terraces of Borobudur', 'r', [5, 6, 7]),
  ('Java', 'java_epices_port', 'Port d’épices', 'porters carrying spice sacks and nutmeg at a Javanese port', 'a', list(range(1, 13))),
  ('Bornéo', 'borneo_chasse_tetes', 'Danse de guerre dayak', 'Dayak warriors in a war dance outside a longhouse', 'w', [8, 9, 10]),
- ('Bornéo', 'borneo_camphre', 'Récolte du camphre', 'forest gatherers tapping camphor trees in Borneo', 'a', [3, 4, 5]),
- ('Célèbes', 'celebes_pirogue_bugis', 'Chantier de pinisi', 'Bugis shipbuilders raising a pinisi schooner on a beach', 'a', [5, 6, 7, 8]),
  ('Célèbes', 'celebes_toraja_funerailles', 'Funérailles toraja', 'Toraja funeral feast with buffalo and carved effigies', 'r', [7, 8, 9]),
  ('Philippines', 'philippines_combat_lapulapu', 'Combat de Mactan', 'Filipino warriors with shields and spears driving back armoured invaders on a beach', 'w', [4]),
  ('Philippines', 'philippines_rizieres_ifugao', 'Terrasses ifugao', 'Ifugao farmers working rice terraces carved in mountains', 'a', [5, 6, 11, 12]),
@@ -163,20 +143,14 @@ SC = [
  ('Nouvelle-Guinée', 'ng_maisons_pilotis', 'Village sur pilotis', 'Papuan villagers in canoes at a stilt village', 'a', list(range(1, 13))),
  ('Sibérie', 'siberie_chamane', 'Chamane sibérien', 'a Siberian shaman in a drum ritual in a snowy camp', 'r', [11, 12, 1, 2]),
  ('Sibérie', 'siberie_forcats', 'Convoi de forçats', 'convicts chained and marched through snow by Cossacks', 's', [11, 12, 1, 2, 3]),
- ('Plateau iranien', 'plateau_poloshah', 'Polo du chah', 'Persian polo players at a royal maidan', 'a', [4, 5, 9, 10]),
- ('Plateau iranien', 'plateau_qanats', 'Creuseurs de qanats', 'well-diggers descending into qanat shafts on the Iranian plateau', 'a', [3, 4, 9, 10]),
  ('Hindoustan', 'hindoustan_gange_bain', 'Bains du Gange', 'devotees bathing and praying at the ghats of Varanasi', 'b', [1, 2, 10, 11]),
  ('Hindoustan', 'hindoustan_moghol_chasse', 'Chasse moghole', 'a Mughal imperial hunt with elephants, hounds and tiger', 'h', [11, 12, 1, 2]),
- ('Pendjab', 'pendjab_lutte_kushti', 'Akhara de lutteurs', 'kushti wrestlers training in an earth pit akhara', 'a', list(range(1, 13))),
- ('Pendjab', 'pendjab_sikhs_bataille', 'Cavaliers sikhs', 'Sikh warriors charging on horseback in battle', 'w', [3, 4, 10, 11]),
- ('Rajputana', 'rajputana_jauhar', 'Dernier combat rajput', 'Rajput warriors sallying from a fort in a last stand', 'w', [3, 4, 5]),
  ('Rajputana', 'rajputana_puits_gradins', 'Puits à gradins', 'villagers drawing water at a stepwell in the desert', 'b', [4, 5, 6]),
  ('Gujarat', 'gujarat_chantier_navals', 'Chantiers navals du Gujarat', 'shipwrights building a wooden ship at Surat', 'a', [10, 11, 12, 1, 2]),
  ('Gujarat', 'gujarat_teinture', 'Teinture de cotonnades', 'dyers washing printed cloth in a river at Ahmedabad', 'a', [10, 11, 12, 1, 2]),
  ('Malwa', 'malwa_opium', 'Récolte du pavot', 'workers scoring poppy capsules in the Malwa fields', 'a', [2, 3]),
  ('Malwa', 'malwa_holi', 'Fête de Holi', 'villagers throwing coloured powder and water at Holi', 'b', [3]),
  ('Deccan', 'deccan_mines_diamants', 'Mines de diamants', 'miners digging and sieving diamond gravel at Golconda', 'a', [10, 11, 12, 1, 2]),
- ('Deccan', 'deccan_sultanats_guerre', 'Bataille du Deccan', 'sultanate armies with cannon and elephants in battle', 'w', [10, 11, 12, 1]),
  ('Carnatic', 'carnatic_temple_char', 'Char de Jagannath', 'devotees hauling a huge temple chariot at a festival', 'r', [3, 4, 5]),
  ('Carnatic', 'carnatic_perles_gulf', 'Pêche de perles de Mannar', 'divers fishing for pearl oysters off the coast at Tuticorin', 'a', [3, 4, 5]),
  ('Bengale', 'bengale_sundarbans', 'Chasseurs de miel', 'honey collectors in the Sundarbans mangroves watching for tigers', 'h', [4, 5]),
@@ -184,34 +158,65 @@ SC = [
  ('Assam', 'assam_the_plantation', 'Plantation de thé d’Assam', 'workers carrying baskets of tea on hill plantations', 'a', [5, 6, 7, 8, 9]),
  ('Assam', 'assam_ahom_guerre', 'Guerriers ahoms', 'Ahom warriors in river boats fighting a Mughal fleet', 'w', [11, 12, 1, 2]),
  ('Orissa', 'orissa_konark_chantier', 'Chantier de Konârak', 'stonemasons carving a temple wall at Konark', 'a', [11, 12, 1, 2]),
- ('Orissa', 'orissa_rath_yatra', 'Fête de Puri', 'crowds hauling chariots on the grand road of Puri', 'r', [6, 7]),
  ('Malabar', 'malabar_kalaripayattu', 'Kalaripayattu', 'Malabar martial artists duelling with swords and shields in a pit', 'a', list(range(1, 13))),
  ('Malabar', 'malabar_poivre_port', 'Port du poivre', 'porters loading pepper sacks onto ships at Calicut', 'a', [11, 12, 1, 2, 3]),
- ('Sindh', 'sindh_pecheurs_indus', 'Pêcheurs de l’Indus', 'fishermen with nets on clay pots in the Indus', 'a', [3, 4, 9, 10]),
- ('Sindh', 'sindh_caravanes_sel', 'Caravane de sel', 'porters and camels hauling salt blocks across the Sindh desert', 's', [11, 12, 1, 2]),
  ('Cachemire', 'cachemire_safran', 'Récolte du safran', 'workers picking crocus flowers for saffron in Kashmir', 'a', [10, 11]),
  ('Cachemire', 'cachemire_shikara', 'Marché sur le lac Dal', 'vendors on shikara boats at a lake market', 'a', [4, 5, 6, 7, 8]),
  ('Afghanistan', 'afghan_buzkashi', 'Bouzkachi', 'Afghan riders fighting over a goat carcass in buzkashi', 'a', [10, 11, 12, 1, 2]),
  ('Afghanistan', 'afghan_khyber_embuscade', 'Embuscade de la Khyber', 'Pashtun tribesmen ambushing a column in the Khyber Pass', 'w', [4, 5, 9, 10]),
- ('Baloutchistan', 'balouch_chameliers_soif', 'Puits du désert', 'nomads digging for water in a dry riverbed of Baluchistan', 'a', [5, 6, 7, 8]),
  ('Baloutchistan', 'balouch_chasse_faucon', 'Fauconniers baloutches', 'falconers hunting houbara bustards on horseback', 'h', [11, 12, 1, 2]),
- ('Népal', 'nepal_gurkha', 'Guerriers gurkhas', 'Gurkha warriors with kukris charging down a hill', 'w', [10, 11, 3, 4]),
  ('Népal', 'nepal_cremation_pashupati', 'Ghats de Pashupati', 'funeral pyres and mourners at a Himalayan riverside temple', 'r', list(range(1, 13))),
  ('Ceylan', 'ceylan_pecheurs_echasses', 'Pêcheurs sur échasses', 'stilt fishermen perched on poles in the surf of Ceylon', 'a', [11, 12, 1, 2, 3]),
  ('Ceylan', 'ceylan_cannelle', 'Écorceurs de cannelle', 'workers peeling cinnamon bark in a Ceylon grove', 'a', [5, 6, 10, 11]),
  ('Himalaya', 'himalaya_porteurs_charge', 'Porteurs de l’Himalaya', 'porters carrying heavy loads with head straps on a snowy pass', 'a', [5, 6, 7, 8, 9]),
  ('Himalaya', 'himalaya_ascetes', 'Ascètes himalayens', 'ascetics meditating in a snowy cave with ash-smeared bodies', 'r', list(range(1, 13))),
+ ('Anatolie', 'anatolie_hammam', 'Hammam des femmes', 'women relaxing in an Ottoman hammam, marble basin, steam, attendants with towels', 'f', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Baloutchistan', 'balouch_femmes_puits', 'Femmes au puits', 'women drawing water at a desert well with clay jars', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Bornéo', 'borneo_tissage_dayak', 'Tissage dayak', 'women weaving ikat cloth on a longhouse veranda', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Cambodge', 'cambodge_bain_baray', 'Bain au baray', 'women bathing and washing hair at the edge of a Khmer reservoir in sarongs', 'f', [3, 4, 5, 6]),
+ ('Célèbes', 'celebes_tisseuses_soie', 'Tisseuses de soie', 'Bugis women weaving silk sarongs on wooden looms under a stilt house', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Deccan', 'deccan_zenana', 'Zenana du sultan', "women of a sultan's zenana in a palace garden, musicians, fan bearers, fountain", 'f', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Khorassan', 'khorassan_tapis', 'Nouage de tapis', 'women knotting a carpet at a vertical loom', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Malaisie', 'malaisie_bain_riviere', 'Bain à la rivière', 'women bathing and washing laundry in a jungle river in sarongs', 'f', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Mandchourie', 'mandchourie_broderie', 'Broderie sur le kang', 'women embroidering and sewing on a heated brick bed in a courtyard house', 'n', [11, 12, 1, 2, 3]),
+ ('Mésopotamie', 'mesopotamie_marais_femmes', 'Femmes des marais', 'marsh Arab women baking bread and weaving reed mats beside a reed house', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Mongolie', 'mongolie_lait', 'Traite et laitages', 'women milking mares and making airag and dairy beside a yurt', 'n', [6, 7, 8, 9]),
+ ('Népal', 'nepal_repiquage_femmes', 'Repiquage en terrasses', 'women transplanting rice in terraced paddies', 'n', [6, 7]),
+ ('Égypte', 'nil_lavandieres', 'Lavandières du Nil', 'women washing clothes and bathing at the Nile bank with water jars, in wet cotton wraps', 'f', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Oman', 'oman_dattes_femmes', 'Femmes aux dattes', 'women sorting dates and painting henna under a palm grove', 'n', [7, 8, 9]),
+ ('Orissa', 'orissa_ghat_bain', 'Bain au ghat', 'women bathing in saris at a temple tank ghat, offerings of flowers', 'f', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Pendjab', 'pendjab_phulkari', 'Phulkari', 'women embroidering phulkari and churning butter in a village courtyard', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Pendjab', 'pendjab_puits_femmes', 'Puits du village', 'women drawing water at a village well and talking', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Perse', 'perse_harem_jardin', 'Harem dans le jardin', 'women of a Persian harem in a garden pavilion, musicians, tea, pool', 'f', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Perse', 'perse_hammam', 'Hammam persan', 'women in a Persian bath house, tiled dome, attendants', 'f', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Plateau iranien', 'plateau_henne', 'Soirée de henné', 'women painting henna on a bride, musicians and tambourines', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Plateau iranien', 'plateau_lavoir_qanat', 'Lavoir du qanat', 'women washing carpets and drawing water at a qanat outlet', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Rajputana', 'rajputana_zenana', 'Zenana du palais', 'Rajput women at a jali window of a palace, peacocks, musicians', 'f', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Sindh', 'sindh_ajrak_femmes', 'Impression d’ajrak', 'women block-printing ajrak cloth and dyeing it in indigo', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Sindh', 'sindh_bain_indus', 'Bain dans l’Indus', 'women bathing at the Indus bank in wet cotton wraps, water jars', 'f', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Somalie', 'somalie_tressage', 'Tresses et nattes', 'women braiding hair and weaving mats outside a hut', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Soudan', 'soudan_pilage_femmes', 'Pilage du mil', 'women pounding millet with wooden pestles in a village', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Soudan', 'soudan_marche_femmes', 'Marché des femmes', 'women selling grain, gourds and cloth at a Sudanese market', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Sumatra', 'sumatra_songket', 'Tissage de songket', 'women weaving gold-threaded songket on looms in a stilt house', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Syrie', 'syrie_hammam_damas', 'Hammam de Damas', 'women relaxing in a Damascus hammam, marble, steam, attendants', 'f', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Tibet', 'tibet_barattage_the', 'Thé au beurre', 'women churning butter tea in a tent kitchen with copper vessels', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Tibet', 'tibet_fete_femmes', 'Fête des femmes', 'Tibetan women in turquoise headdresses dancing and singing at a festival', 'n', [7, 8]),
+ ('Tonkin', 'tonkin_marche_soie', 'Marché de la soie', 'women selling silk and baskets at a Tonkin riverside market', 'n', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+ ('Yunnan', 'yunnan_fete_eau', 'Fête de l’eau', 'Dai women splashing water and bathing at a river festival, sarongs and silver jewelry', 'f', [4]),
 ]
 S = json.load(open('tools/sprites.json')); have = {e[0] for e in S}
 GD, GP = 'DEV · Scènes par province', 'DEV · Placeholders des scènes (habillés)'
 H = json.load(open('tools/sprites_have.json'))
 NOIMG = {e[0] for e in S if e[0] not in H and e[0] + '_1' not in H}
+def fem(e):  # descriptions de peuple sans attributs masculins (barbes, moustaches...)
+    e = re.sub(r'\b(?:\w+ )*?(?:beards?|mustaches?)\b,?\s*', '', e); return e.replace(' ,', ',').strip(', ')
 plan = {}; add = 0
 for reg, key, lab, subj, m, mo in SC:
     dev_s, ph_s = MODE[m]
     kd, kp = 'd_dv_' + key, 'd_dvp_' + key
     plan[kd] = {'region': reg, 'mois': mo, 'ph': kp, 'label': lab}
-    pd, pp = f'{subj}, {ETH[reg]}, {dev_s}, {T}', f'{subj}, {ETH[reg]}, {ph_s}, {T}'
+    et = fem(ETH[reg]) + ', women only, no men' if 'women' in subj.lower() else ETH[reg]
+    pd, pp = f'{subj}, {et}, {dev_s}, {T}', f'{subj}, {et}, {ph_s}, {T}'
     for k, lb, g, pr, n in ((kd, lab, GD, pd, 2), (kp, lab + ' (placeholder)', GP, pp, 1)):
         if k not in have: S.append([k, lb, g, pr, 'beasts', n]); add += 1
         elif k in NOIMG:

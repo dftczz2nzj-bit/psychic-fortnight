@@ -1,16 +1,4 @@
 {
-"d_dv_nil_halage": {
-"region": "Égypte",
-"mois": [
-1,
-2,
-3,
-11,
-12
-],
-"ph": "d_dvp_nil_halage",
-"label": "Halage sur le Nil"
-},
 "d_dv_nil_crue_bain": {
 "region": "Égypte",
 "mois": [
@@ -60,29 +48,6 @@
 "ph": "d_dvp_nubie_archers",
 "label": "Archers nubiens"
 },
-"d_dv_soudan_razzia": {
-"region": "Soudan",
-"mois": [
-11,
-12,
-1,
-2,
-3
-],
-"ph": "d_dvp_soudan_razzia",
-"label": "Caravane de captifs au Soudan"
-},
-"d_dv_soudan_lutte": {
-"region": "Soudan",
-"mois": [
-11,
-12,
-1,
-2
-],
-"ph": "d_dvp_soudan_lutte",
-"label": "Lutte au Kordofan"
-},
 "d_dv_abyssinie_bapteme": {
 "region": "Abyssinie",
 "mois": [
@@ -112,16 +77,6 @@
 ],
 "ph": "d_dvp_somalie_chameliers",
 "label": "Chameliers somalis"
-},
-"d_dv_somalie_encens": {
-"region": "Somalie",
-"mois": [
-3,
-4,
-5
-],
-"ph": "d_dvp_somalie_encens",
-"label": "Récolte d’encens"
 },
 "d_dv_swahili_port_esclaves": {
 "region": "Côte swahilie",
@@ -225,17 +180,6 @@
 "ph": "d_dvp_yemen_mocha_port",
 "label": "Port de Moka"
 },
-"d_dv_oman_perles": {
-"region": "Oman",
-"mois": [
-6,
-7,
-8,
-9
-],
-"ph": "d_dvp_oman_perles",
-"label": "Plongeurs de perles d’Oman"
-},
 "d_dv_oman_dhow_chantier": {
 "region": "Oman",
 "mois": [
@@ -259,16 +203,6 @@
 "ph": "d_dvp_syrie_hammam",
 "label": "Hammam de Damas"
 },
-"d_dv_syrie_croises": {
-"region": "Syrie",
-"mois": [
-5,
-6,
-7
-],
-"ph": "d_dvp_syrie_croises",
-"label": "Combat des croisades"
-},
 "d_dv_mesopotamie_canaux": {
 "region": "Mésopotamie",
 "mois": [
@@ -279,27 +213,6 @@
 ],
 "ph": "d_dvp_mesopotamie_canaux",
 "label": "Curage des canaux"
-},
-"d_dv_mesopotamie_marais": {
-"region": "Mésopotamie",
-"mois": [
-3,
-4,
-5,
-9,
-10
-],
-"ph": "d_dvp_mesopotamie_marais",
-"label": "Marais de Mésopotamie"
-},
-"d_dv_anatolie_lutte_huile": {
-"region": "Anatolie",
-"mois": [
-5,
-6
-],
-"ph": "d_dvp_anatolie_lutte_huile",
-"label": "Lutte à l’huile"
 },
 "d_dv_anatolie_janissaires": {
 "region": "Anatolie",
@@ -333,36 +246,6 @@
 "ph": "d_dvp_caucase_esclaves",
 "label": "Marché de captifs du Caucase"
 },
-"d_dv_perse_zurkhaneh": {
-"region": "Perse",
-"mois": [
-1,
-2,
-3,
-4,
-5,
-6,
-7,
-8,
-9,
-10,
-11,
-12
-],
-"ph": "d_dvp_perse_zurkhaneh",
-"label": "Zurkhaneh"
-},
-"d_dv_perse_chasse_royale": {
-"region": "Perse",
-"mois": [
-10,
-11,
-3,
-4
-],
-"ph": "d_dvp_perse_chasse_royale",
-"label": "Chasse royale"
-},
 "d_dv_khorassan_turquoise": {
 "region": "Khorassan",
 "mois": [
@@ -374,17 +257,6 @@
 ],
 "ph": "d_dvp_khorassan_turquoise",
 "label": "Mines de turquoise"
-},
-"d_dv_khorassan_sieges": {
-"region": "Khorassan",
-"mois": [
-3,
-4,
-5,
-10
-],
-"ph": "d_dvp_khorassan_sieges",
-"label": "Siège de Nichapour"
 },
 "d_dv_transox_bain_boukhara": {
 "region": "Transoxiane",
@@ -449,35 +321,6 @@
 "ph": "d_dvp_turkestan_jade",
 "label": "Chercheurs de jade"
 },
-"d_dv_tibet_pelerins": {
-"region": "Tibet",
-"mois": [
-6,
-7,
-8
-],
-"ph": "d_dvp_tibet_pelerins",
-"label": "Pèlerins prosternés"
-},
-"d_dv_tibet_funerailles": {
-"region": "Tibet",
-"mois": [
-1,
-2,
-3,
-4,
-5,
-6,
-7,
-8,
-9,
-10,
-11,
-12
-],
-"ph": "d_dvp_tibet_funerailles",
-"label": "Funérailles célestes"
-},
 "d_dv_gobi_caravane_soif": {
 "region": "Gobi",
 "mois": [
@@ -504,28 +347,6 @@
 ],
 "ph": "d_dvp_mongolie_naadam",
 "label": "Naadam"
-},
-"d_dv_mongolie_batailles": {
-"region": "Mongolie",
-"mois": [
-4,
-5,
-6,
-9
-],
-"ph": "d_dvp_mongolie_batailles",
-"label": "Cavalerie mongole"
-},
-"d_dv_mandchourie_chasse": {
-"region": "Mandchourie",
-"mois": [
-11,
-12,
-1,
-2
-],
-"ph": "d_dvp_mandchourie_chasse",
-"label": "Chasse au tigre"
 },
 "d_dv_mandchourie_bains_glace": {
 "region": "Mandchourie",
@@ -666,18 +487,6 @@
 "ph": "d_dvp_sichuan_bateliers",
 "label": "Bateliers des gorges"
 },
-"d_dv_yunnan_the_caravane": {
-"region": "Yunnan",
-"mois": [
-3,
-4,
-5,
-10,
-11
-],
-"ph": "d_dvp_yunnan_the_caravane",
-"label": "Caravane du thé"
-},
 "d_dv_yunnan_fete_eau": {
 "region": "Yunnan",
 "mois": [
@@ -710,17 +519,6 @@
 "ph": "d_dvp_annam_elephants_guerre",
 "label": "Éléphants de guerre"
 },
-"d_dv_tonkin_digues": {
-"region": "Tonkin",
-"mois": [
-5,
-6,
-7,
-8
-],
-"ph": "d_dvp_tonkin_digues",
-"label": "Entretien des digues"
-},
 "d_dv_tonkin_marionnettes_eau": {
 "region": "Tonkin",
 "mois": [
@@ -741,18 +539,6 @@
 ],
 "ph": "d_dvp_cambodge_angkor_bain",
 "label": "Bassin d’Angkor"
-},
-"d_dv_cambodge_chantier_temple": {
-"region": "Cambodge",
-"mois": [
-11,
-12,
-1,
-2,
-3
-],
-"ph": "d_dvp_cambodge_chantier_temple",
-"label": "Chantier de temple khmer"
 },
 "d_dv_siam_boxe": {
 "region": "Siam",
@@ -815,18 +601,6 @@
 "ph": "d_dvp_malaisie_mines_etain",
 "label": "Mines d’étain"
 },
-"d_dv_malaisie_pirates": {
-"region": "Malaisie",
-"mois": [
-4,
-5,
-6,
-9,
-10
-],
-"ph": "d_dvp_malaisie_pirates",
-"label": "Abordage de pirates malais"
-},
 "d_dv_sumatra_poivre": {
 "region": "Sumatra",
 "mois": [
@@ -836,16 +610,6 @@
 ],
 "ph": "d_dvp_sumatra_poivre",
 "label": "Récolte du poivre"
-},
-"d_dv_sumatra_rituel_batak": {
-"region": "Sumatra",
-"mois": [
-6,
-7,
-8
-],
-"ph": "d_dvp_sumatra_rituel_batak",
-"label": "Rite batak"
 },
 "d_dv_java_borobudur_pelerins": {
 "region": "Java",
@@ -885,27 +649,6 @@
 ],
 "ph": "d_dvp_borneo_chasse_tetes",
 "label": "Danse de guerre dayak"
-},
-"d_dv_borneo_camphre": {
-"region": "Bornéo",
-"mois": [
-3,
-4,
-5
-],
-"ph": "d_dvp_borneo_camphre",
-"label": "Récolte du camphre"
-},
-"d_dv_celebes_pirogue_bugis": {
-"region": "Célèbes",
-"mois": [
-5,
-6,
-7,
-8
-],
-"ph": "d_dvp_celebes_pirogue_bugis",
-"label": "Chantier de pinisi"
 },
 "d_dv_celebes_toraja_funerailles": {
 "region": "Célèbes",
@@ -1009,28 +752,6 @@
 "ph": "d_dvp_siberie_forcats",
 "label": "Convoi de forçats"
 },
-"d_dv_plateau_poloshah": {
-"region": "Plateau iranien",
-"mois": [
-4,
-5,
-9,
-10
-],
-"ph": "d_dvp_plateau_poloshah",
-"label": "Polo du chah"
-},
-"d_dv_plateau_qanats": {
-"region": "Plateau iranien",
-"mois": [
-3,
-4,
-9,
-10
-],
-"ph": "d_dvp_plateau_qanats",
-"label": "Creuseurs de qanats"
-},
 "d_dv_hindoustan_gange_bain": {
 "region": "Hindoustan",
 "mois": [
@@ -1052,46 +773,6 @@
 ],
 "ph": "d_dvp_hindoustan_moghol_chasse",
 "label": "Chasse moghole"
-},
-"d_dv_pendjab_lutte_kushti": {
-"region": "Pendjab",
-"mois": [
-1,
-2,
-3,
-4,
-5,
-6,
-7,
-8,
-9,
-10,
-11,
-12
-],
-"ph": "d_dvp_pendjab_lutte_kushti",
-"label": "Akhara de lutteurs"
-},
-"d_dv_pendjab_sikhs_bataille": {
-"region": "Pendjab",
-"mois": [
-3,
-4,
-10,
-11
-],
-"ph": "d_dvp_pendjab_sikhs_bataille",
-"label": "Cavaliers sikhs"
-},
-"d_dv_rajputana_jauhar": {
-"region": "Rajputana",
-"mois": [
-3,
-4,
-5
-],
-"ph": "d_dvp_rajputana_jauhar",
-"label": "Dernier combat rajput"
 },
 "d_dv_rajputana_puits_gradins": {
 "region": "Rajputana",
@@ -1155,17 +836,6 @@
 ],
 "ph": "d_dvp_deccan_mines_diamants",
 "label": "Mines de diamants"
-},
-"d_dv_deccan_sultanats_guerre": {
-"region": "Deccan",
-"mois": [
-10,
-11,
-12,
-1
-],
-"ph": "d_dvp_deccan_sultanats_guerre",
-"label": "Bataille du Deccan"
 },
 "d_dv_carnatic_temple_char": {
 "region": "Carnatic",
@@ -1241,15 +911,6 @@
 "ph": "d_dvp_orissa_konark_chantier",
 "label": "Chantier de Konârak"
 },
-"d_dv_orissa_rath_yatra": {
-"region": "Orissa",
-"mois": [
-6,
-7
-],
-"ph": "d_dvp_orissa_rath_yatra",
-"label": "Fête de Puri"
-},
 "d_dv_malabar_kalaripayattu": {
 "region": "Malabar",
 "mois": [
@@ -1280,28 +941,6 @@
 ],
 "ph": "d_dvp_malabar_poivre_port",
 "label": "Port du poivre"
-},
-"d_dv_sindh_pecheurs_indus": {
-"region": "Sindh",
-"mois": [
-3,
-4,
-9,
-10
-],
-"ph": "d_dvp_sindh_pecheurs_indus",
-"label": "Pêcheurs de l’Indus"
-},
-"d_dv_sindh_caravanes_sel": {
-"region": "Sindh",
-"mois": [
-11,
-12,
-1,
-2
-],
-"ph": "d_dvp_sindh_caravanes_sel",
-"label": "Caravane de sel"
 },
 "d_dv_cachemire_safran": {
 "region": "Cachemire",
@@ -1347,17 +986,6 @@
 "ph": "d_dvp_afghan_khyber_embuscade",
 "label": "Embuscade de la Khyber"
 },
-"d_dv_balouch_chameliers_soif": {
-"region": "Baloutchistan",
-"mois": [
-5,
-6,
-7,
-8
-],
-"ph": "d_dvp_balouch_chameliers_soif",
-"label": "Puits du désert"
-},
 "d_dv_balouch_chasse_faucon": {
 "region": "Baloutchistan",
 "mois": [
@@ -1368,17 +996,6 @@
 ],
 "ph": "d_dvp_balouch_chasse_faucon",
 "label": "Fauconniers baloutches"
-},
-"d_dv_nepal_gurkha": {
-"region": "Népal",
-"mois": [
-10,
-11,
-3,
-4
-],
-"ph": "d_dvp_nepal_gurkha",
-"label": "Guerriers gurkhas"
 },
 "d_dv_nepal_cremation_pashupati": {
 "region": "Népal",
@@ -1452,5 +1069,561 @@
 ],
 "ph": "d_dvp_himalaya_ascetes",
 "label": "Ascètes himalayens"
+},
+"d_dv_anatolie_hammam": {
+"region": "Anatolie",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_anatolie_hammam",
+"label": "Hammam des femmes"
+},
+"d_dv_balouch_femmes_puits": {
+"region": "Baloutchistan",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_balouch_femmes_puits",
+"label": "Femmes au puits"
+},
+"d_dv_borneo_tissage_dayak": {
+"region": "Bornéo",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_borneo_tissage_dayak",
+"label": "Tissage dayak"
+},
+"d_dv_cambodge_bain_baray": {
+"region": "Cambodge",
+"mois": [
+3,
+4,
+5,
+6
+],
+"ph": "d_dvp_cambodge_bain_baray",
+"label": "Bain au baray"
+},
+"d_dv_celebes_tisseuses_soie": {
+"region": "Célèbes",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_celebes_tisseuses_soie",
+"label": "Tisseuses de soie"
+},
+"d_dv_deccan_zenana": {
+"region": "Deccan",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_deccan_zenana",
+"label": "Zenana du sultan"
+},
+"d_dv_khorassan_tapis": {
+"region": "Khorassan",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_khorassan_tapis",
+"label": "Nouage de tapis"
+},
+"d_dv_malaisie_bain_riviere": {
+"region": "Malaisie",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_malaisie_bain_riviere",
+"label": "Bain à la rivière"
+},
+"d_dv_mandchourie_broderie": {
+"region": "Mandchourie",
+"mois": [
+11,
+12,
+1,
+2,
+3
+],
+"ph": "d_dvp_mandchourie_broderie",
+"label": "Broderie sur le kang"
+},
+"d_dv_mesopotamie_marais_femmes": {
+"region": "Mésopotamie",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_mesopotamie_marais_femmes",
+"label": "Femmes des marais"
+},
+"d_dv_mongolie_lait": {
+"region": "Mongolie",
+"mois": [
+6,
+7,
+8,
+9
+],
+"ph": "d_dvp_mongolie_lait",
+"label": "Traite et laitages"
+},
+"d_dv_nepal_repiquage_femmes": {
+"region": "Népal",
+"mois": [
+6,
+7
+],
+"ph": "d_dvp_nepal_repiquage_femmes",
+"label": "Repiquage en terrasses"
+},
+"d_dv_nil_lavandieres": {
+"region": "Égypte",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_nil_lavandieres",
+"label": "Lavandières du Nil"
+},
+"d_dv_oman_dattes_femmes": {
+"region": "Oman",
+"mois": [
+7,
+8,
+9
+],
+"ph": "d_dvp_oman_dattes_femmes",
+"label": "Femmes aux dattes"
+},
+"d_dv_orissa_ghat_bain": {
+"region": "Orissa",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_orissa_ghat_bain",
+"label": "Bain au ghat"
+},
+"d_dv_pendjab_phulkari": {
+"region": "Pendjab",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_pendjab_phulkari",
+"label": "Phulkari"
+},
+"d_dv_pendjab_puits_femmes": {
+"region": "Pendjab",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_pendjab_puits_femmes",
+"label": "Puits du village"
+},
+"d_dv_perse_harem_jardin": {
+"region": "Perse",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_perse_harem_jardin",
+"label": "Harem dans le jardin"
+},
+"d_dv_perse_hammam": {
+"region": "Perse",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_perse_hammam",
+"label": "Hammam persan"
+},
+"d_dv_plateau_henne": {
+"region": "Plateau iranien",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_plateau_henne",
+"label": "Soirée de henné"
+},
+"d_dv_plateau_lavoir_qanat": {
+"region": "Plateau iranien",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_plateau_lavoir_qanat",
+"label": "Lavoir du qanat"
+},
+"d_dv_rajputana_zenana": {
+"region": "Rajputana",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_rajputana_zenana",
+"label": "Zenana du palais"
+},
+"d_dv_sindh_ajrak_femmes": {
+"region": "Sindh",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_sindh_ajrak_femmes",
+"label": "Impression d’ajrak"
+},
+"d_dv_sindh_bain_indus": {
+"region": "Sindh",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_sindh_bain_indus",
+"label": "Bain dans l’Indus"
+},
+"d_dv_somalie_tressage": {
+"region": "Somalie",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_somalie_tressage",
+"label": "Tresses et nattes"
+},
+"d_dv_soudan_pilage_femmes": {
+"region": "Soudan",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_soudan_pilage_femmes",
+"label": "Pilage du mil"
+},
+"d_dv_soudan_marche_femmes": {
+"region": "Soudan",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_soudan_marche_femmes",
+"label": "Marché des femmes"
+},
+"d_dv_sumatra_songket": {
+"region": "Sumatra",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_sumatra_songket",
+"label": "Tissage de songket"
+},
+"d_dv_syrie_hammam_damas": {
+"region": "Syrie",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_syrie_hammam_damas",
+"label": "Hammam de Damas"
+},
+"d_dv_tibet_barattage_the": {
+"region": "Tibet",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_tibet_barattage_the",
+"label": "Thé au beurre"
+},
+"d_dv_tibet_fete_femmes": {
+"region": "Tibet",
+"mois": [
+7,
+8
+],
+"ph": "d_dvp_tibet_fete_femmes",
+"label": "Fête des femmes"
+},
+"d_dv_tonkin_marche_soie": {
+"region": "Tonkin",
+"mois": [
+1,
+2,
+3,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12
+],
+"ph": "d_dvp_tonkin_marche_soie",
+"label": "Marché de la soie"
 }
 }
