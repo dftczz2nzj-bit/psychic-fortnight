@@ -26,7 +26,7 @@ function regionColor(w) {
   if (T > 4 && d > 0.3) { const u = Math.min(1, (d - 0.3) / 0.6); col = [lerp(col[0], 214, u), lerp(col[1], 190, u), lerp(col[2], 140, u)]; al *= 1 - 0.5 * u; }
   const mix = (c, a2, u) => { col = [lerp(col[0], c[0], u), lerp(col[1], c[1], u), lerp(col[2], c[2], u)]; al = lerp(al, a2, u); };
   if (T > 8 && d < 0.8) {
-    if (w.wet > 0) mix([40, 120, 100], 0.3 + 0.28 * w.wet, w.wet * (1 - d));                       // saison des pluies : vert sombre
+    if (w.wet > 0) mix([66, 130, 62], 0.3 + 0.28 * w.wet, w.wet * (1 - d));                       // saison des pluies : vert sombre
     else if (T > 20 && d < 0.6) mix([196, 160, 90], 0.34, 0.7 * (1 - d));                           // saison sèche chaude : brun
   }
   if (w.harvest > 0 && T > 6) mix([226, 188, 60], 0.5, 0.75 * w.harvest);                            // moissons dorées
@@ -40,13 +40,22 @@ function colorAt(lat, lon, m) {
   return [[r, g, b], al];
 }
 const cache = new Map();
+// bruit de valeurs (2 octaves) : variation locale de la teinte du sol
+const H = (i, j) => { const x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); };
+function vn(x, y) { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+  return (H(i, j) * (1 - su) + H(i + 1, j) * su) * (1 - sv) + (H(i, j + 1) * (1 - su) + H(i + 1, j + 1) * su) * sv; }
+const nz = (x, y, f, o) => 0.65 * vn(x * f + o, y * f + o * 1.7) + 0.35 * vn(x * f * 2.3 + o * 3, y * f * 2.3 - o);
 export function seasonLayer(m) {
   if (cache.has(m)) return cache.get(m);
-  const w = 360, h = Math.round((w * WORLD_H) / WORLD_W), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const w = 540, h = Math.round((w * WORLD_H) / WORLD_W), c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d'), im = x.createImageData(w, h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const [lat, lon] = unproject(((i + 0.5) / w) * WORLD_W, ((j + 0.5) / h) * WORLD_H), [col, al] = colorAt(lat, lon, m), k = (j * w + i) * 4;
-    im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; im.data[k + 3] = Math.min(255, al * 255);
+    const X = ((i + 0.5) / w) * WORLD_W, Y = ((j + 0.5) / h) * WORLD_H, [lat, lon] = unproject(X, Y);
+    // « par endroit » : le climat local est décalé par un bruit (taches de neige, d'automne, de sécheresse…)
+    const dl = (nz(X, Y, 0.55, 3) - 0.5) * 5.5;
+    const [col, al] = colorAt(lat + dl, lon, m), k = (j * w + i) * 4, q = nz(X, Y, 1.6, 11) - 0.5, q2 = nz(X, Y, 2.4, 29) - 0.5;
+    im.data[k] = Math.max(0, Math.min(255, col[0] + q * 46)); im.data[k + 1] = Math.max(0, Math.min(255, col[1] + q2 * 34)); im.data[k + 2] = Math.max(0, Math.min(255, col[2] - q * 30));
+    im.data[k + 3] = Math.min(255, al * (0.8 + q2 * 0.7) * 255);
   }
   x.putImageData(im, 0, 0); cache.set(m, c); return c;
 }
