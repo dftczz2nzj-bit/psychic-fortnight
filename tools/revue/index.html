@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v28</title>
+<title>Revue des sprites v30</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -29,7 +29,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 <select id="bg"><option value="#d9caa0">Fond terre</option><option value="#bcd3d6">Fond mer</option><option value="#3b3b3b">Fond sombre</option></select>
 <label><input type="checkbox" id="hide"> cacher les validés et ceux déjà marqués (à régénérer, fond, DEV, supprimer)</label>
 <label id="devl"></label>
-<button id="exp">Exporter</button><button id="imp">Importer</button><button id="csv">CSV</button><button id="maj">⟳ Maj</button><button id="sync">☁ Synchro</button><button id="unsync" style="display:none">✕ jeton</button><span id="syn" style="font-size:12px"></span><span id="cnt"></span>
+<button id="exp">Exporter</button><button id="imp">Importer</button><button id="csv">CSV</button><button id="exr">📝 À régénérer</button><button id="maj">⟳ Maj</button><button id="sync">☁ Synchro</button><button id="unsync" style="display:none">✕ jeton</button><span id="syn" style="font-size:12px"></span><span id="cnt"></span>
 </header>
 <div id="grid"></div>
 <div class="ed" id="ed"><div class="edbar">
@@ -79,7 +79,10 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   fltEl.onchange = () => { FILT = fltEl.value; SV('revue_flt', FILT); render(); scrollTo(0, 0); };
   sgq.oninput = () => fillSg(); sgsel.onchange = () => { SG = sgsel.value; if (SG) OPEN.add(curBig + '|' + SG); render(); scrollTo(0, 0); };
   const fillSg = () => { const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), w = norm(sgq.value.trim()).split(/\s+/).filter(Boolean); let h = `<option value="">Tous les groupes (${subs.get(curBig).size})</option>`; for (const [sg, L] of subs.get(curBig)) { if (w.length && !w.every((x) => norm(sg).includes(x)) && sg !== SG) continue; const n = L.filter(passF).length; h += `<option value="${sg.replace(/"/g, '&quot;')}"${sg === SG ? ' selected' : ''}>${sg} (${FILT === 'all' ? L.length : n + '/' + L.length})</option>`; } sgsel.innerHTML = h; };
+  // les « à régénérer » suggérés automatiquement (fond non retiré…) deviennent de vrais tags : ils se synchronisent et l'atelier les voit
+  const mat = () => { let c = 0; const rt = LS('revue_retag', {}); for (const it of D) { if (!it.o && !ST[it.n] && stateOf(it) === 'regen') { ST[it.n] = 'regen'; rt[it.n] = Date.now(); c++; } } if (c) { SV('revue_retag', rt); saveAll(); } return c; };
   const render = () => {
+    if (!window.__mat) { window.__mat = 1; mat(); }
     if (!subs.get(curBig) || !subs.get(curBig).has(SG)) SG = '';
     document.documentElement.style.setProperty('--bg', bg.value);
     const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const words = norm(qi.value.trim()).split(/\s+/).filter(Boolean);
@@ -135,7 +138,7 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
     if (r.status === 404) { sha = null; return null; } if (!r.ok) throw new Error('lecture ' + r.status);
     const j = await r.json(); sha = j.sha; return JSON.parse(unb64(j.content));
   };
-  const merge = (o) => { if (!o) return; Object.assign(PASSED, { ...o.passed, ...PASSED }); ST = { ...o.st, ...ST }; AUTO = { ...o.auto, ...AUTO }; EDITS = { ...(o.edits || {}), ...EDITS }; SV('revue_edits', EDITS); { const had = new Set(LS('revue_cleared', [])), rt = LS('revue_retag', {}), ca = { ...(o.clearedAt || {}), ...LS('revue_clat', {}) }, cl = new Set([...had, ...(o.cleared || [])]); for (const n of Object.keys(o.clearedAt || {})) ca[n] = Math.max(ca[n] || 0, o.clearedAt[n]); SV('revue_clat', ca); SV('revue_cleared', [...cl]); for (const n of cl) { const alt = [n, n + '_1', n.replace(/_1$/, '')]; for (const a of alt) { if (ST[a] === 'regen' || ST[a] === 'fond') { const tt = Math.max(rt[a] || 0, rt[n] || 0); if (tt <= (ca[n] || 0)) { delete ST[a]; delete PASSED[a]; } } } } } saveAll(); };
+  const merge = (o) => { if (!o) return; Object.assign(PASSED, { ...o.passed, ...PASSED }); ST = { ...o.st, ...ST }; AUTO = { ...o.auto, ...AUTO }; EDITS = { ...(o.edits || {}), ...EDITS }; SV('revue_edits', EDITS); { const had = new Set(LS('revue_cleared', [])), rt = LS('revue_retag', {}), ca = { ...(o.clearedAt || {}), ...LS('revue_clat', {}) }, cl = new Set([...had, ...(o.cleared || [])]); for (const n of Object.keys(o.clearedAt || {})) ca[n] = Math.max(ca[n] || 0, o.clearedAt[n]); SV('revue_clat', ca); SV('revue_cleared', [...cl]); for (const n of cl) { const alt = [n, n + '_1', n.replace(/_1$/, '')]; for (const a of alt) { if (ST[a] === 'regen' || ST[a] === 'fond') { const tt = Math.max(rt[a] || 0, rt[n] || 0); if (tt <= (ca[n] || 0)) { delete ST[a]; delete PASSED[a]; } } } } } if (typeof mat === 'function' && window.__mat) mat(); saveAll(); };
   const push = async () => {
     if (!tok() || busy) return; busy = true; setSyn('☁ envoi…');
     try {
@@ -238,6 +241,15 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
     for (const it of D) { if (it.ess) { rows.push([it.base, it.l, it.g, stateOf(it) === 'ok' && PASSED[it.n] ? 'adopter' : 'essai', '']); continue; } const s = stateOf(it); rows.push([it.n, it.l, it.g, s === 'ok' ? (PASSED[it.n] ? 'valide' : 'a_voir') : s === 'regen' ? 'regenerer' : s === 'del' ? 'supprimer' : s, it.f.join(' ')]); }
     const q = (v) => '"' + String(v).replace(/"/g, '""') + '"', txt = rows.map((x) => x.map(q).join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/csv' })); a.download = 'revue.csv'; a.click();
+  };
+  document.getElementById('exr').onclick = () => {
+    const L = [], seen = new Set();
+    for (const it of D) { const s = stateOf(it); if (s !== 'regen' && s !== 'fond') continue; seen.add(it.n); L.push(`${it.n} | ${it.l} | ${it.g} | ${s === 'fond' ? 'fond' : 'regenerer'}`); }
+    for (const [n, v] of Object.entries(ST)) if ((v === 'regen' || v === 'fond') && !seen.has(n)) L.push(`${n} | (hors liste) | | ${v === 'fond' ? 'fond' : 'regenerer'}`);
+    const txt = `Revue v29 · ${new Date().toLocaleString()} · ${L.length} sprite(s) à régénérer\n` + L.sort().join('\n') + '\n';
+    try { navigator.clipboard && navigator.clipboard.writeText(txt); } catch (_) {}
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = 'a_regenerer.txt'; a.click();
+    alert(L.length + ' sprite(s) à régénérer exporté(s) (fichier a_regenerer.txt, copié aussi dans le presse-papiers).');
   };
   document.getElementById('maj').onclick = async () => {
     try { saveAll(); if (typeof push === 'function' && tok()) await push(); } catch (_) {}
