@@ -506,12 +506,12 @@ function loadAll(){
   .then(function(m){mapc=m;}).catch(function(){})
   .then(function(){return fetch(HAVE_BASE+'tools/sprites_have.json?t='+Date.now(),{cache:'no-store'});}).then(function(r){return r.json();})
   .then(function(m){have=m;}).catch(function(){})
-  .then(function(){return fetch('https://api.github.com/repos/dftczz2nzj-bit/psychic-fortnight/contents/tools/revue/etat.json?ref=revue-data&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});})
-  .then(function(r){return r.ok?r.json():null;}).then(function(o){
-    if(!o||!o.st)return; var c=0;
-    var clr={};(o.cleared||[]).forEach(function(x){clr[x]=1;});
-    for(var k in o.st){var s=o.st[k]; if(clr[k])continue; if((s==='regen'||s==='fond')&&k.indexOf('\u00b7')<0&&have[k]){delete have[k];c++;}}
-    if(c)setTimeout(function(){$('st').textContent+=' '+c+' sprite(s) à refaire d\u2019après la revue.';},900);
+  .then(function(){return fetch('https://raw.githubusercontent.com/dftczz2nzj-bit/psychic-fortnight/revue-data/tools/revue/etat.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r;}).catch(function(){return fetch('https://api.github.com/repos/dftczz2nzj-bit/psychic-fortnight/contents/tools/revue/etat.json?ref=revue-data&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});});})
+  .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(o){
+    if(!o||!o.st)throw 0; var c=0,t=0;
+    for(var k in o.st){var s=o.st[k]; if((s==='regen'||s==='fond')&&k.indexOf('\u00b7')<0){t++; if(have[k]){delete have[k];c++;}}}
+    setTimeout(function(){$('st').textContent+=' Revue : '+t+' sprite(s) marqué(s) à régénérer, '+c+' retiré(s) des images existantes pour être refaits.';},900);
+  }).catch(function(){setTimeout(function(){$('st').textContent+=' ⚠ État de la revue illisible (réseau) : les sprites à régénérer ne sont pas proposés. Recharge la page.';},900);
   }).catch(function(){}).then(function(){
     return fetch(CAT_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();});
   }).then(function(a){
