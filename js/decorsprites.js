@@ -1,3 +1,4 @@
+import { BORDS } from './data/bords.js';
 // Sprites de décor illustrés (assets/v2/decor/*.png, fond transparent) — chargés à la demande.
 import { project } from './geo.js';
 import { FAUNE } from './data/faune_regions.js';
@@ -87,6 +88,8 @@ export function setVariantUsage(on) { USED = on ? {} : null; }
 export const TREE_FALLBACK = { bouleau: 'foret_feuillus', meleze: 'foret_coniferes', pin_parasol: 'foret_coniferes', cypres: 'cedres', olivier: 'foret_feuillus', acacia: 'foret_feuillus', baobab: 'foret_feuillus',
   palmier_dattier: 'palmiers', cocotier: 'palmiers', erable: 'foret_feuillus', cerisier: 'foret_feuillus', pin_japonais: 'foret_coniferes', teck: 'foret_feuillus', banian: 'foret_feuillus', peuplier: 'foret_feuillus',
   camphrier: 'foret_feuillus', manguier: 'foret_feuillus', saxaoul: 'herbes' };
+const _sv = new Map();
+export function bordSev(im) { if (!im || !im.src) return 0; let v = _sv.get(im.src); if (v === undefined) { const m = /\/(d_[^/?]+)\.webp/.exec(im.src); v = m && BORDS[m[1]] ? BORDS[m[1]] : 0; _sv.set(im.src, v); } return v; }
 export function decorImg(dimg, k, seed = 0, x, y) {
   if (!(dimg.__var && dimg.__var[k] && dimg.__var[k].length) && !dimg[k] && TREE_FALLBACK[k]) k = TREE_FALLBACK[k];
   const v = dimg.__var && dimg.__var[k];
@@ -94,13 +97,13 @@ export function decorImg(dimg, k, seed = 0, x, y) {
     const n = v.length, s0 = Math.abs(seed | 0) % n, h = USED[k] || (USED[k] = { n: v.map(() => 0), pts: [] });
     let bi = s0, bs = Infinity;
     for (let j = 0; j < n; j++) {
-      const i = (s0 + j) % n; let sc = h.n[i] * 0.02;
+      const i = (s0 + j) % n; let sc = h.n[i] * 0.02 + bordSev(v[i]) * 50;
       if (x !== undefined) for (const p of h.pts) if (p.i === i) { const d2 = (p.x - x) ** 2 + (p.y - y) ** 2; if (d2 < 400) sc += 1 / (1 + d2 / 25); }   // les voisins (≈20 unités) comptent
       if (sc < bs - 1e-9) { bs = sc; bi = i; }
     }
     h.n[bi]++; if (x !== undefined) h.pts.push({ x, y, i: bi }); return v[bi];
   }
-  if (v && v.length) return v[Math.abs(seed | 0) % v.length];
+  if (v && v.length) { const ok = v.filter((q) => !bordSev(q)), L = ok.length ? ok : v; return L[Math.abs(seed | 0) % L.length]; }
   return dimg[k];
 }
 

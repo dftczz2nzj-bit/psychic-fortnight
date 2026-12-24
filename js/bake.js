@@ -86,9 +86,10 @@ export function bakeDecor(r, W = 4096, o = {}) {
     if (f.inland) { const img = decorImg(dimg, f.k, i, f.x, f.y); if (img) { put(img, f.x, f.y, w * 0.6, 0.85); cnt(f.k); } return; }
     SS.tryPlace(f.k, f.x, f.y, w, i);
   });
-  const devSwap = (q) => { const ph = DEV_SWAP[q.k]; if (!ph) return; if (DEV_VARS[q.k]) { const vs = dimg.__var && dimg.__var[q.k]; const ix = vs ? vs.indexOf(q.img) : 0; if (!DEV_VARS[q.k].includes((ix < 0 ? 0 : ix) + 1)) return; } const v = dimg.__var && dimg.__var[ph], ni = v && v.length ? v[Math.abs(Math.round(q.x * 7 + q.y * 13)) % v.length] : dimg[ph] || null; if (!ni) return; q.orig = q.img; q.img = ni; };
+  const devSwap = (q) => { const ph = DEV_SWAP[q.k]; if (!ph) return; if (DEV_VARS[q.k]) { const vs = dimg.__var && dimg.__var[q.k]; const ix = vs ? vs.indexOf(q.img) : 0; if (!DEV_VARS[q.k].includes((ix < 0 ? 0 : ix) + 1)) return; } const v = dimg.__var && dimg.__var[ph], pi = v && v.length ? Math.abs(Math.round(q.x * 7 + q.y * 13)) % v.length : 0, ni = v && v.length ? v[pi] : dimg[ph] || null; if (!ni) return; q.orig = q.img; q.img = ni; q.pi = pi; };
+  const devList = [], pullDev = (L) => { for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; if (q.orig) { const v = dimg.__var && dimg.__var[q.k]; devList.push([q.k, v ? v.indexOf(q.orig) : -1, +q.x.toFixed(3), +q.y.toFixed(3), +q.w.toFixed(3), q.anchor, q.pi || 0]); L.splice(i, 1); } } };
   for (const L2 of [SS.placed]) for (let i = L2.length - 1; i >= 0; i--) if (SHIP_KEYS.has(L2[i].k)) L2.splice(i, 1);
-  SS.placed.forEach(devSwap);
+  SS.placed.forEach(devSwap); pullDev(SS.placed);
   for (const q of SS.placed) { if (q.img) put(q.img, q.x, q.y, q.w, q.anchor); cnt(q.k); }
   // côtes : beaucoup de petits décors marins (poissons, tortues, barques, rochers…) selon la latitude, sans chevaucher
   if (o.seaFill ?? 1) {
@@ -201,7 +202,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
     } }
   for (const q of SL.placed) cnt(q.k);
   for (let i = SL.placed.length - 1; i >= 0; i--) if (SHIP_KEYS.has(SL.placed[i].k)) SL.placed.splice(i, 1);
-  SL.placed.forEach(devSwap);
+  SL.placed.forEach(devSwap); pullDev(SL.placed);
   for (const q of SL.placed) if (q.img) items.push({ y: q.y, img: q.img, x: q.x, w: q.w, a: q.anchor, an: true });
   items.sort((a, b) => a.y - b.y);
   for (const it of items) if (!it.an) put(it.img, it.x, it.y, it.w, it.a);
@@ -209,7 +210,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   c.restore();
   { const pk = (q, sea) => { const v = dimg.__var && dimg.__var[q.k]; const vi = v ? v.indexOf(q.orig || q.img) : -1; return [q.k, vi, +q.x.toFixed(3), +q.y.toFixed(3), +q.w.toFixed(3), q.anchor, sea ? 1 : 0]; };
     cv.placements = [...SS.placed.map((q) => pk(q, true)), ...SL.placed.map((q) => pk(q, false))].sort((a, b) => a[3] - b[3]); }
-  cv.stats = stats; cv.jpItems = jpItems.map(({ fb, ...q }) => q); setVariantUsage(false);
+  cv.devList = devList; cv.stats = stats; cv.jpItems = jpItems.map(({ fb, ...q }) => q); setVariantUsage(false);
   return cv;
 }
 
