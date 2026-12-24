@@ -1,3 +1,4 @@
+import { DEV_SCENES } from './data/dev_place2.js';
 import { buildRoadSprites, drawRoadSprites, buildRoadside, drawRoadside } from './roadsprites.js';
 import { LAND_RINGS, BBOX } from './data/land.js';
 import { RIVERS, MOUNTS } from './data/relief.js';
@@ -566,6 +567,7 @@ export class MapRenderer {
         ctx.save(); ctx.clip(this.landPath); for (const cq of calquesView(mo, yc, vw, s, () => this.requestDraw())) ctx.drawImage(cq.im, cq.x0, cq.y0, cq.w, cq.h); ctx.restore();
       }
       ctx.restore();
+      this.drawDevScenes(world, s);
     } else if (this.useSprites && this.layers.relief && this.dimg) {
       this.bgA = 0.58;
       // mer : tout ce qui est marin est coupé par la côte
@@ -763,6 +765,21 @@ export class MapRenderer {
     ctx.font = `700 ${Math.round(R * 0.26)}px Georgia, serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('N', 0, -R * 1.18);
+    ctx.restore();
+  }
+
+  /** Scènes de vie par province : placeholder habillé quand DEV est éteint, vrai sprite en DEV ; apparaissent en fondu dès le zoom ~20, selon le mois. */
+  drawDevScenes(world, s) {
+    if (s < 16) return; if (!this.dsImgs) this.dsImgs = {};
+    const mo = (this.season >= 0 ? this.season : ((window.__jeu && window.__jeu.game && window.__jeu.game.month) || 0)) + 1, cm = this.cam;
+    const x0 = cm.cx - cm.w / 2 / s - 3, x1 = cm.cx + cm.w / 2 / s + 3, y0 = cm.cy - cm.h / 2 / s - 3, y1 = cm.cy + cm.h / 2 / s + 3, a = Math.min(1, (s - 16) / 8) * 0.62;
+    const { ctx } = this; ctx.save(); world(); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = a;
+    for (const [k, x, y, mois, nv, ph] of DEV_SCENES) {
+      if (x < x0 || x > x1 || y < y0 || y > y1 || !mois.includes(mo)) continue;
+      const nm = window.__dev ? (nv > 1 ? (nv > 1 && (Math.abs(x * 7 + y * 13) | 0) % nv ? `${k}_${((Math.abs(x * 7 + y * 13) | 0) % nv) + 1}` : k) : k) : ph;
+      if (this.dsImgs[nm] === undefined) { this.dsImgs[nm] = null; const i2 = new Image(); i2.onload = () => { this.dsImgs[nm] = i2; this.requestDraw(); }; i2.src = `assets/v2/decor/${nm}.webp?v=1`; }
+      const im = this.dsImgs[nm]; if (!im) continue; const w = 2.3, h = w * im.height / im.width; ctx.drawImage(im, x - w / 2, y - h * 0.88, w, h);
+    }
     ctx.restore();
   }
 
