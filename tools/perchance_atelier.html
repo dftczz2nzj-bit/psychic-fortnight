@@ -509,7 +509,7 @@ function loadAll(){
   .then(function(){return fetch('https://raw.githubusercontent.com/dftczz2nzj-bit/psychic-fortnight/revue-data/tools/revue/etat.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r;}).catch(function(){return fetch('https://api.github.com/repos/dftczz2nzj-bit/psychic-fortnight/contents/tools/revue/etat.json?ref=revue-data&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});});})
   .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(o){
     if(!o||!o.st)throw 0; var c=0,t=0;
-    for(var k in o.st){var s=o.st[k]; if((s==='regen'||s==='fond')&&k.indexOf('\u00b7')<0){t++; if(have[k]){delete have[k];c++;}}}
+    var seen={};for(var k0 in o.st){var s=o.st[k0]; if(s!=='regen'&&s!=='fond')continue; var k=k0.split('\u00b7')[0]; if(seen[k])continue; seen[k]=1; t++; if(have[k]){delete have[k];c++;}}
     setTimeout(function(){$('st').textContent+=' Revue : '+t+' sprite(s) marqu\u00e9(s) \u00e0 r\u00e9g\u00e9n\u00e9rer, '+c+' retir\u00e9(s) des images existantes pour \u00eatre refaits.';},900);
   }).catch(function(){setTimeout(function(){$('st').textContent+=' \u26a0 \u00c9tat de la revue illisible (r\u00e9seau) : les sprites \u00e0 r\u00e9g\u00e9n\u00e9rer ne sont pas propos\u00e9s. Recharge la page.';},900);
   }).catch(function(){}).then(function(){
