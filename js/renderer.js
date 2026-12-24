@@ -12,6 +12,7 @@ import { bakeDecor, tinyFauna } from './bake.js';
 import { CULT_FONT } from './fonts.js';
 import { seasonLayer } from './saisons.js';
 import { drawSeasonSprites } from './saisonsprites.js';
+import { calqueImage } from './calques.js';
 import { yearClimate } from './climat.js';
 import { siteBuildingKey } from './icons.js';
 import { drawLevelBadge } from './unitsprites.js';
@@ -220,13 +221,13 @@ export class MapRenderer {
     await this.loadRoadTex();
     if (!this.dimg) this.dimg = await loadDecorSprites();
     await this.dimg.__ready;
-    const cv = bakeDecor(this, W, o); window.__bakeStats = cv.stats; if (!o.tile) window.__placements = cv.placements;
+    const cv = bakeDecor(this, W, o); window.__bakeStats = cv.stats; if (!o.tile) { window.__placements = cv.placements; window.__jpItems = cv.jpItems; }
     return cv.toDataURL('image/png');
   }
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=38'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=39'; });
     }
     if (this.bakedFauna === undefined) {
       this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=15'; });
@@ -285,7 +286,7 @@ export class MapRenderer {
       const x0 = i * tw, y0 = j * th;
       if (vx1 < x0 || vx0 > x0 + tw || vy1 < y0 || vy0 > y0 + th) continue;
       const key = `${lvl}${i}${j}`; let t = this.ltiles.get(key);
-      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/lv${lvl}_${i}${j}.webp?v=14`; }
+      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/lv${lvl}_${i}${j}.webp?v=15`; }
       t.f = this._lf;
       if (t.im) ctx.drawImage(t.im, x0, y0, tw + 0.02, th + 0.02);
       else { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, tw, th); ctx.clip(); ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
@@ -559,6 +560,10 @@ export class MapRenderer {
       ctx.save(); world(); ctx.globalAlpha = 0.62; ctx.imageSmoothingQuality = 'high';
       const lvl = s >= 36 ? 2 : s >= 22 ? 1 : 0;   // fond figé à niveaux : plus on zoome, plus il est détaillé (tuiles à la demande)
       if (lvl === 0) ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H); else this.drawLevel(lvl, s);
+      { // calques saisonniers (relief et forêts du mois), cuits à part : ils remplacent ce que le fond figé ne contient plus
+        const mo = this.season >= 0 ? this.season : ((window.__jeu && window.__jeu.game && window.__jeu.game.month) || 0), yc = yearClimate(this.seasonYear || 'n', (window.__jeu && window.__jeu.game && window.__jeu.game.year) || 1700);
+        const cq = calqueImage('Japon', mo, yc, () => this.requestDraw()); window.__calquesJP = !!cq; if (cq) ctx.drawImage(cq.im, cq.x0, cq.y0, cq.w, cq.h);
+      }
       ctx.restore();
     } else if (this.useSprites && this.layers.relief && this.dimg) {
       this.bgA = 0.58;

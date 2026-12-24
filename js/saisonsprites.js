@@ -19,7 +19,8 @@ function onLand(path, x, y) {
 // paliers de lisibilité : [zoom mini d'apparition, taille mini à l'écran en px, taille maxi à l'écran en px]
 const TIER = { 'Relief et neige': [0, 26, 150], 'Mer et vents': [0, 26, 150], 'Glace et eau': [0, 22, 130], 'Champs et récoltes': [16, 18, 120], 'Fêtes et scènes': [24, 16, 90], 'Nomades et élevage': [24, 14, 80], 'Faune migratrice': [30, 14, 70], 'Arbres': [40, 11, 60] };
 const TIER_D = [30, 14, 80];
-function fit(w, s, t) { const lo = t[1] / s, hi = t[2] / s; return Math.min(hi, Math.max(lo, w)); }
+function fit(w) { return w; }   // les sprites gardent leur taille sur la carte ; seul le zoom décide de leur apparition
+function fade(s, t) { return Math.min(1, Math.max(0, (s - t[0]) / Math.max(4, t[0] * 0.35))); }
 const CACHE = new Map();
 // ---- arbres vivants : chaque arbre a un seuil propre, l'automne / la neige les gagnent un à un ----
 const SP = [  // [poids, vert, automne, nu, neige, lat min, lat max]
@@ -91,13 +92,13 @@ function placements(m, region, landPath) {
 export function drawSeasonSprites(ctx, m, landPath, region, redraw, alpha = 1, yc = { shift: 0, dT: 0 }, sc = 40) {
   const L = placements(m, region, landPath);
   ctx.save(); ctx.globalAlpha = Math.min(1, alpha);
-  if (region === 'Japon') drawTrees(ctx, m, landPath, region, redraw, yc, sc);
+  if (region === 'Japon' && !window.__calquesJP) drawTrees(ctx, m, landPath, region, redraw, yc, sc);
   for (const p of L) {
     if (DEV_FILES.has(p.f) && !window.__dev) continue;
-    const t = TIER[p.g] || TIER_D; if (sc < t[0]) continue;
+    const t = TIER[p.g] || TIER_D; if (sc < t[0]) continue; const fa = t[0] ? fade(sc, t) : 1;
     const im = img(p.f, redraw); if (!im) continue;
     const w = fit(p.s, sc, t), h = w * im.naturalHeight / im.naturalWidth;
-    ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+    ctx.save(); ctx.globalAlpha = Math.min(1, alpha) * fa; ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
   }
   ctx.restore();
 }

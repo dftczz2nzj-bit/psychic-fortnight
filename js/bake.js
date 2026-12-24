@@ -4,8 +4,12 @@ import { BBOX } from './data/land.js';
 import { FAUNE, ALIAS, SIZE, RARETE } from './data/faune_regions.js';
 import { seaExtra, SEA_W, DEV_SWAP, DEV_VARS, SHIP_KEYS } from './data/placement2.js';
 import { buildRoadSprites, drawRoadSprites } from './roadsprites.js';
+import { regionAt } from './climat.js';
 import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage, decorKey, mountKey } from './decorsprites.js';
 
+// Calques saisonniers : le décor « saisonnier » (relief, forêts) de ces régions n'est pas dans le fond figé ; il est cuit à part, un calque par mois (js/calques.js).
+export const CAL = { on: true, regions: ['Japon'] };
+const CAL_KEYS = new Set(['mont_rond', 'mont_rocs', 'mont_neige', 'colline', 'colline_tempere', 'colline_boreale', 'colline_steppe', 'colline_aride', 'colline_mediterraneenne', 'colline_rizieres', 'colline_tropicale', 'chaine_aride', 'chaine_forestiere', 'chaine_himalaya', 'chaine_karst', 'chaine_steppe', 'chaine_volcanique', 'volcan', 'foret_feuillus', 'foret_coniferes', 'cedres', 'pin_japonais', 'bambous', 'erable', 'cerisier', 'bouleau']);
 const rnd = (i) => { const x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453; return x - Math.floor(x); };
 const vary = (i) => 0.4 + 1.7 * Math.pow(rnd(i), 1.8); // 0.4 … 2.1, surtout du petit
 
@@ -131,9 +135,11 @@ export function bakeDecor(r, W = 4096, o = {}) {
   // terre
   c.save(); c.setTransform(k, 0, 0, k, -OX, -OY); c.clip(r.landPath);
   if (!o.noRelief && (o.routes ?? 0) && r.roadTex) { const rs = buildRoadSprites(r.game, r.roadTex, () => true); drawRoadSprites(c, rs, 1000, o.roadW ?? 0.1, [-9, -9, 999, 999], () => 1); stats.ROUTES = rs.length; }
-  const items = [];
-  if (!o.noRelief) r.decor.forEach((d, i) => { const dk = decorKey(d); if (d.fade > (o.fade ?? 0.3) || !dk) return; const img = decorImg(dimg, dk, d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(dk), items.push({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }); });
-  if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % (o.mstep ?? 2)) return; const img = decorImg(dimg, mountKey(m, i), i, m.x, m.y); if (img) items.push({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }); });
+  const items = [], jpItems = [];
+  const calOf = (x, y) => { if (!CAL.on) return null; const [la, lo] = unproject(x, y); const g = regionAt(la, lo); return CAL.regions.includes(g) ? g : null; };
+  const addItem = (it, key, img) => { const g = calOf(it.x, it.y); if (g && CAL_KEYS.has(key)) { const v = dimg.__var && dimg.__var[key]; jpItems.push({ k: key, x: it.x, y: it.y, w: it.w, a: it.a, vi: v ? Math.max(0, v.indexOf(img)) : 0, reg: g, fb: img }); } else items.push(it); };
+  if (!o.noRelief) r.decor.forEach((d, i) => { const dk = decorKey(d); if (d.fade > (o.fade ?? 0.3) || !dk) return; const img = decorImg(dimg, dk, d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(dk), addItem({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }, dk, img); });
+  if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % (o.mstep ?? 2)) return; const img = decorImg(dimg, mountKey(m, i), i, m.x, m.y); if (img) addItem({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }, mountKey(m, i), img); });
   // remplissage : sur toute la terre, un décor de biome (repris des éléments voisins) pour que la carte paraisse habillée de loin
   if (!o.noRelief && (o.fill ?? 1)) {
     const src = [...r.decor.filter((d) => decorKey(d)), ...r.mountains.map((m, i) => ({ x: m.x, y: m.y, m, i, size: m.s }))];
@@ -150,7 +156,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
       const d = near(px, py); if (!d) continue;
       const key = d.m ? mountKey(d.m, d.i) : decorKey(d);
       const img = decorImg(dimg, key, fi, px, py); if (!img) continue;
-      cnt(key); items.push({ y: py, img, x: px, w: KR * (d.m ? 1.5 : 1.0) * (d.size || 1) * vary(fi + 17) * 0.9, a: d.m ? 0.9 : 0.92 }); nf++;
+      cnt(key); addItem({ y: py, img, x: px, w: KR * (d.m ? 1.5 : 1.0) * (d.size || 1) * vary(fi + 17) * 0.9, a: d.m ? 0.9 : 0.92 }, key, img); nf++;
     }
     stats.FILL = nf;
   }
@@ -203,7 +209,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   c.restore();
   { const pk = (q, sea) => { const v = dimg.__var && dimg.__var[q.k]; const vi = v ? v.indexOf(q.orig || q.img) : -1; return [q.k, vi, +q.x.toFixed(3), +q.y.toFixed(3), +q.w.toFixed(3), q.anchor, sea ? 1 : 0]; };
     cv.placements = [...SS.placed.map((q) => pk(q, true)), ...SL.placed.map((q) => pk(q, false))].sort((a, b) => a[3] - b[3]); }
-  cv.stats = stats; setVariantUsage(false);
+  cv.stats = stats; cv.jpItems = jpItems.map(({ fb, ...q }) => q); setVariantUsage(false);
   return cv;
 }
 
