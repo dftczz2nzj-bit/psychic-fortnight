@@ -79,10 +79,12 @@ function placements(m, region, landPath) {
     const [x, y] = project(la, lo); if (onLand(landPath, x, y)) pts.push([x, y, la, lo]);
   }
   for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
-  const n = Math.min(pts.length, Math.round(24 + keys.length * 2.5));
-  for (let i = 0; i < n && keys.length; i++) {
-    const k = keys[Math.floor(rnd() * keys.length)], d = SAISONS_PLAN[k];
-    cand.push({ x: pts[i][0], y: pts[i][1], g: d.g, f: d.f[Math.floor(rnd() * d.f.length)], s: (SIZE[d.g] || 1.2) * (0.85 + rnd() * 0.3), flip: rnd() < 0.5 });
+  const n = Math.min(pts.length, Math.round(14 + keys.length * 1.1));
+  // espacement : deux sprites ne se recouvrent pas (distance proportionnelle à leur taille), pour aérer la carte
+  for (let i = 0; i < pts.length && cand.length < n && keys.length; i++) {
+    const k = keys[Math.floor(rnd() * keys.length)], d = SAISONS_PLAN[k], sz = (SIZE[d.g] || 1.2) * (0.85 + rnd() * 0.3);
+    if (cand.some((q) => Math.hypot(q.x - pts[i][0], q.y - pts[i][1]) < 0.62 * (q.s + sz) + 0.25)) continue;
+    cand.push({ x: pts[i][0], y: pts[i][1], g: d.g, f: d.f[Math.floor(rnd() * d.f.length)], s: sz, flip: rnd() < 0.5 });
   }
   cand.sort((a, b) => a.y - b.y); CACHE.set(key, cand); return cand;
 }
