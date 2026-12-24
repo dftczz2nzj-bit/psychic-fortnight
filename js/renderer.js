@@ -4,7 +4,7 @@ import { RIVERS, MOUNTS } from './data/relief.js';
 import { REGION_LABELS } from './data/labels.js';
 import { POLITIES } from './data/polities.js';
 import { BUILDINGS, KINDS, SPECIALTIES } from './data/buildings.js';
-import { WORLD_W, WORLD_H, KX, project, clamp, mulberry32 } from './geo.js';
+import { WORLD_W, WORLD_H, KX, project, unproject, clamp, mulberry32 } from './geo.js';
 import { GLYPHS, glyphFor, drawMountain } from './glyphs.js';
 import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor, isLandAt } from './terrain.js';
@@ -13,7 +13,7 @@ import { CULT_FONT } from './fonts.js';
 import { seasonLayer } from './saisons.js';
 import { drawSeasonSprites } from './saisonsprites.js';
 import { calquesView } from './calques.js';
-import { yearClimate } from './climat.js';
+import { yearClimate, weather, regionAt } from './climat.js';
 import { siteBuildingKey } from './icons.js';
 import { drawLevelBadge } from './unitsprites.js';
 import { reliefKey } from './relief_keys.js';
@@ -784,7 +784,8 @@ export class MapRenderer {
     if (s < 12 || !this.roadSprites) return;
     if (!this._brs || this._brsFor !== this.roadSprites) {
       this._brsFor = this.roadSprites; const out = [], ponts = this.game.sites.filter((q) => q.kind === 'pont');
-      const riv = RIVERS.map((q) => { const p = q.pts.map(([la, lo]) => project(la, lo)); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const t of p) { x0 = Math.min(x0, t[0]); x1 = Math.max(x1, t[0]); y0 = Math.min(y0, t[1]); y1 = Math.max(y1, t[1]); } return { p, x0, y0, x1, y1, imp: Math.min(1, (q.pts.length / 40)) }; });
+      const tot = {}; for (const q of RIVERS) if (q.name) tot[q.name] = (tot[q.name] || 0) + q.pts.length; const mxT = Math.max(...Object.values(tot));
+      const riv = RIVERS.map((q) => { const p = q.pts.map(([la, lo]) => project(la, lo)); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const t of p) { x0 = Math.min(x0, t[0]); x1 = Math.max(x1, t[0]); y0 = Math.min(y0, t[1]); y1 = Math.max(y1, t[1]); } return { p, x0, y0, x1, y1, imp: Math.min(1, Math.pow((tot[q.name] || 4) / mxT, 0.55) * (q.major ? 1 : 0.7)) }; });
       const o = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
       for (const rd of this.roadSprites) {
         const done = new Set();
@@ -797,21 +798,39 @@ export class MapRenderer {
             const t = d3 / (d3 - d4), x = c[0] + (d[0] - c[0]) * t, y = c[1] + (d[1] - c[1]) * t, key = Math.round(x * 4) + ',' + Math.round(y * 4);
             if (done.has(key)) continue; done.add(key);
             if (rd.a.kind === 'pont' || rd.b.kind === 'pont' || ponts.some((q) => Math.hypot(q.x - x, q.y - y) < 0.8)) continue;
-            out.push({ x, y, ang: Math.atan2(b[1] - a[1], b[0] - a[0]), imp: R.imp });
+            { const [la, lo] = unproject(x, y); out.push({ x, y, ang: Math.atan2(b[1] - a[1], b[0] - a[0]), imp: R.imp, ri: rd.imp, la, lo, reg: regionAt(la, lo), h: Math.abs(Math.round(x * 997 + y * 463)) % 7 }); }
           }
         }
       }
       this._brs = out;
     }
     const { ctx, cam } = this, v = [cam.cx - cam.w / 2 / s - 1, cam.cy - cam.h / 2 / s - 1, cam.cx + cam.w / 2 / s + 1, cam.cy + cam.h / 2 / s + 1];
+    const mo = this.season >= 0 ? this.season : ((window.__jeu && window.__jeu.game && window.__jeu.game.month) || 0);
     ctx.save(); world();
     for (const b of this._brs) {
       if (b.x < v[0] || b.x > v[2] || b.y < v[1] || b.y > v[3]) continue;
-      const rw = (1.1 + b.imp * (2.6 + s * 0.085)) / s, L = Math.max(0.16, rw * 2.1 + 0.08), W = Math.max(0.07, 0.09);
-      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang);
-      ctx.globalAlpha = 0.95; ctx.fillStyle = '#e4d6b2'; ctx.strokeStyle = '#4b3a22'; ctx.lineWidth = 1.3 / s;
-      ctx.beginPath(); ctx.rect(-L / 2, -W / 2, L, W); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-L / 2, -W / 2 - 0.012); ctx.lineTo(L / 2, -W / 2 - 0.012); ctx.moveTo(-L / 2, W / 2 + 0.012); ctx.lineTo(L / 2, W / 2 + 0.012); ctx.stroke();
+      // traversée selon la taille du fleuve, l'importance de la route et la saison (histoire : peu de ponts sur les grands fleuves)
+      const w = b.reg ? weather(b.reg, b.la, mo) : { T: 15, flood: 0 };
+      let type;
+      if (b.imp >= 0.38) type = w.T < -6 ? 'glace' : (b.ri >= 3 && w.flood < 0.3 ? 'pontons' : 'bac');
+      else if (b.imp >= 0.27) type = w.flood > 0.3 ? 'bac' : b.ri >= 2 ? 'pont' : w.T < -8 ? 'glace' : 'gue';
+      else type = 'pont';
+      const rw = (1.1 + b.imp * (2.6 + s * 0.085)) / s, L = Math.max(0.16, rw * 2.1 + 0.08), W = 0.09;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang); ctx.globalAlpha = 0.95; ctx.lineWidth = 1.3 / s; ctx.strokeStyle = '#4b3a22'; ctx.fillStyle = '#e4d6b2';
+      if (type === 'pont' || type === 'pontons') {
+        if (type === 'pont') { ctx.beginPath(); ctx.rect(-L / 2, -W / 2, L, W); ctx.fill(); ctx.stroke(); }
+        else { const n = Math.max(4, Math.round(L / 0.06)); for (let i = 0; i < n; i++) { const x = -L / 2 + (i + 0.5) * L / n; ctx.beginPath(); ctx.ellipse(x, 0, L / n * 0.42, W * 0.75, 0, 0, 6.283); ctx.fill(); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.lineTo(L / 2, 0); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(-L / 2, -W / 2 - 0.012); ctx.lineTo(L / 2, -W / 2 - 0.012); ctx.moveTo(-L / 2, W / 2 + 0.012); ctx.lineTo(L / 2, W / 2 + 0.012); ctx.stroke();
+      } else if (type === 'gue') {   // gué : pierres alignées en travers du lit
+        ctx.fillStyle = '#c9b88e'; const n = Math.max(5, Math.round(L / 0.05)); for (let i = 0; i < n; i++) { const x = -L / 2 + (i + 0.5) * L / n; ctx.beginPath(); ctx.ellipse(x, ((i % 2) - 0.5) * 0.02, 0.02, 0.014, 0, 0, 6.283); ctx.fill(); ctx.stroke(); }
+      } else if (type === 'bac') {   // bac : une barque posée sur le fleuve, amarrée en travers
+        const off = (b.h - 3) * 0.02; ctx.translate(off, 0); ctx.rotate(1.2); ctx.scale(1.7, 1.7); ctx.fillStyle = '#b79a62'; ctx.lineWidth = 1.1 / s / 1.7;
+        ctx.beginPath(); ctx.moveTo(-0.08, 0); ctx.quadraticCurveTo(0, 0.045, 0.08, 0); ctx.quadraticCurveTo(0, -0.012, -0.08, 0); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 0.004); ctx.lineTo(0, -0.07); ctx.moveTo(0, -0.07); ctx.lineTo(0.04, -0.04); ctx.lineTo(0, -0.02); ctx.stroke();
+      } else {   // glace : bande blanche craquelée
+        ctx.globalAlpha = 0.8; ctx.fillStyle = '#f3f7fb'; ctx.beginPath(); ctx.rect(-L / 2, -W * 0.7, L, W * 1.4); ctx.fill(); ctx.globalAlpha = 0.9; ctx.strokeStyle = '#8fa3b8';
+        ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.lineTo(-L * 0.15, -0.01); ctx.lineTo(L * 0.1, 0.012); ctx.lineTo(L / 2, 0); ctx.stroke();
+      }
       ctx.restore();
     }
     ctx.restore();
