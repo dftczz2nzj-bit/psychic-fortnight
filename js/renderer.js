@@ -12,7 +12,7 @@ import { bakeDecor, tinyFauna } from './bake.js';
 import { CULT_FONT } from './fonts.js';
 import { seasonLayer } from './saisons.js';
 import { drawSeasonSprites } from './saisonsprites.js';
-import { calqueImage } from './calques.js';
+import { calquesView } from './calques.js';
 import { yearClimate } from './climat.js';
 import { siteBuildingKey } from './icons.js';
 import { drawLevelBadge } from './unitsprites.js';
@@ -227,10 +227,10 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=39'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=40'; });
     }
     if (this.bakedFauna === undefined) {
-      this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=15'; });
+      this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=16'; });
     }
     if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;
@@ -286,7 +286,7 @@ export class MapRenderer {
       const x0 = i * tw, y0 = j * th;
       if (vx1 < x0 || vx0 > x0 + tw || vy1 < y0 || vy0 > y0 + th) continue;
       const key = `${lvl}${i}${j}`; let t = this.ltiles.get(key);
-      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/lv${lvl}_${i}${j}.webp?v=15`; }
+      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/lv${lvl}_${i}${j}.webp?v=16`; }
       t.f = this._lf;
       if (t.im) ctx.drawImage(t.im, x0, y0, tw + 0.02, th + 0.02);
       else { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, tw, th); ctx.clip(); ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
@@ -562,7 +562,8 @@ export class MapRenderer {
       if (lvl === 0) ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H); else this.drawLevel(lvl, s);
       { // calques saisonniers (relief et forêts du mois), cuits à part : ils remplacent ce que le fond figé ne contient plus
         const mo = this.season >= 0 ? this.season : ((window.__jeu && window.__jeu.game && window.__jeu.game.month) || 0), yc = yearClimate(this.seasonYear || 'n', (window.__jeu && window.__jeu.game && window.__jeu.game.year) || 1700);
-        const cq = calqueImage('Japon', mo, yc, () => this.requestDraw()); window.__calquesJP = !!cq; if (cq) ctx.drawImage(cq.im, cq.x0, cq.y0, cq.w, cq.h);
+        const cm = this.cam, vw = [cm.cx - cm.w / 2 / s - 1, cm.cy - cm.h / 2 / s - 1, cm.cx + cm.w / 2 / s + 1, cm.cy + cm.h / 2 / s + 1];
+        ctx.save(); ctx.clip(this.landPath); for (const cq of calquesView(mo, yc, vw, s, () => this.requestDraw())) ctx.drawImage(cq.im, cq.x0, cq.y0, cq.w, cq.h); ctx.restore();
       }
       ctx.restore();
     } else if (this.useSprites && this.layers.relief && this.dimg) {
@@ -628,7 +629,7 @@ export class MapRenderer {
     if (this.layers.relief && !this.useSprites) { this.drawShips(); this.drawDecor(); this.drawMountains(); }
 
     // routes
-    if (this.layers.roads) this.drawRoads(world, screen, s);
+    if (this.layers.roads) { this.drawRoads(world, screen, s); this.drawBridges(world, s); }
 
     // noms de régions
     if (this.layers.labels) this.drawRegionLabels();
@@ -774,6 +775,44 @@ export class MapRenderer {
       let im = null;
       for (const nm of names) { if (this.devImgs[nm] === undefined) { this.devImgs[nm] = null; const i2 = new Image(); i2.onload = () => { this.devImgs[nm] = i2; this.requestDraw(); }; i2.src = `assets/v2/decor/${nm}.webp?v=14`; } im = im || this.devImgs[nm]; }
       if (!im) continue; const h = w * im.height / im.width; ctx.drawImage(im, x - w / 2, y - h * anchor, w, h);
+    }
+    ctx.restore();
+  }
+
+  /** Un pont dessiné à chaque endroit où une route franchit un fleuve (sauf là où un lieu « pont » existe déjà). */
+  drawBridges(world, s) {
+    if (s < 12 || !this.roadSprites) return;
+    if (!this._brs || this._brsFor !== this.roadSprites) {
+      this._brsFor = this.roadSprites; const out = [], ponts = this.game.sites.filter((q) => q.kind === 'pont');
+      const riv = RIVERS.map((q) => { const p = q.pts.map(([la, lo]) => project(la, lo)); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const t of p) { x0 = Math.min(x0, t[0]); x1 = Math.max(x1, t[0]); y0 = Math.min(y0, t[1]); y1 = Math.max(y1, t[1]); } return { p, x0, y0, x1, y1, imp: Math.min(1, (q.pts.length / 40)) }; });
+      const o = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      for (const rd of this.roadSprites) {
+        const done = new Set();
+        for (const R of riv) {
+          if (R.x1 < rd.x0 - 0.2 || R.x0 > rd.x1 + 0.2 || R.y1 < rd.y0 - 0.2 || R.y0 > rd.y1 + 0.2) continue;
+          for (let i = 1; i < rd.pts.length; i++) for (let k = 1; k < R.p.length; k++) {
+            const a = rd.pts[i - 1], b = rd.pts[i], c = R.p[k - 1], d = R.p[k];
+            const d1 = o(c, d, a), d2 = o(c, d, b), d3 = o(a, b, c), d4 = o(a, b, d);
+            if ((d1 > 0) === (d2 > 0) || (d3 > 0) === (d4 > 0)) continue;
+            const t = d3 / (d3 - d4), x = c[0] + (d[0] - c[0]) * t, y = c[1] + (d[1] - c[1]) * t, key = Math.round(x * 4) + ',' + Math.round(y * 4);
+            if (done.has(key)) continue; done.add(key);
+            if (rd.a.kind === 'pont' || rd.b.kind === 'pont' || ponts.some((q) => Math.hypot(q.x - x, q.y - y) < 0.8)) continue;
+            out.push({ x, y, ang: Math.atan2(b[1] - a[1], b[0] - a[0]), imp: R.imp });
+          }
+        }
+      }
+      this._brs = out;
+    }
+    const { ctx, cam } = this, v = [cam.cx - cam.w / 2 / s - 1, cam.cy - cam.h / 2 / s - 1, cam.cx + cam.w / 2 / s + 1, cam.cy + cam.h / 2 / s + 1];
+    ctx.save(); world();
+    for (const b of this._brs) {
+      if (b.x < v[0] || b.x > v[2] || b.y < v[1] || b.y > v[3]) continue;
+      const rw = (1.1 + b.imp * (2.6 + s * 0.085)) / s, L = Math.max(0.16, rw * 2.1 + 0.08), W = Math.max(0.07, 0.09);
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang);
+      ctx.globalAlpha = 0.95; ctx.fillStyle = '#e4d6b2'; ctx.strokeStyle = '#4b3a22'; ctx.lineWidth = 1.3 / s;
+      ctx.beginPath(); ctx.rect(-L / 2, -W / 2, L, W); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-L / 2, -W / 2 - 0.012); ctx.lineTo(L / 2, -W / 2 - 0.012); ctx.moveTo(-L / 2, W / 2 + 0.012); ctx.lineTo(L / 2, W / 2 + 0.012); ctx.stroke();
+      ctx.restore();
     }
     ctx.restore();
   }

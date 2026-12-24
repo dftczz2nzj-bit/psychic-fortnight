@@ -8,7 +8,7 @@ import { regionAt } from './climat.js';
 import { DECOR_MAP, SEA_KINDS, decorImg, setVariantUsage, decorKey, mountKey } from './decorsprites.js';
 
 // Calques saisonniers : le décor « saisonnier » (relief, forêts) de ces régions n'est pas dans le fond figé ; il est cuit à part, un calque par mois (js/calques.js).
-export const CAL = { on: true, regions: ['Japon'] };
+export const CAL = { on: true, regions: null };   // null = toutes les régions
 const CAL_KEYS = new Set(['mont_rond', 'mont_rocs', 'mont_neige', 'colline', 'colline_tempere', 'colline_boreale', 'colline_steppe', 'colline_aride', 'colline_mediterraneenne', 'colline_rizieres', 'colline_tropicale', 'chaine_aride', 'chaine_forestiere', 'chaine_himalaya', 'chaine_karst', 'chaine_steppe', 'chaine_volcanique', 'volcan', 'foret_feuillus', 'foret_coniferes', 'cedres', 'pin_japonais', 'bambous', 'erable', 'cerisier', 'bouleau']);
 const rnd = (i) => { const x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453; return x - Math.floor(x); };
 const vary = (i) => 0.4 + 1.7 * Math.pow(rnd(i), 1.8); // 0.4 … 2.1, surtout du petit
@@ -136,7 +136,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   c.save(); c.setTransform(k, 0, 0, k, -OX, -OY); c.clip(r.landPath);
   if (!o.noRelief && (o.routes ?? 0) && r.roadTex) { const rs = buildRoadSprites(r.game, r.roadTex, () => true); drawRoadSprites(c, rs, 1000, o.roadW ?? 0.1, [-9, -9, 999, 999], () => 1); stats.ROUTES = rs.length; }
   const items = [], jpItems = [];
-  const calOf = (x, y) => { if (!CAL.on) return null; const [la, lo] = unproject(x, y); const g = regionAt(la, lo); return CAL.regions.includes(g) ? g : null; };
+  const calOf = (x, y) => { if (!CAL.on) return null; const [la, lo] = unproject(x, y); const g = regionAt(la, lo); return g && (!CAL.regions || CAL.regions.includes(g)) ? g : null; };
   const addItem = (it, key, img) => { const g = calOf(it.x, it.y); if (g && CAL_KEYS.has(key)) { const v = dimg.__var && dimg.__var[key]; jpItems.push({ k: key, x: it.x, y: it.y, w: it.w, a: it.a, vi: v ? Math.max(0, v.indexOf(img)) : 0, reg: g, fb: img }); } else items.push(it); };
   if (!o.noRelief) r.decor.forEach((d, i) => { const dk = decorKey(d); if (d.fade > (o.fade ?? 0.3) || !dk) return; const img = decorImg(dimg, dk, d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(dk), addItem({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }, dk, img); });
   if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % (o.mstep ?? 2)) return; const img = decorImg(dimg, mountKey(m, i), i, m.x, m.y); if (img) addItem({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }, mountKey(m, i), img); });

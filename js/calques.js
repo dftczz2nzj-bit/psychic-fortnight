@@ -1,7 +1,7 @@
 // Calques saisonniers : relief et forêts d'une région, cuits à part (un calque transparent par mois) pour remplacer exactement ce que le fond figé ne contient plus.
 import { SAISONS_PLAN } from './data/saisons_plan.js';
 import { unproject, mulberry32 } from './geo.js';
-import { snowAt, regionAt } from './climat.js';
+import { snowAt, regionAt, weather } from './climat.js';
 
 const cl = (x) => Math.min(1, Math.max(0, x));
 const fl = (n) => (SAISONS_PLAN['d_s_' + n] || { f: [] }).f;
@@ -33,7 +33,8 @@ export async function bakeCalque(dimg, items, m, yc, K = 94) {
   x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
   const cv = document.createElement('canvas'); cv.width = Math.ceil((x1 - x0) * K); cv.height = Math.ceil((y1 - y0) * K);
   const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
-  const ops = [], t = m + 0.5 + yc.shift, me = m + yc.shift;
+  const ops = [], t = m + 0.5 + yc.shift, me = m + yc.shift, WARM = new Map();
+  const warm = (reg, la) => { const k = reg + Math.round(la); let v = WARM.get(k); if (v === undefined) { let mn = 99; for (let i = 0; i < 12; i++) mn = Math.min(mn, weather(reg, la, i).T); v = mn > 13; WARM.set(k, v); } return v; };
   const snowC = new Map();
   const snow = (reg, la) => { const k = reg + Math.round(la * 2); let s = snowC.get(k); if (s === undefined) { s = snowAt(reg, la, me, yc.dT); snowC.set(k, s); } return s; };
   const want = new Set();
@@ -45,12 +46,12 @@ export async function bakeCalque(dimg, items, m, yc, K = 94) {
       // une forêt = plusieurs arbres, chacun avec son propre seuil (automne, chute des feuilles, neige)
       const n = Math.max(10, Math.round(q.w * 22));
       for (let i = 0; i < n; i++) {
-        const sx = hash(q.x, q.y, 10 + i), sy = hash(q.x, q.y, 40 + i), ok = SP.filter((s) => la >= s[5] && la <= s[6]), tot = ok.reduce((a, s) => a + s[0], 0);
+        const sx = hash(q.x, q.y, 10 + i), sy = hash(q.x, q.y, 40 + i), ok0 = SP.filter((s) => Math.abs(la) >= s[5] && Math.abs(la) <= s[6]), ok = ok0.length ? ok0 : SP.slice(0, 3), tot = ok.reduce((a, s) => a + s[0], 0);
         let u = hash(q.x, q.y, 70 + i) * tot, sp = ok[0]; for (const s of ok) { u -= s[0]; if (u <= 0) { sp = s; break; } }
         const pr = hash(q.x + i, q.y, 5), pr2 = hash(q.x, q.y + i, 6), tv = Math.floor(hash(q.x, q.y, 90 + i) * 2);
         const dl = (la - 37) * 0.07, tA = t + dl, tS = t - dl;
         const a = cl((tA - 8.0) / 2.6), fa = cl((tA - 9.6) / 1.8), g = cl((tS - 2.8) / 1.8);
-        let st; if (t < 6.5) st = g > pr ? 'v' : 'n'; else st = a <= pr ? 'v' : fa <= pr ? 'a' : 'n';
+        let st; if (warm(q.reg, la)) st = 'v'; else if (t < 6.5) st = g > pr ? 'v' : 'n'; else st = a <= pr ? 'v' : fa <= pr ? 'a' : 'n';
         if (st === 'n' && S > pr2) st = 's';
         const f = pickF(fl(st === 'v' ? sp[1] : st === 'a' ? sp[2] : st === 'n' ? sp[3] : sp[4]), tv);
         if (!f) continue; want.add(f);
@@ -83,13 +84,23 @@ export async function bakeCalque(dimg, items, m, yc, K = 94) {
 // ---- affichage dans le jeu ----
 const LAY = new Map(); let META = null, METAP = null;
 const variantOf = (yc) => (yc.shift < -0.3 ? 'e' : yc.shift > 0.3 ? 'l' : 'n');
-const TRANS = new Set([2, 3, 9, 10]);
-export function calqueImage(region, m, yc, redraw) {
-  if (METAP === null) { METAP = fetch('assets/v2/calques/meta.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { META = j; redraw && redraw(); }); }
-  if (!META || !META[region]) return null;
-  const v = TRANS.has(m) ? variantOf(yc) : 'n', key = `${region}_${m}_${v}`;
-  let o = LAY.get(key);
-  if (!o) { o = { im: new Image(), ok: false }; o.im.onload = () => { o.ok = true; redraw && redraw(); }; o.im.src = `assets/v2/calques/${META[region].slug}_${m}_${v}.webp?v=${META.v || 1}`; LAY.set(key, o); }
-  return o.ok ? { im: o.im, ...META[region] } : null;
+function loadLayer(slug, m, v, redraw) {
+  const key = `${slug}_${m}_${v}`; let o = LAY.get(key);
+  if (!o) { o = { im: new Image(), ok: false }; o.im.onload = () => { o.ok = true; redraw && redraw(); }; o.im.src = `assets/v2/calques/${key}.webp?v=${META.v || 1}`; LAY.set(key, o); }
+  return o.ok ? o.im : null;
+}
+/** calques du mois à dessiner : vue d'ensemble (peu de zoom) ou calques détaillés des régions visibles. view = [x0, y0, x1, y1] en unités du monde. */
+export function calquesView(m, yc, view, scale, redraw, farBelow = 22) {
+  if (METAP === null) { METAP = fetch('assets/v2/calques/meta.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { META = j; window.__calquesJP = !!(j && j.Japon); redraw && redraw(); }); }
+  if (!META) return [];
+  const out = [];
+  if (scale < farBelow && META['*']) { const im = loadLayer(META['*'].slug, m, 'n', redraw); if (im) out.push({ im, ...META['*'] }); return out; }
+  for (const [reg, d] of Object.entries(META)) {
+    if (reg === 'v' || reg === '*') continue;
+    if (d.x0 + d.w < view[0] || d.x0 > view[2] || d.y0 + d.h < view[1] || d.y0 > view[3]) continue;
+    const v = (d.var || ['n']).includes(variantOf(yc)) && [2, 3, 9, 10].includes(m) ? variantOf(yc) : 'n';
+    const im = loadLayer(d.slug, m, v, redraw); if (im) out.push({ im, ...d });
+  }
+  return out;
 }
 export { regionAt };

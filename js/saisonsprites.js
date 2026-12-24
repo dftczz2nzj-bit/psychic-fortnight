@@ -33,27 +33,28 @@ const TREE_FILE = /^d_s_(feuillus|chene|erable|ginkgo|bouleau|kaki|conifere|pin_
 const fl = (n) => (SAISONS_PLAN['d_s_' + n] || { f: [] }).f;
 const cl = (x) => Math.min(1, Math.max(0, x));
 const TREES = new Map();
-function trees(region, landPath) {
-  if (TREES.has(region)) return TREES.get(region);
-  const rnd = mulberry32(9100), pts = [];
-  for (let lat = 30; lat <= 46; lat += 0.3) for (let lon = 128; lon <= 146.5; lon += 0.3) {
-    const la = lat + (rnd() - 0.5) * 0.28, lo = lon + (rnd() - 0.5) * 0.28;
+function trees(region, landPath, N = 210, seed = 9100, step = 0.3) {
+  const ck = region + N; if (TREES.has(ck)) return TREES.get(ck);
+  const rnd = mulberry32(seed), pts = [];
+  for (let lat = 30; lat <= 46; lat += step) for (let lon = 128; lon <= 146.5; lon += step) {
+    const la = lat + (rnd() - 0.5) * step * 0.93, lo = lon + (rnd() - 0.5) * step * 0.93;
     if (regionAt(la, lo) !== region) continue; const [x, y] = project(la, lo); if (onLand(landPath, x, y)) pts.push([x, y, la]);
   }
   for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
   const L = [];
-  for (const [x, y, la] of pts.slice(0, 210)) {
+  for (const [x, y, la] of pts.slice(0, N)) {
     const ev = rnd() < 0.4, ok = ev ? EVER : SP.filter((s) => la >= s[5] && la <= s[6]), tot = ok.reduce((a, s) => a + s[0], 0); let u = rnd() * tot, sp = ok[0];
     for (const s of ok) { u -= s[0]; if (u <= 0) { sp = s; break; } }
     L.push({ x, y, la, ev, sp, r: rnd(), r2: rnd(), v: Math.floor(rnd() * 2), s: 0.5 * (0.85 + rnd() * 0.3), flip: rnd() < 0.5 });
   }
-  L.sort((a, b) => a.y - b.y); TREES.set(region, L); return L;
+  L.sort((a, b) => a.y - b.y); TREES.set(ck, L); return L;
 }
 const pick = (n, v) => { const f = fl(n); return f.length ? f[Math.min(v, f.length - 1)] : null; };
-function drawTrees(ctx, m, landPath, region, redraw, yc, sc = 40) {
-  if (sc < TIER['Arbres'][0]) return;
+function drawTrees(ctx, m, landPath, region, redraw, yc, sc = 40, list = null, k = 1, minZ = TIER['Arbres'][0]) {
+  if (sc < minZ) return;
+  const fa = minZ ? Math.min(1, Math.max(0, (sc - minZ) / Math.max(4, minZ * 0.35))) : 1; if (fa < 1) ctx.globalAlpha *= fa;
   const t = m + 0.5 + yc.shift, me = m + yc.shift - 0.0, reg = region, snowCache = new Map();
-  for (const p of trees(region, landPath)) {
+  for (const p of (list || trees(region, landPath))) {
     const k = Math.round(p.la * 2); let S = snowCache.get(k); if (S === undefined) { S = snowAt(reg, p.la, me, yc.dT); snowCache.set(k, S); }
     const dl = (p.la - 37) * 0.07, tA = t + dl, tS = t - dl; let f = null;
     if (p.ev) { if (S > p.r2) f = pick(p.sp[1], p.v); }
@@ -64,7 +65,7 @@ function drawTrees(ctx, m, landPath, region, redraw, yc, sc = 40) {
       f = pick(st === 'v' ? p.sp[1] : st === 'a' ? p.sp[2] : st === 'n' ? p.sp[3] : p.sp[4], p.v);
     }
     if (!f) continue; const im = img(f, redraw); if (!im) continue;
-    const w = fit(p.s, sc, TIER['Arbres']), h = w * im.naturalHeight / im.naturalWidth;
+    const w = p.s * k, h = w * im.naturalHeight / im.naturalWidth;
     ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
   }
 }
@@ -89,10 +90,29 @@ function placements(m, region, landPath) {
   }
   cand.sort((a, b) => a.y - b.y); CACHE.set(key, cand); return cand;
 }
+const TINY_G = ['d_herbes.webp', 'd_herbes_2.webp', 'd_rochers.webp', 'd_roseaux.webp', 'd_herbes_3.webp', 'd_rochers_2.webp'];
+let TINYP = null;
+function tinyGround(region, landPath) {
+  if (TINYP) return TINYP;
+  const rnd = mulberry32(9300), pts = [];
+  for (let lat = 30; lat <= 46; lat += 0.14) for (let lon = 128; lon <= 146.5; lon += 0.14) {
+    const la = lat + (rnd() - 0.5) * 0.13, lo = lon + (rnd() - 0.5) * 0.13;
+    if (regionAt(la, lo) !== region) continue; const [x, y] = project(la, lo); if (onLand(landPath, x, y)) pts.push([x, y]);
+  }
+  for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  TINYP = pts.slice(0, 700).map(([x, y]) => ({ x, y, f: TINY_G[Math.floor(rnd() * TINY_G.length)], s: 0.1 + rnd() * 0.1, flip: rnd() < 0.5 })).sort((a, b) => a.y - b.y);
+  return TINYP;
+}
 export function drawSeasonSprites(ctx, m, landPath, region, redraw, alpha = 1, yc = { shift: 0, dT: 0 }, sc = 40) {
   const L = placements(m, region, landPath);
   ctx.save(); ctx.globalAlpha = Math.min(1, alpha);
   if (region === 'Japon' && !window.__calquesJP) drawTrees(ctx, m, landPath, region, redraw, yc, sc);
+  if (region === 'Japon' && sc >= 70) {   // tout petits décors, de la taille des décors de route : visibles seulement tout près
+    const fa = Math.min(1, (sc - 70) / 30), a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * fa;
+    for (const p of tinyGround(region, landPath)) { const im = img(p.f, redraw); if (!im) continue; const w = p.s, h = w * im.naturalHeight / im.naturalWidth; ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); }
+    ctx.globalAlpha = a0;
+    drawTrees(ctx, m, landPath, region, redraw, yc, sc, trees(region, landPath, 900, 9200, 0.13), 0.3, 70);
+  }
   for (const p of L) {
     if (DEV_FILES.has(p.f) && !window.__dev) continue;
     const t = TIER[p.g] || TIER_D; if (sc < t[0]) continue; const fa = t[0] ? fade(sc, t) : 1;
