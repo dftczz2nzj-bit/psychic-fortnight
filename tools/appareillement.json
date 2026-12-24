@@ -9965,8 +9965,14 @@
   ],
   "n": 2,
   "cat": "décor",
-  "regions": [],
-  "note": "à décider (aucune règle)"
+  "regions": [
+   "Himalaya",
+   "Tibet",
+   "Cachemire",
+   "Népal",
+   "Afghanistan",
+   "Turkestan oriental"
+  ]
  },
  "d_leviathan": {
   "files": [
@@ -14594,8 +14600,14 @@
   ],
   "n": 2,
   "cat": "saison",
-  "regions": [],
-  "note": "à décider (aucune règle)"
+  "regions": [
+   "Turkestan oriental",
+   "Transoxiane",
+   "Gobi",
+   "Mongolie",
+   "Steppe kirghize",
+   "Afghanistan"
+  ]
  },
  "d_s_pin_parasol_neige": {
   "files": [
@@ -14705,8 +14717,13 @@
   ],
   "n": 2,
   "cat": "saison",
-  "regions": [],
-  "note": "à décider (aucune règle)"
+  "regions": [
+   "Sibérie",
+   "Mandchourie",
+   "Mongolie",
+   "Steppe kirghize",
+   "Tibet"
+  ]
  },
  "d_s_renne_evenk_ete": {
   "files": [
@@ -15501,18 +15518,6 @@
    "Transoxiane",
    "Khorassan"
   ]
- },
- "d_sablier": {
-  "files": [
-   "d_sablier",
-   "d_sablier_2",
-   "d_sablier_3",
-   "d_sablier_4"
-  ],
-  "n": 4,
-  "cat": "décor",
-  "regions": [],
-  "note": "à décider (aucune règle)"
  },
  "d_saiga": {
   "files": [

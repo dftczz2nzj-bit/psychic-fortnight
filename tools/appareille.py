@@ -28,7 +28,7 @@ KW=[('ble|battage|chaume|semailles|labour|moisson',IR+LV+IN[:6]+EA[2:4]+['Corée
 ('eglise|ethiop',['Abyssinie']),('alpage|alpin|paysans_europe|bucherons|charbonniers|cigogne|cigognes',['Anatolie','Caucase','Syrie']),('pelerin|priere|cafe_arabe|marabout|eid|hajj',AR+AF[:3]+LV[:2]+IR[:1]),('marche|marchands|relais|peage|etal|voyageurs|garde_ville|forgerons|mineurs|potiers|potier',ALL),
 ('moine|monk|bouddh|temple|danse|danseuses|fete|festival|conteur|cortege',ALL)]
 MER={'baleine|cachalot|orque|requin|narval|poulpe|kraken|leviathan|hydre|serpent_mer|trombe|maelstrom|cyclone_spirale|orage_mer|icebergs|glacier|triton|sirene|thons|tortue|crabe|peche|pecheurs|barque|radeau|galere|brulot|jonque_pirate':'mers'}
-FIX={'d_amazones':['Anatolie','Caucase'],'d_apsara_mer':['Cambodge','Siam','Java'],'d_ph_':[]}
+FIX={'d_leopard_neiges':['Himalaya', 'Tibet', 'Cachemire', 'Népal', 'Afghanistan', 'Turkestan oriental'],'d_s_peuplier_dore':['Turkestan oriental', 'Transoxiane', 'Gobi', 'Mongolie', 'Steppe kirghize', 'Afghanistan'],'d_s_renard_blanc':['Sibérie', 'Mandchourie', 'Mongolie', 'Steppe kirghize', 'Tibet'],'d_amazones':['Anatolie','Caucase'],'d_apsara_mer':['Cambodge','Siam','Java'],'d_ph_':[]}
 X2=[('himalaya|karakoram|hindoukouch|neves',['Himalaya','Cachemire','Népal','Afghanistan','Tibet']),('altai|tianshan|tsagaan|meleze|tente_noire|traite_juments|tonte|transhumance|paturage|bergers|chevaux_neige|mongol',['Mongolie','Gobi','Turkestan oriental','Steppe kirghize','Sibérie']),
 ('caucase|zagros|platane|chinar|grenadier|safran|olivier|cypres|pin_parasol|figuier|vendanges|vigne|abricotier|mi_automne',['Caucase','Anatolie','Perse','Syrie','Transoxiane','Khorassan']),('mangrove|jungle|jute|indigo|holi|songkran|loy_krathong|delta|palmier|palmiers',['Bengale','Orissa','Birmanie','Siam','Malaisie','Sumatra','Java','Malabar','Ceylan']),
 ('sichuan',['Sichuan']),('lac_sale|oued|mirage|vautours|sphinx|palmier_dattier|pelicans|flamant|crocodile|oeuf_roc|roc$|phare_antique|nuee',['Égypte','Mésopotamie','Arabie','Perse','Nubie','Soudan','Plateau iranien']),
@@ -41,6 +41,7 @@ fam=lambda f:(re.match(r'^(.*)_(\d+)$',f) or [0,f])[1] if re.match(r'^(.*)_(\d+)
 F=collections.defaultdict(list)
 for f in u:F[fam(f)].append(f)
 out={};stat=collections.Counter()
+F.pop('d_sablier',None)
 for k,fs in sorted(F.items()):
     base=k;e={'files':fs,'n':len(fs)}
     dk=next((x for x in (k,)+tuple(fs) if x in dv),None)
