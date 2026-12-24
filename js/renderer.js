@@ -578,9 +578,9 @@ export class MapRenderer {
 
     // saison (test) : teinte climatique du mois, sur la terre
     if (this.season >= 0 && this.useSprites) {
-      ctx.save(); world(); ctx.clip(this.landPath); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = Math.min(1, this.seasonA ?? 1); ctx.drawImage(seasonLayer(this.season), 0, 0, WORLD_W, WORLD_H); ctx.restore();
+      ctx.save(); world(); ctx.clip(this.landPath); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = Math.min(1, (this.seasonA ?? 1) * 0.2); ctx.drawImage(seasonLayer(this.season), 0, 0, WORLD_W, WORLD_H); ctx.restore();
     }
-    if (this.season >= 0 && this.useSprites && this.seasonSprites !== false) { ctx.save(); world(); drawSeasonSprites(ctx, this.season, this.landPath, 'Japon', () => this.requestDraw(), 1, yearClimate(this.seasonYear || 'n', (window.__jeu && window.__jeu.game && window.__jeu.game.year) || 1700)); ctx.restore(); }
+    if (this.season >= 0 && this.useSprites && this.seasonSprites !== false) { ctx.save(); world(); drawSeasonSprites(ctx, this.season, this.landPath, 'Japon', () => this.requestDraw(), 1, yearClimate(this.seasonYear || 'n', (window.__jeu && window.__jeu.game && window.__jeu.game.year) || 1700), s); ctx.restore(); }
     // fleuves : par-dessus le décor, largeur selon l'importance
     if (this.layers.relief) {
       ctx.save(); world(); ctx.clip(this.landPath); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
