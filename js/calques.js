@@ -91,7 +91,7 @@ function loadLayer(slug, m, v, redraw) {
 }
 /** calques du mois à dessiner : vue d'ensemble (peu de zoom) ou calques détaillés des régions visibles. view = [x0, y0, x1, y1] en unités du monde. */
 export function calquesView(m, yc, view, scale, redraw, farBelow = 22) {
-  if (METAP === null) { METAP = fetch('assets/v2/calques/meta.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { META = j; window.__calquesJP = !!(j && j.Japon); redraw && redraw(); }); }
+  if (METAP === null) { METAP = fetch('assets/v2/calques/meta.json?v=3').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { META = j; window.__calquesJP = !!(j && j.Japon); redraw && redraw(); }); }
   if (!META) return [];
   const out = [];
   if (scale < farBelow && META['*']) { const im = loadLayer(META['*'].slug, m, 'n', redraw); if (im) out.push({ im, ...META['*'] }); return out; }
