@@ -1,3 +1,4 @@
+import { PACTS } from './statecraft.js';
 import { PACT_REP } from './pact.js';
 import { RESOURCES } from '../data/resources.js';
 import { POLITIES } from '../data/polities.js';
@@ -86,6 +87,9 @@ export const diplo = {
   // ---------- guerre et paix ----------
   warMotive(a, b) {
     const p = this.pair(a, b);
+    if ((p.refus?.[a] ?? -99) > this.t - 18) return 'Tribut refusé';
+    if ((p.duplicity ?? -99) > this.t - 24) return 'Double jeu découvert';
+    if (p.toll > this.t - 6 && this.polities[b].cartaz) return 'Péages maritimes';
     if (p.rel < -30) return 'Hostilité ancienne';
     if (this.adjacentPolities(a, b)) return 'Frontière contestée';
     if (this.vassalsOf(b).length) return 'Protection d’un vassal';
@@ -97,13 +101,13 @@ export const diplo = {
     if (p.war) return 'Déjà en guerre';
     if (p.lord === a || p.lord === b) return 'Lié par un protectorat';
     if (p.alliance) return 'Allié';
-    return null;
+    return this.pactBlocksWar(a, b);
   },
   /** Met deux royaumes en guerre et annule tout ce qui est incompatible (trêve, traités, commerce). Renvoie false s'ils sont liés par un protectorat ou si l'un a disparu. */
   startWar(a, b, rel) {
     const p = this.pair(a, b);
     if (a === b || p.war || p.lord || !this.polities[a]?.alive || !this.polities[b]?.alive) return false;
-    p.war = true; p.since = this.t; p.sc = {}; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; p.rel = Math.min(p.rel, rel);
+    p.war = true; p.since = this.t; p.sc = {}; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; this.clearPacts(p); p.rel = Math.min(p.rel, rel);
     return true;
   },
   declareWar(a, b, notes = this.pendingNotes || []) {
@@ -126,6 +130,12 @@ export const diplo = {
       if (this.pair(q, a).alliance && !this.pair(q, b).alliance && !this.pair(q, b).war && this.rand() < 0.6) { if (this.startWar(q, b, -30)) this.callToArms(q, a, b), notes.push({ type: 'diplo', p: [q, a, b], text: `${this.polityName(q)} se joint à ${this.polityName(a)}` }); }
     }
     for (const v of this.vassalsOf(a)) this.startWar(v, b, -30);
+    // le protecteur vient au secours de son protégé ; celui qui reçoit un tribut secret, parfois
+    for (const [L, k] of [[this.lordOf(b), 0.8], [this.secretOf(b), 0.35]]) {
+      if (!L || L === a) continue;
+      if (L === this.player) notes.push({ type: 'diplo', p: [L], text: `Votre protégé ${this.polityName(b)} est attaqué par ${this.polityName(a)}` });
+      else if (this.rand() < k && this.startWar(L, a, -30)) notes.push({ type: 'diplo', p: [L, a, b], text: `${this.polityName(L)} défend son protégé ${this.polityName(b)}` });
+    }
     this.emit(false);
     return true;
   },
@@ -146,6 +156,7 @@ export const diplo = {
 
   /** Évalue une proposition : { ok, reason }. */
   evaluate(type, from, to, opts = {}) {
+    if (PACTS.has(type)) return this.evalPact(type, from, to, opts);
     const p = this.pair(from, to); const rel = p.rel;
     const no = (reason) => ({ ok: false, reason });
     if (!this.polities[to] || !this.polities[to].alive) return no('Ce royaume n’existe plus');
@@ -189,6 +200,7 @@ export const diplo = {
     }
   },
   propose(type, from, to, opts = {}) {
+    if (PACTS.has(type)) return this.proposePact(type, from, to, opts);
     const ev = this.evaluate(type, from, to, opts);
     if (!ev.ok) return ev;
     const p = this.pair(from, to);
@@ -255,6 +267,7 @@ export const diplo = {
 
   diploMonth(notes) {
     this.pactMonth(notes);
+    this.statecraftMonth(notes);
     for (const pr of this.pairs.values()) {
       const A = this.polities[pr.a], B = this.polities[pr.b];
       if (!A || !B || !A.alive || !B.alive) continue;

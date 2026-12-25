@@ -125,7 +125,7 @@ export const economy = {
     const trade = (p.trade || 0) - tribIn;
     return {
       sites: n, natTech: this.natTech(pid), men,
-      gold: { ...R, trade, tribIn, tribOut, admin: p.admin || 0, units, gens, ng, grant, income: p.income, upkeep: p.upkeep, court: p.court || 0, metro: p.metroC || 0, other: p.income - listed, net: p.income - p.upkeep - (p.court || 0) - (p.metroC || 0) + (p.trade || 0) },
+      gold: { ...R, trade, tribIn, tribOut, admin: p.admin || 0, units, gens, ng, grant, income: p.income, upkeep: p.upkeep, court: p.court || 0, metro: p.metroC || 0, dipIn: p.dipIn || 0, dipOut: p.dipOut || 0, other: p.income - listed, net: p.income - p.upkeep - (p.court || 0) - (p.metroC || 0) + (p.trade || 0) + (p.dipIn || 0) - (p.dipOut || 0) },
       byCls, perRes: Object.values(perRes).sort((a, b) => b.gold + b.farm - a.gold - a.farm),
       top: sitesGold.slice(0, 5), worst: sitesGold.slice(-3).reverse(), regions: Object.values(regions).sort((a, b) => b.pop - a.pop),
       food: { farm: R.farm, base: R.base, need: R.need, relFood: R.relFood, net: p.foodNet, granary: p.granary || 0, cap: 150 + 40 * n },
@@ -225,7 +225,8 @@ export const economy = {
       const tribute = Math.max(0, this.polities[pr.vassal].income) * 0.1;
       this.polities[pr.vassal].upkeep += tribute; this.polities[pr.lord].trade += tribute;
     }
-    for (const p of Object.values(this.polities)) { p.court = p.alive ? this.courtCost(p.id) : 0; p.metroC = p.alive ? this.metroCost(p.id) : 0; p.net = p.income + p.trade - p.upkeep - p.court - p.metroC; }
+    this.pactFlows();
+    for (const p of Object.values(this.polities)) { p.court = p.alive ? this.courtCost(p.id) : 0; p.metroC = p.alive ? this.metroCost(p.id) : 0; p.net = p.income + p.trade + p.dipIn - p.dipOut - p.upkeep - p.court - p.metroC; }
   },
   incomeOf(polity) { const p = this.polities[polity]; return p ? Math.round(p.net || 0) : 0; },
 
@@ -426,7 +427,7 @@ export const economy = {
   // ---------- traitement mensuel de l'économie ----------
   monthEconomy(notes) {
     const month = this.month;
-    this.refreshNat(); this.countMonuments();
+    this.refreshNat(); this.countMonuments(); this._dw = new Set(); for (const p of this.pairs.values()) if (p.diwani) for (const d of p.diwani) this._dw.add((d.by === p.a ? p.b : p.a) + '|' + d.region);
     // grenier national : l'État stocke une part de l'excédent de vivres, qui ravitaille les armées en campagne
     for (const p of Object.values(this.polities)) {
       if (!p.alive) continue;
@@ -470,6 +471,7 @@ export const economy = {
       // nourriture
       s.food += e.food;
       this.growSite(s, e);
+      if (s.region !== undefined && this._dw?.has(owner + '|' + s.region)) s.content = Math.max(0, s.content - 0.4);   // des percepteurs étrangers
       // contentement
       const ownerCult = POLITIES[owner].culture;
       let target = 50 + (s.food >= 0 ? 8 : -20) + (ownerCult !== s.culture ? -15 : 5);

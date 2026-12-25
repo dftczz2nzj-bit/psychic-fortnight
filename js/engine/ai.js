@@ -78,7 +78,10 @@ export const ai = {
       if (g) this.removeUnit(g.id);
     }
     this.aiDiplomacy(pid, prof, notes);
+    owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;
     this.aiPact(pid, owned, notes);
+    this.aiStatecraft(pid, owned);
+    owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;
     this.campaignMonth(pid, prof, owned, notes);
     owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;   // un traité a pu céder des lieux
     this.aiClaim(pid, owned);
@@ -393,6 +396,7 @@ export const ai = {
       else if (s.content < 25) add({ id: 'unrest' + s.index, type: 'unrest', prio: 2, site: s.index, text: `${s.name} : mécontentement (${Math.round(s.content)})` });
       if (s.foodNet < 0 && s.food < Math.abs(s.foodNet) * 3 && s.pop > 200) add({ id: 'food' + s.index, type: 'food', prio: 2, site: s.index, text: `${s.name} : famine proche` });
     }
+    (this.demands || []).forEach((d, k) => add({ id: 'demand' + k, type: 'diplo', prio: 1, text: `${this.polityName(d.from)} ${d.type === 'chauth' ? 'exige le chauth' : 'veut percevoir vos impôts'} : répondez sous ${3 - (this.t - d.t)} mois`, view: 'diplo' }));
     for (const { enemy, c, p: pr } of this.pactCalls(me)) { const l = this.pactLeft(me, enemy, pr, c); if (l <= 6) add({ id: 'pact' + enemy, type: 'diplo', prio: l <= 2 ? 1 : 2, text: `${this.polityName(c.ally)} attend votre aide contre ${this.polityName(enemy)} (${l > 0 ? l + ' mois' : 'exclusion imminente'})`, view: 'diplo' }); }
     for (const f of this.forces.values()) {
       if (f.owner !== me) continue;
@@ -492,11 +496,11 @@ export const ai = {
 
   // ---------- sauvegarde ----------
   saveData() {
-    const SF = ['owner', 'lv', 'wall', 'pop', 'content', 'food', 'reserve', 'vets', 'tech', 'techPts', 'queue', 'garrison', 'conquered', 'comptoir', 'siege', 'building', 'pillaged', 'monument', 'fort', 'slots', 'colony'];
+    const SF = ['owner', 'lv', 'wall', 'pop', 'content', 'food', 'reserve', 'vets', 'tech', 'techPts', 'queue', 'garrison', 'conquered', 'comptoir', 'siege', 'building', 'pillaged', 'monument', 'fort', 'slots', 'colony', 'scorch'];
     return {
       v: 2, era: this.era, player: this.player, seed: this.seed, t: this.t, nextId: this.nextId, noCore: this.noCore || 0, hadCore: this.hadCore, evDone: [...(this.evDone || [])], knownReg: [...(this.knownReg || [])],
       sites: this.sites.map((s) => { const o = {}; for (const k of SF) o[k] = s[k]; return o; }),
-      polities: this.polities, units: [...this.units.values()], forces: [...this.forces.values()],
+      demands: this.demands || [], polities: this.polities, units: [...this.units.values()], forces: [...this.forces.values()],
       gen: [...this.gen.values()], gov: [...this.gov.values()], pairs: [...this.pairs.values()],
       vis: this.vis ? [...this.vis] : null, known: this.known, history: this.history, reports: this.reports.slice(0, 10), over: this.over,
     };
@@ -506,7 +510,7 @@ export const ai = {
     if ((d.v || 1) < 2 && d.sites.length === 1505) d = migrate1(d);
     this.start(d.era, d.player, d.seed);
     d.sites.forEach((o, i) => Object.assign(this.sites[i], o)); this._ov++; this._lc = null;
-    this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
+    this.demands = d.demands || []; this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
     this.units = new Map(d.units.map((u) => [u.id, u])); this.forces = new Map(d.forces.map((f) => [f.id, f]));
     this.gen = new Map(d.gen.map((g) => [g.id, g])); this.gov = new Map(d.gov.map((g) => [g.id, g]));
     this._lc = null; this._pw = null;
