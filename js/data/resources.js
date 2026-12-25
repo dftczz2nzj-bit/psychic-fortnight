@@ -36,7 +36,7 @@ const FORCED = {
   golconda: 'diamants', panna: 'diamants', ratnapura: 'rubis', faizabad: 'rubis',
   mannar: 'perles', tuticorin: 'perles', galle: 'cannelle', negombo: 'cannelle',
   pampore: 'safran', baramulla: 'safran', salem: 'wootz', warangal: 'wootz',
-  mysore: 'santal', seringapatam: 'santal', hassan: 'santal', shimoga: 'santal',
+  mysore: 'santal', srirangapatna: 'santal', hassan: 'santal', shimoga: 'santal',
   madikeri: 'cafe', chikmagalur: 'cafe', wayanad: 'cafe', nilgiris: 'cafe',
   darjeeling: 'the', tinsukia: 'the', lakhimpur: 'the', idukki: 'the',
   patna: 'opium', benares: 'opium', ghazipur: 'opium', hajipur: 'opium',

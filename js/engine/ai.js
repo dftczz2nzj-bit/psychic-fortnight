@@ -77,6 +77,7 @@ export const ai = {
       if (g) this.removeUnit(g.id);
     }
     this.aiDiplomacy(pid, prof, notes);
+    this.campaignMonth(pid, prof, owned, notes);
     owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;   // un traité a pu céder des lieux
     this.aiClaim(pid, owned);
     this.aiBuild(pid, prof, owned);
@@ -124,14 +125,16 @@ export const ai = {
     const popTot = owned.reduce((a, s) => a + s.pop, 0);
     const menTot = units.reduce((a, u) => a + u.men, 0);
     // les riches louent des mercenaires quand leurs hommes sont épuisés ou leur armée trop mince
-    if (p.gold > 1200 + p.upkeep * 10 && units.length < target * (p.gold > 3000 + p.upkeep * 12 ? 2.2 : 1.2) + (p.gold > 1500 ? Math.min(90, p.gold / 300) : 0) && this.t % 2 === 0) {
+    const cap = this.menCap(popTot, mob); // les mercenaires comptent aussi : jamais plus de soldats que le pays ne peut en porter
+    if (p.camp) { this.campaignLevy(pid, menTot, cap); return; }
+    if (menTot < cap && p.gold > 1200 + p.upkeep * 10 && units.length < target * (p.gold > 3000 + p.upkeep * 12 ? 2.2 : 1.2) + (p.gold > 1500 ? Math.min(90, p.gold / 300) : 0) && this.t % 2 === 0) {
       let hired = 0;
       for (const s of [...owned].sort(() => this.rand() - 0.5).slice(0, 12)) {
         if (hired >= (mob ? 3 : 2) + Math.floor(Math.min(p.gold, 12000) / 4000)) break;
         if (!(s.lv.urb >= 1 || s.lv.def >= 1) || s.kind === 'pont') continue;
         const cls = s.lv.urb >= 3 && this.rand() < 0.3 ? 'cav' : 'inf';
         const cost = this.recruitCost(pid, cls, s, true);
-        if (p.gold < cost + 400) continue;
+        if (p.gold < cost + 400 || menTot + (hired + 1) * 500 > cap) continue;
         p.gold -= cost; this.makeUnit(pid, cls, s, { merc: true }); hired++;
       }
       if (hired) { this.recompute(); return; }
@@ -170,6 +173,7 @@ export const ai = {
     for (const q of wars) {
       const pr0 = this.pair(pid, q);
       const age = this.t - (pr0.since ?? 0);
+      if ((this.inCampaign(pid, q) && this.warGap(pid, q) > -20 && p.weary < 30) || this.inCampaign(q, pid)) continue; // une grande campagne va jusqu'au bout, même jusqu'à effacer un royaume
       if (this.countOwned(q) <= 3 && age >= 3 && q !== this.player && pid !== this.player) { this.makePeace(pid, q, 0, notes); continue; } // on n'achève pas un royaume réduit à presque rien
       if (age < 36) continue;
       const gap = this.warGap(pid, q);
@@ -243,7 +247,8 @@ export const ai = {
   // ---------- armées de l'IA ----------
   aiArmies(pid, prof, owned, notes) {
     const wars = this.warsOf(pid);
-    const mine = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f));
+    const busy = this.campaignArmies(pid, owned);   // grandes campagnes d'abord
+    const mine = [...this.forces.values()].filter((f) => f.owner === pid && !this.isFleet(f) && !busy.has(f.id));
     const idleAt = (f) => f.at != null && f.mode === 'hold' && !f.route.length;
     // rôles : une armée de manœuvre (cherche et détruit l'ennemi), les autres assiègent et tiennent
     if (!wars.length) for (const f of mine) f.role = null;
@@ -272,7 +277,7 @@ export const ai = {
     // un général pour chaque force
     for (const f of mine) if (!f.general && f.at != null) { const g = this.generalsOf(pid).find((x) => !x.force); if (g) this.assignGeneral(f.id, g.id); }
     // formation d'une force avec les garnisons excédentaires
-    if (wars.length && mine.length < 8) {
+    if (wars.length && mine.length < this.maxForces(pid, owned)) {
       for (const s of owned) {
         const need = Math.max(1, Math.ceil((s.lv.def + s.wall) / 3));
         const units = this.garrisonUnits(s).filter((u) => u.cls !== 'ship');
@@ -481,7 +486,7 @@ export const ai = {
   saveData() {
     const SF = ['owner', 'lv', 'wall', 'pop', 'content', 'food', 'reserve', 'vets', 'tech', 'techPts', 'queue', 'garrison', 'conquered', 'comptoir', 'siege', 'building', 'pillaged'];
     return {
-      v: 1, era: this.era, player: this.player, seed: this.seed, t: this.t, nextId: this.nextId, noCore: this.noCore || 0, hadCore: this.hadCore, evDone: [...(this.evDone || [])], knownReg: [...(this.knownReg || [])],
+      v: 2, era: this.era, player: this.player, seed: this.seed, t: this.t, nextId: this.nextId, noCore: this.noCore || 0, hadCore: this.hadCore, evDone: [...(this.evDone || [])], knownReg: [...(this.knownReg || [])],
       sites: this.sites.map((s) => { const o = {}; for (const k of SF) o[k] = s[k]; return o; }),
       polities: this.polities, units: [...this.units.values()], forces: [...this.forces.values()],
       gen: [...this.gen.values()], gov: [...this.gov.values()], pairs: [...this.pairs.values()],
@@ -490,6 +495,7 @@ export const ai = {
   },
   save() { try { if (typeof localStorage !== 'undefined') localStorage.setItem('inde2_save', JSON.stringify(this.saveData())); } catch (e) { /* plein */ } },
   loadData(d) {
+    if ((d.v || 1) < 2 && d.sites.length === 1505) d = migrate1(d);
     this.start(d.era, d.player, d.seed);
     d.sites.forEach((o, i) => Object.assign(this.sites[i], o)); this._ov++; this._lc = null;
     this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
@@ -503,3 +509,22 @@ export const ai = {
     this.recompute(); this.emit(true);
   },
 };
+
+/** Sauvegardes d'avant la fusion des villes en double (1505 lieux) : les numéros de lieux sont recalés. */
+function migrate1(d) {
+  const M = { 216: 388, 390: 246, 443: 612 }, map = []; let k = 0;
+  for (let i = 0; i < 1505; i++) map[i] = i in M ? -1 : k++;
+  for (const i in M) map[i] = map[M[i]];
+  const old = d.sites, m = (i) => (i == null ? i : map[i]);
+  d = { ...d, v: 2, sites: old.filter((s, i) => !(i in M)).map((s) => ({ ...s, garrison: [...(s.garrison || [])] })) };
+  const units = new Map(d.units.map((u) => [u.id, u]));
+  for (const i in M) for (const id of old[i].garrison || []) { const to = d.sites[map[i]], u = units.get(id); if (!u) continue; if (old[i].owner === to.owner) to.garrison.push(id); else units.delete(id); }
+  d.units = [...units.values()].map((u) => ({ ...u, origin: m(u.origin), site: m(u.site) }));
+  d.forces = d.forces.map((f) => { const g = { ...f, at: m(f.at), route: [], edge: null, mode: f.mode === 'move' ? 'hold' : f.mode }; if (f.at == null) g.at = m(f.edge ? f.edge.from : 0); return g; });
+  const arr = (a) => (a ? Object.assign([], Object.fromEntries(Object.entries(a).filter(([i, v]) => v != null && !(i in M)).map(([i, v]) => [map[i], v]))) : a);
+  d.vis = d.vis ? d.vis.filter((v, i) => !(i in M)) : d.vis;
+  d.known = Array.isArray(d.known) ? arr(d.known) : Object.fromEntries(Object.entries(d.known || {}).filter(([i]) => !(i in M)).map(([i, v]) => [map[i], v]));
+  d.reports = (d.reports || []).map((r) => ({ ...r, site: m(r.site) }));
+  for (const p of Object.values(d.polities)) for (const c of Object.values(p.gov || {})) c.locks = (c.locks || []).map(m);
+  return d;
+}

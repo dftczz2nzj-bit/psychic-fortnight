@@ -23,7 +23,7 @@ export const POLITIES2 = {
   de: { name: "Sultanats du Deccan", short: "Deccan", culture: 'pe', profile: 'opp', hsl: [2, 68, 50], capital: "Bijapur", flag: 'solid:#c0392b|crescent:#ffffff' },
   ka: { name: "Sultanat du Cachemire", short: "Cachemire", culture: 'pe', profile: 'def', hsl: [200, 75, 55], capital: "Srinagar", flag: 'solid:#38b6e0|crescent:#ffffff' },
   si: { name: "Sultanat du Sindh", short: "Sindh", culture: 'pe', profile: 'def', hsl: [262, 50, 62], capital: "Thatta", flag: 'solid:#7e57c2|crescent:#ffffff' },
-  my: { name: "Sultanat de Mysore", short: "Mysore", culture: 'pe', profile: 'exp', hsl: [105, 60, 30], capital: "Seringapatam", flag: 'solid:#2f6b1e|stripes:#f4c542' },
+  my: { name: "Sultanat de Mysore", short: "Mysore", culture: 'pe', profile: 'exp', hsl: [105, 60, 30], capital: "Srirangapatna", flag: 'solid:#2f6b1e|stripes:#f4c542' },
   ni: { name: "Nizam de Hyderabad", short: "Hyderabad", culture: 'pe', profile: 'opp', hsl: [300, 40, 45], capital: "Hyderabad", flag: 'solid:#9c3a9c|crescent:#ffffff' },
   aw: { name: "Nawabs d’Awadh", short: "Awadh", culture: 'pe', profile: 'opp', hsl: [155, 50, 42], capital: "Lucknow", flag: 'solid:#2e9c6a|disc:#f4c542' },
   ra: { name: "Royaumes rajputs", short: "Rajputs", culture: 'hi', profile: 'def', hsl: [24, 88, 52], capital: "Chittor", flag: 'solid:#f08a24|sun:#c8102e' },

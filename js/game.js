@@ -1,3 +1,4 @@
+import { campaign } from './engine/campaign.js';
 import { SITES, ROADS } from './data/sites.js';
 import { POLITIES } from './data/polities.js';
 import { REGION_LABELS } from './data/labels.js';
@@ -231,4 +232,4 @@ export class Game {
   recompute() { if (this.busy) return; this.economyPreview(); this.refreshFog(); this.buildAlerts(); }
 }
 
-Object.assign(Game.prototype, economy, war, diplo, ai, fog, events);
+Object.assign(Game.prototype, economy, war, diplo, ai, campaign, fog, events);

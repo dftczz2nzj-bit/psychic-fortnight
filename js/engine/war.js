@@ -1,3 +1,4 @@
+import { Heap } from './campaign.js';
 import { displayBuilding } from '../data/slots.js';
 import { POLITIES } from '../data/polities.js';
 import { CLASSES, BEATS, TECH_ART_MIN } from '../data/troops.js';
@@ -211,20 +212,19 @@ export const war = {
   },
   route(from, to, polity, sea = false, allow = null) {
     const n = this.sites.length;
-    const dist = new Array(n).fill(Infinity); const prev = new Array(n).fill(-1); const done = new Array(n).fill(false);
-    dist[from] = 0;
-    for (;;) {
-      let u = -1, best = Infinity;
-      for (let i = 0; i < n; i++) if (!done[i] && dist[i] < best) { best = dist[i]; u = i; }
-      if (u < 0 || u === to) break;
-      done[u] = true;
+    const dist = new Array(n).fill(Infinity); const prev = new Array(n).fill(-1); const H = new Heap();
+    dist[from] = 0; H.push(0, from);
+    while (H.size) {
+      const [du, u] = H.pop();
+      if (du > dist[u]) continue;
+      if (u === to) break;
       for (const e of sea ? this.seaEdges(u, polity) : this.adj[u]) {
         if (sea ? e.kind !== 'sea' : e.kind !== 'land') continue;
         if (!sea && edgeClosed(this.sites[u], this.sites[e.to], this.month)) continue; // col fermé par la neige
         const t = this.sites[e.to];
         if (!this.canEnter(polity, t.owner) && t.owner !== allow) continue;
         const d = dist[u] + this.edgeKm(u, e.to, e);
-        if (d < dist[e.to]) { dist[e.to] = d; prev[e.to] = u; }
+        if (d < dist[e.to]) { dist[e.to] = d; prev[e.to] = u; H.push(d, e.to); }
       }
     }
     if (dist[to] === Infinity) return null;
@@ -321,7 +321,7 @@ export const war = {
       if (got > 0 && site.owner !== f.owner) site.content = Math.max(0, site.content - 2);
     }
     // convois depuis le grenier national : efficacité décroissante avec la distance au dernier lieu ami
-    if (!fleet && got < need && !friendly) {
+    if (got < need && !friendly && (!fleet || f.at != null)) {   // les flottes aussi, quand elles assiègent un port
       const pol0 = this.polities[f.owner];
       if (pol0 && pol0.granary > 0) {
         let km = 1e9; for (const s of this.sites) if (s.owner === f.owner && s.kind !== 'pont') km = Math.min(km, Math.hypot(s.x - site.x, s.y - site.y) * 111);
