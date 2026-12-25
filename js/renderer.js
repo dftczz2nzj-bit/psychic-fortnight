@@ -1,4 +1,4 @@
-import { DEV_SCENES } from './data/dev_place2.js';
+import { PLACED } from './data/placed.js';
 import { DEV_SWAP } from './data/placement2.js';
 import { BORDS } from './data/bords.js';
 import { buildRoadSprites, drawRoadSprites, buildRoadside, drawRoadside } from './roadsprites.js';
@@ -772,18 +772,24 @@ export class MapRenderer {
     ctx.restore();
   }
 
-  /** Scènes de vie par province : placeholder habillé quand DEV est éteint, vrai sprite en DEV ; apparaissent en fondu dès le zoom ~20, selon le mois. */
+  /** Tous les sprites de scène, placés sans chevauchement (data/placed.js). Scènes DEV : placeholder habillé hors DEV, vrai sprite en DEV, selon le mois. Fondu selon la taille à l'écran. */
   drawDevScenes(world, s) {
-    if (s < 16) return; if (!this.dsImgs) this.dsImgs = {};
+    if (!this.dsImgs) this.dsImgs = {};
     const mo = (this.season >= 0 ? this.season : ((window.__jeu && window.__jeu.game && window.__jeu.game.month) || 0)) + 1, cm = this.cam;
-    const x0 = cm.cx - cm.w / 2 / s - 3, x1 = cm.cx + cm.w / 2 / s + 3, y0 = cm.cy - cm.h / 2 / s - 3, y1 = cm.cy + cm.h / 2 / s + 3, a = Math.min(1, (s - 16) / 8) * 0.62;
-    const { ctx } = this; ctx.save(); world(); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = a;
-    for (const [k, x, y, mois, nv, ph] of DEV_SCENES) {
-      if (x < x0 || x > x1 || y < y0 || y > y1 || !mois.includes(mo)) continue;
-      const hv = (Math.abs(x * 7 + y * 13) | 0), pick = (() => { const ids = []; for (let q = 0; q < nv; q++) ids.push(q); const nm0 = (q) => (q ? `${k}_${q + 1}` : k); const ok = ids.filter((q) => !BORDS[nm0(q)]); const L = ok.length ? ok : ids; return nm0(L[hv % L.length]); })();
-      const nm = window.__dev ? pick : ph;
-      if (this.dsImgs[nm] === undefined) { this.dsImgs[nm] = null; const i2 = new Image(); i2.onload = () => { this.dsImgs[nm] = i2; this.requestDraw(); }; i2.src = `assets/v2/decor/${nm}.webp?v=2`; }
-      const im = this.dsImgs[nm]; if (!im) continue; const w = 2.3, h = w * im.height / im.width; ctx.drawImage(im, x - w / 2, y - h * 0.88, w, h);
+    const x0 = cm.cx - cm.w / 2 / s - 3, x1 = cm.cx + cm.w / 2 / s + 3, y0 = cm.cy - cm.h / 2 / s - 3, y1 = cm.cy + cm.h / 2 / s + 3;
+    const { ctx } = this; ctx.save(); world(); ctx.imageSmoothingQuality = 'high';
+    for (const [k, x, y, w, mois, nv, ph] of PLACED) {
+      if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+      const px = s * w, a = Math.min(1, (px - 26) / 14); if (a <= 0) continue;
+      let nm = k;
+      if (mois) {
+        if (!mois.includes(mo)) continue;
+        const hv = (Math.abs(x * 7 + y * 13) | 0), ids = []; for (let q = 0; q < nv; q++) ids.push(q);
+        const f0 = (q) => (q ? `${k}_${q + 1}` : k), ok = ids.filter((q) => !BORDS[f0(q)]), L = ok.length ? ok : ids;
+        nm = window.__dev ? f0(L[hv % L.length]) : ph;
+      }
+      if (this.dsImgs[nm] === undefined) { this.dsImgs[nm] = null; const i2 = new Image(); i2.onload = () => { this.dsImgs[nm] = i2; this.requestDraw(); }; i2.src = `assets/v2/decor/${nm}.webp?v=17`; }
+      const im = this.dsImgs[nm]; if (!im) continue; const h = w * im.height / im.width; ctx.globalAlpha = a * 0.62; ctx.drawImage(im, x - w / 2, y - h * 0.88, w, h);
     }
     ctx.restore();
   }
