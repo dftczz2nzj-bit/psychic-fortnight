@@ -212,6 +212,15 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
     se.onchange = () => { renderer.season = +se.value; renderer.requestDraw(); try { localStorage.setItem('inde2_mois', se.value); } catch (_) {} };
     ri.oninput = () => { renderer.seasonA = +ri.value; row.querySelector('b').textContent = (+ri.value).toFixed(2); renderer.requestDraw(); try { localStorage.setItem('inde2_saisonA', ri.value); } catch (_) {} };
   }
+  { // transparence par couche
+    const NOMS = [['fond', 'Fond illustré'], ['calques', 'Relief et forêts (calques)'], ['vivants', 'Petits sprites de saison'], ['scenes', 'Scènes de vie (DEV)'], ['territoire', 'Territoires'], ['routes', 'Routes et ponts'], ['noms', 'Noms'], ['lieux', 'Lieux (villes)']];
+    renderer.LA = { fond: 1, calques: 1, vivants: 1, scenes: 1, territoire: 1, routes: 1, noms: 1, lieux: 1 };
+    try { const sv = JSON.parse(localStorage.getItem('inde2_LA') || '{}'); for (const k in sv) if (k in renderer.LA) renderer.LA[k] = +sv[k]; } catch (_) {}
+    const row = document.createElement('div'); row.style.margin = '6px 0 10px';
+    row.innerHTML = '<div style="font-weight:600">Transparence par couche</div>' + NOMS.map(([k, n]) => `<label style="display:block;font-size:13px">${n} : <b>${Math.round(renderer.LA[k] * 100)}</b> %<input data-k="${k}" type="range" min="0" max="1" step="0.05" value="${renderer.LA[k]}" style="width:100%"></label>`).join('');
+    box.insertBefore(row, box.firstChild);
+    row.querySelectorAll('input').forEach((el) => { el.oninput = () => { renderer.LA[el.dataset.k] = +el.value; el.parentNode.querySelector('b').textContent = Math.round(+el.value * 100); renderer.requestDraw(); try { localStorage.setItem('inde2_LA', JSON.stringify(renderer.LA)); } catch (_) {} }; });
+  }
   { // mode DEV : affiche les outils de revue (partagé avec la page de revue des sprites)
     let dv = false; try { dv = localStorage.getItem('inde2_dev') === '1'; } catch (_) {}
     const row = document.createElement('div'); row.style.margin = '6px 0 10px';
