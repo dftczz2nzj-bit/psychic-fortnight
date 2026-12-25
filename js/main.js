@@ -153,7 +153,7 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
   let vals = { animaux: 2.3, relief: 0.6, mer: 1.15 };
   try { Object.assign(vals, JSON.parse(localStorage.getItem('inde2_sz2') || '{}')); } catch (_) {}
   const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:rgba(30,22,12,.92);color:#f1e2b8;border:1px solid #8a7240;border-radius:12px;padding:10px 12px;font:13px system-ui;display:none';
+  box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:rgba(30,22,12,.92);color:#f1e2b8;border:1px solid #8a7240;border-radius:12px;padding:10px 12px;font:13px system-ui;display:none;max-height:72vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain';
   box.innerHTML = defs.map(([k, l]) => `<div style="margin:6px 0"><label>${l} : <b id="sz_${k}">${vals[k].toFixed(2)}</b>×</label><input id="rg_${k}" type="range" min="0.3" max="2.5" step="0.05" value="${vals[k]}" style="width:100%"></div>`).join('') + '<div style="opacity:.7;font-size:11px">Le fond se refait au relâchement (la 1re fois, charge les sprites).</div>';
   document.body.appendChild(box);
   { // taille des villes et villages (immédiat, sans régénérer la carte)
@@ -214,12 +214,12 @@ try { if (localStorage.getItem('inde2_spr') !== '0') setSpr(); } catch (_) { set
   }
   { // transparence par couche
     const NOMS = [['fond', 'Fond illustré'], ['calques', 'Relief et forêts (calques)'], ['vivants', 'Petits sprites de saison'], ['scenes', 'Scènes de vie (DEV)'], ['territoire', 'Territoires'], ['routes', 'Routes et ponts'], ['noms', 'Noms'], ['lieux', 'Lieux (villes)']];
-    renderer.LA = { fond: 1, calques: 1, vivants: 1, scenes: 1, territoire: 1, routes: 1, noms: 1, lieux: 1 };
-    try { const sv = JSON.parse(localStorage.getItem('inde2_LA') || '{}'); for (const k in sv) if (k in renderer.LA) renderer.LA[k] = +sv[k]; } catch (_) {}
+    renderer.LA = { fond: 0.62, calques: 0.62, vivants: 1, scenes: 0.62, territoire: 0.62, routes: 0.62, noms: 1, lieux: 1 };
+    try { const sv = JSON.parse(localStorage.getItem('inde2_LA2') || '{}'); for (const k in sv) if (k in renderer.LA) renderer.LA[k] = +sv[k]; } catch (_) {}
     const row = document.createElement('div'); row.style.margin = '6px 0 10px';
-    row.innerHTML = '<div style="font-weight:600">Transparence par couche</div>' + NOMS.map(([k, n]) => `<label style="display:block;font-size:13px">${n} : <b>${Math.round(renderer.LA[k] * 100)}</b> %<input data-k="${k}" type="range" min="0" max="1" step="0.05" value="${renderer.LA[k]}" style="width:100%"></label>`).join('');
+    row.innerHTML = '<div style="font-weight:600">Transparence par couche</div>' + NOMS.map(([k, n]) => `<label style="display:block;font-size:13px">${n} : <b>${Math.round(renderer.LA[k] * 100)}</b> %<input data-k="${k}" type="range" min="0" max="1" step="0.01" value="${renderer.LA[k]}" style="width:100%"></label>`).join('');
     box.insertBefore(row, box.firstChild);
-    row.querySelectorAll('input').forEach((el) => { el.oninput = () => { renderer.LA[el.dataset.k] = +el.value; el.parentNode.querySelector('b').textContent = Math.round(+el.value * 100); renderer.requestDraw(); try { localStorage.setItem('inde2_LA', JSON.stringify(renderer.LA)); } catch (_) {} }; });
+    row.querySelectorAll('input').forEach((el) => { el.oninput = () => { renderer.LA[el.dataset.k] = +el.value; el.parentNode.querySelector('b').textContent = Math.round(+el.value * 100); renderer.requestDraw(); try { localStorage.setItem('inde2_LA2', JSON.stringify(renderer.LA)); } catch (_) {} }; });
   }
   { // mode DEV : affiche les outils de revue (partagé avec la page de revue des sprites)
     let dv = false; try { dv = localStorage.getItem('inde2_dev') === '1'; } catch (_) {}
