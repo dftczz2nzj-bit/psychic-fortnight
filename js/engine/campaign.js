@@ -32,10 +32,11 @@ export const campaign = {
       if (g < cap * 0.7 && p.gold > 1000) { const buy = Math.min(cap * 0.7 - g, p.gold * 0.08); p.gold -= buy; p.granary = g + buy; }
       return;
     }
-    if (this.t < 12 || this.t < (p.campNext || 0) || p.gold < 800 + p.upkeep * 3 || this.lordOf(pid) || this.warsOf(pid).length > 3) return;
+    const raid = this.raider(pid);
+    if (this.t < 12 || this.t < (p.campNext || 0) || p.gold < (raid ? 350 : 800) + p.upkeep * (raid ? 1 : 3) || this.lordOf(pid) || this.warsOf(pid).length > 3) return;
     const rich = clamp(p.gold / 20000, 0, 1), aggr = POLITIES[pid].culture === 'eu' ? 0.6 : AGGR[prof] || 0.4;
-    if (this.rand() > 0.05 * aggr * (1 + 2 * rich)) return;
-    const plan = this.campaignPlan(pid, owned, 0.95 - 0.3 * rich);
+    if (this.rand() > 0.05 * (raid ? 1.8 : 1) * aggr * (1 + 2 * rich)) return;
+    const plan = this.campaignPlan(pid, owned, (raid ? 0.7 : 0.95) - 0.3 * rich, raid);
     if (!plan) { p.campNext = this.t + 6; return; }
     if (!this.atWar(pid, plan.to) && !this.declareWar(pid, plan.to, notes)) return;
     for (const q of plan.obs) this.declareWar(pid, q, notes);
@@ -57,7 +58,9 @@ export const campaign = {
   },
 
   /** Choisit la cible : { to, obs (royaumes à écraser en chemin), goal, base, sea } ou null. */
-  campaignPlan(pid, owned, need) {
+  campaignPlan(pid, owned, need, raid = false) {
+    // un pillard cherche les pays peuplés : habitants par lieu de la cible
+    const W = {}; if (raid) { const c = {}; for (const s of this.sites) if (s.owner && s.kind !== 'pont') { W[s.owner] = (W[s.owner] || 0) + s.pop; c[s.owner] = (c[s.owner] || 0) + 1; } for (const q in W) W[q] = clamp(W[q] / c[q] / 900, 0.4, 2.5); }
     const pow = this.power(pid), S = this.sites, n = S.length;
     const foe = (q) => q && q !== pid && !this.friendly(pid, q) && !this.canDeclareOrWar(pid, q) && !(this.pair(pid, q).truce > 0) && this.polities[q].alive;
     // propagation depuis tout le royaume : les petits pays se traversent de force, les grands arrêtent la marche
@@ -76,7 +79,7 @@ export const campaign = {
       const ratio = pow / Math.max(1, this.power(q)); if (ratio < need) continue;
       const obs = new Set(); let v = prev[i], base = i; for (; v >= 0; v = prev[v]) { const o = S[v].owner; if (o && o !== pid && o !== q && !this.canEnter(pid, o)) obs.add(o); base = v; }
       if (obs.size > 3) continue;
-      L.push({ to: q, obs: [...obs], goal: i, base, sea: false, sc: this.points(q, true) ** 0.8 / (1 + D[i] / 900) * Math.min(1.6, ratio) * (0.6 + 0.8 * this.rand()) * (1 + Math.min(1, this.polities[q].gold / 40000)) });   // un trésor plein attire les conquérants
+      L.push({ to: q, obs: [...obs], goal: i, base, sea: false, sc: this.points(q, true) ** 0.8 / (1 + D[i] / 900) * Math.min(1.6, ratio) * (0.6 + 0.8 * this.rand()) * (1 + Math.min(1, this.polities[q].gold / 40000)) * (W[q] || 1) });   // un trésor plein attire les conquérants
     }
     // par la mer : depuis un grand port
     const ports = owned.filter((s) => s.lv.port >= 2 && s.coastal).sort((a, b) => b.pop - a.pop).slice(0, 4);

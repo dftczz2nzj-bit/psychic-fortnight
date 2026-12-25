@@ -1,3 +1,4 @@
+import { COLONY_UP } from './colony.js';
 import { POLITIES } from '../data/polities.js';
 import { RESOURCES, FOOD_PROD, GOLD_MULT, NAT_CAP } from '../data/resources.js';
 import { COST, PORT_COST, WALL_COST, DEF_COST, DEF_UP, WALL_UP, DEF_BONUS, WALL_BONUS, BUILD_MONTHS, TECH_REQ, POP_MAX, displayBuilding, slotName, wallName } from '../data/slots.js';
@@ -44,6 +45,7 @@ export const economy = {
       const out = {};
       for (const r of have) for (const [k, v] of Object.entries(RESOURCES[r].nat)) out[k] = Math.min(NAT_CAP[k] ?? 999, (out[k] || 0) + v);
       const cn = this.courtNat(id); if (cn) for (const k in cn) out[k] = (out[k] || 0) + cn[k];   // priorité de la cour
+      { const mt = this.metroNat(id); if (mt) out.techPts = (out.techPts || 0) + mt; }
       out._have = have;
       this.nat[id] = out;
     }
@@ -71,7 +73,7 @@ export const economy = {
 
   // ---------- rapport économique du royaume ----------
   siteParts(s) {
-    const P = { taxCity: 0, taxRural: 0, port: 0, resGold: 0, resBase: 0, comptoir: 0, relCost: 0, up: 0, farm: 0, base: 0, need: 0, relFood: 0 };
+    const P = { taxCity: 0, taxRural: 0, port: 0, resGold: 0, resBase: 0, comptoir: 0, relCost: 0, up: 0, farm: 0, base: 0, need: 0, relFood: 0, ransom: 0 };
     if (s.kind === 'pont') { P.up = DEF_UP[s.lv.def] + WALL_UP[s.wall]; return P; }
     const owner = s.owner, pol = this.polities[owner];
     const cult = POLITIES[owner].culture;
@@ -89,12 +91,12 @@ export const economy = {
     }
     if (s.lv.rel > 0) { P.relCost = s.lv.rel * 2; P.relFood = s.lv.rel * Math.min(1, s.pop / 1500); }
     if (s.comptoir) P.comptoir = 6 + 2 * s.lv.port;
-    P.up = DEF_UP[s.lv.def] + WALL_UP[s.wall] + s.lv.port;
+    P.up = DEF_UP[s.lv.def] + WALL_UP[s.wall] + s.lv.port + (s.colony ? COLONY_UP : 0); P.ransom = this.ransomGold(s);
     return P;
   },
   ecoReport(pid) {
     const p = this.polities[pid];
-    const R = { taxCity: 0, taxRural: 0, port: 0, resGold: 0, resBase: 0, comptoir: 0, relCost: 0, up: 0, farm: 0, base: 0, need: 0, relFood: 0 };
+    const R = { taxCity: 0, taxRural: 0, port: 0, resGold: 0, resBase: 0, comptoir: 0, relCost: 0, up: 0, farm: 0, base: 0, need: 0, relFood: 0, ransom: 0 };
     let pop = 0, grow = 0, famine = 0, starving = 0, unhappy = 0, capped = 0, n = 0, men = 0;
     const bad = [], sitesGold = [], perRes = {}, regions = {};
     for (const s of this.sites) {
@@ -102,7 +104,7 @@ export const economy = {
       if (s.kind === 'pont') { R.up += this.siteParts(s).up; continue; } // entretien des ponts
       n++; const P = this.siteParts(s);
       for (const k in R) R[k] += P[k];
-      const g = P.taxCity + P.taxRural + P.port + P.resGold + P.resBase + P.comptoir - P.relCost - P.up;
+      const g = P.taxCity + P.taxRural + P.port + P.resGold + P.resBase + P.comptoir + P.ransom - P.relCost - P.up;
       sitesGold.push({ i: s.index, name: s.name, g, food: P.farm + P.base - P.need - P.relFood });
       if (s.res && s.lv.res > 0) { const r = (perRes[s.res] ||= { name: RESOURCES[s.res].name, food: !!RESOURCES[s.res].food, n: 0, gold: 0, farm: 0 }); r.n++; r.gold += P.resGold + P.resBase; r.farm += P.farm; }
       const rg = (regions[s.region] ||= { id: s.region, n: 0, pop: 0, d: 0, gold: 0 }); rg.n++; rg.pop += s.pop; rg.d += s.popD || 0; rg.gold += g;
@@ -119,11 +121,11 @@ export const economy = {
     let tribIn = 0, tribOut = 0;
     for (const pr of this.pairs.values()) if (pr.lord && this.polities[pr.vassal]) { const tr = Math.max(0, this.polities[pr.vassal].income) * 0.1; if (pr.lord === pid) tribIn += tr; if (pr.vassal === pid) tribOut += tr; }
     const grant = n <= 8 ? 8 * n : 0;
-    const listed = R.taxCity + R.taxRural + R.port + R.resGold + R.resBase + R.comptoir - R.relCost - R.up + grant;
+    const listed = R.taxCity + R.taxRural + R.port + R.resGold + R.resBase + R.comptoir + R.ransom - R.relCost - R.up + grant;
     const trade = (p.trade || 0) - tribIn;
     return {
       sites: n, natTech: this.natTech(pid), men,
-      gold: { ...R, trade, tribIn, tribOut, admin: p.admin || 0, units, gens, ng, grant, income: p.income, upkeep: p.upkeep, court: p.court || 0, other: p.income - listed, net: p.income - p.upkeep - (p.court || 0) + (p.trade || 0) },
+      gold: { ...R, trade, tribIn, tribOut, admin: p.admin || 0, units, gens, ng, grant, income: p.income, upkeep: p.upkeep, court: p.court || 0, metro: p.metroC || 0, other: p.income - listed, net: p.income - p.upkeep - (p.court || 0) - (p.metroC || 0) + (p.trade || 0) },
       byCls, perRes: Object.values(perRes).sort((a, b) => b.gold + b.farm - a.gold - a.farm),
       top: sitesGold.slice(0, 5), worst: sitesGold.slice(-3).reverse(), regions: Object.values(regions).sort((a, b) => b.pop - a.pop),
       food: { farm: R.farm, base: R.base, need: R.need, relFood: R.relFood, net: p.foodNet, granary: p.granary || 0, cap: 150 + 40 * n },
@@ -131,33 +133,6 @@ export const economy = {
       bad: bad.slice(0, 10),
     };
   },
-  /** Soutien de la métropole : subsides, renforts et navires pour les puissances européennes qui tiennent un port. */
-  metropoleMonth(notes) {
-    for (const [pid, p] of Object.entries(this.polities)) {
-      if (!p.alive || POLITIES[pid].culture !== 'eu') continue;
-      const mine = this.sites.filter((s) => s.owner === pid && s.kind !== 'pont');
-      if (mine.length > 18) continue; // l'aide de la métropole vise les comptoirs, pas les empires installés
-      const ports = mine.filter((s) => s.lv.port > 0 || (s.coastal && s.lv.urb > 0));
-      if (!ports.length) continue;
-      const harbours = mine.filter((s) => s.lv.port > 0).length;
-      let upk = 0; for (const u of this.units.values()) if (u.owner === pid) upk += this.unitUpkeep(u);
-      const gift = 10 + 5 * harbours + Math.min(30, mine.length) + 0.5 * upk + 1.5 * this.natTech(pid) + (mine.length <= 3 ? 15 : 0); // la métropole paie la moitié des troupes
-      if (p.gold < 15000) p.gold += gift;
-      const hub = [...ports].sort((a, b) => (b.lv.port * 3 + b.lv.urb + b.lv.def) - (a.lv.port * 3 + a.lv.urb + a.lv.def))[0];
-      const mineUnits = [...this.units.values()].filter((u) => u.owner === pid && u.cls !== 'ship').length;
-      if (this.t % 6 === 0 && mineUnits < 4 + 2 * mine.length) {
-        const n = harbours >= 2 ? 3 : 2;
-        for (let i = 0; i < n; i++) this.makeUnit(pid, i === 2 && hub.tech >= TECH_ART_MIN ? 'art' : 'inf', hub, { cult: 'eu', tech: Math.max(hub.tech, this.natTech(pid)) });
-        if (pid === this.player) notes.push({ type: 'recruit', site: hub.index, text: `Renforts de la métropole à ${hub.name} (${n} unités)` });
-      }
-      if (this.t % 12 === 0 && harbours >= 1 && [...this.units.values()].filter((u) => u.owner === pid && u.cls === 'ship').length < 2 + harbours) {
-        const dock = mine.find((s) => s.lv.port > 0) || hub;
-        this.makeUnit(pid, 'ship', dock, { cult: 'eu', tech: Math.max(dock.tech, this.natTech(pid)) });
-        if (pid === this.player) notes.push({ type: 'recruit', site: dock.index, text: `Un navire arrive de la métropole à ${dock.name}` });
-      }
-    }
-  },
-
   /** récoltes et vendanges : vivres abondants au mois de récolte de la région, plus maigres entre deux (moyenne annuelle ≈ 1) */
   harvestMul(s) { const h = weatherOfSite(s, this.month).harvest; return h >= 1 ? 1.7 : h > 0 ? 1.15 : 0.85; },
   // ---------- économie d'un lieu ----------
@@ -187,7 +162,7 @@ export const economy = {
       out.tech += s.lv.rel * (0.25 + s.pop / 25000) * (1 + nat('techPts') / 100);
     }
     if (s.comptoir) out.gold += 6 + 2 * s.lv.port;
-    out.up += DEF_UP[s.lv.def] + WALL_UP[s.wall] + s.lv.port;
+    out.up += DEF_UP[s.lv.def] + WALL_UP[s.wall] + s.lv.port + (s.colony ? COLONY_UP : 0); if (owner) out.gold += this.ransomGold(s);
     if (s.lv.urb > 0 || s.lv.rel > 0) out.tech += 0.25;
     return out;
   },
@@ -220,7 +195,7 @@ export const economy = {
   unitUpkeep(u) {
     const base = 1.0 * CLASSES[u.cls].up * (u.men / CLASSES[u.cls].men);
     const nat = this.nv(u.owner, 'upkeep');
-    return base * (u.force ? 1 : 0.5) * (1 + nat / 100) * (u.merc ? 1.0 : 1);
+    return base * (u.force ? 1 : u.site != null && this.sites[u.site].colony ? 0.2 : 0.5) * (1 + nat / 100) * (u.merc ? 1.0 : 1);
   },
 
   salaryOf(g) { return g.lvl * 1.5 * (g.k === g.owner ? 1 : 2); },
@@ -250,7 +225,7 @@ export const economy = {
       const tribute = Math.max(0, this.polities[pr.vassal].income) * 0.1;
       this.polities[pr.vassal].upkeep += tribute; this.polities[pr.lord].trade += tribute;
     }
-    for (const p of Object.values(this.polities)) { p.court = p.alive ? this.courtCost(p.id) : 0; p.net = p.income + p.trade - p.upkeep - p.court; }
+    for (const p of Object.values(this.polities)) { p.court = p.alive ? this.courtCost(p.id) : 0; p.metroC = p.alive ? this.metroCost(p.id) : 0; p.net = p.income + p.trade - p.upkeep - p.court - p.metroC; }
   },
   incomeOf(polity) { const p = this.polities[polity]; return p ? Math.round(p.net || 0) : 0; },
 
@@ -501,7 +476,9 @@ export const economy = {
       if (s.lv.rel > 0) target += 4 + 2 * s.lv.rel;
       target += this.nv(owner, 'content') + [10, 0, -12][pol.tax] + this.govBonus(owner, s.region, 'order') * 1.5;
       target -= Math.min(26, Math.max(0, ((pol.nsites || 0) - 40) / 9)); // surextension : un empire trop vaste se délite
-      target += this.monumentJoy(s);
+      target += this.monumentJoy(s); if (s.colony) target += 10;
+      if (this.ransomed(s)) { target -= 18; s.pop = Math.round(s.pop * 0.994); }   // région rançonnée : elle se vide et gronde
+      if (s.colony) this.colonyMonth(s, pol, notes);
       if (s.conquered > 0) target -= Math.min(25, s.conquered);
       if (s.pillaged > 0) { target -= 15; s.pillaged--; }
       s.content = clamp(s.content + clamp(target - s.content, -3, 2), 0, 100);

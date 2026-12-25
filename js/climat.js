@@ -73,7 +73,7 @@ const P = {
 // ancres supplémentaires pour les grandes régions (le plus proche d'un point décide de la région)
 const EXTRA = [['Sibérie', 62, 95], ['Sibérie', 56, 125], ['Sibérie', 57, 65], ['Mandchourie', 50, 128], ['Arabie', 20, 50], ['Arabie', 28, 42], ['Tibet', 33, 95], ['Tibet', 31, 80],
   ['Gobi', 42, 110], ['Steppe kirghize', 50, 75], ['Steppe kirghize', 48, 55], ['Chine du Nord', 38, 117], ['Chine du Nord', 35, 108], ['Chine du Sud', 24, 114], ['Chine du Sud', 30, 118], ['Perse', 30, 52], ['Plateau iranien', 33, 60],
-  ['Hindoustan', 25, 84], ['Deccan', 17, 76], ['Sumatra', 3, 98], ['Sumatra', -3, 104], ['Bornéo', 0, 112], ['Nouvelle-Guinée', -5, 145], ['Mongolie', 48, 108], ['Turkestan oriental', 41, 87], ['Soudan', 11, 30], ['Anatolie', 38, 31], ['Anatolie', 39, 38]];
+  ['Hindoustan', 25, 84], ['Hindoustan', 29.5, 77.4], ['Hindoustan', 28.4, 77.6], ['Hindoustan', 26.8, 82.6], ['Himalaya', 31.4, 78.4], ['Himalaya', 30.1, 79.7], ['Deccan', 17, 76], ['Sumatra', 3, 98], ['Sumatra', -3, 104], ['Bornéo', 0, 112], ['Nouvelle-Guinée', -5, 145], ['Mongolie', 48, 108], ['Turkestan oriental', 41, 87], ['Soudan', 11, 30], ['Anatolie', 38, 31], ['Anatolie', 39, 38]];
 const ANCH = [];
 for (const [n, lat, lon, t] of REGION_LABELS) if (t === 'land') ANCH.push([n, lat, lon]);
 for (const a of EXTRA) ANCH.push(a);

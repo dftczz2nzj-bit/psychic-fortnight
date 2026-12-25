@@ -82,7 +82,9 @@ export const ai = {
     owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;   // un traité a pu céder des lieux
     this.aiClaim(pid, owned);
     this.aiFortify(pid, owned);
-    this.aiBuild(pid, prof, owned);
+    this.aiRansom(pid, owned);
+    this.aiBuild(pid, prof, owned.filter((s) => !this.ransomed(s)));   // l'argent des rançons sert à bâtir au pays
+    this.aiColony(pid, owned);
     this.aiMonument(pid, owned);
     this.aiCourt(pid, prof);
     this.aiRecruit(pid, prof, owned);
@@ -488,7 +490,7 @@ export const ai = {
 
   // ---------- sauvegarde ----------
   saveData() {
-    const SF = ['owner', 'lv', 'wall', 'pop', 'content', 'food', 'reserve', 'vets', 'tech', 'techPts', 'queue', 'garrison', 'conquered', 'comptoir', 'siege', 'building', 'pillaged', 'monument', 'fort'];
+    const SF = ['owner', 'lv', 'wall', 'pop', 'content', 'food', 'reserve', 'vets', 'tech', 'techPts', 'queue', 'garrison', 'conquered', 'comptoir', 'siege', 'building', 'pillaged', 'monument', 'fort', 'slots', 'colony'];
     return {
       v: 2, era: this.era, player: this.player, seed: this.seed, t: this.t, nextId: this.nextId, noCore: this.noCore || 0, hadCore: this.hadCore, evDone: [...(this.evDone || [])], knownReg: [...(this.knownReg || [])],
       sites: this.sites.map((s) => { const o = {}; for (const k of SF) o[k] = s[k]; return o; }),
