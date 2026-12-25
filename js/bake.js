@@ -47,6 +47,7 @@ function placeAnimals(r, dimg, sea, landTest, ctx, KA, KM) {
     return topok / top >= 0.85 && ok / tot >= 0.6 ? [x0, y0, x0 + w, y0 + h] : false;
   };
   const tryPlace = (k, x, y, w, idx) => {
+    w *= sea ? 0.8 : 0.25; // animaux/scènes cuits plus petits : moins de chevauchements
     const img = decorImg(dimg, k, idx, x, y); if (!img) return;
     const anchor = sea ? 0.85 : 0.88;
     for (const rad of [0, 0.8, 1.6, 2.4, 3.4, 4.6, 6.2, 8, 10]) for (let a = 0; a < (rad ? 10 : 1); a++) {
