@@ -28,13 +28,17 @@ function species(lat, lon, r) {
 }
 
 /** Pose les animaux sans chevauchement, entièrement lisibles (haut du corps sur la bonne surface). */
-function placeAnimals(r, dimg, sea, landTest, ctx, KA, KM) {
+function placeAnimals(r, dimg, sea, landTest, ctx, KA, KM, pxo) {
   const rng = mulberry32(7);
   const placed = [];
   const rects = [];
+  let lastCells = null;
   const fits = (img, x, y, w, anchor, wantLand) => {
+    // (img est passé en 1er argument)
     const h = w * img.height / img.width, x0 = x - w / 2, y0 = y - h * anchor;
-    for (const q of rects) {   // pas de chevauchement (rectangles réduits)
+    lastCells = null;
+    if (pxo) { const cs = pxo.cellsOf(img, x, y, w, anchor); let bl = 0; for (const c of cs) { if (pxo.ANIM[c]) return false; if (!sea && pxo.REL[c]) bl++; } if (bl > cs.length * 0.03) return false; lastCells = cs; }
+    else for (const q of rects) {   // pas de chevauchement (rectangles réduits)
       const m = 0.07;
       if (x0 + w * m < q.x1 && x0 + w * (1 - m) > q.x0 && y0 + h * m < q.y1 && y0 + h * (1 - m) > q.y0) return false;
     }
@@ -47,14 +51,14 @@ function placeAnimals(r, dimg, sea, landTest, ctx, KA, KM) {
     return topok / top >= 0.85 && ok / tot >= 0.6 ? [x0, y0, x0 + w, y0 + h] : false;
   };
   const tryPlace = (k, x, y, w, idx) => {
-    w *= sea ? 0.8 : 0.25; // animaux/scènes cuits plus petits : moins de chevauchements
+    w *= sea ? 1 : 0.7; // animaux/scènes cuits plus petits : moins de chevauchements
     const img = decorImg(dimg, k, idx, x, y); if (!img) return;
     const anchor = sea ? 0.85 : 0.88;
     for (const rad of [0, 0.8, 1.6, 2.4, 3.4, 4.6, 6.2, 8, 10]) for (let a = 0; a < (rad ? 10 : 1); a++) {
       const ang = a * 0.628 + rad;
       const px = x + Math.cos(ang) * rad, py = y + Math.sin(ang) * rad * 0.8;
       const b = fits(img, px, py, w, anchor, !sea);
-      if (b) { rects.push({ x0: b[0], y0: b[1], x1: b[2], y1: b[3] }); placed.push({ img, x: px, y: py, w, anchor, k }); return px; }
+      if (b) { if (pxo && lastCells) for (const c of lastCells) pxo.ANIM[c] = 1; rects.push({ x0: b[0], y0: b[1], x1: b[2], y1: b[3] }); placed.push({ img, x: px, y: py, w, anchor, k }); return px; }
     }
   };
   return { rects, placed, tryPlace };
@@ -82,7 +86,14 @@ export function bakeDecor(r, W = 4096, o = {}) {
   const mx = mc.getContext('2d'); mx.setTransform(MK, 0, 0, MK, 0, 0); mx.fillStyle = '#000'; mx.fill(r.landPath);
   const md = mx.getImageData(0, 0, mw, mh).data;
   const landTest = (x, y) => { const i = Math.round(x * MK), j = Math.round(y * MK); return i >= 0 && j >= 0 && i < mw && j < mh && md[(j * mw + i) * 4 + 3] > 127; };
-  const SS = placeAnimals(r, dimg, true, landTest, c, KA, KM);
+  // occupation en pixels visibles (grille 0,1 unité) : REL = relief + forêts, ANIM = grands animaux
+  const OG = 0.1, ONX = Math.ceil(WORLD_W / OG), ONY = Math.ceil(WORLD_H / OG), REL = new Uint8Array(ONX * ONY), ANIM = new Uint8Array(ONX * ONY), amask = new Map();
+  const getMask = (img) => { let m = amask.get(img); if (!m) { const S = 48, cw = S, ch = Math.max(1, Math.round(S * img.height / img.width)); const cc = document.createElement('canvas'); cc.width = cw; cc.height = ch; const xx = cc.getContext('2d', { willReadFrequently: true }); xx.drawImage(img, 0, 0, cw, ch); const d = xx.getImageData(0, 0, cw, ch).data, a = new Uint8Array(cw * ch); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] > 20 ? 1 : 0; m = { a, cw, ch }; amask.set(img, m); } return m; };
+  const cellsOf = (img, x, y, w, an = 0.88) => { const m = getMask(img), h = w * img.height / img.width, x0 = x - w / 2, y0 = y - h * an, out = [];
+    for (let j = Math.max(0, Math.floor(y0 / OG)); j <= Math.min(ONY - 1, Math.floor((y0 + h) / OG)); j++) for (let i = Math.max(0, Math.floor(x0 / OG)); i <= Math.min(ONX - 1, Math.floor((x0 + w) / OG)); i++) { const u = ((i + 0.5) * OG - x0) / w, v = ((j + 0.5) * OG - y0) / h; if (u < 0 || u >= 1 || v < 0 || v >= 1) continue; if (m.a[((v * m.ch) | 0) * m.cw + ((u * m.cw) | 0)]) out.push(j * ONX + i); }
+    return out; };
+  const px = { cellsOf, REL, ANIM };
+  const SS = placeAnimals(r, dimg, true, landTest, c, KA, KM, px);
   fa.filter(({ f }) => SEA_KINDS.has(f.k)).sort((a, b) => b.f.size - a.f.size).forEach(({ f, i }) => {
     const w = KM * 5.2 * f.size * (f.size >= 2 ? 1 : 0.6 + 0.9 * rnd(i + 7));
     if (f.inland) { const img = decorImg(dimg, f.k, i, f.x, f.y); if (img) { put(img, f.x, f.y, w * 0.6, 0.85); cnt(f.k); } return; }
@@ -144,30 +155,10 @@ export function bakeDecor(r, W = 4096, o = {}) {
   if (!o.noReserve) for (const [, x, y, w, , , , ar] of PLACED) { const h = w * (ar || 0.8), r = { x0: x - w / 2, x1: x + w / 2, y0: y - h * 0.88, y1: y + h * 0.12 }; for (let i = Math.floor(r.x0 / 2); i <= Math.floor(r.x1 / 2); i++) for (let j = Math.floor(r.y0 / 2); j <= Math.floor(r.y1 / 2); j++) { const k = rkey(i, j); if (!RG.has(k)) RG.set(k, []); RG.get(k).push(r); } }
   const resv = (it) => { if (!RG.size || !it.img) return false; const h = it.w * it.img.height / it.img.width, a = it.a ?? 0.88, x0 = it.x - it.w / 2, x1 = it.x + it.w / 2, y0 = it.y - h * a, y1 = it.y + h * (1 - a), ar = (x1 - x0) * (y1 - y0) || 1; for (let i = Math.floor(x0 / 2); i <= Math.floor(x1 / 2); i++) for (let j = Math.floor(y0 / 2); j <= Math.floor(y1 / 2); j++) { const L = RG.get(rkey(i, j)); if (!L) continue; for (const r of L) { const ix = Math.min(x1, r.x1) - Math.max(x0, r.x0), iy = Math.min(y1, r.y1) - Math.max(y0, r.y0); if (ix > 0 && iy > 0 && (ix * iy / ar > 0.12 || (it.x > r.x0 - 0.1 && it.x < r.x1 + 0.1 && it.y > r.y0 - 0.1 && it.y < r.y1 + 0.1))) return true; } } return false; };
   const calOf = (x, y) => { if (!CAL.on) return null; const [la, lo] = unproject(x, y); const g = regionAt(la, lo); return g && (!CAL.regions || CAL.regions.includes(g)) ? g : null; };
-  const addItem = (it, key, img) => { if (resv(it.img ? it : { ...it, img })) return; const g = calOf(it.x, it.y); if (g && CAL_KEYS.has(key)) { const v = dimg.__var && dimg.__var[key]; jpItems.push({ k: key, x: it.x, y: it.y, w: it.w, a: it.a, vi: v ? Math.max(0, v.indexOf(img)) : 0, reg: g, fb: img }); } else items.push(it); };
+  const addItem = (it, key, img, isFill) => { if (isFill) { if (resv(it.img ? it : { ...it, img })) return; const cs = cellsOf(img, it.x, it.y, it.w, it.a); let bl = 0; for (const q of cs) if (ANIM[q]) bl++; if (bl > cs.length * 0.03) return; } else for (const q of cellsOf(img, it.x, it.y, it.w, it.a)) REL[q] = 1; const g = calOf(it.x, it.y); if (g && CAL_KEYS.has(key)) { const v = dimg.__var && dimg.__var[key]; jpItems.push({ k: key, x: it.x, y: it.y, w: it.w, a: it.a, vi: v ? Math.max(0, v.indexOf(img)) : 0, reg: g, fb: img }); } else items.push(it); };
   if (!o.noRelief) r.decor.forEach((d, i) => { const dk = decorKey(d); if (d.fade > (o.fade ?? 0.3) || !dk) return; const img = decorImg(dimg, dk, d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(dk), addItem({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }, dk, img); });
   if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % (o.mstep ?? 2)) return; const img = decorImg(dimg, mountKey(m, i), i, m.x, m.y); if (img) addItem({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }, mountKey(m, i), img); });
-  // remplissage : sur toute la terre, un décor de biome (repris des éléments voisins) pour que la carte paraisse habillée de loin
-  if (!o.noRelief && (o.fill ?? 1)) {
-    const src = [...r.decor.filter((d) => decorKey(d)), ...r.mountains.map((m, i) => ({ x: m.x, y: m.y, m, i, size: m.s }))];
-    const G = 3, hash = new Map();
-    src.forEach((d) => { const q = Math.floor(d.x / G) + ',' + Math.floor(d.y / G); (hash.get(q) || hash.set(q, []).get(q)).push(d); });
-    const near = (x, y) => { let best = null, bd = 1e9; const gx = Math.floor(x / G), gy = Math.floor(y / G);
-      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const d of hash.get((gx + a) + ',' + (gy + b)) || []) { const dd = (d.x - x) ** 2 + (d.y - y) ** 2; if (dd < bd) { bd = dd; best = d; } }
-      return bd < 36 ? best : null; };
-    const SP = o.fillStep ?? 0.62; let nf = 0, fi = 0;
-    for (let y = 0.3; y < WORLD_H; y += SP) for (let x = 0.3; x < WORLD_W; x += SP) {
-      fi++; const px = x + (rnd(fi * 3 + 1) - 0.5) * SP * 0.9, py = y + (rnd(fi * 5 + 2) - 0.5) * SP * 0.9;
-      if (!landTest(px, py)) continue;
-      if (rnd(fi * 7 + 3) < 0.25) continue;
-      const d = near(px, py); if (!d) continue;
-      const key = d.m ? mountKey(d.m, d.i) : decorKey(d);
-      const img = decorImg(dimg, key, fi, px, py); if (!img) continue;
-      cnt(key); addItem({ y: py, img, x: px, w: KR * (d.m ? 1.5 : 1.0) * (d.size || 1) * vary(fi + 17) * 0.9, a: d.m ? 0.9 : 0.92 }, key, img); nf++;
-    }
-    stats.FILL = nf;
-  }
-  const SL = placeAnimals(r, dimg, false, landTest, c, KA, KM);
+  const SL = placeAnimals(r, dimg, false, landTest, c, KA, KM, px);
   const rng = mulberry32(11), centers = [];
   fa.filter(({ f }) => !SEA_KINDS.has(f.k)).forEach(({ f, i }) => {
     const before = SL.placed.length;
@@ -206,6 +197,26 @@ export function bakeDecor(r, W = 4096, o = {}) {
       for (const f of [0.5, 0.35, 0.25, 0.18, 0.12]) { for (let q = 0; q < ss.length * 3 && !okp; q++) { const s2 = ss[q % ss.length]; const n0 = SL.placed.length; SL.tryPlace(k, s2.x + (rnd(q * 7 + j) - 0.5) * 2.5, s2.y + (rnd(q * 3 + id) - 0.5) * 2.5, w * f, +id * 31 + j); if (SL.placed.length > n0) okp = true; } if (okp) break; }
       if (!okp) cnt('ECHEC_' + k + '_r' + id);
     } }
+  // remplissage : sur toute la terre, un décor de biome (repris des éléments voisins) pour que la carte paraisse habillée de loin
+  if (!o.noRelief && (o.fill ?? 1)) {
+    const src = [...r.decor.filter((d) => decorKey(d)), ...r.mountains.map((m, i) => ({ x: m.x, y: m.y, m, i, size: m.s }))];
+    const G = 3, hash = new Map();
+    src.forEach((d) => { const q = Math.floor(d.x / G) + ',' + Math.floor(d.y / G); (hash.get(q) || hash.set(q, []).get(q)).push(d); });
+    const near = (x, y) => { let best = null, bd = 1e9; const gx = Math.floor(x / G), gy = Math.floor(y / G);
+      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const d of hash.get((gx + a) + ',' + (gy + b)) || []) { const dd = (d.x - x) ** 2 + (d.y - y) ** 2; if (dd < bd) { bd = dd; best = d; } }
+      return bd < 36 ? best : null; };
+    const SP = o.fillStep ?? 0.62; let nf = 0, fi = 0;
+    for (let y = 0.3; y < WORLD_H; y += SP) for (let x = 0.3; x < WORLD_W; x += SP) {
+      fi++; const px = x + (rnd(fi * 3 + 1) - 0.5) * SP * 0.9, py = y + (rnd(fi * 5 + 2) - 0.5) * SP * 0.9;
+      if (!landTest(px, py)) continue;
+      if (rnd(fi * 7 + 3) < 0.25) continue;
+      const d = near(px, py); if (!d) continue;
+      const key = d.m ? mountKey(d.m, d.i) : decorKey(d);
+      const img = decorImg(dimg, key, fi, px, py); if (!img) continue;
+      cnt(key); addItem({ y: py, img, x: px, w: KR * (d.m ? 1.5 : 1.0) * (d.size || 1) * vary(fi + 17) * 0.9, a: d.m ? 0.9 : 0.92 }, key, img, true); nf++;
+    }
+    stats.FILL = nf;
+  }
   for (const q of SL.placed) cnt(q.k);
   for (let i = SL.placed.length - 1; i >= 0; i--) if (SHIP_KEYS.has(SL.placed[i].k)) SL.placed.splice(i, 1);
   SL.placed.forEach(devSwap); pullDev(SL.placed);
@@ -216,7 +227,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   c.restore();
   { const pk = (q, sea) => { const v = dimg.__var && dimg.__var[q.k]; const vi = v ? v.indexOf(q.orig || q.img) : -1; return [q.k, vi, +q.x.toFixed(3), +q.y.toFixed(3), +q.w.toFixed(3), q.anchor, sea ? 1 : 0]; };
     cv.placements = [...SS.placed.map((q) => pk(q, true)), ...SL.placed.map((q) => pk(q, false))].sort((a, b) => a[3] - b[3]); }
-  cv.devList = devList; cv.stats = stats; cv.jpItems = jpItems.map(({ fb, ...q }) => q); setVariantUsage(false);
+  cv.occ = { REL, ANIM }; cv.devList = devList; cv.stats = stats; cv.jpItems = jpItems.map(({ fb, ...q }) => q); setVariantUsage(false);
   return cv;
 }
 
