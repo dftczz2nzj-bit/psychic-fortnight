@@ -230,7 +230,7 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=41'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=42'; });
     }
     if (this.bakedFauna === undefined) {
       this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=16'; });
@@ -289,7 +289,7 @@ export class MapRenderer {
       const x0 = i * tw, y0 = j * th;
       if (vx1 < x0 || vx0 > x0 + tw || vy1 < y0 || vy0 > y0 + th) continue;
       const key = `${lvl}${i}${j}`; let t = this.ltiles.get(key);
-      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/lv${lvl}_${i}${j}.webp?v=17`; }
+      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/lv${lvl}_${i}${j}.webp?v=18`; }
       t.f = this._lf;
       if (t.im) ctx.drawImage(t.im, x0, y0, tw + 0.02, th + 0.02);
       else { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, tw, th); ctx.clip(); ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
@@ -782,7 +782,7 @@ export class MapRenderer {
       if (x < x0 || x > x1 || y < y0 || y > y1 || !mois.includes(mo)) continue;
       const hv = (Math.abs(x * 7 + y * 13) | 0), pick = (() => { const ids = []; for (let q = 0; q < nv; q++) ids.push(q); const nm0 = (q) => (q ? `${k}_${q + 1}` : k); const ok = ids.filter((q) => !BORDS[nm0(q)]); const L = ok.length ? ok : ids; return nm0(L[hv % L.length]); })();
       const nm = window.__dev ? pick : ph;
-      if (this.dsImgs[nm] === undefined) { this.dsImgs[nm] = null; const i2 = new Image(); i2.onload = () => { this.dsImgs[nm] = i2; this.requestDraw(); }; i2.src = `assets/v2/decor/${nm}.webp?v=1`; }
+      if (this.dsImgs[nm] === undefined) { this.dsImgs[nm] = null; const i2 = new Image(); i2.onload = () => { this.dsImgs[nm] = i2; this.requestDraw(); }; i2.src = `assets/v2/decor/${nm}.webp?v=2`; }
       const im = this.dsImgs[nm]; if (!im) continue; const w = 2.3, h = w * im.height / im.width; ctx.drawImage(im, x - w / 2, y - h * 0.88, w, h);
     }
     ctx.restore();
@@ -795,7 +795,7 @@ export class MapRenderer {
     for (const [k, vi, x, y, w, anchor, pi] of this.devPlace) {
       const names = window.__dev ? (vi <= 0 ? [`d_${k}`, `d_${k}_1`] : [`d_${k}_${vi + 1}`]) : (() => { const ph = DEV_SWAP[k]; return ph ? ((pi | 0) > 0 ? [`d_${ph}_${pi + 1}`] : [`d_${ph}`, `d_${ph}_1`]) : []; })();
       let im = null;
-      for (const nm of names) { if (this.devImgs[nm] === undefined) { this.devImgs[nm] = null; const i2 = new Image(); i2.onload = () => { this.devImgs[nm] = i2; this.requestDraw(); }; i2.src = `assets/v2/decor/${nm}.webp?v=15`; } im = im || this.devImgs[nm]; }
+      for (const nm of names) { if (this.devImgs[nm] === undefined) { this.devImgs[nm] = null; const i2 = new Image(); i2.onload = () => { this.devImgs[nm] = i2; this.requestDraw(); }; i2.src = `assets/v2/decor/${nm}.webp?v=16`; } im = im || this.devImgs[nm]; }
       if (!im) continue; const h = w * im.height / im.width; ctx.drawImage(im, x - w / 2, y - h * anchor, w, h);
     }
     ctx.restore();
