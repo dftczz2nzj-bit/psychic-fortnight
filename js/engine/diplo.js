@@ -210,7 +210,7 @@ export const diplo = {
     else if (type === 'coop') p.coop = false; else if (type === 'passage') p.passage = false;
     else if (type === 'alliance') { const w = this.pactCalls(a).some((x) => x.c.ally === b) || Object.keys(this.polities).some((q) => q !== a && q !== b && this.polities[q].alive && this.atWar(b, q)); this.leaveAlliance(a, b, w ? PACT_REP : 7); }   // pire encore si l'allié est en guerre
     else if (type === 'protectorate') { p.lord = null; p.vassal = null; this._lc = null; }
-    p.rel -= 10; this.polities[a].rep = clamp(this.polities[a].rep - 3, 0, 100);
+    if (type !== 'alliance') { p.rel -= 10; this.polities[a].rep = clamp(this.polities[a].rep - 3, 0, 100); }
     this.recompute(); this.emit(true);
   },
   /** Droit de comptoir pour une puissance européenne dans un port étranger. */
