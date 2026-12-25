@@ -269,7 +269,8 @@ export const economy = {
       if (cat === 'res' && !s.res) return no('Pas de ressource ici');
       if (cat === 'port' && !s.coastal) return no('Lieu non côtier');
       if (cat === 'rel' && cur === 0 && POLITIES[polity].culture !== s.culture) return no('Un maître étranger ne peut pas bâtir un édifice religieux local');
-      if (cur === 0 && cat !== 'port' && this.freeSlots(s) <= 0) return no('Aucun emplacement libre');
+      const enCours = s.queue.filter((q) => q.kind === 'build' && q.cat !== 'port' && q.cat !== 'wall' && s.lv[q.cat] === 0).length;   // les chantiers en cours réservent leur emplacement
+      if (cur === 0 && cat !== 'port' && this.freeSlots(s) - enCours <= 0) return no('Aucun emplacement libre');
       if (this.effTech(s) < TECH_REQ[lv]) return no(`Technologie ${TECH_REQ[lv]} requise`);
       if (cat === 'urb' && lv >= 2 && s.pop < 0.6 * POP_MAX[lv - 1]) return no('Population insuffisante');
     }
@@ -300,6 +301,7 @@ export const economy = {
       if (cat === 'def') s.wall = 0;
     }
     s.queue = s.queue.filter((q) => !(q.kind === 'build' && (q.cat === cat || (cat === 'def' && q.cat === 'wall'))));
+    s.building = displayBuilding(s);
     this.recompute(); this.emit(false);
     return true;
   },

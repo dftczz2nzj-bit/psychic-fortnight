@@ -68,7 +68,7 @@ export const ai = {
     const p = this.polities[pid];
     if (!p.alive) return;
     const prof = POLITIES[pid].profile || 'opportuniste';
-    const owned = this.sites.filter((s) => s.owner === pid);
+    let owned = this.sites.filter((s) => s.owner === pid);
     if (!owned.length) return;
     // impôts
     p.tax = p.net < 0 && p.gold < 150 ? 2 : p.gold > 800 ? 0 : 1;
@@ -77,6 +77,7 @@ export const ai = {
       if (g) this.removeUnit(g.id);
     }
     this.aiDiplomacy(pid, prof, notes);
+    owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;   // un traité a pu céder des lieux
     this.aiClaim(pid, owned);
     this.aiBuild(pid, prof, owned);
     this.aiRecruit(pid, prof, owned);
@@ -105,7 +106,7 @@ export const ai = {
     if (p.gold < (owned.length <= 8 ? 120 : 250)) return;
     for (const s of owned) for (const e of this.adj[s.index]) {
       const n = this.sites[e.to];
-      if (n.owner || n.kind === 'pont' || this.rand() > (owned.length <= 8 ? 0.4 : 0.15)) continue;
+      if (n.owner || n.kind === 'pont' || n.kind === 'mer' || this.rand() > (owned.length <= 8 ? 0.4 : 0.15)) continue;
       p.gold -= 60; n.owner = pid; n.conquered = 12; n.content = 45; this.dirty = true; return;
     }
   },
@@ -417,8 +418,15 @@ export const ai = {
     this.tradeMonth(notes);
     this.payMonth(notes);
     this.diploMonth(notes);
+    // des troupes sans navire au large sont perdues
+    for (const f of [...this.forces.values()]) if (f.at != null && this.sites[f.at].kind === 'mer' && !this.isFleet(f)) {
+      if (f.owner === this.player) notes.push({ type: 'battle', text: `${f.name} a perdu ses navires et disparaît en mer` });
+      for (const id of [...f.units]) this.removeUnit(id); this.removeForce(f.id);
+    }
     this.t++;
     this.histEvents(notes);
+    // états dérivés remis d'aplomb : sièges sans assiégeant, apparence des lieux
+    { const S = new Set(); for (const f of this.forces.values()) if (f.mode === 'siege' && f.at != null) S.add(f.at); for (const s of this.sites) { if (s.siege && !S.has(s.index)) s.siege = null; s.building = displayBuilding(s); } }
     for (const g of this.gen.values()) if (g.status === 'captive' && this.t - (g.captured || 0) > 12) { g.status = 'free'; g.captured = 0; }
     this.checkEnd(notes);
     this.economyPreview(); this.refreshFog(); this.buildAlerts();

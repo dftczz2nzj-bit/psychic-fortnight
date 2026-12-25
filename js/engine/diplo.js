@@ -93,26 +93,33 @@ export const diplo = {
     if (p.alliance) return 'Allié';
     return null;
   },
+  /** Met deux royaumes en guerre et annule tout ce qui est incompatible (trêve, traités, commerce). Renvoie false s'ils sont liés par un protectorat ou si l'un a disparu. */
+  startWar(a, b, rel) {
+    const p = this.pair(a, b);
+    if (a === b || p.war || p.lord || !this.polities[a]?.alive || !this.polities[b]?.alive) return false;
+    p.war = true; p.since = this.t; p.sc = {}; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; p.rel = Math.min(p.rel, rel);
+    return true;
+  },
   declareWar(a, b, notes = this.pendingNotes || []) {
     if (this.canDeclare(a, b)) return false;
     const p = this.pair(a, b);
     const motive = this.warMotive(a, b);
     if (!motive) this.polities[a].rep = clamp(this.polities[a].rep - 10, 0, 100);
     if (p.truce > 0) this.polities[a].rep = clamp(this.polities[a].rep - 15, 0, 100);
-    p.war = true; p.since = this.t; p.sc = {}; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; p.rel = Math.min(p.rel, -40);
+    this.startWar(a, b, -40);
     notes.push({ type: 'diplo', p: [a, b], text: `${this.polityName(a)} déclare la guerre à ${this.polityName(b)}${motive ? ' (' + motive + ')' : ''}` });
     // les alliés du pays attaqué le rejoignent
     for (const q of Object.keys(this.polities)) {
       if (q === a || q === b || !this.polities[q].alive) continue;
       const pb = this.pair(q, b);
-      if (pb.alliance && !this.pair(q, a).alliance) { const pq = this.pair(q, a); if (!pq.war) { pq.war = true; pq.rel = Math.min(pq.rel, -30); notes.push({ type: 'diplo', p: [q, a, b], text: `${this.polityName(q)} se joint à ${this.polityName(b)}` }); } }
+      if (pb.alliance && !this.pair(q, a).alliance) { if (this.startWar(q, a, -30)) { notes.push({ type: 'diplo', p: [q, a, b], text: `${this.polityName(q)} se joint à ${this.polityName(b)}` }); } }
     }
     // les alliés de l'agresseur le suivent le plus souvent
     for (const q of Object.keys(this.polities)) {
       if (q === a || q === b || !this.polities[q].alive || q === this.player) continue;
-      if (this.pair(q, a).alliance && !this.pair(q, b).alliance && !this.pair(q, b).war && this.rand() < 0.6) { const pq = this.pair(q, b); pq.war = true; pq.since = this.t; pq.rel = Math.min(pq.rel, -30); pq.alliance = false; notes.push({ type: 'diplo', p: [q, a, b], text: `${this.polityName(q)} se joint à ${this.polityName(a)}` }); }
+      if (this.pair(q, a).alliance && !this.pair(q, b).alliance && !this.pair(q, b).war && this.rand() < 0.6) { if (this.startWar(q, b, -30)) notes.push({ type: 'diplo', p: [q, a, b], text: `${this.polityName(q)} se joint à ${this.polityName(a)}` }); }
     }
-    for (const v of this.vassalsOf(a)) { const pv = this.pair(v, b); if (!pv.war) pv.war = true; }
+    for (const v of this.vassalsOf(a)) this.startWar(v, b, -30);
     this.emit(false);
     return true;
   },

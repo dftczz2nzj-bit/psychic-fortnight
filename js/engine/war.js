@@ -1,3 +1,4 @@
+import { displayBuilding } from '../data/slots.js';
 import { POLITIES } from '../data/polities.js';
 import { CLASSES, BEATS, TECH_ART_MIN } from '../data/troops.js';
 import { weatherOfSite, edgeClosed } from '../climat.js';
@@ -95,6 +96,7 @@ export const war = {
     const f = this.forces.get(fid);
     if (!f || f.at == null || !uids.length || uids.length >= f.units.length) return null;
     f.units = f.units.filter((x) => !uids.includes(x));
+    if (this.sites[f.at].kind === 'mer') { const nav = (l) => l.some((id) => this.units.get(id)?.cls === 'ship'); if (!nav(uids) || !nav(f.units)) return null; }   // au large, pas de troupes sans navire
     const nf = { ...f, id: this.newId('f'), units: [...uids], general: null, route: [], edge: null, mode: 'hold' };
     nf.name = `Détachement de ${this.sites[nf.at].name}`;
     for (const uid of uids) this.units.get(uid).force = nf.id;
@@ -261,7 +263,9 @@ export const war = {
             if (f.owner === this.player) notes.push({ type: 'move', text: `${f.name} : route fermée vers ${this.sites[next].name}` });
             f.route = []; f.mode = 'hold'; break;
           }
-          f.edge = { from: f.at, to: next, km: this.edgeKm(f.at, next, e), done: 0 };
+          const km = this.edgeKm(f.at, next, e);
+          if (!Number.isFinite(km)) { f.route = []; f.mode = 'hold'; break; }   // plus de passage par mer
+          f.edge = { from: f.at, to: next, km, done: 0 };
           f.at = null;
         }
         const step = Math.min(budget, f.edge.km - f.edge.done);
@@ -681,7 +685,7 @@ export const war = {
       this.polities[f.owner].rep = clamp(this.polities[f.owner].rep - 5, 0, 100);
       if (was) this.addScore(f.owner, was, 3);
     }
-    s.building = this.sites[s.index].building;
+    s.building = displayBuilding(s);
     f.mode = 'hold';
     if (this.forces.has(f.id)) f.morale = clamp(f.morale + 10, 0, 100);
     const g = this.generalOf(f); if (g) this.gainXp(g, 8);
@@ -695,7 +699,14 @@ export const war = {
     if (!p || !p.alive) return;
     if (!this.sites.some((s) => s.owner === pid)) {
       p.alive = false;
-      for (const f of [...this.forces.values()]) if (f.owner === pid && f.at == null) { /* en route */ }
+      // un royaume disparu ne laisse ni armées, ni guerres, ni traités ; ses généraux et gouverneurs redeviennent libres
+      for (const u of [...this.units.values()]) if (u.owner === pid) this.removeUnit(u.id);
+      for (const f of [...this.forces.values()]) if (f.owner === pid) this.removeForce(f.id);
+      for (const g of this.gen.values()) if (g.owner === pid && g.status !== 'dead') { g.owner = null; g.force = null; g.status = 'free'; }
+      for (const v of this.gov.values()) if (v.owner === pid) { v.owner = null; v.region = null; v.status = 'free'; }
+      for (const pr of this.pairs.values()) if (pr.a === pid || pr.b === pid) Object.assign(pr, { war: false, truce: 0, coop: false, passage: false, alliance: false, marriage: false, lord: null, vassal: null, trade: [] });
+      for (const s of this.sites) if (s.comptoir === pid) s.comptoir = null;
+      this._lc = null;
       notes.push({ type: 'diplo', p: [pid], text: `${this.polityName(pid)} a disparu` });
     }
   },
@@ -703,7 +714,7 @@ export const war = {
   /** Revendiquer un lieu libre (une force ou un lieu voisin à vous). */
   claim(index) {
     const s = this.sites[index];
-    if (!s || s.owner || s.kind === 'pont' && false) return false;
+    if (!s || s.owner || s.kind === 'mer') return false;
     const near = this.adj[index].some((e) => this.sites[e.to].owner === this.player) || [...this.forces.values()].some((f) => f.owner === this.player && f.at === index);
     if (!near || this.polities[this.player].gold < 60) return false;
     this.polities[this.player].gold -= 60; s.owner = this.player; s.conquered = 12; s.content = 45;
