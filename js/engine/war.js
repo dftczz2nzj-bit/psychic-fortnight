@@ -1,5 +1,5 @@
 import { Heap } from './campaign.js';
-import { displayBuilding } from '../data/slots.js';
+import { displayBuilding, DEF_BONUS, WALL_BONUS } from '../data/slots.js';
 import { POLITIES } from '../data/polities.js';
 import { CLASSES, BEATS, TECH_ART_MIN } from '../data/troops.js';
 import { weatherOfSite, edgeClosed } from '../climat.js';
@@ -437,10 +437,11 @@ export const war = {
     const attOwner = attF ? attF.owner : (ctx.attOwner || null);
     let defBonus = 1;
     if (site && !ctx.sortie) {
-      defBonus += 0.08 * site.lv.def + 0.1 * site.wall;
+      // les murs ne protègent que la garnison : une armée campée dehors n'en profite pas ; les brèches les affaiblissent
+      const gp = this.unitsPower(ctx.garrison || []), dp = defF ? this.forcePower(defF) : 0;
+      defBonus += this.fortBonus(site) * (gp + dp > 0 ? gp / (gp + dp) : 1);
       if (ROUGH(site)) defBonus += 0.2;
       if (site.kind === 'pont') defBonus += 0.3;
-      if (ctx.assault && site.siege) { const S = site.lv.def + site.wall; const need = 12 * (1 + S); defBonus += 0.12 * S * (1 - Math.min(1, site.siege.breach / need)); }
     } else if (ctx.rough) defBonus += 0.15;
     const mA = attF ? 0.7 + 0.5 * attF.morale / 100 : 1; const mD = defF ? 0.7 + 0.5 * defF.morale / 100 : 1;
     let PA = this.sidePower(attUs, defUs, sa, sd, ctx, false) * (ctx.sortie ? 0.6 : 1) * (1 + 0.04 * (ga ? ga.tact : 0)) * mA * (0.9 + 0.2 * this.rand());
@@ -607,6 +608,8 @@ export const war = {
   },
 
   // ---------- sièges ----------
+  /** Avantage donné par les fortifications (0 à +2, soit +200 %), réduit jusqu'aux trois quarts par les brèches de l'artillerie. */
+  fortBonus(s) { return (DEF_BONUS[s.lv.def] + WALL_BONUS[s.wall]) * (1 - 0.75 * Math.min(1, (s.siege ? s.siege.breach : 0) / this.siegeNeed(s))); },
   siegeNeed(s) { return 12 * (1 + s.lv.def + s.wall); },
   siegeMonth(notes) {
     for (const f of [...this.forces.values()]) {
@@ -692,7 +695,7 @@ export const war = {
     if (was) { this.polities[f.owner].weary = Math.max(0, this.polities[f.owner].weary - 1); if (this.polities[was]) this.polities[was].weary += 3; }
     if (f.owner === this.player || was === this.player) notes.push({ type: 'capture', site: s.index, text: `${s.name} prise par ${this.polityName(f.owner)}` });
     this.dirty = true;
-    if (was) this.checkAlive(was, notes);
+    if (was) { this.sackTreasury(f.owner, was, s, notes); this.capitalOf(was); this.checkAlive(was, notes); }
   },
   checkAlive(pid, notes) {
     const p = this.polities[pid];

@@ -76,7 +76,7 @@ export const campaign = {
       const ratio = pow / Math.max(1, this.power(q)); if (ratio < need) continue;
       const obs = new Set(); let v = prev[i], base = i; for (; v >= 0; v = prev[v]) { const o = S[v].owner; if (o && o !== pid && o !== q && !this.canEnter(pid, o)) obs.add(o); base = v; }
       if (obs.size > 3) continue;
-      L.push({ to: q, obs: [...obs], goal: i, base, sea: false, sc: this.points(q, true) ** 0.8 / (1 + D[i] / 900) * Math.min(1.6, ratio) * (0.6 + 0.8 * this.rand()) });
+      L.push({ to: q, obs: [...obs], goal: i, base, sea: false, sc: this.points(q, true) ** 0.8 / (1 + D[i] / 900) * Math.min(1.6, ratio) * (0.6 + 0.8 * this.rand()) * (1 + Math.min(1, this.polities[q].gold / 40000)) });   // un trésor plein attire les conquérants
     }
     // par la mer : depuis un grand port
     const ports = owned.filter((s) => s.lv.port >= 2 && s.coastal).sort((a, b) => b.pop - a.pop).slice(0, 4);
@@ -86,7 +86,7 @@ export const campaign = {
       for (const [q, b] of near) {
         if (!foe(q) || (q === this.player && this.t < 12)) continue;
         const ratio = pow / Math.max(1, this.power(q)); if (ratio < need + 0.15) continue;
-        L.push({ to: q, obs: [], goal: b.i, base: b.h, sea: true, sc: 0.75 * this.points(q, true) ** 0.8 / (1 + b.d / 1500) * Math.min(1.6, ratio) * (0.6 + 0.8 * this.rand()) });
+        L.push({ to: q, obs: [], goal: b.i, base: b.h, sea: true, sc: 0.75 * this.points(q, true) ** 0.8 / (1 + b.d / 1500) * Math.min(1.6, ratio) * (0.6 + 0.8 * this.rand()) * (1 + Math.min(1, this.polities[q].gold / 40000)) });
       }
     }
     return L.sort((a, b) => b.sc - a.sc)[0] || null;
@@ -121,8 +121,8 @@ export const campaign = {
       for (const s of S) {
         if (!s.owner || s.kind === 'pont' || !c.foes.includes(s.owner)) continue;
         const d = dist(s, here); if (d > 32) continue;
-        const def = this.unitsPower(this.garrisonUnits(s)) * (1 + 0.1 * s.lv.def + 0.15 * s.wall); if (def > P * 1.1) continue;
-        L.push([this.weight(s) * 2 + (s.owner === c.to ? 3 : 0) - d * 1.3 - dist(s, G) * 0.25 - 4 * def / Math.max(1, P), s]);
+        const def = this.unitsPower(this.garrisonUnits(s)) * (1 + this.fortBonus(s)); if (def > P * 1.1) continue;
+        L.push([this.weight(s) * 2 + (s.owner === c.to ? 3 : 0) + (this.polities[s.owner].capital === s.index ? 4 + Math.min(8, this.polities[s.owner].gold / 5000) : 0) - d * 1.3 - dist(s, G) * 0.25 - 4 * def / Math.max(1, P), s]);
       }
       // petite colonne : rejoint une armée de campagne proche au lieu d'attaquer seule
       if (f.units.length < 6) { const h = land.filter((o) => o !== f && this.forces.has(o.id) && o.role === 'camp' && o.at != null && o.units.length >= 6 && o.units.length < 26 && dist(S[o.at], here) < 26).sort((a, b) => dist(S[a.at], here) - dist(S[b.at], here))[0]; if (h && (h.at === f.at ? this.mergeForces(h.id, f.id) : this.aiOrder(f, h.at))) { if (this.forces.has(f.id)) { busy.add(f.id); } continue; } }
@@ -154,7 +154,7 @@ export const campaign = {
     for (let k = ships, cost = this.recruitCost(pid, 'ship', B, true); k < Math.max(2, need) && k < ships + 3 && p.gold > cost + 300; k++) { p.gold -= cost; this.makeUnit(pid, 'ship', B, { merc: true }); }   // navires affrétés
     if (!army || !fleet || ships < need || this.t - c.t0 < 7 || army.morale < 45) return;
     const P = this.forcePower(army), L = [], d = this.seaDist(c.base, this.oceanCapable(pid));
-    for (const i of this.coastIdx()) { const s = S[i]; if (!c.foes.includes(s.owner) || d[i] > 3000) continue; const def = this.unitsPower(this.garrisonUnits(s)) * (1 + 0.1 * s.lv.def + 0.15 * s.wall); if (def * 1.15 > P) continue; L.push([this.weight(s) * 2 - d[i] / 250 - 6 * def / Math.max(1, P) - this.siegeNeed(s) / 12, i]); }
+    for (const i of this.coastIdx()) { const s = S[i]; if (!c.foes.includes(s.owner) || d[i] > 3000) continue; const def = this.unitsPower(this.garrisonUnits(s)) * (1 + this.fortBonus(s)); if (def * 1.15 > P) continue; L.push([this.weight(s) * 2 - d[i] / 250 - 6 * def / Math.max(1, P) - this.siegeNeed(s) / 12, i]); }
     L.sort((a, b) => b[0] - a[0]);
     for (const [, i] of L.slice(0, 3)) if (this.route(c.base, i, pid, true)) { if (!this.embark(army.id, fleet.id)) return; if (this.seaOrder(fleet, i)) { fleet.role = 'land'; this.landN = (this.landN || 0) + 1; } return; }
   },

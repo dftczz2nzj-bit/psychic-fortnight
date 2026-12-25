@@ -1,3 +1,4 @@
+import { COURTS, COURT_LOCK } from './engine/splendor.js';
 import { flagURL } from './flags.js';
 import { spriteImg } from './unitsprites.js';
 import { POLITIES } from './data/polities.js';
@@ -144,6 +145,8 @@ export class UI {
       const r = RESOURCES[s.res];
       b += `<div class="res c${r.cat}">${resImg(s.res, 'big')}<b>${r.name}</b> <small>catégorie ${r.cat}</small><br><span class="muted">${s.lv.res ? 'Exploitée' : 'Non exploitée'} · avantage national : ${esc(r.text)}</span></div>`;
     }
+    if (s.owner && g.polities[s.owner]?.capital === s.index) b += `<div class="muted">${ICON.crown} Capitale : si elle tombe, la moitié du trésor est perdue.</div>`;
+    if (!own && s.monument) b += `<div class="muted">${ICON.star} ${esc(s.monument)}</div>`;
     if (s.siege) b += `<div class="warn">Siège en cours — brèche ${Math.round(s.siege.breach)}/${g.siegeNeed(s)}</div>`;
     if (s.conquered > 0) b += `<div class="muted">Conquête récente : ${s.conquered} mois d’agitation.</div>`;
     if (!own) {
@@ -181,6 +184,9 @@ export class UI {
       const nxt = s.wall < 3 ? g.canBuild(s.index, 'wall', s.wall + 1) : null;
       b += `<div class="row"><span>${catIcon('wall', 'hi', s.wall)} Enceinte : ${s.wall ? wallName(s.wall) : 'aucune'}${s.wall ? ` <button class="mini bad" data-act="raze" data-cat="wall">Raser</button>` : ''}${s.wall < 3 ? `<br><small class="fx nx">↑ ${esc(g.effectText(s, 'wall', s.wall, s.wall + 1))}</small>` : ''}</span>${nxt ? `${nxt.ok ? `<button class="mini" data-act="build" data-cat="wall">↑ ${n0(nxt.cost)} or</button>` : `<small class="why">${esc(nxt.reason)}</small>`}` : ''}</div>`;
     }
+    { const mc = g.canMonument(s.index);
+      if (s.monument) b += `<div class="row"><span>${ICON.star} <b>${esc(s.monument)}</b><br><small class="fx">contentement +15 ici, +2 dans tout le royaume</small></span></div>`;
+      else if (s.kind === 'ville' && s.lv.urb >= 4 && !s.queue.some((q) => q.kind === 'monument')) b += `<div class="row"><span>${ICON.star} ${esc(g.monumentName(s))}<br><small class="fx nx">contentement +15 ici, +2 partout · réputation +10 · 24 mois</small></span>${mc.ok ? `<button class="mini" data-act="monument">Bâtir · ${n0(mc.cost)} or</button>` : `<small class="why">${esc(mc.reason)}</small>`}</div>`; }
     // recrutement
     b += `<h4>Recruter</h4><div class="btns rec">`;
     for (const cls of ['inf', 'cav', 'art', 'spe', 'ship']) {
@@ -190,7 +196,7 @@ export class UI {
     }
     b += `</div>`;
     const q = s.queue.map((x, k) => ({ x, k }));
-    if (q.length) b += `<h4>En cours</h4>` + q.map(({ x, k }) => `<div class="row"><span>${x.kind === 'build' ? (x.cat === 'wall' ? 'Enceinte' : esc(g.slotLabel(s, x.cat))) : esc(CLASS_NAMES[x.cls])} · ${x.left} mois</span><button class="mini" data-act="cancelQ" data-k="${k}">Annuler</button></div>`).join('');
+    if (q.length) b += `<h4>En cours</h4>` + q.map(({ x, k }) => `<div class="row"><span>${x.kind === 'monument' ? esc(g.monumentName(s)) : x.kind === 'build' ? (x.cat === 'wall' ? 'Enceinte' : esc(g.slotLabel(s, x.cat))) : esc(CLASS_NAMES[x.cls])} · ${x.left} mois</span><button class="mini" data-act="cancelQ" data-k="${k}">Annuler</button></div>`).join('');
     // garnison et forces
     const gar = g.garrisonUnits(s);
     b += `<h4>Garnison ${gar.length}/${g.garrisonCap(s)}</h4>`;
@@ -364,7 +370,7 @@ export class UI {
     const plus = (v) => '+' + n0(v), minus = (v) => '−' + n0(v);
     const CN = { inf: 'Infanterie', cav: 'Cavalerie', art: 'Artillerie', spe: 'Spécialistes', ship: 'Navires' };
     const inc = [['Impôts des villes', G.taxCity, 'population × taux d’impôt × contentement'], ['Impôts des campagnes', G.taxRural, 'lieux sans bâtiment urbain'], ['Ports', G.port, 'niveau du port × 6'], ['Ressources locales', G.resGold, 'exploitations à ressource de valeur'], ['Revenu de base des exploitations', G.resBase, 'niveau × (1 + 5 % par niveau de techno)'], ['Comptoirs', G.comptoir, ''], ['Dons et petit commerce', G.grant, 'petits royaumes (8 lieux ou moins)'], ['Accords commerciaux', G.trade, 'ressources échangées'], ['Tributs reçus', G.tribIn, 'vos vassaux'], ['Autres', G.other, 'écarts et arrondis']].filter((x) => Math.abs(x[1]) >= 0.5);
-    const out = [['Défenses, enceintes, ports, ponts', G.up, '1 par niveau'], ['Cultes', G.relCost, '2 par niveau'], ['Administration', G.admin, 'croît avec le nombre de lieux'], ['Armées', G.units, `${n0(R.men)} hommes`], ['Généraux et gouverneurs', G.gens, `${G.ng} personnes`], ['Tribut versé', G.tribOut, 'à votre suzerain']].filter((x) => x[1] >= 0.5);
+    const out = [['Défenses, enceintes, ports, ponts', G.up, 'les grandes places coûtent très cher'], ['Cultes', G.relCost, '2 par niveau'], ['Administration', G.admin, 'croît avec le nombre de lieux'], ['Armées', G.units, `${n0(R.men)} hommes`], ['Généraux et gouverneurs', G.gens, `${G.ng} personnes`], ['Cour et noblesse', G.court, g.polities[pid].courtP ? COURTS[g.polities[pid].courtP].name : `4 % du trésor au-delà de ${n0(g.courtFree(pid))} or`], ['Tribut versé', G.tribOut, 'à votre suzerain']].filter((x) => x[1] >= 0.5);
     const totIn = inc.reduce((a, x) => a + x[1], 0), totOut = out.reduce((a, x) => a + x[1], 0);
     const sec = (title, inner, open = false) => `<details class="eco" ${open ? 'open' : ''}><summary><b>${title}</b></summary>${inner}</details>`;
     let b = `<div class="stats"><div><i>Or / mois</i><b class="${G.net >= 0 ? 'pos' : 'neg'}">${sgn(G.net)}</b></div><div><i>Vivres / mois</i><b class="${F.net >= 0 ? 'pos' : 'neg'}">${sgn(F.net)}</b></div><div><i>Population</i><b>${n0(P.total)}</b></div><div><i>Techno. royaume</i><b>${R.natTech}</b></div></div>`;
@@ -380,11 +386,19 @@ export class UI {
     b += sec('Technologie', `<p class="muted small">Le royaume est au niveau ${R.natTech}. Une terre conquise en profite à 2 niveaux près (places fortes, artillerie, enceintes) et rattrape son retard en quelques mois. Le niveau de chaque lieu sert à son revenu et à ses troupes.</p>`);
     return b;
   }
+  /** Priorité de la cour : avantage choisi contre 8 % du revenu. */
+  courtHtml() {
+    const g = this.g, p = this.me(), wait = p.courtT != null ? COURT_LOCK - (g.t - p.courtT) : 0, fee = Math.round(Math.max(10, 0.08 * Math.max(0, p.income)));
+    return `<h4>La cour ${p.court ? `<small class="muted">coûte ${n0(p.court)} or / mois</small>` : ''}</h4>`
+      + [[null, { name: 'Cour modeste', text: 'aucun avantage, aucun coût fixe' }], ...Object.entries(COURTS)].map(([k, c]) => { const on = (p.courtP || null) === k; return `<div class="row"><span><b>${c.name}</b><br><small class="fx">${c.text}</small></span>${on ? '<span class="tag">En place</span>' : k && wait > 0 ? `<small class="why">dans ${wait} mois</small>` : `<button class="mini" data-act="court" data-k="${k || ''}">${k ? `Choisir · ${n0(fee)} or/mois` : 'Choisir'}</button>`}</div>`; }).join('')
+      + `<p class="muted small">Une cour coûte 8 % de vos revenus et s’installe pour 3 ans. Au-delà de ${n0(g.courtFree(g.player))} or en caisse, la noblesse réclame en plus 4 % du surplus chaque mois.</p>`;
+  }
   tTresor() {
     const g = this.g; const p = this.me();
     return `<div class="stats"><div><i>Trésor</i><b>${n0(p.gold)}</b></div><div><i>Revenus</i><b class="pos">${sgn(p.income)}</b></div><div><i>Commerce</i><b class="pos">${sgn(p.trade || 0)}</b></div><div><i>Entretien</i><b class="neg">−${n0(p.upkeep)}</b></div><div><i>dont administration</i><b>−${n0(p.admin || 0)}</b></div><div><i>Solde / mois</i><b class="${p.net >= 0 ? 'pos' : 'neg'}">${sgn(p.net)}</b></div></div>
       <h4>Impôts</h4><div class="seg">${['Légers', 'Normaux', 'Lourds'].map((n, i) => `<button data-act="tax" data-v="${i}" class="${p.tax === i ? 'on' : ''}">${n}</button>`).join('')}</div>
       <p class="muted small">Impôts lourds : +25 % d’or mais contentement en baisse. Légers : −20 % d’or, contentement en hausse.</p>
+      ${this.courtHtml()}
       <p class="muted small">Réputation ${Math.round(p.rep)}/100 · Lassitude de guerre ${Math.round(p.weary)}</p>`;
   }
 
@@ -475,6 +489,7 @@ export class UI {
       raze(d) { const s = g.sites[g.selected]; const what = d.cat === 'wall' ? 'l’enceinte' : g.slotLabel(s, d.cat); if (!window.confirm(`Raser ${what} à ${s.name} ? Aucun remboursement.`)) return; if (g.demolish(s.index, d.cat)) this.toast('Rasé : emplacement libéré'); },
       recruit(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); g.recruit(g.selected, d.cls); },
       cancelQ(d) { g.cancelQueue(g.selected, Number(d.k)); },
+      monument() { if (!g.buildMonument(g.selected)) this.toast('Or insuffisant'); },
       claim(d) { if (!g.claim(Number(d.i))) this.toast('Revendication impossible'); },
       concession(d) { const r = g.concession(g.player, Number(d.i)); if (r) this.toast(r); else { this.toast('Concession obtenue'); this.renderSheet(); } },
       comptoir(d) { const r = g.buildComptoir(Number(d.i)); if (r) this.toast(r); },
@@ -505,6 +520,7 @@ export class UI {
       spend(d) { g.spendPoint(d.g, d.k); },
       hireG(d) { if (!g.hireGeneral(d.g)) this.toast('Or insuffisant'); },
       hireV(d) { if (!g.hireGovernor(d.g)) this.toast('Or insuffisant'); },
+      court(d) { g.setCourt(g.player, d.k || null); },
       tax(d) { this.me().tax = Number(d.v); g.recompute(); g.emit(false); },
       pick(d, el) { const i = Number(d.i); el.checked ? this.multi.add(i) : this.multi.delete(i); this.renderBulk(); this.renderer.requestDraw(); },
       selAll() { this.g.sites.filter((s) => s.owner === g.player && s.kind !== 'pont').forEach((s) => this.multi.add(s.index)); this.renderSheet(); this.renderBulk(); this.renderer.requestDraw(); },

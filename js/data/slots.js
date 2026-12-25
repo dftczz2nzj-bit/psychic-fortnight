@@ -11,7 +11,11 @@ export const CATS = {
 };
 export const COST = [0, 60, 120, 250, 500, 1000];
 export const PORT_COST = [0, 80, 160, 320, 640, 1200];
-export const WALL_COST = [0, 60, 150, 300];
+// Fortifications : les grandes places sont hors de prix (achat et entretien), mais redoutables.
+export const DEF_COST = [0, 60, 200, 700, 2200, 6000];
+export const WALL_COST = [0, 80, 600, 2500];
+export const DEF_UP = [0, 1, 2, 5, 12, 25], WALL_UP = [0, 1, 3, 8];
+export const DEF_BONUS = [0, 0.08, 0.2, 0.5, 0.9, 1.3], WALL_BONUS = [0, 0.1, 0.35, 0.7];
 export const BUILD_MONTHS = [0, 1, 2, 3, 4, 6];
 export const TECH_REQ = [0, 1, 3, 8, 16, 26];
 export const POP_MAX = [200, 500, 1500, 4000, 10000, 25000];
@@ -22,7 +26,7 @@ const DEF = ['Poste fortifié', 'Fort', 'Forteresse', 'Citadelle', 'Place forte 
 const WALL = ['', 'Palissade', 'Mur', 'Remparts bastionnés'];
 const PORT = ['Embarcadère', 'Port', 'Grand port', 'Arsenal', 'Port de guerre'];
 
-export function costOf(cat, lv) { return cat === 'port' ? PORT_COST[lv] : COST[lv]; }
+export function costOf(cat, lv) { return cat === 'port' ? PORT_COST[lv] : cat === 'def' ? DEF_COST[lv] : COST[lv]; }
 
 export function slotName(cat, lv, { culture = 'hi', owner = 'hi', res = 'riz' } = {}) {
   if (!lv) return 'Libre';

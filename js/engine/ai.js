@@ -23,6 +23,7 @@ export const ai = {
       const lv = (cat === 'wall' ? s.wall : s.lv[cat]) + 1;
       const c = this.canBuild(s.index, cat, lv, polity);
       if (!c.ok || c.cost > budget) continue;
+      if (polity !== this.player && !s.fort && ((cat === 'def' && lv > 2) || (cat === 'wall' && lv > 1))) continue;   // grandes fortifications : réservées aux points stratégiques (aiFortify)
       let sc = (cat === 'wall' ? 0.8 : w[cat]) / (1 + lv * 0.4) / Math.sqrt(c.cost);
       if (cat === 'urb' && s.food < 0) sc *= 0.3;
       if (cat === 'port' && s.coastal && POLITIES[polity].culture === 'eu') sc *= s.lv.port === 0 ? 5 : 2; // les Européens vivent de la mer
@@ -80,7 +81,10 @@ export const ai = {
     this.campaignMonth(pid, prof, owned, notes);
     owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;   // un traité a pu céder des lieux
     this.aiClaim(pid, owned);
+    this.aiFortify(pid, owned);
     this.aiBuild(pid, prof, owned);
+    this.aiMonument(pid, owned);
+    this.aiCourt(pid, prof);
     this.aiRecruit(pid, prof, owned);
     this.aiArmies(pid, prof, owned, notes);
   },
@@ -303,7 +307,7 @@ export const ai = {
           if (!s.owner || !wars.includes(s.owner) || s.kind === 'pont') continue;
           const d = Math.hypot(s.x - here.x, s.y - here.y);
           if (d > 14) continue;
-          const def = this.unitsPower(this.garrisonUnits(s)) * (1 + 0.1 * s.lv.def + 0.15 * s.wall);
+          const def = this.unitsPower(this.garrisonUnits(s)) * (1 + this.fortBonus(s));
           cands.push({ s, sc: this.weight(s) * 3 - d * 1.2 - def / Math.max(1, power) * 4 });
         }
         for (const ef of this.forces.values()) {
@@ -484,7 +488,7 @@ export const ai = {
 
   // ---------- sauvegarde ----------
   saveData() {
-    const SF = ['owner', 'lv', 'wall', 'pop', 'content', 'food', 'reserve', 'vets', 'tech', 'techPts', 'queue', 'garrison', 'conquered', 'comptoir', 'siege', 'building', 'pillaged'];
+    const SF = ['owner', 'lv', 'wall', 'pop', 'content', 'food', 'reserve', 'vets', 'tech', 'techPts', 'queue', 'garrison', 'conquered', 'comptoir', 'siege', 'building', 'pillaged', 'monument', 'fort'];
     return {
       v: 2, era: this.era, player: this.player, seed: this.seed, t: this.t, nextId: this.nextId, noCore: this.noCore || 0, hadCore: this.hadCore, evDone: [...(this.evDone || [])], knownReg: [...(this.knownReg || [])],
       sites: this.sites.map((s) => { const o = {}; for (const k of SF) o[k] = s[k]; return o; }),

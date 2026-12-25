@@ -1,3 +1,5 @@
+import { fort } from './engine/fort.js';
+import { splendor } from './engine/splendor.js';
 import { campaign } from './engine/campaign.js';
 import { SITES, ROADS } from './data/sites.js';
 import { POLITIES } from './data/polities.js';
@@ -89,6 +91,7 @@ export class Game {
     this.hadCore = this.sites.some((s) => s.owner === player && s.tier <= 2 && s.kind !== 'pont');
     this.initPeople();
     this.initArmies();
+    for (const id of Object.keys(this.polities)) this.capitalOf(id);
     this.initKnowledge();
     this.recompute();
     this.emit(true);
@@ -232,4 +235,4 @@ export class Game {
   recompute() { if (this.busy) return; this.economyPreview(); this.refreshFog(); this.buildAlerts(); }
 }
 
-Object.assign(Game.prototype, economy, war, diplo, ai, campaign, fog, events);
+Object.assign(Game.prototype, economy, war, diplo, ai, campaign, splendor, fort, fog, events);
