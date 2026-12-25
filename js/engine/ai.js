@@ -107,7 +107,7 @@ export const ai = {
     for (const s of owned) for (const e of this.adj[s.index]) {
       const n = this.sites[e.to];
       if (n.owner || n.kind === 'pont' || n.kind === 'mer' || this.rand() > (owned.length <= 8 ? 0.4 : 0.15)) continue;
-      p.gold -= 60; n.owner = pid; n.conquered = 12; n.content = 45; this.dirty = true; return;
+      p.gold -= 60; n.owner = pid; this._ov++; n.conquered = 12; n.content = 45; this.dirty = true; return;
     }
   },
   aiTarget(pid, prof) {
@@ -491,7 +491,7 @@ export const ai = {
   save() { try { if (typeof localStorage !== 'undefined') localStorage.setItem('inde2_save', JSON.stringify(this.saveData())); } catch (e) { /* plein */ } },
   loadData(d) {
     this.start(d.era, d.player, d.seed);
-    d.sites.forEach((o, i) => Object.assign(this.sites[i], o));
+    d.sites.forEach((o, i) => Object.assign(this.sites[i], o)); this._ov++; this._lc = null;
     this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
     this.units = new Map(d.units.map((u) => [u.id, u])); this.forces = new Map(d.forces.map((f) => [f.id, f]));
     this.gen = new Map(d.gen.map((g) => [g.id, g])); this.gov = new Map(d.gov.map((g) => [g.id, g]));

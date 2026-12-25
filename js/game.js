@@ -44,6 +44,7 @@ export class Game {
     this.alerts = []; this.reports = []; this.history = [];
     this.over = null; this.nextId = 1; this.evDone = new Set();
     this.units = new Map(); this.forces = new Map();
+    this._ov = (this._ov || 0) + 1; this._bd = null; this._pts = null; this._tot = null; this._lc = null;   // caches (propriétaires, frontières, points)
     this.pairs = new Map(); this.lanes = new Map(); this.hot = new Map(); this._coast = null;
 
     const base = SITES.map((s, index) => { const [x, y] = project(s.lat, s.lon); return { ...s, index, x, y }; });

@@ -56,7 +56,7 @@ export const events = {
     for (const i of siteIdx) {
       const s = this.sites[i];
       for (const u of [...s.garrison]) this.removeUnit(u);
-      s.owner = id; s.siege = null; s.conquered = 12; s.queue = []; s.content = Math.min(s.content, 50);
+      s.owner = id; this._ov++; s.siege = null; s.conquered = 12; s.queue = []; s.content = Math.min(s.content, 50);
     }
     this.dirty = true;
     this.pendingNotes && this.pendingNotes.push({ type: 'diplo', text });
@@ -69,7 +69,7 @@ export const events = {
     for (const i of siteIdx) {
       const s = this.sites[i];
       for (const u of [...s.garrison]) this.removeUnit(u);
-      s.owner = id; s.siege = null; s.conquered = 12; s.queue = []; s.content = Math.min(s.content, 55);
+      s.owner = id; this._ov++; s.siege = null; s.conquered = 12; s.queue = []; s.content = Math.min(s.content, 55);
     }
     p.gold = Math.round(300 + 9 * this.points(id, true));
     for (const g of GENERALS) if (g.k === id && !this.gen.has(g.id)) this.gen.set(g.id, { ...g, xp: 0, owner: null, force: null, status: 'free', wounds: 0 });

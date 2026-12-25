@@ -14,7 +14,7 @@ function roadTerrain(lat, lon) {
   return 'pl';
 }
 /** Points d'une route (mêmes courbes que le rendu en direct). */
-function roadPoints(rd, a, b) {
+export function roadPoints(rd, a, b) {
   const pts = [];
   if (rd.path) {
     const P = rd.path.map(([la, lo]) => project(la, lo));

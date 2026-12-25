@@ -18,15 +18,21 @@ export const economy = {
   weight(s) { return s.kind === 'pont' ? 1 : TIER_W[clamp(s.tier, 1, 4) - 1]; },
   /** Points de domination : lieux de l'Inde (tous les lieux si `all`), la moitié pour les protectorats. */
   points(polity, all = false) {
-    let n = 0;
+    // totaux de tous les royaumes gardés tant que ni les propriétaires ni les protectorats ne changent
+    this.lordOf(polity);
+    const C = this._pts;
+    if (C && C.v === this._ov && C.lc === this._lc) return C.m.get(polity) || 0;
+    const m = new Map();
     for (const s of this.sites) {
-      if (!all && !this.inIndia(s)) continue;
-      if (s.owner === polity) n += this.weight(s);
-      else if (s.owner && this.lordOf(s.owner) === polity) n += this.weight(s) / 2;
+      if (!s.owner) continue;
+      const w = this.weight(s), l = this.lordOf(s.owner);
+      m.set(s.owner, (m.get(s.owner) || 0) + w);
+      if (l && l !== s.owner) m.set(l, (m.get(l) || 0) + w / 2);
     }
-    return n;
+    this._pts = { v: this._ov, lc: this._lc, m };
+    return m.get(polity) || 0;
   },
-  totalPoints() { let n = 0; for (const s of this.sites) if (this.inIndia(s)) n += this.weight(s); return n; },
+  totalPoints() { if (this._tot && this._tot.s === this.sites) return this._tot.n; let n = 0; for (const s of this.sites) if (this.inIndia(s)) n += this.weight(s); this._tot = { s: this.sites, n }; return n; },
 
   // ---------- avantages nationaux ----------
   refreshNat() {
@@ -537,7 +543,7 @@ export const economy = {
   revolt(s, notes) {
     const was = s.owner;
     for (const id of [...s.garrison]) this.removeUnit(id);
-    s.owner = null; s.content = 45; s.conquered = 0; s.queue = [];
+    s.owner = null; this._ov++; s.content = 45; s.conquered = 0; s.queue = [];
     notes.push({ type: 'revolt', site: s.index, text: `${s.name} s’est révolté contre ${this.polityName(was)}` });
     this.dirty = true;
   },

@@ -17,8 +17,15 @@ export const diplo = {
     return p;
   },
   adjacentPolities(a, b) {
-    for (const r of this.roads) { if (r.kind !== 'land') continue; const x = this.sites[r.a].owner, y = this.sites[r.b].owner; if ((x === a && y === b) || (x === b && y === a)) return true; }
-    return false;
+    return this.borders().get(a)?.has(b) || false;
+  },
+  /** Royaumes qui se touchent par une route, pour tous à la fois ; recalculé seulement quand un lieu change de maître (this._ov). */
+  borders() {
+    if (this._bd && this._bd.v === this._ov) return this._bd.m;
+    const m = new Map(), add = (x, y) => { let q = m.get(x); if (!q) m.set(x, q = new Set()); q.add(y); };
+    for (const r of this.roads) { if (r.kind !== 'land') continue; const x = this.sites[r.a].owner, y = this.sites[r.b].owner; if (x && y && x !== y) { add(x, y); add(y, x); } }
+    this._bd = { v: this._ov, m };
+    return m;
   },
   relation(a, b) { return a === b ? 100 : this.pair(a, b).rel; },
   atWar(a, b) { return !!a && !!b && a !== b && this.pair(a, b).war; },
@@ -71,9 +78,7 @@ export const diplo = {
     return false;
   },
   neighborsOf(pid) {
-    const set = new Set();
-    for (const r of this.roads) { if (r.kind !== 'land') continue; const x = this.sites[r.a].owner, y = this.sites[r.b].owner; if (x === pid && y && y !== pid) set.add(y); if (y === pid && x && x !== pid) set.add(x); }
-    return [...set].filter((o) => this.polities[o] && this.polities[o].alive);
+    return [...(this.borders().get(pid) || [])].filter((o) => this.polities[o] && this.polities[o].alive);
   },
   alive() { return Object.values(this.polities).filter((p) => p.alive); },
 
@@ -237,7 +242,7 @@ export const diplo = {
     const seller = s.owner, p = this.pair(buyer, seller);
     this.polities[buyer].gold -= cost; this.polities[seller].gold += cost;
     for (const id of [...s.garrison]) this.removeUnit(id);
-    s.owner = buyer; s.queue = []; s.comptoir = null; s.conquered = 8; s.content = Math.max(s.content, 45);
+    s.owner = buyer; this._ov++; s.queue = []; s.comptoir = null; s.conquered = 8; s.content = Math.max(s.content, 45);
     p.concT = this.t; p.rel = Math.max(-100, p.rel - 3);
     this.polities[buyer].rep = clamp(this.polities[buyer].rep + 0.5, 0, 100);
     (this.pendingNotes || []).push({ type: 'diplo', p: [buyer, seller], text: `${this.polityName(buyer)} obtient ${s.name} de ${this.polityName(seller)} (${cost} or)` });

@@ -501,7 +501,7 @@ export const war = {
       }
       if (!best) break;
       for (const id of [...best.garrison]) this.removeUnit(id);
-      best.owner = winner; best.conquered = 18; best.content = Math.min(best.content, 45); best.queue = []; best.siege = null; done++;
+      best.owner = winner; this._ov++; best.conquered = 18; best.content = Math.min(best.content, 45); best.queue = []; best.siege = null; done++;
     }
     if (done) { notes.push({ type: 'capture', text: `${this.polityName(loser)} cède ${done} lieux à ${this.polityName(winner)}` }); this.dirty = true; this.checkAlive(loser, notes); }
     return done;
@@ -675,7 +675,7 @@ export const war = {
     const was = s.owner;
     if (was) { this.pair(f.owner, was).act = this.t; this.addScore(f.owner, was, 3 * this.weight(s) + (assault ? 2 : 0)); }
     for (const id of [...s.garrison]) this.removeUnit(id);
-    s.owner = f.owner; s.siege = null; s.conquered = 24; s.queue = []; s.content = Math.min(s.content, 45);
+    s.owner = f.owner; this._ov++; s.siege = null; s.conquered = 24; s.queue = []; s.content = Math.min(s.content, 45);
     s.comptoir = s.comptoir === f.owner ? null : s.comptoir;
     if (assault && s.lv.def > 1 && this.rand() < 0.5) s.lv.def--;
     if (assault && s.lv.urb > 1 && this.rand() < 0.3) s.lv.urb--;
@@ -717,7 +717,7 @@ export const war = {
     if (!s || s.owner || s.kind === 'mer') return false;
     const near = this.adj[index].some((e) => this.sites[e.to].owner === this.player) || [...this.forces.values()].some((f) => f.owner === this.player && f.at === index);
     if (!near || this.polities[this.player].gold < 60) return false;
-    this.polities[this.player].gold -= 60; s.owner = this.player; s.conquered = 12; s.content = 45;
+    this.polities[this.player].gold -= 60; s.owner = this.player; this._ov++; s.conquered = 12; s.content = 45;
     this.dirty = true; this.recompute(); this.emit(true);
     return true;
   },
