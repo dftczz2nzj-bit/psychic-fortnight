@@ -72,7 +72,7 @@ background scenery, photo, multiple subjects, 3d render, blurry, modern</textare
 <label>Taille (auto : d&#233;cors et unit&#233;s 768, b&#226;timents et ressources 512, portraits 512x768)</label>
 <input id="res" value="auto">
 <label>Sujet</label>
-<select id="tab"></select><label style="font-size:12px"><input type="checkbox" id="hfc" onchange="document.body.classList.toggle('hidefull',this.checked);snapHide()"> masquer les complets (&#224; 100 % au lancement)</label>
+<select id="tab"></select><label style="font-size:12px"><input type="checkbox" id="hfc" onchange="document.body.classList.toggle('hidefull',this.checked);snapHide()"> masquer les complets (&#224; 100 % au moment o&#249; je coche)</label>
 <label>Groupe</label>
 <select id="grp"></select>
 <div>
@@ -795,7 +795,7 @@ function pump(){
 }
 async function run(list){
   if(!genOk()){$('st').textContent=GEN_MSG;return;}
-  if(!busy){snapHide();busy=true;stopped=false;queue=new Array();inflight={};okN=0;failN=0;runTot=0;lastErr='';}
+  if(!busy){busy=true;stopped=false;queue=new Array();inflight={};okN=0;failN=0;runTot=0;lastErr='';}
   // on ajoute \u00e0 la file (sans doublon avec ce qui attend ou tourne), puis on remplit jusqu'au nombre de g\u00e9n\u00e9rations en parall\u00e8le
   var add=0;
   for(var i=0;i<list.length;i++){
