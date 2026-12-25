@@ -81,7 +81,8 @@ def replay(arr, ops):
 if __name__ == '__main__':
     E = json.load(open(sys.argv[1])).get('edits', {}); os.makedirs('assets/v2/retouche', exist_ok=True)
     for n, e in E.items():
-        a = np.array(Image.open(e['src']).convert('RGBA')); out = replay(a, e['ops'])
+        try: a = np.array(Image.open(e['src']).convert('RGBA')); out = replay(a, e['ops'])
+        except Exception as ex: print('ECHEC', n, str(ex)[:60]); continue
         base = n.split('·')[0]
         if '_src/' in e['src']:  # image brute : même taille et rognage que le détourage automatique
             im = Image.fromarray(out); bb = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
