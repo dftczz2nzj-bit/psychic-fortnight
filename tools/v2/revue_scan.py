@@ -28,6 +28,10 @@ for name, path in sorted(have.items()):
         ringop = (al & ring).sum() / max(1, ring.sum())
         info.update(fill=round(float(fill), 2), ring=round(float(ringop), 2), cover=round(float(cover), 2))
         if tab != 'portraits' and ((ringop > 0.55) or (fill > 0.93 and cover > 0.8)): flags.append('carré')
+        al2 = np.asarray(im)[..., 3] > 40
+        eb = float(max(al2[-1].mean(), al2[-2].mean())); es = float(max(al2[0].mean(), al2[:, 0].mean(), al2[:, -1].mean()))
+        info.update(edgeB=round(eb, 2), edgeS=round(es, 2))
+        if tab != 'portraits' and max(eb, es) > 0.2: flags.append('bord')
         r, g, bl = rgb[..., 0], rgb[..., 1], rgb[..., 2]
         mx = rgb.max(-1); mn = rgb.min(-1); sat = (mx - mn) / (mx + 1e-6)
         blue = al & (bl > r + 0.06) & (bl >= g - 0.04) & (sat > 0.12) & (mx > 0.3)

@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v30</title>
+<title>Revue des sprites v31</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -12,6 +12,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 .img{height:150px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
 .img img{max-width:100%;max-height:100%;object-fit:contain}
 .meta{padding:4px 6px;font-size:11px;word-break:break-all}.meta b{display:block;font-size:12px}
+.b-bord{background:#b5472e}
 .badge{display:inline-block;padding:1px 6px;border-radius:6px;margin:2px 2px 0 0;font-size:11px;color:#fff}
 .b-carré,.b-mer{background:#e03030}.b-limite{background:#c77a10}.b-man{background:#e03030}
 .btns{display:flex;gap:4px;padding:4px}.btns button{flex:1;padding:6px 2px;font-size:12px}
@@ -25,7 +26,7 @@ button.on{background:#a8802c;color:#000}label{display:flex;align-items:center;ga
 </style></head><body>
 <header>
 <input id="q" type="search" placeholder="Rechercher un sprite…" style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#1d1812;color:#eee;flex:1;min-width:140px"><div id="bigs" style="display:flex;gap:6px;flex-wrap:wrap;width:100%"></div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;width:100%"><select id="flt"><option value="all">Tous les états</option><option value="aval">À valider</option><option value="val">Validés</option><option value="regen">À régénérer / fond</option><option value="dev">DEV</option><option value="del">À supprimer</option></select><input id="sgq" type="search" placeholder="Chercher un groupe…" style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#1d1812;color:#eee;flex:1;min-width:120px"><select id="sgsel" style="flex:2;min-width:160px;max-width:100%"></select></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;width:100%"><select id="flt"><option value="all">Tous les états</option><option value="aval">À valider</option><option value="val">Validés</option><option value="regen">À régénérer / fond</option><option value="dev">DEV</option><option value="bord">Bords droits (coupés)</option><option value="del">À supprimer</option></select><input id="sgq" type="search" placeholder="Chercher un groupe…" style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #6b583a;background:#1d1812;color:#eee;flex:1;min-width:120px"><select id="sgsel" style="flex:2;min-width:160px;max-width:100%"></select></div>
 <select id="bg"><option value="#d9caa0">Fond terre</option><option value="#bcd3d6">Fond mer</option><option value="#3b3b3b">Fond sombre</option></select>
 <label><input type="checkbox" id="hide"> cacher les validés et ceux déjà marqués (à régénérer, fond, DEV, supprimer)</label>
 <label id="devl"></label>
@@ -75,7 +76,7 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   };
   let FILT = LS('revue_flt', 'all'), SG = '';
   const fltEl = document.getElementById('flt'), sgq = document.getElementById('sgq'), sgsel = document.getElementById('sgsel'); fltEl.value = FILT;
-  const passF = (x) => { if (FILT === 'all') return true; const s = stateOf(x); return FILT === 'val' ? (s === 'ok' && !!PASSED[x.n]) : FILT === 'aval' ? ((s === 'ok' && !PASSED[x.n]) || s === 'adopt') : FILT === 'regen' ? (s === 'regen' || s === 'fond') : s === FILT; };
+  const passF = (x) => { if (FILT === 'all') return true; if (FILT === 'bord') return x.f.includes('bord'); const s = stateOf(x); return FILT === 'val' ? (s === 'ok' && !!PASSED[x.n]) : FILT === 'aval' ? ((s === 'ok' && !PASSED[x.n]) || s === 'adopt') : FILT === 'regen' ? (s === 'regen' || s === 'fond') : s === FILT; };
   fltEl.onchange = () => { FILT = fltEl.value; SV('revue_flt', FILT); render(); scrollTo(0, 0); };
   sgq.oninput = () => fillSg(); sgsel.onchange = () => { SG = sgsel.value; if (SG) OPEN.add(curBig + '|' + SG); render(); scrollTo(0, 0); };
   const fillSg = () => { const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), w = norm(sgq.value.trim()).split(/\s+/).filter(Boolean); let h = `<option value="">Tous les groupes (${subs.get(curBig).size})</option>`; for (const [sg, L] of subs.get(curBig)) { if (w.length && !w.every((x) => norm(sg).includes(x)) && sg !== SG) continue; const n = L.filter(passF).length; h += `<option value="${sg.replace(/"/g, '&quot;')}"${sg === SG ? ' selected' : ''}>${sg} (${FILT === 'all' ? L.length : n + '/' + L.length})</option>`; } sgsel.innerHTML = h; };
