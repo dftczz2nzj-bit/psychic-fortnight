@@ -77,11 +77,12 @@ export function drawRoadSprites(c, list, s, mult, view, alphaOf) {
       let left = seg, pos = 0;
       while (left > 1e-6) {
         const ds = Math.min(left, step - acc), x = prev[0] + (p[0] - prev[0]) * (pos / seg), y = prev[1] + (p[1] - prev[1]) * (pos / seg);
-        const ty = (dist * pxu) % Th, sl = ds * pxu;
+        const ty = (dist * pxu) % Th, sl = ds * pxu, mg = wd + ds;
+        if (x > view[0] - mg && x < view[2] + mg && y > view[1] - mg && y < view[3] + mg) {   // hors cadre : on avance sans dessiner
         c.save(); c.translate(x, y); c.rotate(ang - Math.PI / 2);
         const d1 = (sy, sh, dy0, dh) => c.drawImage(tex, 0, sy, tex.width, sh, -wd / 2, dy0, wd, dh);
         if (ty + sl <= Th) d1(ty, sl, 0, ds * 1.12); else { const s1 = Th - ty; d1(ty, s1, 0, ds * 1.12 * s1 / sl); d1(0, sl - s1, ds * 1.12 * s1 / sl, ds * 1.12 * (sl - s1) / sl); }
-        c.restore();
+        c.restore(); }
         dist += ds; pos += ds; left -= ds; acc += ds; if (acc >= step - 1e-9) acc = 0;
       }
       prev = p;

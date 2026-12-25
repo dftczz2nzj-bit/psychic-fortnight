@@ -15,10 +15,11 @@ import { bakeDecor, tinyFauna } from './bake.js';
 import { CULT_FONT } from './fonts.js';
 import { seasonLayer } from './saisons.js';
 import { drawSeasonSprites } from './saisonsprites.js';
-import { calquesView } from './calques.js';
+import { calquesView, renderCalque, calqueSig } from './calques.js';
+import { TileCache, renderBase } from './livetiles.js';
 import { yearClimate, weather, regionAt } from './climat.js';
 import { siteBuildingKey } from './icons.js';
-import { drawLevelBadge } from './unitsprites.js';
+import { drawLevelBadge, onUnitLoad } from './unitsprites.js';
 import { reliefKey } from './relief_keys.js';
 import { loadDecorSprites, decorKey, mountKey, decorImg, assignVariants, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
 import { drawScene, drawFlag, setPalette } from './scenes.js';
@@ -181,6 +182,7 @@ export class MapRenderer {
     this.roadGroups = null;
     this.seaPath = null;
     this.dpr = 1;
+    onUnitLoad(() => this.requestDraw());
     this.pending = false;
     this.labelBoxes = [];
     this.style = STYLES.default;
@@ -224,16 +226,13 @@ export class MapRenderer {
     await this.loadRoadTex();
     if (!this.dimg) this.dimg = await loadDecorSprites();
     await this.dimg.__ready;
-    const cv = bakeDecor(this, W, o); window.__bakeStats = cv.stats; if (!o.tile) { window.__placements = cv.placements; window.__jpItems = cv.jpItems; window.__devList = cv.devList; window.__occ = cv.occ; }
+    const cv = bakeDecor(this, W, o); window.__bakeStats = cv.stats; if (!o.tile) { window.__placements = cv.placements; window.__jpItems = cv.jpItems; window.__devList = cv.devList; window.__baseOps = cv.baseOps; window.__occ = cv.occ; }
     return cv.toDataURL('image/png');
   }
 
   async toggleSprites() {
     if (this.baked === undefined) {
       this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=47'; });
-    }
-    if (this.bakedFauna === undefined) {
-      this.bakedFauna = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked_fauna.webp?v=16'; });
     }
     if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;
@@ -280,25 +279,27 @@ export class MapRenderer {
   /** Tuiles du fond figé au niveau lvl (1 : 2×2, 2 : 4×4), chargées à la demande ; le niveau 0 sert de repli. */
   drawLevel(lvl, s) {
     const { ctx, cam } = this;
-    const n = lvl === 1 ? 2 : 4, W = lvl === 1 ? 8192 : 16384, kk = W / WORLD_W;
-    const tw = WORLD_W / n, th = Math.ceil(Math.round(W * WORLD_H / WORLD_W) / n) / kk;
+    const n = lvl === 1 ? 4 : 8, k = n * 2048 / WORLD_W, tw = 2048 / k, th = WORLD_H / n;
     const vx0 = cam.cx - cam.w / 2 / s, vx1 = cam.cx + cam.w / 2 / s, vy0 = cam.cy - cam.h / 2 / s, vy1 = cam.cy + cam.h / 2 / s;
     if (!this.ltiles) this.ltiles = new Map();
-    this._lf = (this._lf || 0) + 1;
+    const f = this._lf = (this._lf || 0) + 1, d = this.dpr;
+    const m = ctx.getTransform(), X = (x) => Math.round(m.e + x * m.a), Y = (y) => Math.round(m.f + y * m.d);   // bords calés au pixel : pas de couture
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
       const x0 = i * tw, y0 = j * th;
       if (vx1 < x0 || vx0 > x0 + tw || vy1 < y0 || vy0 > y0 + th) continue;
       const key = `${lvl}${i}${j}`; let t = this.ltiles.get(key);
-      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/lv${lvl}_${i}${j}.webp?v=23`; }
-      t.f = this._lf;
-      if (t.im) ctx.drawImage(t.im, x0, y0, tw + 0.02, th + 0.02);
-      else { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, tw, th); ctx.clip(); ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
+      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/niv/${lvl}_${i}${j}.webp?v=1`; }
+      t.f = f; const x = X(x0), y = Y(y0), w = X(x0 + tw) - x, h = Y(y0 + th) - y;
+      if (t.im) ctx.drawImage(t.im, x, y, w, h);
+      else { const b = this.baked, bw = b.width / n, bh = b.height / n; ctx.drawImage(b, i * bw, j * bh, bw, bh, x, y, w, h); }
     }
-    if (this.ltiles.size > 14) {   // mémoire : on libère les tuiles les plus anciennes
-      const old = [...this.ltiles].filter(([, t]) => t.f < this._lf - 30).sort((p, q) => p[1].f - q[1].f);
-      for (const [k] of old.slice(0, this.ltiles.size - 14)) this.ltiles.delete(k);
-    }
+    ctx.restore();
+    if (this.ltiles.size > 12) for (const [q] of [...this.ltiles].filter(([, t]) => t.f < f).sort((p, q) => p[1].f - q[1].f).slice(0, this.ltiles.size - 12)) this.ltiles.delete(q);   // mémoire : 12 tuiles de 10 Mo au plus
   }
+
+  /** Vue courante pour les caches de tuiles. */
+  tileView(s) { const c = this.cam; return { cx: c.cx, cy: c.cy, w: c.w, h: c.h, s, dpr: this.dpr }; }
 
   drawTiny() {}
 
@@ -564,11 +565,21 @@ export class MapRenderer {
     if (this.useSprites && this.layers.relief && this.baked) {
       ctx.save(); world(); ctx.globalAlpha = LA.fond; ctx.imageSmoothingQuality = 'high';
       const lvl = s >= 36 ? 2 : s >= 22 ? 1 : 0;   // fond figé à niveaux : plus on zoome, plus il est détaillé (tuiles à la demande)
-      if (lvl === 0) ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H); else this.drawLevel(lvl, s);
+      const rd = () => this.requestDraw(), dens = s * dpr;
+      const fixe = () => { world(); if (lvl === 0) ctx.drawImage(this.baked, 0, 0, WORLD_W, WORLD_H); else this.drawLevel(lvl, s); };
+      if (dens >= 150) {   // au-delà de la finesse du fond figé : vrais sprites, tuile par tuile
+        if (!this.seaPath) { this.seaPath = new Path2D(); this.seaPath.rect(-50, -50, WORLD_W + 100, WORLD_H + 100); this.seaPath.addPath(this.landPath); }
+        if (!this.tcBase) this.tcBase = new TileCache((c, x, y, S) => renderBase(c, x, y, S, S, this.landPath, this.seaPath, rd));
+        this.tcBase.draw(ctx, this.tileView(s), 'b', LA.fond, () => { ctx.globalAlpha = LA.fond; fixe(); }, rd); world(); ctx.globalAlpha = LA.fond;
+      } else { fixe(); if (this.tcBase) this.tcBase.clear(); }
       { // calques saisonniers (relief et forêts du mois), cuits à part : ils remplacent ce que le fond figé ne contient plus
         const mo = this.season >= 0 ? this.season : ((window.__jeu && window.__jeu.game && window.__jeu.game.month) || 0), yc = yearClimate(this.seasonYear || 'n', (window.__jeu && window.__jeu.game && window.__jeu.game.year) || 1700);
         const cm = this.cam, vw = [cm.cx - cm.w / 2 / s - 1, cm.cy - cm.h / 2 / s - 1, cm.cx + cm.w / 2 / s + 1, cm.cy + cm.h / 2 / s + 1];
-        ctx.save(); ctx.clip(this.landPath); ctx.globalAlpha = LA.calques; for (const cq of calquesView(mo, yc, vw, s, () => this.requestDraw())) ctx.drawImage(cq.im, cq.x0, cq.y0, cq.w, cq.h); ctx.restore();
+        const calq = (far) => { ctx.save(); world(); ctx.clip(this.landPath); ctx.globalAlpha = LA.calques; for (const cq of calquesView(mo, yc, vw, dens, rd, far)) ctx.drawImage(cq.im, cq.x0, cq.y0, cq.w, cq.h); ctx.restore(); };
+        if (dens >= 80) {
+          this._cq = [mo, yc]; if (!this.tcCalq) this.tcCalq = new TileCache((c, x, y, S) => renderCalque(c, x, y, S, this._cq[0], this._cq[1], this.landPath, rd));
+          this.tcCalq.draw(ctx, this.tileView(s), calqueSig(mo, yc), LA.calques, () => calq(true), rd);
+        } else { calq(false); if (this.tcCalq) this.tcCalq.clear(); }
       }
       ctx.restore();
       withA(LA.scenes / 0.62, () => { this.drawDevSprites(world, s); this.drawDevScenes(world, s); });
@@ -875,9 +886,17 @@ export class MapRenderer {
     if (this.useSprites && !this._rtl) { this._rtl = true; this.loadRoadTex().then(() => { this.roadSprites = null; this.roadSide = null; this.requestDraw(); }).catch(() => {}); }
     const T = this.roadTex, tex = this.useSprites && T && s >= 9;
     if (tex) {
-      if (!this.roadSprites) this.roadSprites = buildRoadSprites(this.game, T, (st) => this.siteShown(st));
-      const cm = this.cam, v = [cm.cx - cm.w / 2 / s - 1, cm.cy - cm.h / 2 / s - 1, cm.cx + cm.w / 2 / s + 1, cm.cy + cm.h / 2 / s + 1];
-      drawRoadSprites(ctx, this.roadSprites, s, this.roadW ?? 0.1, v, (q) => 0.62 * (Math.max(siteLevel(q.a), siteLevel(q.b)) > vis ? 0.3 : 1));   // même pâlissement (0,62) que le fond
+      if (!this.roadSprites) { this.roadSprites = buildRoadSprites(this.game, T, (st) => this.siteShown(st)); let hq = 7; for (const q of this.roadSprites) hq = (Math.imul(hq, 31) + q.ri) | 0; this._rsig = hq; }
+// routes rendues une fois par tuile, puis réutilisées ; secondaires pâlies à 30 %
+      this._rvis = vis; const minor = (q) => Math.max(siteLevel(q.a), siteLevel(q.b)) > this._rvis;
+      if (!this.tcRoad) this.tcRoad = new TileCache((c, x, y, S, K) => {
+        const v = [x, y, x + S, y + S], z = K / this.dpr, w = this.roadW ?? 0.1;
+        drawRoadSprites(c, this.roadSprites, z, w, v, (q) => (minor(q) ? 1 : 0));
+        c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-in'; c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(0, 0, 512, 512); c.restore();
+        drawRoadSprites(c, this.roadSprites, z, w, v, (q) => (minor(q) ? 0 : 1));
+      });
+      this.tcRoad.draw(ctx, this.tileView(s), `${this._rsig}|${vis}|${this.roadW ?? 0.1}`, 0.62, null, () => this.requestDraw());   // même pâlissement (0,62) que le fond
+      world();
     }
     if (tex && s >= 26) {
       if (!this.rsImgs) { this.rsImgs = {}; fetch('assets/v2/roadside/manifest.json').then((x) => x.json()).then((man) => Promise.all(man.map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { this.rsImgs[n] = im; res(); }; im.onerror = res; im.src = `assets/v2/roadside/${n}.webp?v=3`; })))).then(() => { this.roadSide = null; this.requestDraw(); }).catch(() => {}); }

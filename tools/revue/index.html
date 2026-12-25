@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revue des sprites v32</title>
+<title>Revue des sprites v33</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1d1812;color:#eee}
 header{position:sticky;top:0;z-index:5;background:#2b241a;padding:8px;border-bottom:1px solid #5a4a30;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -216,11 +216,13 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   };
   const edRebuild = () => { EJ.data = new ImageData(new Uint8ClampedArray(EJ.base.data), EJ.w, EJ.h); for (const op of EJ.ops) edApply(EJ.data, EJ.base, op); edDraw(); edInfo(EJ.ops.length + ' action(s)'); };
   const rawCands = (it) => { const n0 = it.n.split('·')[0], ns = [n0, n0.replace(/_1$/, '')], ds = ['decor_src', 'buildings_src', 'resources_src', 'portraits_src'], o = []; for (const d of ds) for (const n of ns) o.push('assets/v2/' + d + '/' + n + '.jpg'); return [...new Set(o)]; };
-  const openRaw = (it, k) => { const c = rawCands(it); if (k >= c.length) { alert('Pas d’image brute trouvée pour ce sprite.'); return; } const t = new Image(); t.onload = () => openEd(it, c[k]); t.onerror = () => openRaw(it, k + 1); t.src = '../../' + c[k]; };
+  // les images brutes (*_src) ne sont plus dans le site publié : on les lit dans le dépôt
+  const srcUrl = (p) => (/_src\//.test(p) && /github\.io$/.test(location.hostname) ? 'https://raw.githubusercontent.com/dftczz2nzj-bit/psychic-fortnight/main/' : '../../') + p;
+  const openRaw = (it, k) => { const c = rawCands(it); if (k >= c.length) { alert('Pas d’image brute trouvée pour ce sprite.'); return; } const t = new Image(); t.onload = () => openEd(it, c[k]); t.onerror = () => openRaw(it, k + 1); t.src = srcUrl(c[k]); };
   document.getElementById('edraw').onclick = () => { if (!EJ.it) return; if (EJ.raw && !confirm('Revenir à l’image détourée ? (les actions non enregistrées sont perdues)')) return; if (EJ.raw) openEd(EJ.it); else if (!EJ.ops.length || confirm('Charger l’image brute ? (les actions non enregistrées sont perdues)')) openRaw(EJ.it, 0); };
   const openEd = (it, rawPath) => {
     if (!rawPath && EDITS[it.n] && /_src\//.test(EDITS[it.n].src || '')) rawPath = EDITS[it.n].src;
-    const srcP = rawPath || it.p, src = '../../' + srcP, im = new Image(); im.onload = () => {
+    const srcP = rawPath || it.p, src = srcUrl(srcP), im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => {
       EJ.raw = !!rawPath; EJ.srcP = srcP; document.getElementById('edraw').classList.toggle('on', EJ.raw);
       EJ.it = it; EJ.img = im; EJ.w = im.naturalWidth; EJ.h = im.naturalHeight; edc.width = EJ.w; edc.height = EJ.h;
       ectx.clearRect(0, 0, EJ.w, EJ.h); ectx.drawImage(im, 0, 0); EJ.base = ectx.getImageData(0, 0, EJ.w, EJ.h);

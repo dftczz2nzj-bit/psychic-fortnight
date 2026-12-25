@@ -28,4 +28,16 @@ with sync_playwright() as p:
                 im = Image.open(io.BytesIO(base64.b64decode(r['u'].split(',')[1])))
                 im.save(fn, 'WEBP', quality=72, method=4)
                 meta[reg] = {'slug': sl, 'x0': r['x0'], 'y0': r['y0'], 'w': r['w'], 'h': r['h'], 'var': vs}
+
+# vue d'ensemble fine (44 px/unité) en 3x2 tuiles par mois : w2IJ_M_n.webp, même cadre que « * »
+with sync_playwright() as p:
+    pg = p.chromium.launch().new_page(viewport={'width': 390, 'height': 760})
+    pg.goto('http://localhost:8767/'); pg.wait_for_timeout(2500)
+    pg.evaluate("(async()=>{const r=window.__jeu.renderer;if(!r.dimg){const d=await import('/js/decorsprites.js');r.dimg=await d.loadDecorSprites();}await r.dimg.__ready;})()")
+    for m in range(12):
+        if all(os.path.exists(f'assets/v2/calques/w2{i}{j}_{m}_n.webp') for i in range(3) for j in range(2)): continue
+        if time.time() - t0 > 500: json.dump(meta, open(MP, 'w')); print('pause, relancer', flush=True); sys.exit(0)
+        us = pg.evaluate("""async([its,m])=>{const r=window.__jeu.renderer,c=await import('/js/calques.js');const o=await c.bakeCalque(r.dimg,its,m,{shift:0,dT:0},44);const W=o.canvas.width,H=o.canvas.height,R=[];
+          for(let j=0;j<2;j++)for(let i=0;i<3;i++){const x0=W*i/3,y0=H*j/2,cv=document.createElement('canvas');cv.width=Math.round(W/3);cv.height=Math.round(H/2);cv.getContext('2d').drawImage(o.canvas,-x0,-y0);R.push([i,j,cv.toDataURL('image/png')])}return R}""", [items, m])
+        for i, j, u in us: Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).save(f'assets/v2/calques/w2{i}{j}_{m}_n.webp', 'WEBP', quality=72, method=4)
 json.dump(meta, open(MP, 'w')); print('terminé', len(meta) - 1, 'régions')

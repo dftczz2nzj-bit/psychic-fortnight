@@ -63,15 +63,18 @@ if (typeof fetch === 'function' && typeof Image === 'function') {
 }
 // Sprites v2 illustrés : assets/v2/units/<classe>_<culture>_<n>.webp (13 cultures ; navires jusqu'au niveau 5).
 const CULTS = ['eu', 'ar', 'zh', 'ja', 'ko', 'no', 'ma', 'af', 'mu', 'hi', 'bu', 'sk', 'tr'];
-const V2 = {};
-if (typeof Image === 'function') {
-  for (const cls of ['inf', 'cav', 'art', 'spe', 'ship']) for (const c of CULTS) for (let n = 1; n <= (cls === 'ship' ? 5 : 1); n++) {
-    const im = new Image(); const k = `${cls}_${c}_${n}`;
-    im.onload = () => { V2[k] = im; }; im.src = `assets/v2/units/${k}.webp?v=5`;
-  }
+const V2 = {}; let onUnit = null, unitT = 0;
+/** prévenir la carte quand une unité vient d'être chargée */
+export const onUnitLoad = (f) => { onUnit = f; };
+/** image de l'unité si elle est chargée ; sinon lance son chargement */
+function v2(cls, c, n) {
+  if (typeof Image !== 'function' || !CULTS.includes(c)) return null;
+  const k = `${cls}_${c}_${n}`; let o = V2[k];
+  if (!o) { if (!['inf', 'cav', 'art', 'spe', 'ship'].includes(cls) || n > (cls === 'ship' ? 5 : 1)) return null; const im = new Image(); o = V2[k] = { im, ok: false }; im.onload = () => { o.ok = true; if (onUnit && !unitT) unitT = setTimeout(() => { unitT = 0; onUnit(); }, 30); }; im.src = `assets/v2/units/${k}.webp?v=5`; }
+  return o.ok ? o.im : null;
 }
 const group = (cult) => (cult === 'eu' ? 'eu' : 'ind');
-const pick = (cls, cult, lvl = 1) => V2[`${cls}_${cult}_${lvl}`] || V2[`${cls}_${cult}_1`] || IMGS[`${cls}_${cult}`] || IMGS[`${cls}_${group(cult)}`];
+const pick = (cls, cult, lvl = 1) => v2(cls, cult, lvl) || v2(cls, cult, 1) || IMGS[`${cls}_${cult}`] || IMGS[`${cls}_${group(cult)}`];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
 /** Pastille de niveau (chiffre romain) en bas à gauche de la boîte (x0, y0, w, h). */
@@ -111,6 +114,7 @@ export function drawUnitSprite(ctx, cls, x, y, s, { cult = 'hi', tint = '#c44', 
 const cache = {};
 /** Sprite en data URL pour les listes HTML. */
 export function unitSpriteURL(cls, cult = 'hi', tint = '#b9462f', lvl = 0) {
+  if (CULTS.includes(cult) && ['inf', 'cav', 'art', 'spe', 'ship'].includes(cls)) return `assets/v2/units/${cls}_${cult}_${cls === 'ship' ? Math.min(5, lvl || 1) : 1}.webp?v=5`;   // le navigateur charge l'image de la liste
   const im = pick(cls, cult, lvl || 1); if (im) return im.src;
   const k = cls + cult + tint; if (cache[k]) return cache[k];
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;

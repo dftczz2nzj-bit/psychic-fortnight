@@ -1,0 +1,8 @@
+# Site publié : les images sources (non utilisées par le jeu) restent dans le dépôt mais ne sont pas mises en ligne.
+exclude:
+  - assets/v2/decor_src
+  - assets/v2/buildings_src
+  - assets/v2/units_src
+  - assets/v2/portraits_src
+  - assets/v2/resources_src
+  - tools/v2/jp_items.json

@@ -74,7 +74,9 @@ export function bakeDecor(r, W = 4096, o = {}) {
   const cv = document.createElement('canvas'); cv.width = tn > 1 ? TWd : W; cv.height = tn > 1 ? THd : H;
   const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
   const dimg = r.dimg;
-  const put = (img, x, y, w, anchor = 0.88) => { const h = w * img.height / img.width; c.drawImage(img, x - w / 2, y - h * anchor, w, h); };
+  const opF = [], opI = new Map(), opAr = [], ops = { sea: [], land: [] }; let opL = ops.sea;   // liste de dessins, réutilisée pour les tuiles et le zoom proche
+  const fileOf = (img) => (img.src || '').split('/').pop().split('.webp')[0];
+  const put = (img, x, y, w, anchor = 0.88) => { const fn = fileOf(img); let fi = opI.get(fn); if (fi === undefined) { fi = opF.length; opI.set(fn, fi); opF.push(fn); opAr.push(+(img.height / img.width).toFixed(4)); } opL.push([fi, +x.toFixed(3), +y.toFixed(3), +w.toFixed(3), anchor]); const h = w * img.height / img.width; c.drawImage(img, x - w / 2, y - h * anchor, w, h); };
   const stats = {}; const cnt = (k) => { stats[k] = (stats[k] || 0) + 1; };
   const fa = r.fauna.map((f, i) => ({ f, i }));
   const sea = new Path2D(); sea.rect(-50, -50, WORLD_W + 100, WORLD_H + 100); sea.addPath(r.landPath);
@@ -147,7 +149,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   }
   c.restore();
   // terre
-  c.save(); c.setTransform(k, 0, 0, k, -OX, -OY); c.clip(r.landPath);
+  opL = ops.land; c.save(); c.setTransform(k, 0, 0, k, -OX, -OY); c.clip(r.landPath);
   if (!o.noRelief && (o.routes ?? 0) && r.roadTex) { const rs = buildRoadSprites(r.game, r.roadTex, () => true); drawRoadSprites(c, rs, 1000, o.roadW ?? 0.1, [-9, -9, 999, 999], () => 1); stats.ROUTES = rs.length; }
   const items = [], jpItems = [];
   // emprises réservées des sprites placés (data/placed.js) : le fond n'y dessine rien (hiérarchie : le fond peut être recouvert, jamais les scènes de vie)
@@ -155,7 +157,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   if (!o.noReserve) for (const [, x, y, w, , , , ar] of PLACED) { const h = w * (ar || 0.8), r = { x0: x - w * 0.3, x1: x + w * 0.3, y0: y - h * 0.7, y1: y + h * 0.1 }; for (let i = Math.floor(r.x0 / 2); i <= Math.floor(r.x1 / 2); i++) for (let j = Math.floor(r.y0 / 2); j <= Math.floor(r.y1 / 2); j++) { const k = rkey(i, j); if (!RG.has(k)) RG.set(k, []); RG.get(k).push(r); } }
   const resv = (it) => { if (!RG.size || !it.img) return false; const h = it.w * it.img.height / it.img.width, a = it.a ?? 0.88, x0 = it.x - it.w / 2, x1 = it.x + it.w / 2, y0 = it.y - h * a, y1 = it.y + h * (1 - a), ar = (x1 - x0) * (y1 - y0) || 1; for (let i = Math.floor(x0 / 2); i <= Math.floor(x1 / 2); i++) for (let j = Math.floor(y0 / 2); j <= Math.floor(y1 / 2); j++) { const L = RG.get(rkey(i, j)); if (!L) continue; for (const r of L) { const ix = Math.min(x1, r.x1) - Math.max(x0, r.x0), iy = Math.min(y1, r.y1) - Math.max(y0, r.y0); if (ix > 0 && iy > 0 && (ix * iy / ar > 0.3)) return true; } } return false; };
   const calOf = (x, y) => { if (!CAL.on) return null; const [la, lo] = unproject(x, y); const g = regionAt(la, lo); return g && (!CAL.regions || CAL.regions.includes(g)) ? g : null; };
-  const addItem = (it, key, img, isFill) => { if (isFill) { if (resv(it.img ? it : { ...it, img })) return; const cs = cellsOf(img, it.x, it.y, it.w, it.a); let bl = 0; for (const q of cs) if (ANIM[q]) bl++; if (bl > cs.length * 0.03) return; } else for (const q of cellsOf(img, it.x, it.y, it.w, it.a)) REL[q] = 1; const g = calOf(it.x, it.y); if (g && CAL_KEYS.has(key)) { const v = dimg.__var && dimg.__var[key]; jpItems.push({ k: key, x: it.x, y: it.y, w: it.w, a: it.a, vi: v ? Math.max(0, v.indexOf(img)) : 0, reg: g, fb: img }); } else items.push(it); };
+  const addItem = (it, key, img, isFill) => { if (isFill) { if (resv(it.img ? it : { ...it, img })) return; const cs = cellsOf(img, it.x, it.y, it.w, it.a); let bl = 0; for (const q of cs) if (ANIM[q]) bl++; if (bl > cs.length * 0.03) return; } else for (const q of cellsOf(img, it.x, it.y, it.w, it.a)) REL[q] = 1; const g = calOf(it.x, it.y); if (g && CAL_KEYS.has(key)) { const v = dimg.__var && dimg.__var[key]; jpItems.push({ f: fileOf(img), k: key, x: it.x, y: it.y, w: it.w, a: it.a, vi: v ? Math.max(0, v.indexOf(img)) : 0, reg: g, fb: img }); } else items.push(it); };
   if (!o.noRelief) r.decor.forEach((d, i) => { const dk = decorKey(d); if (d.fade > (o.fade ?? 0.3) || !dk) return; const img = decorImg(dimg, dk, d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(dk), addItem({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }, dk, img); });
   if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % (o.mstep ?? 2)) return; const img = decorImg(dimg, mountKey(m, i), i, m.x, m.y); if (img) addItem({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }, mountKey(m, i), img); });
   const SL = placeAnimals(r, dimg, false, landTest, c, KA, KM, px);
@@ -227,7 +229,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   c.restore();
   { const pk = (q, sea) => { const v = dimg.__var && dimg.__var[q.k]; const vi = v ? v.indexOf(q.orig || q.img) : -1; return [q.k, vi, +q.x.toFixed(3), +q.y.toFixed(3), +q.w.toFixed(3), q.anchor, sea ? 1 : 0]; };
     cv.placements = [...SS.placed.map((q) => pk(q, true)), ...SL.placed.map((q) => pk(q, false))].sort((a, b) => a[3] - b[3]); }
-  cv.occ = { REL, ANIM }; cv.devList = devList; cv.stats = stats; cv.jpItems = jpItems.map(({ fb, ...q }) => q); setVariantUsage(false);
+  cv.occ = { REL, ANIM }; cv.baseOps = { f: opF, ar: opAr, ...ops }; cv.devList = devList; cv.stats = stats; cv.jpItems = jpItems.map(({ fb, ...q }) => q); setVariantUsage(false);
   return cv;
 }
 
