@@ -58,14 +58,14 @@ export const campaign = {
   },
 
   /** Choisit la cible : { to, obs (royaumes à écraser en chemin), goal, base, sea } ou null. */
-  campaignPlan(pid, owned, need, raid = false) {
+  campaignPlan(pid, owned, need, raid = false, only = null) {
     // un pillard cherche les pays peuplés : habitants par lieu de la cible
     const W = {}; if (raid) { const c = {}; for (const s of this.sites) if (s.owner && s.kind !== 'pont') { W[s.owner] = (W[s.owner] || 0) + s.pop; c[s.owner] = (c[s.owner] || 0) + 1; } for (const q in W) W[q] = clamp(W[q] / c[q] / 900, 0.4, 2.5); }
     const pow = this.power(pid), S = this.sites, n = S.length;
     const foe = (q) => q && q !== pid && !this.friendly(pid, q) && !this.canDeclareOrWar(pid, q) && !(this.pair(pid, q).truce > 0) && this.polities[q].alive;
     // propagation depuis tout le royaume : les petits pays se traversent de force, les grands arrêtent la marche
     const D = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), H = new Heap(), best = new Map();
-    const open = new Map(), pass = (o) => { if (!o || o === pid) return 0; let v = open.get(o); if (v === undefined) { v = this.canEnter(pid, o) ? 0 : foe(o) && this.power(o) < pow * 0.45 ? 0.6 : -1; open.set(o, v); } return v; };
+    const open = new Map(), pass = (o) => { if (!o || o === pid) return 0; let v = open.get(o); if (v === undefined) { v = this.canEnter(pid, o) ? 0 : only ? (o === only ? 0 : -1) : foe(o) && this.power(o) < pow * 0.45 ? 0.6 : -1; open.set(o, v); } return v; };
     for (const s of owned) if (s.kind !== 'mer') { D[s.index] = 0; H.push(0, s.index); }
     while (H.size) {
       const [d, u] = H.pop(); if (d > D[u] || d > 3200) continue;
@@ -75,7 +75,7 @@ export const campaign = {
     }
     const L = [];
     for (const [q, i] of best) {
-      if (!foe(q) || (q === this.player && this.t < 12)) continue;
+      if ((only && q !== only) || !foe(q) || (q === this.player && this.t < 12)) continue;
       const ratio = pow / Math.max(1, this.power(q)); if (ratio < need) continue;
       const obs = new Set(); let v = prev[i], base = i; for (; v >= 0; v = prev[v]) { const o = S[v].owner; if (o && o !== pid && o !== q && !this.canEnter(pid, o)) obs.add(o); base = v; }
       if (obs.size > 3) continue;
@@ -87,8 +87,8 @@ export const campaign = {
       const near = new Map();
       for (const h of ports) { const d = this.seaDist(h.index, this.oceanCapable(pid)); for (const i of this.coastIdx()) { const o = S[i].owner; if (!o || o === pid || d[i] > 2600) continue; const b = near.get(o); if (!b || d[i] < b.d) near.set(o, { d: d[i], i, h: h.index }); } }
       for (const [q, b] of near) {
-        if (!foe(q) || (q === this.player && this.t < 12)) continue;
-        const ratio = pow / Math.max(1, this.power(q)); if (ratio < need + 0.15) continue;
+        if ((only && q !== only) || !foe(q) || (q === this.player && this.t < 12)) continue;
+        const ratio = pow / Math.max(1, this.power(q)); if (ratio < (only ? 0 : need + 0.15)) continue;
         L.push({ to: q, obs: [], goal: b.i, base: b.h, sea: true, sc: 0.75 * this.points(q, true) ** 0.8 / (1 + b.d / 1500) * Math.min(1.6, ratio) * (0.6 + 0.8 * this.rand()) * (1 + Math.min(1, this.polities[q].gold / 40000)) });
       }
     }

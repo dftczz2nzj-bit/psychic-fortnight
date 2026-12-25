@@ -78,6 +78,7 @@ export const ai = {
       if (g) this.removeUnit(g.id);
     }
     this.aiDiplomacy(pid, prof, notes);
+    this.aiPact(pid, owned, notes);
     this.campaignMonth(pid, prof, owned, notes);
     owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;   // un traité a pu céder des lieux
     this.aiClaim(pid, owned);
@@ -392,6 +393,7 @@ export const ai = {
       else if (s.content < 25) add({ id: 'unrest' + s.index, type: 'unrest', prio: 2, site: s.index, text: `${s.name} : mécontentement (${Math.round(s.content)})` });
       if (s.foodNet < 0 && s.food < Math.abs(s.foodNet) * 3 && s.pop > 200) add({ id: 'food' + s.index, type: 'food', prio: 2, site: s.index, text: `${s.name} : famine proche` });
     }
+    for (const { enemy, c, p: pr } of this.pactCalls(me)) { const l = this.pactLeft(me, enemy, pr, c); if (l <= 6) add({ id: 'pact' + enemy, type: 'diplo', prio: l <= 2 ? 1 : 2, text: `${this.polityName(c.ally)} attend votre aide contre ${this.polityName(enemy)} (${l > 0 ? l + ' mois' : 'exclusion imminente'})`, view: 'diplo' }); }
     for (const f of this.forces.values()) {
       if (f.owner !== me) continue;
       if (f.provisions < 1 && f.mode !== 'hold') add({ id: 'prov' + f.id, type: 'supply', prio: 2, force: f.id, text: `${f.name} : vivres presque épuisés` });

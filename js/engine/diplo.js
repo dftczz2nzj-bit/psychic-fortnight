@@ -1,3 +1,4 @@
+import { PACT_REP } from './pact.js';
 import { RESOURCES } from '../data/resources.js';
 import { POLITIES } from '../data/polities.js';
 import { clamp } from './util.js';
@@ -117,12 +118,12 @@ export const diplo = {
     for (const q of Object.keys(this.polities)) {
       if (q === a || q === b || !this.polities[q].alive) continue;
       const pb = this.pair(q, b);
-      if (pb.alliance && !this.pair(q, a).alliance) { if (this.startWar(q, a, -30)) { notes.push({ type: 'diplo', p: [q, a, b], text: `${this.polityName(q)} se joint à ${this.polityName(b)}` }); } }
+      if (pb.alliance && !this.pair(q, a).alliance) { if (this.startWar(q, a, -30)) { this.callToArms(q, b, a); notes.push({ type: 'diplo', p: [q, a, b], text: `${this.polityName(q)} se joint à ${this.polityName(b)}` }); } }
     }
     // les alliés de l'agresseur le suivent le plus souvent
     for (const q of Object.keys(this.polities)) {
       if (q === a || q === b || !this.polities[q].alive || q === this.player) continue;
-      if (this.pair(q, a).alliance && !this.pair(q, b).alliance && !this.pair(q, b).war && this.rand() < 0.6) { if (this.startWar(q, b, -30)) notes.push({ type: 'diplo', p: [q, a, b], text: `${this.polityName(q)} se joint à ${this.polityName(a)}` }); }
+      if (this.pair(q, a).alliance && !this.pair(q, b).alliance && !this.pair(q, b).war && this.rand() < 0.6) { if (this.startWar(q, b, -30)) this.callToArms(q, a, b), notes.push({ type: 'diplo', p: [q, a, b], text: `${this.polityName(q)} se joint à ${this.polityName(a)}` }); }
     }
     for (const v of this.vassalsOf(a)) this.startWar(v, b, -30);
     this.emit(false);
@@ -131,6 +132,8 @@ export const diplo = {
   makePeace(a, b, tribute = 0, notes = this.pendingNotes || [], cede = 0) {
     const p = this.pair(a, b);
     if (!p.war) return false;
+    // paix séparée : abandonner son allié en pleine guerre coûte cher
+    if (p.calls) { const C = p.calls; p.calls = null; for (const q of Object.keys(C)) { const en = q === a ? b : a, al = C[q].ally; if (!this.polities[al]?.alive || !this.atWar(al, en) || !this.pair(q, al).alliance) continue; if (this.pactLast(q, en, p, C[q]) > 0) { const r = this.pair(q, al); r.rel = clamp(r.rel - 10, -100, 100); this.polities[q].rep = clamp(this.polities[q].rep - 3, 0, 100); } else { this.leaveAlliance(q, al); notes.push({ type: 'diplo', p: [q, al], text: `${this.polityName(q)} abandonne ${this.polityName(al)} : leur alliance est rompue` }); } } }
     if (cede > 0) this.cedeSites(a, b, cede, notes);
     p.war = false; p.truce = 24; p.rel = Math.max(p.rel, -15);
     if (tribute > 0) { const g = Math.min(tribute, this.polities[b].gold); this.polities[b].gold -= g; this.polities[a].gold += g; }
@@ -205,7 +208,7 @@ export const diplo = {
     const p = this.pair(a, b);
     if (type === 'trade') p.trade = p.trade.filter((d) => d.res !== res);
     else if (type === 'coop') p.coop = false; else if (type === 'passage') p.passage = false;
-    else if (type === 'alliance') p.alliance = false;
+    else if (type === 'alliance') { const w = this.pactCalls(a).some((x) => x.c.ally === b) || Object.keys(this.polities).some((q) => q !== a && q !== b && this.polities[q].alive && this.atWar(b, q)); this.leaveAlliance(a, b, w ? PACT_REP : 7); }   // pire encore si l'allié est en guerre
     else if (type === 'protectorate') { p.lord = null; p.vassal = null; this._lc = null; }
     p.rel -= 10; this.polities[a].rep = clamp(this.polities[a].rep - 3, 0, 100);
     this.recompute(); this.emit(true);
@@ -251,6 +254,7 @@ export const diplo = {
   },
 
   diploMonth(notes) {
+    this.pactMonth(notes);
     for (const pr of this.pairs.values()) {
       const A = this.polities[pr.a], B = this.polities[pr.b];
       if (!A || !B || !A.alive || !B.alive) continue;

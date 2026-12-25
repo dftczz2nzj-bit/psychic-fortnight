@@ -462,6 +462,7 @@ export class UI {
     const g = this.g; const me = g.player; const t = this.diploTarget; const pr = g.pair(me, t);
     const act = (type, label, opts = '') => { const ev = g.evaluate(type, me, t, opts ? JSON.parse(opts.replace(/&quot;/g, '"')) : {}); return `<button data-act="propose" data-type="${type}" data-opts="${opts}" class="${ev.ok ? '' : 'dis'}" ${ev.ok ? '' : `data-why="${esc(ev.reason)}"`}>${label}</button>`; };
     let b = `<div class="stats"><div><i>Relation</i><b class="${pr.rel < 0 ? 'neg' : 'pos'}">${Math.round(pr.rel)}</b></div><div><i>Lieux</i><b>${g.countOwned(t)}</b></div><div><i>Puissance</i><b>${n0(g.power(t))}</b></div></div>`;
+    for (const { enemy, c, p: wp } of g.pactCalls(me)) if (enemy === t || c.ally === t) { const l = g.pactLeft(me, enemy, wp, c), far = !g.pactReach(me, enemy, c); b += `<div class="card"><b>Devoir d’alliance</b><p class="small ${l <= 3 ? 'neg' : ''}">Aidez ${esc(g.polityName(c.ally))} contre ${esc(g.polityName(enemy))} ${l > 0 ? `d’ici ${l} mois` : 'tout de suite'}, sinon vous risquez l’exclusion : réputation −15.</p>${far ? `<button data-act="aid" data-p="${enemy}">Envoyer de l’or · ${n0(g.aidCost(me))}</button><p class="muted small">Ennemi hors de portée : l’or compte pour un an.</p>` : '<p class="muted small">Livrez bataille, assiégez ou prenez un lieu ennemi.</p>'}</div>`; }
     if (pr.war) {
       const gap = g.warGap(me, t); b += `<div class="card"><div class="row"><b>Score de guerre</b><span class="${gap >= 0 ? 'pos' : 'neg'}">${gap >= 0 ? '+' : ''}${gap}</span></div><small class="muted">Vous : ${(pr.sc && pr.sc[me]) || 0} · Eux : ${(pr.sc && pr.sc[t]) || 0} · depuis ${g.t - (pr.since ?? 0)} mois. L’ennemi accepte la paix s’il mène de 10 points ou s’il est épuisé.</small></div>`;
       b += `<div class="btns">${act('peace', 'Proposer la paix')}${this.me().gold > 100 ? act('peace', 'Paix + tribut 100', JSON.stringify({ tribute: 100 }).replace(/"/g, '&quot;')) : ''}</div>`;
@@ -472,7 +473,7 @@ export class UI {
       const why = g.canDeclare(me, t);
       b += `<h4>Guerre</h4><div class="btns"><button data-act="declare" class="danger ${why ? 'dis' : ''}" ${why ? `data-why="${esc(why)}"` : ''}>Déclarer la guerre</button></div><div class="muted small">${g.warMotive(me, t) ? 'Motif : ' + esc(g.warMotive(me, t)) : 'Sans motif valable, votre réputation en souffrira.'}</div>`;
       const cancels = [];
-      if (pr.coop) cancels.push(['coop', 'Rompre la coopération']); if (pr.passage) cancels.push(['passage', 'Retirer le passage']); if (pr.alliance) cancels.push(['alliance', 'Rompre l’alliance']);
+      if (pr.coop) cancels.push(['coop', 'Rompre la coopération']); if (pr.passage) cancels.push(['passage', 'Retirer le passage']); if (pr.alliance) cancels.push(['alliance', 'Rompre l’alliance (réputation −7, −15 s’il est en guerre)']);
       if (cancels.length) b += `<h4>Accords</h4><div class="btns">${cancels.map(([k, n]) => `<button data-act="cancelTreaty" data-k="${k}">${n}</button>`).join('')}</div>`;
     }
     return { title: esc(POLITIES[t].name), sub: `<button class="mini" data-act="back">‹ Diplomatie</button>`, body: b };
@@ -533,6 +534,7 @@ export class UI {
       spend(d) { g.spendPoint(d.g, d.k); },
       hireG(d) { if (!g.hireGeneral(d.g)) this.toast('Or insuffisant'); },
       hireV(d) { if (!g.hireGovernor(d.g)) this.toast('Or insuffisant'); },
+      aid(d) { const r = g.sendAid(g.player, d.p); this.toast(r || 'Aide envoyée'); },
       metro(d) { g.setMetro(g.player, Number(d.v)); },
       colony() { if (!g.foundColony(g.selected)) this.toast('Or insuffisant'); },
       ransom(d) { const r = Number(d.r); g.setRansom(g.player, r, !g.regionCfg(g.player, r).ransom); },
@@ -545,7 +547,7 @@ export class UI {
       batchBuild(d) { this.batchBuild(d.cat); },
       batchRecruit(d) { let n = 0, c = 0; for (const i of this.multi) if (g.recruit(i, d.cls)) { n++; c += g.recruitCost(g.player, d.cls, g.sites[i]); } this.toast(n ? `${n} recrutements lancés` : 'Aucun recrutement possible'); },
       upAll(d) { this.upAll(d.k); },
-      alert(d) { const a = g.alerts.find((x) => x.id === d.id); if (!a) return; if (a.view) { this.tab = a.view === 'chantiers' ? 'chantiers' : 'tresor'; return this.open('royaume'); } if (a.force) return this.acts.openForce.call(this, { f: a.force }); if (a.site != null) this.goSite(a.site); },
+      alert(d) { const a = g.alerts.find((x) => x.id === d.id); if (!a) return; if (a.view === 'diplo') return this.open('diplo'); if (a.view) { this.tab = a.view === 'chantiers' ? 'chantiers' : 'tresor'; return this.open('royaume'); } if (a.force) return this.acts.openForce.call(this, { f: a.force }); if (a.site != null) this.goSite(a.site); },
       alertes() { this.open('alertes'); },
       diploWith(d) { this.diploTarget = d.p; this.g.selected = null; this.open('diplo'); },
       propose(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); const opts = d.opts ? JSON.parse(d.opts.replace(/&quot;/g, '"')) : {}; const r = g.propose(d.type, g.player, this.diploTarget, opts); this.toast(r.ok ? 'Accepté' : r.reason); },
