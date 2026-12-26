@@ -518,7 +518,7 @@ export const ai = {
     if ((d.v || 1) < 2 && d.sites.length === 1505) d = migrate1(d);
     this.start(d.era, d.player, d.seed);
     d.sites.forEach((o, i) => Object.assign(this.sites[i], o)); this._ov++; this._lc = null;
-    this.envoys = d.envoys || []; this.envGone = d.envGone || []; this.demands = d.demands || []; this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.endless = !!d.endless; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
+    this.envoys = d.envoys || []; this.mergeSpies(); this.envGone = d.envGone || []; this.demands = d.demands || []; this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.endless = !!d.endless; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
     this.units = new Map(d.units.map((u) => [u.id, u])); this.forces = new Map(d.forces.map((f) => [f.id, f]));
     this.gen = new Map(d.gen.map((g) => [g.id, g])); this.gov = new Map(d.gov.map((g) => [g.id, g]));
     this._lc = null; this._pw = null;

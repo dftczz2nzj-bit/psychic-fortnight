@@ -3,7 +3,7 @@ import { DIWANI_COST } from './engine/statecraft.js';
 import { METRO } from './engine/colony.js';
 import { COURT_FROM, COURTS, COURT_LOCK } from './engine/splendor.js';
 import { flagURL, specURL, syncFlags } from './flags.js';
-import { AMB, SPY, MISSIONS, SPY_MAX } from './engine/envoys.js';
+import { AMB, MISSIONS } from './engine/envoys.js';
 import { TOLLS } from './engine/trade.js';
 import { PALACE } from './engine/palace.js';
 import { spriteImg } from './unitsprites.js';
@@ -249,40 +249,36 @@ export class UI {
     return `<p class="muted">${total} emplacements libres dans ${list.length} lieux. Touchez un bouton pour bâtir (coût en or).</p>` + (list.map((s) => `<div class="row col"><span class="grow link" data-act="goSite" data-i="${s.index}"><b>${esc(s.name)}</b> <small>${g.freeSlots(s)} libre${g.freeSlots(s) > 1 ? 's' : ''} · ${n0(s.pop)} h · tech ${s.tech}${s.res ? ' · ' + RESOURCES[s.res].name : ''}</small></span>${this.freeChoices(s, true)}</div>`).join('') || '<p class="muted">Aucun emplacement libre.</p>');
   }
 
-  // ---------- ambassadeurs et espions ----------
+  // ---------- ambassadeurs ----------
   envCard(x, right = '', under = '') {
-    const g = this.g, amb = x.kind === 'amb', st = amb ? AMB[x.style] : SPY[x.style], job = x.job ? `${MISSIONS[x.job.m].name} : encore ${x.job.left} mois` : '';
-    return `<div class="card"><div class="row">${this.pf(x.kind, x)}<span class="grow"><b>${esc(x.name)}</b> <small>${amb ? (x.female ? 'ambassadrice' : 'ambassadeur') : (x.female ? 'espionne' : 'espion')} · niv. ${x.lvl}</small><br><small class="fx"><b>${st.name}</b> : ${amb ? st.text(x.lvl) : st.text}</small>${job ? `<br><small>${esc(job)}</small>` : ''}</span>${right}</div>${under}</div>`;
+    const st = AMB[x.style], job = x.job ? `${MISSIONS[x.job.m].name} : encore ${x.job.left} mois` : '', good = st.good.map((m) => MISSIONS[m].name.toLowerCase()).join(', ');
+    return `<div class="card"><div class="row">${this.pf('amb', x)}<span class="grow"><b>${esc(x.name)}</b> <small>${x.female ? 'ambassadrice' : 'ambassadeur'} · niv. ${x.lvl}</small><br><small class="fx"><b>${st.name}</b> : ${st.text(x.lvl)}${good ? `<br>Doué pour : ${good}` : ''}</small>${job ? `<br><small>${esc(job)}</small>` : ''}</span>${right}</div>${under}</div>`;
   }
-  /** Sur la page d'un pays : l'ambassadeur en poste et nos espions sur place. */
+  envHireBtn(x, q = '') { const g = this.g; return `<button class="mini" data-act="envHire" data-id="${x.id}" data-q="${q}">${g.hireEnvCost(x)} or<br>${g.envPay(x).toFixed(1).replace('.', ',')}/mois</button>`; }
+  /** Sur la page d'un pays : l'ambassadeur en poste et ses missions. */
   agentsAt(t) {
-    const g = this.g, me = g.player, n1 = (v) => v.toFixed(1).replace('.', ','), war = g.atWar(me, t), a = g.ambassador(me, t); let b = '';
+    const g = this.g, me = g.player, a = g.ambassador(me, t); let b = '';
     if (g.seesInto(me, t)) { const f = [...g.forces.values()].filter((x) => x.owner === t), p = g.polities[t], w = p.camp && g.polities[p.camp.to]?.alive ? ` · prépare une campagne contre ${esc(g.polityName(p.camp.to))}` : ''; b += `<div class="card"><small class="fx"><b>Vu sur place</b> : trésor ${n0(p.gold)} or (${sgn(p.net)} par mois) · ${f.length} armée${f.length > 1 ? 's' : ''}, ${n0(f.reduce((s, x) => s + g.forceMen(x), 0))} hommes${w}</small></div>`; }
-    if (!war && g.hasEmb(me, t)) {
-      if (a) b += this.envCard(a, `<button class="mini" data-act="envPost" data-id="${a.id}" data-q="">Rappeler</button>`);
-      else { const free = g.envoysOf(me, 'amb').filter((x) => !x.at), of = g.envOffers(me, 'amb'); b += `<details class="eco"><summary><b>Nommer un ambassadeur</b></summary>${free.map((x) => this.envCard(x, `<button class="mini" data-act="envPost" data-id="${x.id}" data-q="${t}">Envoyer</button>`)).join('')}${of.map((x) => this.envCard(x, `<button class="mini" data-act="envHire" data-id="${x.id}" data-q="${t}">${g.hireEnvCost(x)} or<br>${n1(g.envPay(x))}/mois</button>`)).join('')}<p class="muted small">Il agit tant qu’il reste en poste et progresse avec les années.</p></details>`; }
+    if (g.atWar(me, t) || !g.hasEmb(me, t)) return b;
+    if (a) {
+      const btn = ([m, M]) => { const c = g.canMission(a, m); return `<button data-act="mission" data-id="${a.id}" data-m="${m}" class="${c.ok ? '' : 'dis'}" ${c.ok ? '' : `data-why="${esc(c.reason)}"`}>${M.name} · ${M.cost} or<br><small>${M.text} · ${Math.round(100 * g.missionOdds(a, m))} %</small></button>`; }, all = Object.entries(MISSIONS);
+      return b + this.envCard(a, a.job ? '' : `<button class="mini" data-act="envPost" data-id="${a.id}" data-q="">Rappeler</button>`, a.job ? '' : `<div class="btns">${all.filter(([, M]) => M.open).map(btn).join('')}</div><details class="eco"><summary><b>Missions secrètes</b></summary><div class="btns">${all.filter(([, M]) => !M.open).map(btn).join('')}</div><p class="muted small">Démasqué, il est expulsé pour un an ou exécuté : relation −15, réputation −3, et ce pays gagne un motif de guerre.</p></details>`);
     }
-    const S = g.spiesAt(me, t), free = g.envoysOf(me, 'spy').filter((x) => x.at !== t && !x.job && g.canPost(x, t).ok);
-    b += S.map((x) => this.envCard(x, x.job ? '' : `<button class="mini" data-act="envPost" data-id="${x.id}" data-q="">Rappeler</button>`, x.job ? '' : `<div class="btns">${Object.entries(MISSIONS).map(([m, M]) => { const c = g.canMission(x, m); return `<button data-act="mission" data-id="${x.id}" data-m="${m}" class="${c.ok ? '' : 'dis'}" ${c.ok ? '' : `data-why="${esc(c.reason)}"`}>${M.name} · ${M.cost} or<br><small>${M.text} · ${Math.round(100 * g.missionOdds(x, m))} %</small></button>`; }).join('')}</div>`)).join('');
-    if (free.length) b += `<div class="btns">${free.map((x) => `<button data-act="envPost" data-id="${x.id}" data-q="${t}">Envoyer ${esc(x.name)} (espion)</button>`).join('')}</div>`;
-    else if (!S.length && (g.linked(me, t) || g.adjacentPolities(me, t))) b += '<div class="btns"><button data-act="agentsTab">Engager un espion</button></div>';
-    return b;
+    const free = g.envoysOf(me).filter((x) => x.at !== t && !x.job && (!x.at || x.at === me));
+    return b + `<details class="eco"><summary><b>Nommer un ambassadeur</b></summary>${free.map((x) => { const c = g.canPost(x, t); return this.envCard(x, c.ok ? `<button class="mini" data-act="envPost" data-id="${x.id}" data-q="${t}">Envoyer</button>` : `<small class="why">${esc(c.reason)}</small>`); }).join('')}${g.envOffers(me).map((x) => this.envCard(x, this.envHireBtn(x, t))).join('')}</details>`;
   }
   tAgents() {
-    const g = this.g, me = g.player, n1 = (v) => v.toFixed(1).replace('.', ','), A = g.envoysOf(me, 'amb'), S = g.envoysOf(me, 'spy');
-    const go = (x) => (x.at && x.at !== me ? `<button class="mini" data-act="diploWith" data-p="${x.at}">${esc(POLITIES[x.at].short)} ›</button>` : '');
-    const opt = (x) => { const L = Object.keys(g.polities).filter((q) => q !== me && this.knowsPolity(q) && g.canPost(x, q).ok && !(x.kind === 'amb' && g.ambassador(me, q))); return `<div class="btns">${x.kind === 'spy' && x.at !== me && !x.job ? `<button data-act="envPost" data-id="${x.id}" data-q="${me}">Contre-espionnage chez vous</button>` : ''}${!x.at ? L.slice(0, 8).map((q) => `<button data-act="envPost" data-id="${x.id}" data-q="${q}">→ ${esc(POLITIES[q].short)}</button>`).join('') : ''}<button class="danger" data-act="envFire" data-id="${x.id}">Congédier</button></div>`; };
-    let b = '<h4>Vos ambassadeurs</h4>' + (A.map((x) => this.envCard(x, go(x) || '<span class="tag">À la cour</span>', opt(x))).join('') || '<p class="muted small">Aucun. Une ambassade sans ambassadeur fonctionne, mais sans bonus.</p>');
-    b += `<h4>Vos espions <small class="muted">${S.length} / ${SPY_MAX}</small></h4>` + (S.map((x) => this.envCard(x, x.at === me ? '<span class="tag">Veille chez vous</span>' : go(x) || '<span class="tag">Disponible</span>', opt(x))).join('') || '<p class="muted small">Aucun.</p>');
-    b += '<p class="muted small">Un espion s’installe dans un pays voisin ou relié par une ambassade, et y reste même en guerre. Démasqué, il est perdu : relation −15, réputation −3 et un motif de guerre pour la victime. Chez vous, il gêne les espions étrangers.</p>';
-    for (const [k, n] of [['amb', 'Ambassadeurs à engager'], ['spy', 'Espions à engager']]) b += `<h4>${n}</h4>` + g.envOffers(me, k).map((x) => this.envCard(x, `<button class="mini" data-act="envHire" data-id="${x.id}">${g.hireEnvCost(x)} or<br>${n1(g.envPay(x))}/mois</button>`)).join('');
-    return b + '<p class="muted small">Les candidats changent chaque année.</p>';
+    const g = this.g, me = g.player, A = g.envoysOf(me);
+    const go = (x) => (x.at && x.at !== me ? `<button class="mini" data-act="diploWith" data-p="${x.at}">${esc(POLITIES[x.at].short)} ›</button>` : x.at === me ? '<span class="tag">Veille sur la cour</span>' : '<span class="tag">Disponible</span>');
+    const opt = (x) => { if (x.job) return ''; const L = Object.keys(g.polities).filter((q) => q !== me && this.knowsPolity(q) && !g.ambassador(me, q) && g.canPost(x, q).ok); return `<div class="btns">${x.at !== me ? `<button data-act="envPost" data-id="${x.id}" data-q="${me}">Veiller sur la cour</button>` : ''}${!x.at || x.at === me ? L.slice(0, 8).map((q) => `<button data-act="envPost" data-id="${x.id}" data-q="${q}">→ ${esc(POLITIES[q].short)}</button>`).join('') : ''}<button class="danger" data-act="envFire" data-id="${x.id}">Congédier</button></div>`; };
+    return '<h4>Vos ambassadeurs</h4>' + (A.map((x) => this.envCard(x, go(x), opt(x))).join('') || '<p class="muted small">Aucun. Une ambassade sans ambassadeur fonctionne, mais sans bonus ni mission.</p>')
+      + `<p class="muted small">Ses missions se lancent depuis la page du pays où il est en poste. Resté à la cour, il gêne les intrigues étrangères (${Math.round(100 * g.courtGuard(me))} % en ce moment).</p><h4>À engager</h4>` + g.envOffers(me).map((x) => this.envCard(x, this.envHireBtn(x))).join('') + '<p class="muted small">Les candidats changent chaque année.</p>';
   }
 
   // ---------- vue : royaume ----------
   vRoyaume() {
     const g = this.g; const me = g.player; const p = this.me();
-    const tabs = [['lieux', 'Lieux'], ['libres', 'Libres'], ['chantiers', 'Chantiers'], ['forces', 'Forces'], ['gens', 'Généraux'], ['agents', 'Ambassadeurs et espions'], ['palais', 'Palais'], ['regions', 'Régions'], ['commerce', 'Commerce'], ['tresor', 'Trésor'], ['eco', 'Économie']];
+    const tabs = [['lieux', 'Lieux'], ['libres', 'Libres'], ['chantiers', 'Chantiers'], ['forces', 'Forces'], ['gens', 'Généraux'], ['agents', 'Ambassadeurs'], ['palais', 'Palais'], ['regions', 'Régions'], ['commerce', 'Commerce'], ['tresor', 'Trésor'], ['eco', 'Économie']];
     const sub = `<div class="tabs">${tabs.map(([k, n]) => `<button data-act="tab" data-t="${k}" class="${this.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
     const body = { lieux: () => this.tLieux(), libres: () => this.tLibres(), chantiers: () => this.tChantiers(), forces: () => this.tForces(), gens: () => this.tGens(), agents: () => this.tAgents(), palais: () => this.tPalais(), regions: () => this.tRegions(), commerce: () => this.tCommerce(), tresor: () => this.tTresor(), eco: () => this.tEco() }[this.tab]();
     return { title: `${esc(POLITIES[me].name)}`, sub, body };
@@ -348,7 +344,7 @@ export class UI {
   }
   pf(kind, x, big) {
     const u = portraitUrl(kind, x), c = x.k && POLITIES[x.k] ? POLITIES[x.k].css : '#888';
-    return u ? `<img class="pf${big ? ' big' : ''}" style="--c:${c}" src="${u}" alt="">` : `<span class="pf${big ? ' big' : ''} none" style="--c:${c}">${kind === 'g' ? '⚔' : kind === 'spy' ? '☾' : '✒'}</span>`;
+    return u ? `<img class="pf${big ? ' big' : ''}" style="--c:${c}" src="${u}" alt="">` : `<span class="pf${big ? ' big' : ''} none" style="--c:${c}">${kind === 'g' ? '⚔' : '✒'}</span>`;
   }
   vPerson() {
     const g = this.g; const me = g.player; const kind = this.pKind; const x = (kind === 'v' ? g.gov : g.gen).get(this.pId);
@@ -462,7 +458,7 @@ export class UI {
     const plus = (v) => '+' + n0(v), minus = (v) => '−' + n0(v);
     const CN = { inf: 'Infanterie', cav: 'Cavalerie', art: 'Artillerie', spe: 'Spécialistes', ship: 'Navires' };
     const inc = [['Impôts des villes', G.taxCity, 'population × taux d’impôt × contentement'], ['Impôts des campagnes', G.taxRural, 'lieux sans bâtiment urbain'], ['Ports', G.port, 'droits de quai'], ['Ressources locales', G.resGold, 'exploitations à ressource de valeur'], ['Revenu de base des exploitations', G.resBase, 'niveau × (1 + 5 % par niveau de techno)'], ['Comptoirs', G.comptoir, ''], ['Rançons', G.ransom, 'régions rançonnées'], ['Péages des marchands', G.toll, 'marchandises étrangères de passage'], ['Tributs et péages maritimes', G.dipIn, 'chauth, diwani, cartaz, détroits, régiments loués'], ['Dons et petit commerce', G.grant, 'petits royaumes (8 lieux ou moins)'], ['Routes marchandes', G.trade, 'vos produits vendus au loin'], ['Tributs reçus', G.tribIn, 'vos vassaux'], ['Autres', G.other, 'écarts et arrondis']].filter((x) => Math.abs(x[1]) >= 0.5);
-    const out = [['Défenses, enceintes, ports, ponts', G.up, 'les grandes places coûtent très cher'], ['Cultes', G.relCost, '2 par niveau'], ['Administration', G.admin, 'croît avec le nombre de lieux'], ['Armées', G.units, `${n0(R.men)} hommes`], ['Généraux et gouverneurs', G.gens, `${G.ng} personnes`], ['Tributs et péages versés', G.dipOut, 'chauth, diwani, cartaz, régiments engagés'], ['Ambassades, ambassadeurs, espions', G.emb, `${g.embList(pid).length} ambassades`], ['Contribution à la métropole', G.metro, ''], ['Cour et noblesse', G.court, g.polities[pid].courtP ? COURTS[g.polities[pid].courtP].name : 'suit vos revenus'], ['Tribut versé', G.tribOut, 'à votre suzerain']].filter((x) => x[1] >= 0.5);
+    const out = [['Défenses, enceintes, ports, ponts', G.up, 'les grandes places coûtent très cher'], ['Cultes', G.relCost, '2 par niveau'], ['Administration', G.admin, 'croît avec le nombre de lieux'], ['Armées', G.units, `${n0(R.men)} hommes`], ['Généraux et gouverneurs', G.gens, `${G.ng} personnes`], ['Tributs et péages versés', G.dipOut, 'chauth, diwani, cartaz, régiments engagés'], ['Ambassades et ambassadeurs', G.emb, `${g.embList(pid).length} ambassades`], ['Contribution à la métropole', G.metro, ''], ['Cour et noblesse', G.court, g.polities[pid].courtP ? COURTS[g.polities[pid].courtP].name : 'suit vos revenus'], ['Tribut versé', G.tribOut, 'à votre suzerain']].filter((x) => x[1] >= 0.5);
     const totIn = inc.reduce((a, x) => a + x[1], 0), totOut = out.reduce((a, x) => a + x[1], 0);
     const sec = (title, inner, open = false) => `<details class="eco" ${open ? 'open' : ''}><summary><b>${title}</b></summary>${inner}</details>`;
     let b = `<div class="stats"><div><i>Or / mois</i><b class="${G.net >= 0 ? 'pos' : 'neg'}">${sgn(G.net)}</b></div><div><i>Vivres / mois</i><b class="${F.net >= 0 ? 'pos' : 'neg'}">${sgn(F.net)}</b></div><div><i>Population</i><b>${n0(P.total)}</b></div><div><i>Techno. royaume</i><b>${R.natTech}</b></div></div>`;
@@ -666,7 +662,6 @@ export class UI {
       envPost(d) { const r = g.postEnvoy(d.id, d.q || null); if (!r.ok) this.toast(r.reason); },
       envFire(d) { if (confirm('Le congédier ?')) g.fireEnvoy(d.id); },
       mission(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); const r = g.startMission(d.id, d.m); this.toast(r.ok ? 'Mission lancée : résultat dans 3 mois' : r.reason); },
-      agentsTab() { this.tab = 'agents'; this.open('royaume'); },
       openEmb(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); const r = g.openEmb(g.player, this.diploTarget); this.toast(r.ok ? 'Ambassade ouverte' : r.reason); },
       closeEmb() { if (confirm('Fermer cette ambassade ?')) g.closeEmb(g.player, this.diploTarget, 'rappel'); },
       gift(d) { const v = g.giveGold(g.player, this.diploTarget, Number(d.n)); this.toast(v ? `Relation +${Math.round(v)}` : 'Don impossible'); },

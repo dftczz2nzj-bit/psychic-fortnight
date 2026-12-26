@@ -65,7 +65,7 @@ export const fog = {
   isVisible(i) { return this.vis[i] === 2; },
   isKnown(i) { return this.vis[i] >= 1; },
   forceVisible(f) {
-    if (f.owner !== this.player && this.seesInto(this.player, f.owner)) return true;   // un observateur ou un espion sur place
+    if (f.owner !== this.player && this.seesInto(this.player, f.owner)) return true;   // un ambassadeur observateur sur place
     if (f.owner === this.player || this.friendly(this.player, f.owner)) return true;
     const [x, y] = this.forcePos(f);
     for (const [sx, sy, r] of this.sources || []) if ((x - sx) ** 2 + (y - sy) ** 2 <= r * r) return true;

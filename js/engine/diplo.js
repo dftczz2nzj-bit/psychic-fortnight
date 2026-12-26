@@ -89,7 +89,8 @@ export const diplo = {
     if ((p.refus?.[a] ?? -99) > this.t - 18) return 'Tribut refusé';
     if ((p.duplicity ?? -99) > this.t - 24) return 'Double jeu découvert';
     if (p.pirate && p.pirate.by === b && p.pirate.t > this.t - 12) return 'Piraterie';
-    if (p.spy && p.spy.by === b && p.spy.t > this.t - 12) return 'Espion démasqué';
+    if (p.spy && p.spy.by === b && p.spy.t > this.t - 12) return 'Ambassadeur démasqué';
+    if (p.incident && p.incident.by === a && p.incident.t > this.t - 12) return 'Incident diplomatique';
     if (p.toll > this.t - 6 && this.polities[b].cartaz) return 'Péages maritimes';
     if (p.rel < -30) return 'Hostilité ancienne';
     if (this.adjacentPolities(a, b)) return 'Frontière contestée';
