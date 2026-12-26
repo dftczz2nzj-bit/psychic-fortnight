@@ -61,7 +61,7 @@ export class TileCache {
 }
 
 // ---- sprites de décor chargés à la demande, les plus anciens sont libérés ----
-export const DECOR_V = 18;
+export const DECOR_V = 20;
 const SPR = new Map(); let sprN = 0; const SPR_MAX = 140;
 export function sprite(file, redraw) {
   let o = SPR.get(file);
@@ -76,7 +76,7 @@ export function sprite(file, redraw) {
 
 // ---- fond (animaux, décor) : même liste de dessins que le fond figé ----
 let BASE = null, BASEP = null;
-export function loadBase(redraw) { if (!BASEP) BASEP = fetch('assets/v2/base_ops.json?v=7').then((r) => r.json()).then((j) => { BASE = j; redraw && redraw(); }).catch(() => {}); return BASEP; }
+export function loadBase(redraw) { if (!BASEP) BASEP = fetch('assets/v2/base_ops.json?v=9').then((r) => r.json()).then((j) => { BASE = j; redraw && redraw(); }).catch(() => {}); return BASEP; }
 export function renderBase(c, x0, y0, w, h, landPath, seaPath, redraw) {
   if (!BASE) { loadBase(redraw); return false; }
   const need = [[], []]; let ok = true;

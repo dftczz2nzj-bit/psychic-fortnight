@@ -160,7 +160,7 @@ export function bakeDecor(r, W = 4096, o = {}) {
   const addItem = (it, key, img, isFill) => { if (isFill) { if (resv(it.img ? it : { ...it, img })) return; const cs = cellsOf(img, it.x, it.y, it.w, it.a); let bl = 0; for (const q of cs) if (ANIM[q]) bl++; if (bl > cs.length * 0.03) return; } else for (const q of cellsOf(img, it.x, it.y, it.w, it.a)) REL[q] = 1; const g = calOf(it.x, it.y); if (g && CAL_KEYS.has(key)) { const v = dimg.__var && dimg.__var[key]; jpItems.push({ f: fileOf(img), k: key, x: it.x, y: it.y, w: it.w, a: it.a, vi: v ? Math.max(0, v.indexOf(img)) : 0, reg: g, fb: img }); } else items.push(it); };
   if (!o.noRelief) r.decor.forEach((d, i) => { const dk = decorKey(d); if (d.fade > (o.fade ?? 0.3) || !dk) return; const img = decorImg(dimg, dk, d.variant * 7 + (d.x * 131 | 0), d.x, d.y); if (img) cnt(dk), addItem({ y: d.y, img, x: d.x, w: KR * 1.15 * d.size * vary(i), a: 0.92 }, dk, img); });
   if (!o.noRelief) r.mountains.forEach((m, i) => { if (i % (o.mstep ?? 2)) return; const img = decorImg(dimg, mountKey(m, i), i, m.x, m.y); if (img) addItem({ y: m.y, img, x: m.x, w: KR * 1.75 * m.s * vary(i + 99), a: 0.9 }, mountKey(m, i), img); });
-  const SL = placeAnimals(r, dimg, false, landTest, c, KA, KM, px);
+  const SL = placeAnimals(r, dimg, false, landTest, c, KA, KM, px); if (o.noAnim) SL.tryPlace = () => {};   // relief et forêts seuls : les animaux et les scènes sont posés ensuite (tools/v2/compose.mjs)
   const rng = mulberry32(11), centers = [];
   fa.filter(({ f }) => !SEA_KINDS.has(f.k)).forEach(({ f, i }) => {
     const before = SL.placed.length;

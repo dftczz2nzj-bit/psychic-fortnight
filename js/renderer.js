@@ -14,7 +14,7 @@ import { paintWash, scatterDecor, isLandAt } from './terrain.js';
 import { bakeDecor, tinyFauna } from './bake.js';
 import { CULT_FONT } from './fonts.js';
 import { Toponymes } from './toponymes.js';
-import { seasonLayer } from './saisons.js';
+import { snowLayer } from './saisons.js';
 import { drawSeasonSprites } from './saisonsprites.js';
 import { calquesView, renderCalque, calqueSig } from './calques.js';
 import { TileCache, renderBase } from './livetiles.js';
@@ -233,7 +233,7 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=60'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=62'; });
     }
     if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;
@@ -290,7 +290,7 @@ export class MapRenderer {
       const x0 = i * tw, y0 = j * th;
       if (vx1 < x0 || vx0 > x0 + tw || vy1 < y0 || vy0 > y0 + th) continue;
       const key = `${lvl}${i}${j}`; let t = this.ltiles.get(key);
-      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/niv/${lvl}_${i}${j}.webp?v=60`; }
+      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/niv/${lvl}_${i}${j}.webp?v=62`; }
       t.f = f; const x = X(x0), y = Y(y0), w = X(x0 + tw) - x, h = Y(y0 + th) - y;
       if (t.im) ctx.drawImage(t.im, x, y, w, h);
       else { const b = this.baked, bw = b.width / n, bh = b.height / n; ctx.drawImage(b, i * bw, j * bh, bw, bh, x, y, w, h); }
@@ -562,6 +562,12 @@ export class MapRenderer {
       if (this.contourImg === undefined) { this.contourImg = null; const im = new Image(); im.onload = () => { this.contourImg = im; this.requestDraw(); }; im.src = 'assets/v2/contours.webp?v=1'; }
       if (this.contourImg) { ctx.save(); world(); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = this.contourA; ctx.drawImage(this.contourImg, 0, 0, WORLD_W, WORLD_H); ctx.restore(); }
     }
+    // neige au sol du mois, sous les décors (la teinte de saison, elle, n'est que dans les reliefs et la végétation : js/calques.js)
+    const mois = this.seasonMonth(), sA = Math.min(1.6, this.seasonA ?? 1);
+    if (mois >= 0 && this.useSprites) {
+      ctx.save(); world(); ctx.clip(this.landPath); ctx.imageSmoothingQuality = 'high';
+      ctx.globalAlpha = Math.min(1, 0.72 * sA); ctx.drawImage(snowLayer(mois), 0, 0, WORLD_W, WORLD_H); ctx.restore();
+    }
     // décors illustrés : tout au fond, pâlis, sous méridiens, côtes, routes et lieux
     if (this.useSprites && this.layers.relief && this.baked) {
       ctx.save(); world(); ctx.globalAlpha = LA.fond; ctx.imageSmoothingQuality = 'high';
@@ -601,10 +607,7 @@ export class MapRenderer {
     }
 
     // saison (test) : teinte climatique du mois, sur la terre
-    if (this.season >= 0 && this.useSprites) {
-      ctx.save(); world(); ctx.clip(this.landPath); ctx.imageSmoothingQuality = 'high'; ctx.globalCompositeOperation = window.__sb || 'color'; ctx.globalAlpha = Math.min(1, (this.seasonA ?? 1) * (window.__sk ?? 0.55)); ctx.drawImage(seasonLayer(this.season), 0, 0, WORLD_W, WORLD_H); ctx.restore();
-    }
-    if (this.season >= 0 && this.useSprites && this.seasonSprites !== false) { ctx.save(); world(); ctx.clip(this.landPath); drawSeasonSprites(ctx, this.season, this.landPath, 'Japon', () => this.requestDraw(), LA.vivants, yearClimate(this.seasonYear || 'n', (window.__jeu && window.__jeu.game && window.__jeu.game.year) || 1700), s); ctx.restore(); }
+    if (this.season >= 0 && this.useSprites && this.seasonSprites === true) { ctx.save(); world(); ctx.clip(this.landPath); drawSeasonSprites(ctx, this.season, this.landPath, 'Japon', () => this.requestDraw(), LA.vivants, yearClimate(this.seasonYear || 'n', (window.__jeu && window.__jeu.game && window.__jeu.game.year) || 1700), s); ctx.restore(); }
     // fleuves : par-dessus le décor, largeur selon l'importance
     if (this.layers.relief) {
       ctx.save(); world(); ctx.clip(this.landPath); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -783,6 +786,8 @@ export class MapRenderer {
   }
 
   /** Tous les sprites de scène, placés sans chevauchement (data/placed.js). Scènes DEV : placeholder habillé hors DEV, vrai sprite en DEV, selon le mois. Fondu selon la taille à l'écran. */
+  /** mois affiché : celui du jeu (-1, par défaut), un mois forcé (0 à 11) ou aucun (-2) */
+  seasonMonth() { return this.season >= 0 ? this.season : this.season === -2 ? -1 : (this.game && this.game.month) || 0; }
   drawDevScenes(world, s) {
     if (!this.dsImgs) this.dsImgs = {};
     const mo = (this.season >= 0 ? this.season : ((window.__jeu && window.__jeu.game && window.__jeu.game.month) || 0)) + 1, cm = this.cam;
@@ -798,7 +803,7 @@ export class MapRenderer {
         const f0 = (q) => (q ? `${k}_${q + 1}` : k), ok = ids.filter((q) => !BORDS[f0(q)]), L = ok.length ? ok : ids;
         nm = window.__dev ? f0(L[hv % L.length]) : ph;
       }
-      if (this.dsImgs[nm] === undefined) { this.dsImgs[nm] = null; const i2 = new Image(); i2.onload = () => { this.dsImgs[nm] = i2; this.requestDraw(); }; i2.src = `assets/v2/decor/${nm}.webp?v=18`; }
+      if (this.dsImgs[nm] === undefined) { this.dsImgs[nm] = null; const i2 = new Image(); i2.onload = () => { this.dsImgs[nm] = i2; this.requestDraw(); }; i2.src = `assets/v2/decor/${nm}.webp?v=20`; }
       const im = this.dsImgs[nm]; if (!im) continue; const h = w * im.height / im.width; ctx.globalAlpha = a * 0.62; ctx.drawImage(im, x - w / 2, y - h * 0.88, w, h);
     }
     ctx.restore();

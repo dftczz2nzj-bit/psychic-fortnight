@@ -6,8 +6,8 @@ const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
 const gauss = (x, m, s) => Math.exp(-((x - m) * (x - m)) / (2 * s * s));
 const lerp = (a, b, t) => a + (b - a) * t;
 // arrêts [température °C, [r,g,b], alpha]
-const RISE = [[-12, [240, 246, 255], 0.85], [-3, [236, 243, 253], 0.66], [3, [120, 98, 66], 0.46], [9, [140, 196, 80], 0.44], [16, [96, 160, 56], 0.32], [26, [206, 176, 84], 0.2]];
-const FALL = [[-12, [240, 246, 255], 0.85], [-2, [236, 243, 253], 0.62], [5, [140, 152, 180], 0.34], [11, [196, 92, 36], 0.48], [18, [232, 170, 40], 0.48], [26, [206, 176, 84], 0.2]];
+const RISE = [[-12, [240, 246, 255], 0.85], [-3, [236, 243, 253], 0.66], [3, [120, 98, 66], 0.46], [9, [168, 212, 78], 0.6], [16, [140, 200, 64], 0.56], [26, [120, 160, 58], 0.36]];
+const FALL = [[-12, [240, 246, 255], 0.85], [-2, [236, 243, 253], 0.62], [5, [140, 152, 180], 0.34], [11, [200, 84, 30], 0.64], [18, [232, 162, 36], 0.58], [26, [206, 176, 84], 0.2]];
 function ramp(stops, T) {
   if (T <= stops[0][0]) return [stops[0][1], stops[0][2]];
   for (let i = 1; i < stops.length; i++) if (T <= stops[i][0]) {
@@ -26,8 +26,8 @@ function regionColor(w) {
   if (T > 4 && d > 0.3) { const u = Math.min(1, (d - 0.3) / 0.6); col = [lerp(col[0], 214, u), lerp(col[1], 190, u), lerp(col[2], 140, u)]; al *= 1 - 0.5 * u; }
   const mix = (c, a2, u) => { col = [lerp(col[0], c[0], u), lerp(col[1], c[1], u), lerp(col[2], c[2], u)]; al = lerp(al, a2, u); };
   if (T > 8 && d < 0.8) {
-    if (w.wet > 0) mix([66, 130, 62], 0.3 + 0.28 * w.wet, w.wet * (1 - d));                       // saison des pluies : vert sombre
-    else if (T > 20 && d < 0.6) mix([196, 160, 90], 0.34, 0.7 * (1 - d));                           // saison sèche chaude : brun
+    if (w.wet > 0) mix([36, 116, 58], 0.46 + 0.3 * w.wet, w.wet * (1 - d));                       // saison des pluies : vert sombre
+    else if (T > 20 && d < 0.6) mix([212, 168, 78], 0.62, 0.8 * (1 - d));                           // saison sèche chaude : brun
   }
   if (w.harvest > 0 && T > 6) mix([226, 188, 60], 0.5, 0.75 * w.harvest);                            // moissons dorées
   if (w.flood > 0) mix([120, 130, 80], 0.42, 0.6 * w.flood);                                          // crue : limon et eau
@@ -58,5 +58,18 @@ export function seasonLayer(m) {
     im.data[k + 3] = Math.min(255, al * (0.8 + q2 * 0.7) * 255);
   }
   x.putImageData(im, 0, 0); cache.set(m, c); return c;
+}
+const snowC = new Map();
+/** Neige au sol du mois : blanc opaque par plaques, plus large au nord et en altitude. */
+export function snowLayer(m) {
+  if (snowC.has(m)) return snowC.get(m);
+  const w = 720, h = Math.round((w * WORLD_H) / WORLD_W), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), im = x.createImageData(w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const X = ((i + 0.5) / w) * WORLD_W, Y = ((j + 0.5) / h) * WORLD_H, [lat, lon] = unproject(X, Y); let sn = 0; for (const [n, wt] of regionsNear(lat, lon)) sn += weather(n, lat, m).snow * wt;
+    const q = nz(X, Y, 0.9, 7) - 0.5, q2 = nz(X, Y, 3.1, 19) - 0.5, a = sm(0.12, 0.62, sn + q * 0.7 + q2 * 0.25), k = (j * w + i) * 4;
+    im.data[k] = 244 + q2 * 14; im.data[k + 1] = 248 + q2 * 10; im.data[k + 2] = 255; im.data[k + 3] = (sn > 0.04 ? a : 0) * 235;
+  }
+  x.putImageData(im, 0, 0); snowC.set(m, c); return c;
 }
 export const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];

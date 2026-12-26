@@ -3,6 +3,18 @@ import { SAISONS_PLAN } from './data/saisons_plan.js';
 import { unproject, mulberry32 } from './geo.js';
 import { sprite, DECOR_V } from './livetiles.js';
 import { snowAt, regionAt, weather } from './climat.js';
+import { seasonLayer, snowLayer } from './saisons.js';
+import { WORLD_W, WORLD_H } from './geo.js';
+
+/** Teinte du mois, posée uniquement sur les pixels des reliefs et de la végétation déjà dessinés dans c (repère du monde actif). */
+function tint(c, m) {
+  const cv = c.canvas, k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const q = k.getContext('2d'); q.drawImage(cv, 0, 0);
+  c.save(); c.imageSmoothingQuality = 'high';
+  c.globalCompositeOperation = 'color'; c.globalAlpha = 1; c.drawImage(seasonLayer(m), 0, 0, WORLD_W, WORLD_H);
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.24; c.drawImage(seasonLayer(m), 0, 0, WORLD_W, WORLD_H);
+  c.globalAlpha = 0.38; c.drawImage(snowLayer(m), 0, 0, WORLD_W, WORLD_H);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(k, 0, 0); c.restore();
+}
 
 const cl = (x) => Math.min(1, Math.max(0, x));
 const fl = (n) => (SAISONS_PLAN['d_s_' + n] || { f: [] }).f;
@@ -63,7 +75,7 @@ export function calqueOps(items, m, yc) {
       const names = pair.startsWith('mont_') ? [pair, `${pair}_2`, `${pair}_3`, `${pair}_4`] : [`s_${pair}`, `s_${pair}_2`];
       const nm = names[Math.min(v, names.length - 1)]; want.add(nm); ops.push({ y: q.y, x: q.x, w: q.w, a: q.a, f: nm, flip: false }); continue;
     }
-    ops.push({ y: q.y, x: q.x, w: q.w, a: q.a, base: q });
+    want.add(q.f); ops.push({ y: q.y, x: q.x, w: q.w, a: q.a, base: q });
   }
   return { ops, want };
 }
@@ -76,15 +88,16 @@ export async function bakeCalque(dimg, items, m, yc, K = 94) {
   const cv = document.createElement('canvas'); cv.width = Math.ceil((x1 - x0) * K); cv.height = Math.ceil((y1 - y0) * K);
   const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
   const { ops, want } = calqueOps(items, m, yc);
-  const got = {}; await Promise.all([...want].map(async (f) => { got[f] = await loadImg(f.endsWith('.webp') ? f.slice(0, -5) : 'd_' + f); }));
+  const got = {}; await Promise.all([...want].map(async (f) => { got[f] = await loadImg(f.endsWith('.webp') ? f.slice(0, -5) : f.startsWith('d_') ? f : 'd_' + f); }));
   ops.sort((a, b) => a.y - b.y);
   for (const o of ops) {
-    let im = o.base ? ((dimg.__var && dimg.__var[o.base.k] && dimg.__var[o.base.k][o.base.vi]) || dimg[o.base.k] || null) : got[o.f];
+    let im = o.base ? got[o.base.f] : got[o.f];
     if (!im) continue;
     const w = o.w, h = w * im.height / im.width;
     c.save(); c.translate((o.x - x0) * K, (o.y - y0) * K); if (o.flip) c.scale(-1, 1);
     c.drawImage(im, -w * K / 2, -h * K * o.a, w * K, h * K); c.restore();
   }
+  c.setTransform(K, 0, 0, K, -x0 * K, -y0 * K); tint(c, m);
   return { canvas: cv, x0, y0, w: x1 - x0, h: y1 - y0 };
 }
 
@@ -101,7 +114,7 @@ function loadLayer(slug, m, v, redraw) {
 const WN = 3, WM = 2;   // vue d'ensemble fine : 3×2 tuiles
 /** calques du mois à dessiner selon la densité d = pixels réels par unité : ensemble, ensemble fin, régions. view = [x0, y0, x1, y1]. */
 export function calquesView(m, yc, view, d, redraw, far = false) {
-  if (METAP === null) { METAP = fetch('assets/v2/calques/meta.json?v=7').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { META = j; window.__calquesJP = !!(j && j.Japon); redraw && redraw(); }); }
+  if (METAP === null) { METAP = fetch('assets/v2/calques/meta.json?v=9').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { META = j; window.__calquesJP = !!(j && j.Japon); redraw && redraw(); }); }
   if (!META) return [];
   const out = [], W = META['*']; lf++;
   const whole = () => { const im = loadLayer(W.slug, m, 'n', redraw); return im ? [{ im, ...W }] : []; };
@@ -131,7 +144,7 @@ let ITEMS = null, ITP = null;
 /** clé du mois affiché (change seulement quand le dessin change) */
 export const calqueSig = (m, yc) => `${m}${[2, 3, 9, 10].includes(m) ? variantOf(yc) : 'n'}`;
 export function renderCalque(c, x0, y0, S, m, yc, landPath, redraw) {
-  if (!ITEMS) { if (!ITP) ITP = fetch('assets/v2/calque_items.json?v=7').then((r) => r.json()).then((j) => { ITEMS = j; redraw(); }).catch(() => {}); return false; }
+  if (!ITEMS) { if (!ITP) ITP = fetch('assets/v2/calque_items.json?v=9').then((r) => r.json()).then((j) => { ITEMS = j; redraw(); }).catch(() => {}); return false; }
   const near = ITEMS.filter((q) => q.x + q.w * 1.1 + 0.6 > x0 && q.x - q.w * 1.1 - 0.6 < x0 + S && q.y + q.w * 0.7 + 0.6 > y0 && q.y - q.w * 2.2 - 0.8 < y0 + S);
   const v = [2, 3, 9, 10].includes(m) ? variantOf(yc) : 'n', yj = v === 'e' ? { shift: -0.8, dT: -2 } : v === 'l' ? { shift: 0.8, dT: 2 } : { shift: 0, dT: 0 };
   const a = calqueOps(near.filter((q) => q.reg !== 'Japon'), m, { shift: 0, dT: 0 }).ops.concat(calqueOps(near.filter((q) => q.reg === 'Japon'), m, yj).ops);
@@ -141,6 +154,6 @@ export function renderCalque(c, x0, y0, S, m, yc, landPath, redraw) {
   if (!ok) return false;
   c.save(); c.clip(landPath);
   for (const [o, s] of L) { if (!s.ok) continue; const w = o.w, h = w * s.im.height / s.im.width; if (o.flip) { c.save(); c.translate(o.x, 0); c.scale(-1, 1); c.drawImage(s.im, -w / 2, o.y - h * o.a, w, h); c.restore(); } else c.drawImage(s.im, o.x - w / 2, o.y - h * o.a, w, h); }
-  c.restore(); return true;
+  c.restore(); tint(c, m); return true;
 }
 export { regionAt };
