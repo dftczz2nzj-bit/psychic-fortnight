@@ -13,6 +13,7 @@ import { buildSprites } from './sprites.js';
 import { paintWash, scatterDecor, isLandAt } from './terrain.js';
 import { bakeDecor, tinyFauna } from './bake.js';
 import { CULT_FONT } from './fonts.js';
+import { Toponymes } from './toponymes.js';
 import { seasonLayer } from './saisons.js';
 import { drawSeasonSprites } from './saisonsprites.js';
 import { calquesView, renderCalque, calqueSig } from './calques.js';
@@ -232,7 +233,7 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=47'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=48'; });
     }
     if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;
@@ -289,7 +290,7 @@ export class MapRenderer {
       const x0 = i * tw, y0 = j * th;
       if (vx1 < x0 || vx0 > x0 + tw || vy1 < y0 || vy0 > y0 + th) continue;
       const key = `${lvl}${i}${j}`; let t = this.ltiles.get(key);
-      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/niv/${lvl}_${i}${j}.webp?v=1`; }
+      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/niv/${lvl}_${i}${j}.webp?v=2`; }
       t.f = f; const x = X(x0), y = Y(y0), w = X(x0 + tw) - x, h = Y(y0 + th) - y;
       if (t.im) ctx.drawImage(t.im, x, y, w, h);
       else { const b = this.baked, bw = b.width / n, bh = b.height / n; ctx.drawImage(b, i * bw, j * bh, bw, bh, x, y, w, h); }
@@ -648,8 +649,6 @@ export class MapRenderer {
     // routes
     if (this.layers.roads) withA(LA.routes / 0.62, () => { this.drawRoads(world, screen, s); this.drawBridges(world, s); });
 
-    // noms de régions
-    if (this.layers.labels) withA(LA.noms, () => this.drawRegionLabels());
 
     this.drawCompass();
     withA(LA.lieux, () => this.drawSites());
@@ -988,32 +987,6 @@ export class MapRenderer {
     });
   }
 
-  drawRegionLabels() {
-    const { ctx, cam } = this;
-    const s = cam.scale;
-    const fade = clamp(1 - (s - 24) / 40, 0, 1);
-    if (fade <= 0) return;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    const ov = this.overlayObj, kr = ov && ov.fogOn ? (this.game.knownReg || new Set()) : null; let li = -1;
-    for (const [text, lat, lon, type] of REGION_LABELS) {
-      if (type !== 'sea') li++;
-      const [x, y] = project(lat, lon);
-      const [sx, sy] = cam.toScreen(x, y);
-      if (sx < -200 || sy < -50 || sx > cam.w + 200 || sy > cam.h + 50) continue;
-      if (type === 'sea') {
-        ctx.font = `italic ${clamp(s * 0.62, 11, 20)}px Georgia, 'Times New Roman', serif`;
-        ctx.fillStyle = `rgba(52,100,140,${0.7 * fade})`;
-        this.drawSpaced(text, sx, sy, 5);
-      } else {
-        ctx.font = `600 ${clamp(s * 0.55, 10, 17)}px Georgia, 'Times New Roman', serif`;
-        ctx.fillStyle = `rgba(86,62,34,${0.5 * fade})`;
-        this.drawSpaced(text.toUpperCase(), sx, sy, 4);
-        if (false && kr && !kr.has(li)) { ctx.font = `italic ${clamp(s * 0.5, 9, 14)}px Georgia, serif`; ctx.fillStyle = `rgba(110,70,30,${0.85 * fade})`; ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(243,234,208,${0.85 * fade})`; ctx.shadowColor = 'rgba(243,234,208,.9)'; ctx.shadowBlur = 4; ctx.restore(); this.drawSpaced('terres à explorer', sx, sy + clamp(s * 0.75, 13, 22), 1); }
-      }
-    }
-  }
-
   sceneMode() { return this.cam.scale >= SCENE_MIN; }
 
   sceneSize(site) {
@@ -1172,7 +1145,7 @@ export class MapRenderer {
   drawSiteLabels() {
     const { ctx, cam, game } = this;
     const s = cam.scale;
-    const boxes = [];
+    const topo = this.topo || (this.topo = new Toponymes(this)), boxes = topo.before();
     const candidates = [];
     const vis = visibleLevel(s);
     for (const site of game.sites) {
@@ -1207,10 +1180,11 @@ export class MapRenderer {
       const text = c.site.name;
       const tw = ctx.measureText(text).width;
       const spr = s >= SPRITE_MIN && siteBuildingKey(c.site) && this.bimgs.get(siteBuildingKey(c.site)) && this.bimgs.get(siteBuildingKey(c.site)).complete;
+      const cap = c.site.owner && game.polities && game.polities[c.site.owner]?.capital === c.site.index, sub = s >= 34 && c.site.owner ? POLITIES[c.site.owner].short : null, prod = c.site.kind !== 'ville' && c.site.kind !== 'pont' && s >= 30;
       const r = spr ? this.spriteW(c.site) * 0.12 : this.markerSize(c.site);
       const x = c.sx;
       const y = c.sy + r + (spr ? 1 : 3);
-      const box = [x - tw / 2 - 2, y - 1, x + tw / 2 + 2, y + size + (c.site.kind !== 'ville' && c.site.kind !== 'pont' && s >= 30 ? size : 0) + 2];
+      const box = [x - tw / 2 - 2, y - 1, x + tw / 2 + 2, y + size + (prod || sub ? size : 0) + 2];
       if (c.priority < 100 && boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
       boxes.push(box);
       ctx.lineWidth = 3.2;
@@ -1218,15 +1192,17 @@ export class MapRenderer {
       ctx.strokeText(text, x, y);
       ctx.fillStyle = bold ? L.major : L.color;
       ctx.fillText(text, x, y);
-      if (c.site.kind !== 'ville' && c.site.kind !== 'pont' && s >= 30) {
-        const sub = c.site.spec ? SPECIALTIES[c.site.spec].name : KINDS[c.site.kind].name;
+      if (cap) { const X = x - tw / 2 - 8, Y = y + size / 2; ctx.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? 2.6 : 6, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(X + q * Math.cos(a), Y + q * Math.sin(a)); } ctx.closePath(); ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = topo.color(c.site.owner, 40); ctx.fill(); }
+      if (prod || sub) {
+        const kind = prod ? (c.site.spec ? SPECIALTIES[c.site.spec].name : KINDS[c.site.kind].name) : '', txt = [kind, sub].filter(Boolean).join(' · ');
         ctx.font = `italic 500 ${size - 1.5}px Georgia, 'Times New Roman', serif`;
         ctx.lineWidth = 3;
-        ctx.strokeText(sub, x, y + size + 1);
-        ctx.fillStyle = '#6b5a3c';
-        ctx.fillText(sub, x, y + size + 1);
+        ctx.strokeText(txt, x, y + size + 1);
+        ctx.fillStyle = sub ? topo.color(c.site.owner) : '#6b5a3c';
+        ctx.fillText(txt, x, y + size + 1);
       }
     }
+    topo.after();
     // les marqueurs eux-mêmes bloquent les noms voisins : on les ajoute après coup, ce qui reste volontairement léger
   }
 

@@ -3,6 +3,8 @@
 import { Game } from '../js/game.js';
 const [era, player, seed, months = 480] = [+process.argv[2], process.argv[3], +process.argv[4], +(process.argv[5] || 480)];
 const g = new Game({ era, player, seed });
+// 6e argument « libre » : aucun joueur, l'ordinateur mène tous les royaumes et la partie ne s'arrête jamais (longues observations)
+const FREE = process.argv[6] === 'libre'; if (FREE) g.checkEnd = function (notes) { for (const [q, p] of Object.entries(this.polities)) if (p.alive) this.checkAlive(q, notes); };
 const bad = new Map(), stat = { battles: 0, captures: 0, revolts: 0, claims: 0 }, acts = {}, curve = [];
 const err = (rule, d) => { const e = bad.get(rule) || { n: 0, t0: g.t, ex: d }; e.n++; e.t1 = g.t; bad.set(rule, e); };
 let rs = seed * 97 + 5; const R = () => { rs = (rs * 48271) % 2147483647; return rs / 2147483647; }, pick = (a) => a[Math.floor(R() * a.length)];
@@ -77,13 +79,15 @@ function playTurn() {   // joueur automatique : la logique des royaumes + toutes
 const strip = (d) => JSON.stringify(d);
 let ms = 0, mx = 0;
 for (let i = 0; i < months && !g.over; i++) {
-  playTurn(); const own = g.sites.map((s) => s.owner), t = performance.now(); let sum;
+  if (FREE) { if (g.polities[player].alive) g.aiMonth(player, []); } else playTurn(); const own = g.sites.map((s) => s.owner), t = performance.now(); let sum;
   try { sum = await g.endTurn((info) => pick(['att', 'def', 'man', undefined])); } catch (e) { err('EXCEPTION fin de tour', String(e.stack).split('\n').slice(0, 4).join(' ')); g.busy = false; g.t++; if ((bad.get('EXCEPTION fin de tour').n) > 5) break; }
   const d = performance.now() - t; ms += d; mx = Math.max(mx, d); for (const n of (sum && sum.notes) || []) { if (n.type === 'battle') stat.battles++; if (/undefined|NaN|\[object|null/.test(n.text)) err('texte de notification cassé', n.text); }
   g.sites.forEach((s, k) => { if (s.owner !== own[k]) { if (!s.owner) stat.revolts++; else if (!own[k]) stat.claims++; else stat.captures++; } });
-  if (!g.over || g.polities[player].alive) check();   // après une défaite la partie est figée : rien à contrôler
-  if (i % 60 === 59) { const a = g.saveData(), txt = strip(a); const h = new Game({ era, player, seed }); try { h.loadData(JSON.parse(txt)); const b = JSON.parse(strip(h.saveData())), a2 = JSON.parse(txt); for (const k in a2) { const x = strip(a2[k]), y = strip(b[k]); if (x !== y) { let w = ''; if (Array.isArray(a2[k])) { const z = a2[k].findIndex((e, n) => strip(e) !== strip(b[k][n])); w = `#${z} ${strip(a2[k][z]).slice(0, 160)} -> ${strip(b[k][z] ?? null).slice(0, 160)}`; } err('sauvegarde : « ' + k + ' » change au rechargement', w); } } } catch (e) { err('EXCEPTION rechargement', String(e.stack).split('\n').slice(0, 3).join(' ')); }
+  if (FREE ? i % 12 === 11 : !g.over || g.polities[player].alive) check();   // après une défaite la partie est figée : rien à contrôler
+  if (i % (FREE ? 600 : 60) === 59) { const a = g.saveData(), txt = strip(a); const h = new Game({ era, player, seed }); try { h.loadData(JSON.parse(txt)); const b = JSON.parse(strip(h.saveData())), a2 = JSON.parse(txt); for (const k in a2) { const x = strip(a2[k]), y = strip(b[k]); if (x !== y) { let w = ''; if (Array.isArray(a2[k])) { const z = a2[k].findIndex((e, n) => strip(e) !== strip(b[k][n])); w = `#${z} ${strip(a2[k][z]).slice(0, 160)} -> ${strip(b[k][z] ?? null).slice(0, 160)}`; } err('sauvegarde : « ' + k + ' » change au rechargement', w); } } } catch (e) { err('EXCEPTION rechargement', String(e.stack).split('\n').slice(0, 3).join(' ')); }
     stat.saveKo = Math.round(txt.length / 1000); }
+  if (FREE && g.t % 600 === 0) { const tot = g.totalPoints(), P = g.alive().map((p) => [p.id, 100 * g.points(p.id, true) / tot, p]).sort((a, b) => b[1] - a[1]);
+    console.error(`${era}/${seed} an ${g.t / 12} | ${P.length} royaumes | ${P.slice(0, 6).map(([k, v, p]) => `${k} ${v.toFixed(0)}% or ${Math.round(p.gold / 1000)}k net ${Math.round(p.net)} pal ${Object.values(p.palace || {}).reduce((a, b) => a + b, 0)}${p.cult ? ' >' + p.cult : ''}`).join(', ')} | or total ${Math.round(P.reduce((a, q) => a + q[2].gold, 0) / 1000)}k | guerres ${[...g.pairs.values()].filter((q) => q.war).length} | tech ${(g.sites.reduce((a, q) => a + q.tech, 0) / g.sites.length).toFixed(0)} | pop ${(g.sites.reduce((a, q) => a + q.pop, 0) / 1e6).toFixed(2)}M | content ${Math.round(g.sites.reduce((a, q) => a + q.content, 0) / g.sites.length)} | unités ${g.units.size} | prises ${stat.captures} révoltes ${stat.revolts} | capitales ${g.moveN || 0} cultures ${g.accN || 0} corsaires ${g.raidN || 0} expéd ${g.expedN || 0} loués ${g.hireN || 0} | ms ${Math.round(ms / g.t)}`); }
   if (g.t % 60 === 0 || g.over || i === 0) { const O = g.sites.filter((s) => s.owner), P = g.alive(), av = (f) => O.reduce((a, s) => a + f(s), 0) / O.length, top = P.map((p) => [p.id, g.countOwned(p.id)]).sort((a, b) => b[1] - a[1])[0];
     curve.push({ t: g.t, royaumes: P.length, moi: g.countOwned(player), or: Math.round(g.polities[player].gold), pct: +(100 * g.points(player) / g.totalPoints()).toFixed(1), orMax: Math.round(Math.max(...P.map((p) => p.gold))), popM: +(g.sites.reduce((a, s) => a + s.pop, 0) / 1e6).toFixed(2), cont: Math.round(av((s) => s.content)), tech: +av((s) => s.tech).toFixed(1), libres: g.sites.length - O.length, unites: g.units.size, guerres: [...g.pairs.values()].filter((p) => p.war && g.polities[p.a]?.alive && g.polities[p.b]?.alive).length, premier: top.join(' ') }); }
 }
