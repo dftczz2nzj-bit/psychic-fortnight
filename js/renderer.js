@@ -233,7 +233,7 @@ export class MapRenderer {
 
   async toggleSprites() {
     if (this.baked === undefined) {
-      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=48'; });
+      this.baked = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/v2/decor_baked.webp?v=60'; });
     }
     if (!this.baked && !this.dimg) this.dimg = await loadDecorSprites();
     this.useSprites = !this.useSprites;
@@ -290,7 +290,7 @@ export class MapRenderer {
       const x0 = i * tw, y0 = j * th;
       if (vx1 < x0 || vx0 > x0 + tw || vy1 < y0 || vy0 > y0 + th) continue;
       const key = `${lvl}${i}${j}`; let t = this.ltiles.get(key);
-      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/niv/${lvl}_${i}${j}.webp?v=2`; }
+      if (!t) { t = { im: null, f: 0 }; this.ltiles.set(key, t); const im = new Image(); im.onload = () => { t.im = im; this.requestDraw(); }; im.onerror = () => { t.err = true; }; im.src = `assets/v2/niv/${lvl}_${i}${j}.webp?v=60`; }
       t.f = f; const x = X(x0), y = Y(y0), w = X(x0 + tw) - x, h = Y(y0 + th) - y;
       if (t.im) ctx.drawImage(t.im, x, y, w, h);
       else { const b = this.baked, bw = b.width / n, bh = b.height / n; ctx.drawImage(b, i * bw, j * bh, bw, bh, x, y, w, h); }

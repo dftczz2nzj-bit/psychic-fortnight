@@ -76,7 +76,7 @@ export function sprite(file, redraw) {
 
 // ---- fond (animaux, décor) : même liste de dessins que le fond figé ----
 let BASE = null, BASEP = null;
-export function loadBase(redraw) { if (!BASEP) BASEP = fetch('assets/v2/base_ops.json?v=2').then((r) => r.json()).then((j) => { BASE = j; redraw && redraw(); }).catch(() => {}); return BASEP; }
+export function loadBase(redraw) { if (!BASEP) BASEP = fetch('assets/v2/base_ops.json?v=7').then((r) => r.json()).then((j) => { BASE = j; redraw && redraw(); }).catch(() => {}); return BASEP; }
 export function renderBase(c, x0, y0, w, h, landPath, seaPath, redraw) {
   if (!BASE) { loadBase(redraw); return false; }
   const need = [[], []]; let ok = true;

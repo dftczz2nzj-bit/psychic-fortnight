@@ -101,7 +101,7 @@ function loadLayer(slug, m, v, redraw) {
 const WN = 3, WM = 2;   // vue d'ensemble fine : 3×2 tuiles
 /** calques du mois à dessiner selon la densité d = pixels réels par unité : ensemble, ensemble fin, régions. view = [x0, y0, x1, y1]. */
 export function calquesView(m, yc, view, d, redraw, far = false) {
-  if (METAP === null) { METAP = fetch('assets/v2/calques/meta.json?v=5').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { META = j; window.__calquesJP = !!(j && j.Japon); redraw && redraw(); }); }
+  if (METAP === null) { METAP = fetch('assets/v2/calques/meta.json?v=7').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { META = j; window.__calquesJP = !!(j && j.Japon); redraw && redraw(); }); }
   if (!META) return [];
   const out = [], W = META['*']; lf++;
   const whole = () => { const im = loadLayer(W.slug, m, 'n', redraw); return im ? [{ im, ...W }] : []; };
@@ -131,7 +131,7 @@ let ITEMS = null, ITP = null;
 /** clé du mois affiché (change seulement quand le dessin change) */
 export const calqueSig = (m, yc) => `${m}${[2, 3, 9, 10].includes(m) ? variantOf(yc) : 'n'}`;
 export function renderCalque(c, x0, y0, S, m, yc, landPath, redraw) {
-  if (!ITEMS) { if (!ITP) ITP = fetch('assets/v2/calque_items.json?v=2').then((r) => r.json()).then((j) => { ITEMS = j; redraw(); }).catch(() => {}); return false; }
+  if (!ITEMS) { if (!ITP) ITP = fetch('assets/v2/calque_items.json?v=7').then((r) => r.json()).then((j) => { ITEMS = j; redraw(); }).catch(() => {}); return false; }
   const near = ITEMS.filter((q) => q.x + q.w * 1.1 + 0.6 > x0 && q.x - q.w * 1.1 - 0.6 < x0 + S && q.y + q.w * 0.7 + 0.6 > y0 && q.y - q.w * 2.2 - 0.8 < y0 + S);
   const v = [2, 3, 9, 10].includes(m) ? variantOf(yc) : 'n', yj = v === 'e' ? { shift: -0.8, dT: -2 } : v === 'l' ? { shift: 0.8, dT: 2 } : { shift: 0, dT: 0 };
   const a = calqueOps(near.filter((q) => q.reg !== 'Japon'), m, { shift: 0, dT: 0 }).ops.concat(calqueOps(near.filter((q) => q.reg === 'Japon'), m, yj).ops);

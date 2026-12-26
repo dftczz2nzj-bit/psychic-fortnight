@@ -135,7 +135,7 @@ export function buildRoadside(list, have) {
   return out;
 }
 // décors qui toucheraient un autre sprite (tools/v2/sans_chevauchement.mjs mesure x)
-const NO_SIDE = new Set(["ro_x_marabout_1|41.23|23.20","ro_x_stele_3|36.45|25.30","ro_x_borne_2|55.96|28.98","ro_x_etal_2|38.30|32.36","ro_x_abreuvoir_3|39.40|28.10","ro_x_halte_1|35.24|24.67","ro_x_marabout_3|39.74|32.98","ro_x_arbre_3|38.41|32.70","ro_x_borne_2|39.90|31.47","ro_x_etal_2|39.01|32.16","ro_x_borne_1|39.08|32.44","ro_x_arbre_3|45.33|33.76"]);
+const NO_SIDE = new Set([]);
 export function drawRoadside(c, items, imgs, view, mult, alpha) {
   c.globalAlpha = alpha;
   for (const it of items) {
