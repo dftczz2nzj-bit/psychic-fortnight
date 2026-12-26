@@ -383,7 +383,7 @@ export const economy = {
     const u = this.units.get(uid);
     if (!u) return;
     const home = u.origin != null ? this.sites[u.origin] : null;
-    if (home && home.owner === u.owner) { home.reserve += Math.round(u.men * 0.5); home.pop += Math.round(u.men * 0.5); }
+    if (home && home.owner === u.owner) { home.pop += Math.round(u.men * 0.5); home.reserve = Math.min(home.reserve + Math.round(u.men * 0.5), Math.max(home.reserve, Math.round(home.pop * 0.1 + 400))); }
     this.removeUnit(uid);
     this.recompute(); this.emit(true);
   },
