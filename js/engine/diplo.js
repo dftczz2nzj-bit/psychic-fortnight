@@ -89,6 +89,7 @@ export const diplo = {
     const p = this.pair(a, b);
     if ((p.refus?.[a] ?? -99) > this.t - 18) return 'Tribut refusé';
     if ((p.duplicity ?? -99) > this.t - 24) return 'Double jeu découvert';
+    if (p.pirate && p.pirate.by === b && p.pirate.t > this.t - 12) return 'Piraterie';
     if (p.toll > this.t - 6 && this.polities[b].cartaz) return 'Péages maritimes';
     if (p.rel < -30) return 'Hostilité ancienne';
     if (this.adjacentPolities(a, b)) return 'Frontière contestée';

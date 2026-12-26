@@ -475,7 +475,7 @@ export const war = {
     }
     // artillerie prise
     if (winF) for (const u of loseUs.filter((x) => x.cls === 'art' && x.men > 0)) {
-      if (this.rand() < 0.5) { u.owner = winF.owner; if (u.force) { const lf = this.forces.get(u.force); if (lf) lf.units = lf.units.filter((x) => x !== u.id); } u.force = winF.id; if (u.site != null) { const s = this.sites[u.site]; s.garrison = s.garrison.filter((x) => x !== u.id); u.site = null; } winF.units.push(u.id); }
+      if (this.rand() < 0.5) { u.owner = winF.owner; u.lentBy = null; if (u.force) { const lf = this.forces.get(u.force); if (lf) lf.units = lf.units.filter((x) => x !== u.id); } u.force = winF.id; if (u.site != null) { const s = this.sites[u.site]; s.garrison = s.garrison.filter((x) => x !== u.id); u.site = null; } winF.units.push(u.id); }
     }
     { const wo = attWins ? attOwner : (defF ? defF.owner : (site ? site.owner : null)); const lo = attWins ? (defF ? defF.owner : (site ? site.owner : null)) : attOwner; if (wo && lo) {
       const broken = loseF && (strength(loseUs) < 0.45 || !loseUs.some((u) => u.men > 0));
@@ -707,7 +707,8 @@ export const war = {
       for (const f of [...this.forces.values()]) if (f.owner === pid) this.removeForce(f.id);
       for (const g of this.gen.values()) if (g.owner === pid && g.status !== 'dead') { g.owner = null; g.force = null; g.status = 'free'; }
       for (const v of this.gov.values()) if (v.owner === pid) { v.owner = null; v.region = null; v.status = 'free'; }
-      for (const pr of this.pairs.values()) if (pr.a === pid || pr.b === pid) Object.assign(pr, { war: false, truce: 0, coop: false, passage: false, alliance: false, marriage: false, lord: null, vassal: null, trade: [], chauth: null, secret: null, diwani: null });
+      for (const pr of this.pairs.values()) if (pr.a === pid || pr.b === pid) Object.assign(pr, { war: false, truce: 0, coop: false, passage: false, alliance: false, marriage: false, lord: null, vassal: null, trade: [], chauth: null, secret: null, diwani: null, hire: null });
+      for (const u of this.units.values()) if (u.lentBy === pid) u.lentBy = null;
       for (const s of this.sites) if (s.comptoir === pid) s.comptoir = null;
       this._lc = null;
       notes.push({ type: 'diplo', p: [pid], text: `${this.polityName(pid)} a disparu` });

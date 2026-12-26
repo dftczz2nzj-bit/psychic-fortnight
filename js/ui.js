@@ -1,3 +1,4 @@
+import { CONVOY_COST, EXPED_COST, EXPED_MONTHS } from './engine/naval.js';
 import { DIWANI_COST } from './engine/statecraft.js';
 import { METRO } from './engine/colony.js';
 import { COURTS, COURT_LOCK } from './engine/splendor.js';
@@ -149,6 +150,7 @@ export class UI {
     }
     if (s.owner && g.polities[s.owner]?.capital === s.index) b += `<div class="muted">${ICON.crown} Capitale : si elle tombe, la moitié du trésor est perdue.</div>`;
     if (!own && s.monument) b += `<div class="muted">${ICON.star} ${esc(s.monument)}</div>`;
+    if (own && s.lv.port > 0 && g.shipsAt(me, s) > 0) b += `<div class="row"><small class="fx">${s.course ? 'Vos navires font la course : ils pillent les convois étrangers proches.' : 'Lancer ces navires à la course : ils pilleront les convois étrangers, au prix de votre réputation.'}</small><button class="mini ${s.course ? 'bad' : ''}" data-act="course">${s.course ? 'Rappeler' : 'Corsaires'}</button></div>`;
     if (g.isScorched(s)) b += `<div class="warn">Terre brûlée : aucun vivre pour l’ennemi, fièvres (encore ${s.scorch.until - g.t} mois)</div>`;
     else if (own && g.canScorch(s.index).ok) b += `<div class="row"><small class="fx">Terre brûlée : la population et la garnison se replient sur ${esc(g.refuge(s).name)}${g.polities[me].capital === s.index ? ', le trésor aussi' : ''} ; l’ennemi s’épuise 18 mois.</small><button class="mini bad" data-act="scorch">Brûler</button></div>`;
     if (s.siege) b += `<div class="warn">Siège en cours — brèche ${Math.round(s.siege.breach)}/${g.siegeNeed(s)}</div>`;
@@ -359,10 +361,23 @@ export class UI {
     }
     return b;
   }
+  /** Convois, détroits, expédition de prestige. */
+  seaHtml() {
+    const g = this.g, me = g.player, P = this.me(), S = g.sites, L = P.convoys || [], ideas = g.convoyIdeas(me, 4), ex = g.canExped(me), nm = (c) => `${esc(S[c.a].name)} → ${esc(S[c.b].name)}`;
+    let b = `<h4>Convois marchands <small class="muted">${L.length} / ${g.convoyMax(me)}</small></h4>`;
+    b += L.map((c, k) => `<div class="row"><small class="fx">${nm(c)}<br>${c.stop ? 'bloqué par un détroit ennemi' : `+${n0(c.v || g.convoyValue(c.a, c.b))} or par mois`} · escorte : ${S[c.a].course ? 0 : g.shipsAt(me, S[c.a])}</small><button class="mini bad" data-act="closeConvoy" data-k="${k}">Arrêter</button></div>`).join('');
+    if (L.length < g.convoyMax(me)) b += ideas.map((c) => `<div class="row"><small class="fx nx">${nm(c)}<br>+${n0(c.v)} or par mois avant péages</small><button class="mini" data-act="openConvoy" data-a="${c.a}" data-b="${c.b}">Armer · ${CONVOY_COST} or</button></div>`).join('');
+    b += `<p class="muted small">${g.convoyMax(me) ? 'Les navires à quai au départ servent d’escorte contre les corsaires.' : 'Il faut un port de niveau 2 pour armer un convoi.'}</p><h4>Détroits</h4>`;
+    b += g.straitList().map((s) => { const h = (g.straitHold || {})[s.index]; return `<div class="row"><small>${esc(s.name)}</small><small class="${h === me ? 'pos' : 'muted'}">${h ? esc(g.polityName(h)) : 'libre'}</small></div>`; }).join('');
+    b += '<p class="muted small">Le maître d’un détroit touche 15 or par mois et un quart de la valeur des convois étrangers. Il faut y tenir le port le plus fort (niveau 2 au moins).</p>';
+    b += `<h4>Expédition de prestige</h4><div class="row"><small class="fx">${P.exped ? `La flotte rentre dans ${EXPED_MONTHS - (g.t - P.exped.t)} mois.` : 'Visite 8 royaumes côtiers : relations +18, réputation +8, présents et parfois de nouveaux tributaires.'}</small>${P.exped ? '' : ex.ok ? `<button class="mini" data-act="exped">Envoyer · ${n0(EXPED_COST)} or</button>` : `<small class="why">${esc(ex.reason)}</small>`}</div>`;
+    return b;
+  }
   tCommerce() {
     const g = this.g; const me = g.player; g.refreshNat();
     const cp = g.cartazPorts(me), P = this.me();
     let b = `<h4>Péage maritime (cartaz)</h4><div class="row"><small class="fx">${cp.length ? `${cp.length} place${cp.length > 1 ? 's' : ''} navale${cp.length > 1 ? 's' : ''} : ${cp.map((s) => esc(s.name)).join(', ')} · +${n0(P.cartazIn || 0)} or par mois` : 'Il faut un port de niveau 3, une défense de niveau 2 et un navire sur place.'}</small><button class="mini ${P.cartaz ? 'bad' : ''}" data-act="cartaz">${P.cartaz ? 'Lever le péage' : 'Imposer'}</button></div><p class="muted small">Les ports étrangers proches vous paient ; un navire en surveille quatre. Vos voisins vous en voudront et auront un motif de guerre.${P.cartazOut ? ` Vous payez vous-même ${n0(P.cartazOut)} or.` : ''}</p>`;
+    b += this.seaHtml();
     b += '<h4>Avantages nationaux</h4>';
     const have = [...(g.nat[me]?._have || [])];
     b += have.map((r) => `<div class="row"><span>${resImg(r)}<b>${RESOURCES[r].name}</b></span><small>${esc(RESOURCES[r].text)}</small></div>`).join('') || '<p class="muted">Aucun : exploitez des ressources.</p>';
@@ -378,8 +393,8 @@ export class UI {
     const row = (l, v, cls = '', sub = '') => `<div class="row"><span>${l}${sub ? ` <small class="muted">${sub}</small>` : ''}</span><b class="${cls}">${v}</b></div>`;
     const plus = (v) => '+' + n0(v), minus = (v) => '−' + n0(v);
     const CN = { inf: 'Infanterie', cav: 'Cavalerie', art: 'Artillerie', spe: 'Spécialistes', ship: 'Navires' };
-    const inc = [['Impôts des villes', G.taxCity, 'population × taux d’impôt × contentement'], ['Impôts des campagnes', G.taxRural, 'lieux sans bâtiment urbain'], ['Ports', G.port, 'niveau du port × 6'], ['Ressources locales', G.resGold, 'exploitations à ressource de valeur'], ['Revenu de base des exploitations', G.resBase, 'niveau × (1 + 5 % par niveau de techno)'], ['Comptoirs', G.comptoir, ''], ['Rançons', G.ransom, 'régions rançonnées'], ['Tributs et péages reçus', G.dipIn, 'chauth, diwani, cartaz'], ['Dons et petit commerce', G.grant, 'petits royaumes (8 lieux ou moins)'], ['Accords commerciaux', G.trade, 'ressources échangées'], ['Tributs reçus', G.tribIn, 'vos vassaux'], ['Autres', G.other, 'écarts et arrondis']].filter((x) => Math.abs(x[1]) >= 0.5);
-    const out = [['Défenses, enceintes, ports, ponts', G.up, 'les grandes places coûtent très cher'], ['Cultes', G.relCost, '2 par niveau'], ['Administration', G.admin, 'croît avec le nombre de lieux'], ['Armées', G.units, `${n0(R.men)} hommes`], ['Généraux et gouverneurs', G.gens, `${G.ng} personnes`], ['Tributs et péages versés', G.dipOut, 'chauth, diwani, cartaz'], ['Contribution à la métropole', G.metro, ''], ['Cour et noblesse', G.court, g.polities[pid].courtP ? COURTS[g.polities[pid].courtP].name : `4 % du trésor au-delà de ${n0(g.courtFree(pid))} or`], ['Tribut versé', G.tribOut, 'à votre suzerain']].filter((x) => x[1] >= 0.5);
+    const inc = [['Impôts des villes', G.taxCity, 'population × taux d’impôt × contentement'], ['Impôts des campagnes', G.taxRural, 'lieux sans bâtiment urbain'], ['Ports', G.port, 'niveau du port × 6'], ['Ressources locales', G.resGold, 'exploitations à ressource de valeur'], ['Revenu de base des exploitations', G.resBase, 'niveau × (1 + 5 % par niveau de techno)'], ['Comptoirs', G.comptoir, ''], ['Rançons', G.ransom, 'régions rançonnées'], ['Tributs, péages et convois', G.dipIn, 'chauth, diwani, cartaz, détroits, régiments loués'], ['Dons et petit commerce', G.grant, 'petits royaumes (8 lieux ou moins)'], ['Accords commerciaux', G.trade, 'ressources échangées'], ['Tributs reçus', G.tribIn, 'vos vassaux'], ['Autres', G.other, 'écarts et arrondis']].filter((x) => Math.abs(x[1]) >= 0.5);
+    const out = [['Défenses, enceintes, ports, ponts', G.up, 'les grandes places coûtent très cher'], ['Cultes', G.relCost, '2 par niveau'], ['Administration', G.admin, 'croît avec le nombre de lieux'], ['Armées', G.units, `${n0(R.men)} hommes`], ['Généraux et gouverneurs', G.gens, `${G.ng} personnes`], ['Tributs et péages versés', G.dipOut, 'chauth, diwani, cartaz, régiments engagés'], ['Contribution à la métropole', G.metro, ''], ['Cour et noblesse', G.court, g.polities[pid].courtP ? COURTS[g.polities[pid].courtP].name : `4 % du trésor au-delà de ${n0(g.courtFree(pid))} or`], ['Tribut versé', G.tribOut, 'à votre suzerain']].filter((x) => x[1] >= 0.5);
     const totIn = inc.reduce((a, x) => a + x[1], 0), totOut = out.reduce((a, x) => a + x[1], 0);
     const sec = (title, inner, open = false) => `<details class="eco" ${open ? 'open' : ''}><summary><b>${title}</b></summary>${inner}</details>`;
     let b = `<div class="stats"><div><i>Or / mois</i><b class="${G.net >= 0 ? 'pos' : 'neg'}">${sgn(G.net)}</b></div><div><i>Vivres / mois</i><b class="${F.net >= 0 ? 'pos' : 'neg'}">${sgn(F.net)}</b></div><div><i>Population</i><b>${n0(P.total)}</b></div><div><i>Techno. royaume</i><b>${R.natTech}</b></div></div>`;
@@ -473,12 +488,13 @@ export class UI {
     if (pr.chauth) st.push([pr.chauth.by === me ? 'Vous paie le chauth (15 % de ses revenus)' : 'Vous lui payez le chauth (15 % de vos revenus)', 'chauth']);
     if (pr.secret) st.push([pr.secret.by === me ? 'Tribut secret versé (6 %) : si votre protecteur l’apprend, il se vengera' : 'Vous verse un tribut secret', 'secret']);
     for (const d of pr.diwani || []) st.push([`${d.by === me ? 'Vous percevez' : 'Il perçoit'} la moitié de l’or de la région ${g.regions[d.region].name}`, 'diwani', d.region]);
-    if (st.length) b += `<h4>Tributs</h4>` + st.map(([x, k, r]) => `<div class="row"><small>${esc(x)}</small><button class="mini" data-act="endPact" data-k="${k}" data-r="${r ?? ''}">Mettre fin</button></div>`).join('');
+    if (pr.hire) st.push([pr.hire.from === me ? `Vous lui louez ${pr.hire.n} régiments (12 or chacun par mois)` : `Il vous loue ${pr.hire.n} régiments (12 or chacun par mois)`, 'hire']);
+    if (st.length) b += `<h4>Tributs et contrats</h4>` + st.map(([x, k, r]) => `<div class="row"><small>${esc(x)}</small><button class="mini" data-act="endPact" data-k="${k}" data-r="${r ?? ''}">Mettre fin</button></div>`).join('');
     if (pr.war) {
       const gap = g.warGap(me, t); b += `<div class="card"><div class="row"><b>Score de guerre</b><span class="${gap >= 0 ? 'pos' : 'neg'}">${gap >= 0 ? '+' : ''}${gap}</span></div><small class="muted">Vous : ${(pr.sc && pr.sc[me]) || 0} · Eux : ${(pr.sc && pr.sc[t]) || 0} · depuis ${g.t - (pr.since ?? 0)} mois. L’ennemi accepte la paix s’il mène de 10 points ou s’il est épuisé.</small></div>`;
       b += `<div class="btns">${act('peace', 'Proposer la paix')}${act('chauth', 'Paix contre le chauth')}${this.me().gold > 100 ? act('peace', 'Paix + tribut 100', JSON.stringify({ tribute: 100 }).replace(/"/g, '&quot;')) : ''}</div>`;
     } else {
-      b += `<div class="btns">${act('coop', 'Accord de coopération (technologie)')}${act('passage', 'Droit de passage')}${act('alliance', 'Alliance')}${act('marriage', 'Mariage dynastique · 100')}${act('protectorate', 'Exiger un protectorat')}${act('chauth', 'Exiger le chauth · 15 %')}${act('submit', 'Demander sa protection · 10 %')}${act('secret', 'Tribut secret · 6 %')}</div>`;
+      b += `<div class="btns">${act('coop', 'Accord de coopération (technologie)')}${act('passage', 'Droit de passage')}${act('alliance', 'Alliance')}${act('marriage', 'Mariage dynastique · 100')}${act('protectorate', 'Exiger un protectorat')}${act('chauth', 'Exiger le chauth · 15 %')}${act('submit', 'Demander sa protection · 10 %')}${act('secret', 'Tribut secret · 6 %')}${act('lend', 'Lui louer 5 régiments')}${act('hireFrom', 'Engager 5 de ses régiments')}</div>`;
       if (POLITIES[me].culture === 'eu') { const rs = [...new Set(g.sites.filter((s) => s.owner === t).map((s) => s.region))].filter((r) => g.sites.some((s) => s.owner === me && s.region === r)); if (rs.length) b += `<h4>Percevoir ses impôts (diwani) · ${DIWANI_COST} or</h4><div class="btns">${rs.map((r) => act('diwani', esc(g.regions[r].name), JSON.stringify({ region: r }).replace(/"/g, '&quot;'))).join('')}</div>`; }
       const mine = [...new Set(g.sites.filter((s) => s.owner === me && s.res && s.lv.res > 0).map((s) => s.res))];
       if (mine.length) b += `<h4>Proposer une ressource</h4><div class="btns">${mine.map((r) => act('trade', RESOURCES[r].name, JSON.stringify({ res: r }).replace(/"/g, '&quot;'))).join('')}</div>`;
@@ -548,6 +564,10 @@ export class UI {
       hireV(d) { if (!g.hireGovernor(d.g)) this.toast('Or insuffisant'); },
       answer(d) { g.answerDemand(Number(d.k), !!d.y); },
       endPact(d) { g.endPact(d.k, g.player, this.diploTarget, d.r); },
+      openConvoy(d) { if (!g.openConvoy(Number(d.a), Number(d.b))) this.toast('Or insuffisant'); },
+      closeConvoy(d) { g.closeConvoy(Number(d.k)); },
+      exped() { if (!g.launchExped()) this.toast('Or insuffisant'); },
+      course() { g.setCourse(g.selected, !g.sites[g.selected].course); },
       cartaz() { g.setCartaz(g.player, !this.me().cartaz); },
       scorch() { if (!window.confirm('Abandonner et brûler ce lieu ?')) return; if (!g.scorch(g.selected)) this.toast('Impossible'); },
       aid(d) { const r = g.sendAid(g.player, d.p); this.toast(r || 'Aide envoyée'); },

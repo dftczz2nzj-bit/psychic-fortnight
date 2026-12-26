@@ -6,7 +6,7 @@ import { clamp } from './util.js';
 export const LEAN = { ma: 'chauth', dz: 'chauth', ti: 'chauth', af: 'chauth', kz: 'chauth', la: 'scorch', as: 'scorch', ne: 'scorch', dv: 'scorch', et: 'scorch', ru: 'scorch',
   ry: 'submit', kh: 'submit', jo: 'submit', lx: 'submit', ka: 'submit', sy: 'submit', tv: 'submit', pt: 'cartaz', om: 'cartaz', ac: 'cartaz', nl: 'cartaz', gb: 'diwani', fr: 'diwani' };
 export const CHAUTH = 0.15, SECRET = 0.06, DIWANI = 0.5, DIWANI_COST = 1500;
-export const PACTS = new Set(['chauth', 'submit', 'secret', 'diwani']);
+export const PACTS = new Set(['chauth', 'submit', 'secret', 'diwani', 'lend', 'hireFrom']);
 const lean = (pid, k) => (LEAN[pid] === k ? 3 : LEAN[pid] ? 0.5 : 1);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -35,6 +35,7 @@ export const statecraft = {
       if (this.diwaniAt(to, rg)) return no('Région déjà concédée'); if (!this.sites.some((s) => s.owner === from && s.region === rg)) return no('Il vous faut un comptoir dans la région');
       if (A.gold < DIWANI_COST) return no(`Or insuffisant (${DIWANI_COST})`); return ratio >= 1.1 || B.gold < 250 ? { ok: true } : no('Trop riche et trop fort pour céder ses impôts');
     }
+    if (type === 'lend') return this.evalHire(from, to); if (type === 'hireFrom') return this.evalHire(to, from);
     return no('Proposition inconnue');
   },
   /** Le royaume visé est le tien : la demande attend ta réponse. */
@@ -53,6 +54,7 @@ export const statecraft = {
     if (type === 'chauth') { if (p.war) this.makePeace(from, to, 0, notes); p.chauth = { by: from, t: this.t }; notes.push({ type: 'diplo', p: [from, to], text: `${N(to)} paie le chauth à ${N(from)}` }); }
     else if (type === 'submit') { p.lord = to; p.vassal = from; p.passage = true; p.chauth = null; p.rel = clamp(p.rel + 15, -100, 100); this._lc = null; notes.push({ type: 'diplo', p: [from, to], text: `${N(from)} se place sous la protection de ${N(to)}` }); }
     else if (type === 'secret') { p.secret = { by: from, to, t: this.t }; p.chauth = null; p.rel = clamp(p.rel + 15, -100, 100); if (from === this.player || to === this.player) notes.push({ type: 'diplo', text: `${N(from)} verse un tribut secret à ${N(to)}` }); }
+    else if (type === 'lend') this.signHire(from, to); else if (type === 'hireFrom') this.signHire(to, from);
     else if (type === 'diwani') { this.polities[from].gold -= DIWANI_COST; this.polities[to].gold += DIWANI_COST; (p.diwani ||= []).push({ by: from, region: +opts.region, t: this.t }); notes.push({ type: 'diplo', p: [from, to], text: `${N(from)} perçoit désormais les impôts de ${N(to)} dans la région ${this.regions[opts.region].name}` }); }
     this.recompute(); this.emit(true);
   },
@@ -64,7 +66,8 @@ export const statecraft = {
   },
   endPact(type, a, b, region) {
     const p = this.pair(a, b);
-    if (type === 'chauth') { p.chauth = null; (p.refus ||= {})[b] = this.t; p.rel -= 15; }
+    if (type === 'hire') { this.endHire(p); }
+    else if (type === 'chauth') { p.chauth = null; (p.refus ||= {})[b] = this.t; p.rel -= 15; }
     else if (type === 'secret') { p.secret = null; p.rel -= 15; }
     else if (type === 'diwani') { p.diwani = (p.diwani || []).filter((d) => d.region !== +region); p.rel -= 20; (p.refus ||= {})[b] = this.t; }
     p.rel = clamp(p.rel, -100, 100); this.polities[a].rep = clamp(this.polities[a].rep - 3, 0, 100); this.recompute(); this.emit(false);
@@ -72,15 +75,17 @@ export const statecraft = {
   secretOf(v) { for (const p of this.pairs.values()) if (p.secret && p.secret.by === v) return p.secret.to; return null; },
   diwaniAt(owner, region) { for (const p of this.pairs.values()) if (p.diwani && (p.a === owner || p.b === owner)) for (const d of p.diwani) if (d.region === region && d.by !== owner) return d.by; return null; },
   /** Le bénéficiaire d'un tribut n'attaque pas celui qui le paie. */
-  pactBlocksWar(a, b) { const p = this.pair(a, b); return p.chauth?.by === a ? 'Il vous paie le chauth' : p.secret && p.secret.to === a ? 'Il vous verse un tribut secret' : null; },
-  clearPacts(p) { p.chauth = null; p.secret = null; p.diwani = null; },
+  pactBlocksWar(a, b) { const p = this.pair(a, b); return p.chauth?.by === a ? 'Il vous paie le chauth' : p.secret && p.secret.to === a ? 'Il vous verse un tribut secret' : p.hire ? 'Un contrat de régiments vous lie' : null; },
+  clearPacts(p) { this.endHire(p); p.chauth = null; p.secret = null; p.diwani = null; },
 
   /** Flux d'or mensuels de tous ces arrangements : ajoute p.dipIn / p.dipOut. */
   pactFlows() {
-    const P = this.polities; for (const p of Object.values(P)) { p.dipIn = p.cartazIn || 0; p.dipOut = p.cartazOut || 0; }
+    const P = this.polities; for (const p of Object.values(P)) { p.dipIn = (p.cartazIn || 0) + (p.seaIn || 0); p.dipOut = (p.cartazOut || 0) + (p.seaOut || 0); }
     const mv = (from, to, g) => { if (g > 0 && P[from] && P[to]) { P[from].dipOut += g; P[to].dipIn += g; } };
     let R = null; const inc = (x) => Math.max(0, P[x]?.income || 0);
+    const lent = {}; for (const u of this.units.values()) if (u.lentBy) { const k = u.lentBy + '|' + u.owner; lent[k] = (lent[k] || 0) + 1; }
     for (const p of this.pairs.values()) {
+      if (p.hire) mv(p.hire.to, p.hire.from, 12 * (lent[p.hire.from + '|' + p.hire.to] || 0));
       if (p.chauth) { const v = p.chauth.by === p.a ? p.b : p.a; mv(v, p.chauth.by, inc(v) * CHAUTH); }
       if (p.secret) mv(p.secret.by, p.secret.to, inc(p.secret.by) * SECRET);
       if (p.diwani) for (const d of p.diwani) { if (!R) { R = new Map(); for (const s of this.sites) if (s.owner) { const k = s.owner + '|' + s.region; R.set(k, (R.get(k) || 0) + Math.max(0, s.gold)); } } const v = d.by === p.a ? p.b : p.a; mv(v, d.by, (R.get(v + '|' + d.region) || 0) * DIWANI); }
@@ -88,7 +93,7 @@ export const statecraft = {
   },
 
   // ---------- péage maritime ----------
-  cartazPorts(pid) { return this.sites.filter((s) => s.owner === pid && s.lv.port >= 3 && s.lv.def >= 2 && this.shipsAt(pid, s) > 0); },
+  cartazPorts(pid) { return this.sites.filter((s) => s.owner === pid && s.lv.port >= 3 && s.lv.def >= 2 && this.shipsAt(pid, s) > 0 && !s.course); },
   shipsAt(pid, s) { let n = this.garrisonUnits(s).filter((u) => u.cls === 'ship').length; for (const f of this._fleetAt?.get(s.index) || []) if (f.owner === pid) n += this.forceUnits(f).filter((u) => u.cls === 'ship').length; return n; },
   setCartaz(pid, on) { this.polities[pid].cartaz = !!on; this.cartazMonth(); this.recompute(); this.emit(false); },
   /** Chaque port étranger voisin d'une place navale armée paie ; un navire surveille quatre ports, le plus fort l'emporte. */
@@ -136,9 +141,9 @@ export const statecraft = {
 
   // ---------- vie de ces arrangements ----------
   statecraftMonth(notes) {
-    this.cartazMonth(true); this.scorchMonth(); const N = (x) => this.polityName(x);
+    this.cartazMonth(true); this.scorchMonth(); this.navalMonth(notes); const N = (x) => this.polityName(x);
     for (const p of this.pairs.values()) {
-      if (p.war || !this.polities[p.a]?.alive || !this.polities[p.b]?.alive) { if (p.chauth || p.secret || p.diwani) this.clearPacts(p); continue; }
+      if (p.war || !this.polities[p.a]?.alive || !this.polities[p.b]?.alive) { if (p.chauth || p.secret || p.diwani || p.hire) this.clearPacts(p); continue; }
       if (p.chauth) {
         const by = p.chauth.by, v = by === p.a ? p.b : p.a; p.rel = clamp(p.rel - 0.1, -100, 100);
         if (v !== this.player && this.t - p.chauth.t > 24 && this.power(v) > this.power(by) * 1.1 && this.rand() < 0.08) { p.chauth = null; (p.refus ||= {})[by] = this.t; p.rel = clamp(p.rel - 15, -100, 100); notes.push({ type: 'diplo', p: [by, v], text: `${N(v)} refuse désormais le chauth à ${N(by)}` }); }
