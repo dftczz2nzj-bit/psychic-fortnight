@@ -1,8 +1,9 @@
 import { CONVOY_COST, EXPED_COST, EXPED_MONTHS } from './engine/naval.js';
 import { DIWANI_COST } from './engine/statecraft.js';
 import { METRO } from './engine/colony.js';
-import { COURTS, COURT_LOCK } from './engine/splendor.js';
-import { flagURL } from './flags.js';
+import { COURT_FROM, COURTS, COURT_LOCK } from './engine/splendor.js';
+import { flagURL, specURL, syncFlags } from './flags.js';
+import { PALACE } from './engine/palace.js';
 import { spriteImg } from './unitsprites.js';
 import { POLITIES } from './data/polities.js';
 import { CULTURES, CLASS_NAMES } from './data/cultures.js';
@@ -15,6 +16,10 @@ import { GAME_MONTHS } from './game.js';
 import { Game } from './game.js';
 import { unitIcon, catIcon, ICON, resImg } from './icons.js';
 import { portraitUrl } from './portraits.js';
+const FLAG_PATS = [['solid', 'Uni'], ['bord', 'Bordure'], ['h2', '2 bandes'], ['h3', '3 bandes'], ['v2', '2 pals'], ['v3', '3 pals'], ['cross', 'Croix'], ['saltire', 'Sautoir']];
+const FLAG_EMB = [['', 'Aucun'], ['star', 'Étoile'], ['sun', 'Soleil'], ['disc', 'Disque'], ['crescent', 'Croissant'], ['lotus', 'Lotus'], ['wheel', 'Roue'], ['dragon', 'Dragon'], ['mountain', 'Montagne'], ['yinyang', 'Yin-yang'], ['stripes', 'Griffes']];
+const FLAG_N = { solid: 1, bord: 2, h2: 2, h3: 3, v2: 2, v3: 3, cross: 2, saltire: 2 };
+const FLAG_COLS = ['#ffffff', '#111111', '#c8102e', '#e8751a', '#f4c542', '#1b6e3a', '#1f6f8a', '#1d4ed8', '#6a1b9a'];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -77,6 +82,7 @@ export class UI {
 
   update() {
     const g = this.g; if (!g.polities || !g.player) return;
+    if (syncFlags(g.polities)) this.renderer.requestDraw();
     const p = this.me();
     const d = g.date;
     $('date').textContent = `${MONTHS[d.month]} ${d.year}`;
@@ -129,7 +135,7 @@ export class UI {
     const g = this.g; const s = g.sites[g.selected]; const me = g.player;
     const own = s.owner === me; const known = g.isKnown(s.index); const seen = g.isVisible(s.index);
     const cult = CULTURES[s.culture];
-    const ownerCult = s.owner ? POLITIES[s.owner].culture : s.culture;
+    const ownerCult = s.owner ? g.cultOf(s.owner) : s.culture;
     const stars = '★'.repeat(5 - s.tier).padEnd(4, '☆').slice(0, 4);
     const nav = own ? `<button class="mini" data-act="siteStep" data-d="-1">◀</button><button class="mini" data-act="siteStep" data-d="1">▶</button>` : '';
     const title = `${esc(s.name)} <small class="own" style="--c:${s.owner ? POLITIES[s.owner].css : '#999'}">${esc(g.polityName(s.owner))}</small>`;
@@ -149,6 +155,8 @@ export class UI {
       b += `<div class="res c${r.cat}">${resImg(s.res, 'big')}<b>${r.name}</b> <small>catégorie ${r.cat}</small><br><span class="muted">${s.lv.res ? 'Exploitée' : 'Non exploitée'} · avantage national : ${esc(r.text)}</span></div>`;
     }
     if (s.owner && g.polities[s.owner]?.capital === s.index) b += `<div class="muted">${ICON.crown} Capitale : si elle tombe, la moitié du trésor est perdue.</div>`;
+    if (own && s.kind === 'ville' && s.lv.urb >= 2 && g.polities[me].capital !== s.index) { const c = g.canMove(s.index, me), to = g.polities[me].move?.to === s.index; b += `<div class="row"><small class="fx">${ICON.crown} ${to ? `La cour arrive dans ${g.polities[me].move.left} mois` : 'Déplacer la capitale ici : 6 mois, palais fermé pendant le voyage'}</small>${to ? '' : c.ok ? `<button class="mini" data-act="moveCap">${n0(c.cost)} or</button>` : `<small class="why">${esc(c.reason)}</small>`}</div>`; }
+    if (own && g.polities[me].capital === s.index) b += '<div class="btns"><button data-act="palTab">Ouvrir le palais</button></div>';
     if (!own && s.monument) b += `<div class="muted">${ICON.star} ${esc(s.monument)}</div>`;
     if (own && s.lv.port > 0 && g.shipsAt(me, s) > 0) b += `<div class="row"><small class="fx">${s.course ? 'Vos navires font la course : ils pillent les convois étrangers proches.' : 'Lancer ces navires à la course : ils pilleront les convois étrangers, au prix de votre réputation.'}</small><button class="mini ${s.course ? 'bad' : ''}" data-act="course">${s.course ? 'Rappeler' : 'Corsaires'}</button></div>`;
     if (g.isScorched(s)) b += `<div class="warn">Terre brûlée : aucun vivre pour l’ennemi, fièvres (encore ${s.scorch.until - g.t} mois)</div>`;
@@ -239,9 +247,9 @@ export class UI {
   // ---------- vue : royaume ----------
   vRoyaume() {
     const g = this.g; const me = g.player; const p = this.me();
-    const tabs = [['lieux', 'Lieux'], ['libres', 'Libres'], ['chantiers', 'Chantiers'], ['forces', 'Forces'], ['gens', 'Généraux'], ['regions', 'Régions'], ['commerce', 'Commerce'], ['tresor', 'Trésor'], ['eco', 'Économie']];
+    const tabs = [['lieux', 'Lieux'], ['libres', 'Libres'], ['chantiers', 'Chantiers'], ['forces', 'Forces'], ['gens', 'Généraux'], ['palais', 'Palais'], ['regions', 'Régions'], ['commerce', 'Commerce'], ['tresor', 'Trésor'], ['eco', 'Économie']];
     const sub = `<div class="tabs">${tabs.map(([k, n]) => `<button data-act="tab" data-t="${k}" class="${this.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-    const body = { lieux: () => this.tLieux(), libres: () => this.tLibres(), chantiers: () => this.tChantiers(), forces: () => this.tForces(), gens: () => this.tGens(), regions: () => this.tRegions(), commerce: () => this.tCommerce(), tresor: () => this.tTresor(), eco: () => this.tEco() }[this.tab]();
+    const body = { lieux: () => this.tLieux(), libres: () => this.tLibres(), chantiers: () => this.tChantiers(), forces: () => this.tForces(), gens: () => this.tGens(), palais: () => this.tPalais(), regions: () => this.tRegions(), commerce: () => this.tCommerce(), tresor: () => this.tTresor(), eco: () => this.tEco() }[this.tab]();
     return { title: `${esc(POLITIES[me].name)}`, sub, body };
   }
   tLieux() {
@@ -361,6 +369,25 @@ export class UI {
     }
     return b;
   }
+  /** Palais de la capitale, culture de la cour, drapeau. */
+  tPalais() {
+    const g = this.g, me = g.player, p = this.me(), c = g.capitalOf(me); if (c == null) return '<p class="muted">Vous n’avez pas de capitale.</p>';
+    const cap = g.sites[c], L = p.palace || {}, cult = g.cultOf(me), lvl = (n) => '●'.repeat(n) + '○'.repeat(3 - n);
+    let b = `<div class="row link" data-act="goCap" data-i="${c}"><span>${ICON.crown} <b>${esc(cap.name)}</b><br><small class="muted">${p.move ? `la cour part pour ${esc(g.sites[p.move.to].name)}, encore ${p.move.left} mois ; palais fermé` : 'Pour déplacer la capitale, ouvrez la ville choisie'}</small></span><span>›</span></div>`;
+    b += `<h4>Palais <small class="muted">${Object.keys(L).length} / ${g.palaceSlots(me)} bâtiments</small></h4>`;
+    if (p.palaceQ) b += `<div class="row"><small class="fx">Chantier : ${esc(PALACE[p.palaceQ.k].name)}, encore ${p.palaceQ.left} mois</small></div>`;
+    b += g.palaceChoices(me).sort((x, y) => (L[y] || 0) - (L[x] || 0)).map((k) => { const D = PALACE[k], n = L[k] || 0, q = g.canPalace(k); return `<div class="row"><span><b>${esc(D.name)}</b> <small>${lvl(n)}${D.cult ? ' · ' + D.cult.map((x) => esc(CULTURES[x].short)).join(', ') : ''}</small><br>${n ? `<small class="fx">${esc(D.text(n))}</small>` : ''}${n < 3 ? `${n ? '<br>' : ''}<small class="fx nx">${n ? 'puis ' : ''}${esc(D.text(n + 1))}</small>` : ''}</span><span>${q.ok ? `<button class="mini" data-act="palace" data-k="${k}">${n ? 'Améliorer' : 'Bâtir'} · ${n0(q.cost)} or · ${q.months} mois</button>` : `<small class="why">${esc(q.reason)}</small>`}${n && p.palaceQ?.k !== k ? `<button class="mini bad" data-act="raze" data-k="${k}">Raser</button>` : ''}</span></div>`; }).join('');
+    b += '<p class="muted small">Si la capitale tombe, chaque bâtiment perd un niveau. Un grand monument dans la capitale ouvre une cinquième place.</p>';
+    const a = g.canAdopt(me), sh = g.cultureShare(me);
+    b += `<h4>Culture de la cour : ${esc(CULTURES[cult].name)}</h4><p class="muted small">Votre population : ${Object.entries(sh).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k, v]) => `${esc(CULTURES[k].name)} ${Math.round(v * 100)} %`).join(' · ')}</p>`;
+    b += p.acc ? `<div class="row"><small class="fx">La cour adopte la culture ${esc(CULTURES[p.acc.cult].name.toLowerCase())} : encore ${p.acc.left} mois.</small></div>` : `<div class="row"><small class="fx">Adopter la culture de la capitale${a.ok ? ` (${esc(CULTURES[a.cult].name.toLowerCase())})` : ''} : ces habitants vous acceptent comme un des leurs, mais ceux de votre ancienne culture vous verront comme un étranger.${POLITIES[me].culture === 'eu' ? ' La métropole cessera de vous soutenir.' : ''}</small>${a.ok ? `<button class="mini" data-act="adopt">Adopter · ${n0(a.cost)} or · 24 mois</button>` : `<small class="why">${esc(a.reason)}</small>`}</div>`;
+    const cur = p.flag || POLITIES[me].flag || 'solid:#1f6b3a|star:#ffffff', D = this.flagDraft || (this.flagDraft = cur), [f1, f2] = D.split('|'), [pat, cs] = f1.split(':'), cols = cs.split(','), ch = f2 ? f2.split(':') : ['', '#ffffff'];
+    b += `<h4>Drapeau</h4><div class="btns">${[null, ...g.flagIdeas(me)].map((s) => `<button data-act="flagPick" data-s="${s || ''}"><img class="flag" src="${s ? specURL(s) : flagURL(me, POLITIES[me].css)}"></button>`).join('')}</div>`;
+    b += `<div class="row"><img src="${specURL(D)}" style="width:108px;height:72px"><button class="mini" data-act="flagSet">Hisser ce drapeau</button></div>`;
+    b += `<small class="muted">Motif</small><div class="btns">${FLAG_PATS.map(([k, n]) => `<button class="${k === pat ? 'on' : ''}" data-act="flagPart" data-w="pat" data-v="${k}">${n}</button>`).join('')}</div><small class="muted">Emblème</small><div class="btns">${FLAG_EMB.map(([k, n]) => `<button class="${k === ch[0] ? 'on' : ''}" data-act="flagPart" data-w="emb" data-v="${k}">${n}</button>`).join('')}</div>`;
+    b += [0, 1, 2, 'e'].filter((i) => i === 'e' ? ch[0] : i < (FLAG_N[pat] || 1)).map((i) => `<div class="row"><small class="muted">${i === 'e' ? 'Emblème' : 'Couleur ' + (i + 1)}</small><span>${FLAG_COLS.map((x) => `<button class="mini" data-act="flagPart" data-w="${i}" data-v="${x}" aria-label="couleur" style="background:${x};min-width:24px;min-height:28px;margin:1px;border:2px solid ${(i === 'e' ? ch[1].split(',')[0] : cols[i]) === x ? '#f4c542' : 'transparent'}"></button>`).join('')}</span></div>`).join('');
+    return b + (p.flag ? '<div class="btns"><button data-act="flagReset">Reprendre le drapeau d’origine</button></div>' : '');
+  }
   /** Convois, détroits, expédition de prestige. */
   seaHtml() {
     const g = this.g, me = g.player, P = this.me(), S = g.sites, L = P.convoys || [], ideas = g.convoyIdeas(me, 4), ex = g.canExped(me), nm = (c) => `${esc(S[c.a].name)} → ${esc(S[c.b].name)}`;
@@ -418,12 +445,13 @@ export class UI {
       + METRO.map((m, i) => `<div class="row"><span><b>${m.name}</b><br><small class="fx">${m.text}</small></span>${i === lv ? `<span class="tag">${m.pct} % · ${n0(p.metroC || 0)} or</span>` : `<button class="mini" data-act="metro" data-v="${i}">${m.pct} % · ${n0(m.pct / 100 * Math.max(0, p.income))} or</button>`}</div>`).join('')
       + '<p class="muted small">Vous versez une part de vos revenus ; le soutien suit d’un cran tous les quatre mois.</p>';
   }
-  /** Priorité de la cour : avantage choisi contre 8 % du revenu. */
+  /** Cour : elle grandit avec les revenus ; on choisit sa priorité. */
   courtHtml() {
-    const g = this.g, p = this.me(), wait = p.courtT != null ? COURT_LOCK - (g.t - p.courtT) : 0, fee = Math.round(Math.max(10, 0.08 * Math.max(0, p.income)));
-    return `<h4>La cour ${p.court ? `<small class="muted">coûte ${n0(p.court)} or / mois</small>` : ''}</h4>`
-      + [[null, { name: 'Cour modeste', text: 'aucun avantage, aucun coût fixe' }], ...Object.entries(COURTS)].map(([k, c]) => { const on = (p.courtP || null) === k; return `<div class="row"><span><b>${c.name}</b><br><small class="fx">${c.text}</small></span>${on ? '<span class="tag">En place</span>' : k && wait > 0 ? `<small class="why">dans ${wait} mois</small>` : `<button class="mini" data-act="court" data-k="${k || ''}">${k ? `Choisir · ${n0(fee)} or/mois` : 'Choisir'}</button>`}</div>`; }).join('')
-      + `<p class="muted small">Une cour coûte 8 % de vos revenus et s’installe pour 3 ans. Au-delà de ${n0(g.courtFree(g.player))} or en caisse, la noblesse réclame en plus 4 % du surplus chaque mois.</p>`;
+    const g = this.g, me = g.player, p = this.me(), wait = p.courtT != null ? COURT_LOCK - (g.t - p.courtT) : 0, f = Math.round(100 * g.courtForce(me)), cost = g.courtCost(me);
+    if (!f) return `<h4>La cour</h4><p class="muted small">Votre royaume est encore trop modeste. Une cour apparaît au-delà de ${COURT_FROM} or de revenus par mois, puis grandit peu à peu avec eux.</p>`;
+    return `<h4>La cour <small class="muted">coûte ${n0(cost)} or / mois · éclat ${f} %</small></h4>`
+      + Object.entries(COURTS).map(([k, c]) => { const on = (p.courtP || 'noblesse') === k; return `<div class="row"><span><b>${c.name}</b><br><small class="fx">${c.text}</small></span>${on ? '<span class="tag">En place</span>' : wait > 0 ? `<small class="why">dans ${wait} mois</small>` : `<button class="mini" data-act="court" data-k="${k}">Choisir</button>`}</div>`; }).join('')
+      + '<p class="muted small">Les avantages affichés sont ceux d’une cour à 100 % d’éclat. Son coût suit vos revenus, jamais votre trésor. Une priorité s’installe pour 3 ans.</p>';
   }
   tTresor() {
     const g = this.g; const p = this.me();
@@ -565,6 +593,21 @@ export class UI {
       hireV(d) { if (!g.hireGovernor(d.g)) this.toast('Or insuffisant'); },
       answer(d) { g.answerDemand(Number(d.k), !!d.y); },
       endPact(d) { g.endPact(d.k, g.player, this.diploTarget, d.r); },
+      palTab() { this.tab = 'palais'; this.open('royaume'); },
+      goCap(d) { this.goSite(Number(d.i)); },
+      palace(d) { if (!g.buildPalace(d.k)) this.toast('Or insuffisant'); },
+      raze(d) { if (confirm(`Raser : ${PALACE[d.k].name} ?`)) g.razePalace(d.k); },
+      moveCap() { const s = g.sites[g.selected]; if (confirm(`Faire de ${s.name} votre capitale ?`) && !g.moveCapital(s.index)) this.toast('Or insuffisant'); },
+      adopt() { if (confirm('Changer la culture de votre cour ?') && !g.adoptCulture()) this.toast('Or insuffisant'); },
+      flagPick(d) { this.flagDraft = d.s || g.polities[g.player].flag || POLITIES[g.player].flag; this.renderSheet(); },
+      flagSet() { g.setFlag(this.flagDraft); this.toast('Drapeau hissé'); },
+      flagReset() { this.flagDraft = null; g.setFlag(null); },
+      flagPart(d) {
+        const [f1, f2] = this.flagDraft.split('|'); let [pat, cs] = f1.split(':'); const cols = cs.split(','); let [e, ec] = f2 ? f2.split(':') : ['', '#ffffff'];
+        if (d.w === 'pat') pat = d.v; else if (d.w === 'emb') e = d.v; else if (d.w === 'e') ec = d.v; else cols[+d.w] = d.v;
+        while (cols.length < (FLAG_N[pat] || 1)) cols.push(['#ffffff', '#c8102e', '#111111'][cols.length]); if (e === 'yinyang' && !ec.includes(',')) ec += ',#c8102e'; if (e !== 'yinyang') ec = ec.split(',')[0];
+        this.flagDraft = `${pat}:${cols.slice(0, FLAG_N[pat] || 1).join(',')}${e ? `|${e}:${ec}` : ''}`; this.renderSheet();
+      },
       gift(d) { const v = g.giveGold(g.player, this.diploTarget, Number(d.n)); this.toast(v ? `Relation +${Math.round(v)}` : 'Don impossible'); },
       openConvoy(d) { if (!g.openConvoy(Number(d.a), Number(d.b))) this.toast('Or insuffisant'); },
       closeConvoy(d) { g.closeConvoy(Number(d.k)); },

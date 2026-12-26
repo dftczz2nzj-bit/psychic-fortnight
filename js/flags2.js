@@ -37,6 +37,13 @@ function charge(c, ch, w, h, bg) {
       break;
     }
     case 'star': star(c, cx, cy, r * 1.15); break;
+    case 'wheel':
+      c.lineWidth = Math.max(1.2, r * 0.2); c.beginPath(); c.arc(cx, cy, r * 0.9, 0, Math.PI * 2); c.stroke();
+      c.lineWidth = Math.max(0.8, r * 0.12); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4, X = Math.cos(a) * r * 0.9, Y = Math.sin(a) * r * 0.9; c.beginPath(); c.moveTo(cx - X, cy - Y); c.lineTo(cx + X, cy + Y); c.stroke(); }
+      c.beginPath(); c.arc(cx, cy, r * 0.24, 0, Math.PI * 2); c.fill(); break;
+    case 'lotus':
+      for (const a of [-1.15, -0.6, 0, 0.6, 1.15]) { c.save(); c.translate(cx, cy + r * 0.7); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-r * 0.42, -r * 0.75, 0, -r * (a ? 1.35 : 1.6)); c.quadraticCurveTo(r * 0.42, -r * 0.75, 0, 0); c.fill(); c.lineWidth = Math.max(0.5, r * 0.06); c.strokeStyle = bg; c.stroke(); c.restore(); }
+      break;
     case 'stripes':
       c.lineWidth = Math.max(1, h * 0.08);
       for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(cx - r + i * r * 0.4, cy + r); c.lineTo(cx - r * 0.2 + i * r * 0.4, cy - r); c.stroke(); }
@@ -73,6 +80,7 @@ export function drawFlagSpec(c, spec, x, y, w, h) {
     case 'v2': fill(C[0], 0, 0, w / 2, h); fill(C[1], w / 2, 0, w / 2, h); break;
     case 'v3': for (let i = 0; i < 3; i++) fill(C[i], i * w / 3, 0, w / 3 + 0.5, h); break;
     case 'cross': fill(C[0], 0, 0, w, h); fill(C[1], w * 0.4 - h * 0.1, 0, h * 0.2, h); fill(C[1], 0, h * 0.4, w, h * 0.2); break;
+    case 'bord': fill(C[1] || C[0], 0, 0, w, h); fill(C[0], h * 0.14, h * 0.14, w - h * 0.28, h * 0.72); break;
     case 'saltire': fill(C[0], 0, 0, w, h); c.strokeStyle = C[1]; c.lineWidth = h * 0.22; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, h); c.moveTo(w, 0); c.lineTo(0, h); c.stroke(); break;
     default: fill(C[0], 0, 0, w, h);
   }

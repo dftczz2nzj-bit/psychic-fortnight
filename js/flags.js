@@ -50,11 +50,21 @@ const FLAGS = {
   ru: (c, w, h) => hstripes(c, w, h, ['#f4f1e6', '#1f4fa0', '#c4161c']),
 };
 
+const OWN = {};
+/** Drapeaux créés en cours de partie : renvoie true si l'un d'eux a changé (les images en cache sont alors refaites). */
+export function syncFlags(polities) {
+  let ch = false; for (const id in polities) { const v = polities[id].flag || null; if ((OWN[id] || null) === v) continue; ch = true; if (v) OWN[id] = v; else delete OWN[id]; delete cache[id]; for (const k in discs) if (k.startsWith(id + '|')) delete discs[k]; }
+  return ch;
+}
+/** Image d'un drapeau d'après sa description. */
+export function specURL(spec) { const cv = document.createElement('canvas'); cv.width = 72; cv.height = 48; drawFlagSpec(cv.getContext('2d'), spec, 0, 0, 72, 48); return cv.toDataURL(); }
+
 /** Dessine le drapeau du royaume pid dans le rectangle (x,y,w,h). */
 export function drawFlag(ctx, pid, x, y, w, h, fallback = '#888') {
   ctx.save(); ctx.translate(x, y);
   ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
   const f = FLAGS[pid];
+  if (OWN[pid]) { ctx.restore(); drawFlagSpec(ctx, OWN[pid], x, y, w, h); return; }
   if (f) f(ctx, w, h);
   else if (POLITIES2[pid]) { ctx.restore(); drawFlagSpec(ctx, POLITIES2[pid].flag, x, y, w, h); return; }
   else { ctx.fillStyle = fallback; ctx.fillRect(0, 0, w, h); }

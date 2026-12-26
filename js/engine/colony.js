@@ -53,14 +53,14 @@ export const colony = {
   },
 
   // ---------- rançon ----------
-  ransomed(s) { const p = s.owner && this.polities[s.owner]; return !!p && !!p.gov[s.region]?.ransom && s.kind !== 'pont' && POLITIES[s.owner].culture !== s.culture; },
+  ransomed(s) { const p = s.owner && this.polities[s.owner]; return !!p && !!p.gov[s.region]?.ransom && s.kind !== 'pont' && this.cultOf(s.owner) !== s.culture; },
   ransomGold(s) { return this.ransomed(s) ? s.pop / 100 * 0.9 + 3 * s.lv.res + 2 * s.lv.port : 0; },
   setRansom(pid, region, on) { const c = this.regionCfg(pid, region); c.ransom = !!on; c.ransomT = this.t; this.recompute(); this.emit(false); },
   /** Royaume pillard : capitale en terre hostile et tempérament conquérant (Tibet, Dzoungars, Afghans…). */
   raider(pid) { const c = this.capitalOf(pid); return c != null && this.harsh(this.sites[c]) && POLITIES[pid].culture !== 'eu' && !['defensif', 'marchand'].includes(POLITIES[pid].profile); },
   aiRansom(pid, owned) {
     if (this.t % 3 || !this.raider(pid)) return;
-    const R = new Map(); for (const s of owned) if (s.kind !== 'pont' && s.culture !== POLITIES[pid].culture && !this.harsh(s)) { const r = R.get(s.region) || { n: 0, c: 0 }; r.n++; r.c += s.content; R.set(s.region, r); }
+    const R = new Map(); for (const s of owned) if (s.kind !== 'pont' && s.culture !== this.cultOf(pid) && !this.harsh(s)) { const r = R.get(s.region) || { n: 0, c: 0 }; r.n++; r.c += s.content; R.set(s.region, r); }
     for (const [rg, r] of R) {
       const cfg = this.regionCfg(pid, rg), m = r.c / r.n, age = this.t - (cfg.ransomT ?? -99);
       if (cfg.ransom) { if (m < 24 || age > 60) { cfg.ransom = false; cfg.ransomT = this.t; } } else if (m > 38 && age > 36) { cfg.ransom = true; cfg.ransomT = this.t; }
@@ -68,14 +68,14 @@ export const colony = {
   },
 
   // ---------- métropole ----------
-  metroLevel(pid) { return POLITIES[pid].culture === 'eu' ? this.polities[pid].metro ?? 1 : 0; },
-  metroSupport(pid) { return POLITIES[pid].culture === 'eu' ? this.polities[pid].metroS ?? 1 : 0; },
+  metroLevel(pid) { return this.cultOf(pid) === 'eu' && POLITIES[pid].culture === 'eu' ? this.polities[pid].metro ?? 1 : 0; },
+  metroSupport(pid) { return this.cultOf(pid) === 'eu' && POLITIES[pid].culture === 'eu' ? this.polities[pid].metroS ?? 1 : 0; },
   metroCost(pid) { return METRO[this.metroLevel(pid)].pct / 100 * Math.max(0, this.polities[pid].income || 0); },
   metroNat(pid) { return TECH[this.metroSupport(pid)]; },
-  setMetro(pid, lv) { if (POLITIES[pid].culture !== 'eu' || !METRO[lv]) return false; const p = this.polities[pid]; p.metro = lv; p.metroS = p.metroS ?? 1; this.recompute(); this.emit(false); return true; },
+  setMetro(pid, lv) { if (POLITIES[pid].culture !== 'eu' || this.cultOf(pid) !== 'eu' || !METRO[lv]) return false; const p = this.polities[pid]; p.metro = lv; p.metroS = p.metroS ?? 1; this.recompute(); this.emit(false); return true; },
   metropoleMonth(notes) {
     for (const [pid, p] of Object.entries(this.polities)) {
-      if (!p.alive || POLITIES[pid].culture !== 'eu') continue;
+      if (!p.alive || POLITIES[pid].culture !== 'eu' || this.cultOf(pid) !== 'eu') continue;
       const mine = this.sites.filter((s) => s.owner === pid && s.kind !== 'pont'), me = pid === this.player;
       if (!me && this.t % 6 === 0) p.metro = p.gold < 250 ? 1 : p.gold > 15000 ? 4 : p.gold > 6000 ? 3 : p.gold > 2000 ? 2 : Math.min(2, p.metro ?? 1);
       // la confiance suit la contribution, d'un cran tous les quatre mois

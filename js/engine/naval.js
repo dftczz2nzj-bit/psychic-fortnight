@@ -26,7 +26,7 @@ export const naval = {
   },
 
   // ---------- convois ----------
-  convoyValue(a, b) { const r = this.seaRoute(a, b); if (!r) return 0; const A = this.sites[a], B = this.sites[b]; return Math.round(3 + 1.5 * (A.lv.port + B.lv.port) + Math.min(12, r.km / 350) + (A.res && B.res && A.res !== B.res ? 4 : 0)); },
+  convoyValue(a, b) { const r = this.seaRoute(a, b); if (!r) return 0; const A = this.sites[a], B = this.sites[b]; return Math.round((3 + 1.5 * (A.lv.port + B.lv.port) + Math.min(12, r.km / 350) + (A.res && B.res && A.res !== B.res ? 4 : 0)) * (1 + 0.1 * (A.owner ? this.palaceLv(A.owner, 'cartes') : 0))); },
   convoyMax(pid) { return Math.min(8, this.sites.filter((s) => s.owner === pid && s.lv.port >= 2).length); },
   canConvoy(a, b, pid = this.player) {
     const A = this.sites[a], B = this.sites[b], p = this.polities[pid], no = (reason) => ({ ok: false, reason }), L = p.convoys || [];

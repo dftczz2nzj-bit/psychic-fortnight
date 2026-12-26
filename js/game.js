@@ -1,3 +1,4 @@
+import { palace } from './engine/palace.js';
 import { naval } from './engine/naval.js';
 import { statecraft } from './engine/statecraft.js';
 import { pact } from './engine/pact.js';
@@ -174,7 +175,7 @@ export class Game {
 
   newGeneral(polity) {
     const pol = POLITIES[polity];
-    const f = fictional('general', pol.culture, this.nextId * 3 + polity.charCodeAt(0));
+    const f = fictional('general', this.cultOf(polity), this.nextId * 3 + polity.charCodeAt(0));
     f.id = `fg${this.nextId++}`; f.k = polity;
     const g = { ...f, xp: 0, owner: polity, force: null, status: 'hired', wounds: 0 };
     this.gen.set(g.id, g);
@@ -182,7 +183,7 @@ export class Game {
   }
   newGovernor(polity) {
     const pol = POLITIES[polity];
-    const f = fictional('governor', pol.culture, this.nextId * 5 + polity.charCodeAt(0));
+    const f = fictional('governor', this.cultOf(polity), this.nextId * 5 + polity.charCodeAt(0));
     f.id = `fv${this.nextId++}`; f.k = polity;
     const v = { ...f, xp: 0, owner: polity, region: null, status: 'hired' };
     this.gov.set(v.id, v);
@@ -240,4 +241,4 @@ export class Game {
   recompute() { if (this.busy) return; this.economyPreview(); this.refreshFog(); this.buildAlerts(); }
 }
 
-Object.assign(Game.prototype, economy, war, diplo, ai, campaign, splendor, fort, colony, pact, statecraft, naval, fog, events);
+Object.assign(Game.prototype, economy, war, diplo, ai, campaign, splendor, fort, colony, pact, statecraft, naval, palace, fog, events);

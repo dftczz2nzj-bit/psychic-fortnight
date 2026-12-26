@@ -75,6 +75,7 @@ export const war = {
     const g = f.general ? this.gen.get(f.general) : null;
     v *= 1 + 0.05 * (g ? g.march : 0);
     { const ws = weatherOfSite(this.forceSite(f), this.month); v *= fleet ? ws.sea : ws.speed; } // météo de la région : neige, boue, pluies, crues, chaleur, tempêtes
+    if (fleet) v *= 1 + 0.1 * this.palaceLv(f.owner, 'cartes');
     if (!g) v *= 0.85;
     return v;
   },
@@ -168,7 +169,7 @@ export const war = {
     if (this._ocT !== this.t) { this._ocT = this.t; this._oc = new Map(); }
     if (this._oc.has(pid)) return this._oc.get(pid);
     const P = POLITIES;
-    let ok = !!P[pid] && P[pid].culture === 'eu';
+    let ok = !!P[pid] && (P[pid].culture === 'eu' || this.palaceLv(pid, 'cartes') >= 3);
     if (!ok && P[pid]) { let coast = 0; for (const s of this.sites) if (s.owner === pid && s.coastal && s.kind !== 'pont') coast++; ok = coast >= 3 && this.points(pid, true) >= 110; }
     this._oc.set(pid, ok);
     return ok;
@@ -525,8 +526,8 @@ export const war = {
     for (const u of us) if (u.men <= 0) this.removeUnit(u.id);
     return total;
   },
-  gainXp(g, xp) {
-    g.xp += xp;
+  gainXp(g, xp, school = false) {
+    g.xp += school || !g.owner ? xp : xp * (1 + 0.25 * this.palaceLv(g.owner, 'academie'));
     while (g.lvl < 10 && g.xp >= 20 * g.lvl) {
       g.xp -= 20 * g.lvl; g.lvl++; g.points = (g.points || 0) + 1;
       if (!this.isPlayerPerson(g)) this.autoSpend(g);

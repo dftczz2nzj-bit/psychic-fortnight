@@ -4,7 +4,7 @@ import { clamp } from './util.js';
 const NAMES = { eu: 'Grande cathédrale', ar: 'Grande mosquée', pe: 'Place royale', mu: 'Grand mausolée', hi: 'Grand temple', sk: 'Temple d’or', bu: 'Grande pagode', zh: 'Palais impérial', ja: 'Grand château', ko: 'Grand palais', ma: 'Grande mosquée', no: 'Tente d’or', af: 'Grand palais', tr: 'Grande maison commune' };
 export const MONUMENT_MONTHS = 24, LOOT = 0.5;
 
-/** Priorités de la cour : avantages (mêmes clés que les ressources), payés 8 % du revenu chaque mois. */
+/** Priorités de la cour : avantages (mêmes clés que les ressources) */
 export const COURTS = {
   savante: { name: 'Cour savante', nat: { techPts: 40, content: 2 }, text: 'technologie +40 %, contentement +2' },
   noblesse: { name: 'Noblesse rurale', nat: { popGrowth: 40, provisions: -20, content: 4 }, text: 'croissance +40 %, armées 20 % plus sobres, contentement +4' },
@@ -13,30 +13,29 @@ export const COURTS = {
 };
 export const COURT_LOCK = 36;
 
+/** La cour naît avec les revenus : rien jusqu'à COURT_FROM or par mois, puis une part qui grandit doucement (5 % à 500 or, 12 % à 1 000, 18 % à 2 000). */
+export const COURT_FROM = 150;
+
 export const splendor = {
-  courtFee(pid) { const p = this.polities[pid]; return p.courtP ? Math.max(10, 0.08 * Math.max(0, p.income || 0)) : 0; },
-  courtNat(pid) { return COURTS[this.polities[pid].courtP]?.nat || null; },
-  /** Change la priorité de la cour (null = cour modeste) ; une nouvelle cour s'installe pour 3 ans. */
+  courtBase(pid) { return Math.max(0, (this.polities[pid].courtI ?? this.polities[pid].income ?? 0) - COURT_FROM); },
+  courtCost(pid) { const x = this.courtBase(pid); return 0.3 * x * x / (x + 1000); },
+  /** Éclat de la cour, de 0 à 1 : ses avantages grandissent avec elle. */
+  courtForce(pid) { const x = this.courtBase(pid); return x / (x + 400); },
+  courtNat(pid) { const c = COURTS[this.polities[pid].courtP || 'noblesse'].nat, f = this.courtForce(pid); if (!f) return null; const o = {}; for (const k in c) o[k] = c[k] * f; return o; },
+  /** Change la priorité de la cour ; elle s'installe pour 3 ans. */
   setCourt(pid, key) {
-    const p = this.polities[pid]; if ((p.courtP || null) === (key || null) || (key && !COURTS[key])) return false;
-    if (key && p.courtT != null && this.t - p.courtT < COURT_LOCK) return false;
-    p.courtP = key || null; if (key) p.courtT = this.t;
+    const p = this.polities[pid]; if (!COURTS[key] || (p.courtP || 'noblesse') === key) return false;
+    if (p.courtT != null && this.t - p.courtT < COURT_LOCK) return false;
+    p.courtP = key; p.courtT = this.t;
     this.recompute(); this.emit(false); return true;
   },
   aiCourt(pid, prof) {
-    const p = this.polities[pid];
-    if (p.courtP) { if (p.gold < 80 && p.net < 0) this.setCourt(pid, null); return; }
-    if (this.t < 6 || p.gold < 1200 || p.net < 30) return;
+    if (this.polities[pid].courtP || !this.courtBase(pid)) return;
     this.setCourt(pid, POLITIES[pid].culture === 'eu' ? 'bourgeoisie' : { expansionniste: 'militaire', opportuniste: 'militaire', marchand: 'bourgeoisie', defensif: 'noblesse', religieux: 'savante' }[prof] || 'noblesse');
   },
 
-  /** Trésor au-delà duquel la cour et la noblesse réclament leur part : dépend de la taille du royaume, un petit pays n'est presque pas touché. */
-  courtFree(pid) { return 2000 + 25 * this.points(pid, true); },
-  /** Coût mensuel : priorité de la cour + 4 % de ce qui dépasse. */
-  courtCost(pid) { return this.courtFee(pid) + Math.max(0, this.polities[pid].gold - this.courtFree(pid)) * 0.04; },
-
   monumentsOf(pid) { let n = 0; for (const s of this.sites) if (s.owner === pid && s.monument) n++; return n; },
-  monumentName(s) { return NAMES[s.owner ? POLITIES[s.owner].culture : s.culture] || 'Grand monument'; },
+  monumentName(s) { return NAMES[s.owner ? this.cultOf(s.owner) : s.culture] || 'Grand monument'; },
   canMonument(i, pid = this.player) {
     const s = this.sites[i], no = (reason) => ({ ok: false, reason });
     if (!s || s.owner !== pid) return no('Ce lieu n’est pas à vous');
@@ -76,7 +75,7 @@ export const splendor = {
   sackTreasury(winner, loser, s, notes) {
     const a = this.polities[winner], b = this.polities[loser]; if (!a || !b) return;
     const last = this.countOwned(loser) === 0, cap = b.capital === s.index; if (!last && !cap) return;
-    const g = Math.floor(Math.max(0, b.gold) * (last ? 1 : LOOT)); b.gold -= g; a.gold += g; if (cap) b.capital = null;
+    const g = Math.floor(Math.max(0, b.gold) * (last ? 1 : LOOT)); b.gold -= g; a.gold += g; if (cap) { b.capital = null; this.sackPalace(loser); }
     this.sackN = (this.sackN || 0) + 1; this.sackG = (this.sackG || 0) + g;
     notes.push({ type: 'capture', site: s.index, p: [winner, loser], text: `${s.name}, capitale de ${this.polityName(loser)}, tombe : ${this.polityName(winner)} emporte ${g.toLocaleString('fr-FR')} or` });
   },

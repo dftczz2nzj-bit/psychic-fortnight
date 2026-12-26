@@ -82,6 +82,7 @@ export const ai = {
     this.aiPact(pid, owned, notes);
     this.aiStatecraft(pid, owned);
     this.aiNaval(pid, owned);
+    this.aiPalace(pid, owned);
     owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;
     this.campaignMonth(pid, prof, owned, notes);
     owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;   // un traité a pu céder des lieux
@@ -248,7 +249,7 @@ export const ai = {
     const cands = neigh.filter((o) => { const pr2 = this.pair(pid, o); return !pr2.war && !(pr2.truce > 0) && !this.canDeclare(pid, o) && !(o === this.player && this.t < 12) && this.countOwned(o) > 3; })
       .map((o) => ({ o, ratio: myPow / Math.max(1, this.power(o)) })).filter((c) => c.ratio > need).sort((x, y) => y.ratio - x.ratio);
     for (const c of cands.slice(0, 9)) {
-      const religious = prof === 'religieux' && POLITIES[c.o].culture !== POLITIES[pid].culture;
+      const religious = prof === 'religieux' && this.cultOf(c.o) !== this.cultOf(pid);
       if (!(this.warMotive(pid, c.o) || religious || prof === 'expansionniste') || !this.canReach(pid, c.o)) continue;
       if (this.declareWar(pid, c.o, notes)) { this.polities[pid].mobil = this.t + 24; this.polities[c.o].mobil = this.t + 24; }
       break;
@@ -433,6 +434,7 @@ export const ai = {
     this.economyPreview();
     this.monthEconomy(notes);
     this.metropoleMonth(notes);
+    this.palaceMonth(notes);
     this.tradeMonth(notes);
     this.payMonth(notes);
     this.diploMonth(notes);
@@ -445,7 +447,9 @@ export const ai = {
     this.histEvents(notes);
     // états dérivés remis d'aplomb : sièges sans assiégeant, apparence des lieux
     { const S = new Set(); for (const f of this.forces.values()) if (f.mode === 'siege' && f.at != null) S.add(f.at); for (const s of this.sites) { if (s.siege && !S.has(s.index)) s.siege = null; s.building = displayBuilding(s); } }
+    for (const [pid, p] of Object.entries(this.polities)) if (p.alive) { if (p.capital != null && this.sites[p.capital].owner !== pid) this.sackPalace(pid); this.capitalOf(pid); }   // capitale cédée ou révoltée
     for (const g of this.gen.values()) if (g.status === 'captive' && this.t - (g.captured || 0) > 12) { g.status = 'free'; g.captured = 0; }
+    for (const [pid, p] of Object.entries(this.polities)) if (p.alive) this.capitalOf(pid);   // capitale cédée ou révoltée : la cour se replie
     this.checkEnd(notes);
     this.economyPreview(); this.refreshFog(); this.buildAlerts();
     // le joueur ne voit que les événements qui le concernent : lui, ses alliés, ses voisins

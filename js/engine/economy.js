@@ -45,6 +45,7 @@ export const economy = {
       const out = {};
       for (const r of have) for (const [k, v] of Object.entries(RESOURCES[r].nat)) out[k] = Math.min(NAT_CAP[k] ?? 999, (out[k] || 0) + v);
       const cn = this.courtNat(id); if (cn) for (const k in cn) out[k] = (out[k] || 0) + cn[k];   // priorité de la cour
+      { const pn = this.palaceNat(id); for (const k in pn) out[k] = (out[k] || 0) + pn[k]; }
       { const mt = this.metroNat(id); if (mt) out.techPts = (out.techPts || 0) + mt; }
       out._have = have;
       this.nat[id] = out;
@@ -76,7 +77,7 @@ export const economy = {
     const P = { taxCity: 0, taxRural: 0, port: 0, resGold: 0, resBase: 0, comptoir: 0, relCost: 0, up: 0, farm: 0, base: 0, need: 0, relFood: 0, ransom: 0 };
     if (s.kind === 'pont') { P.up = DEF_UP[s.lv.def] + WALL_UP[s.wall]; return P; }
     const owner = s.owner, pol = this.polities[owner];
-    const cult = POLITIES[owner].culture;
+    const cult = this.cultOf(owner);
     const taxF = [0.8, 1, 1.25][pol.tax], cf = s.content < 40 ? 0.75 : s.content > 70 ? 1.1 : 1;
     const nat = (k) => this.nv(owner, k);
     const adm = 1 + 0.02 * this.govBonus(owner, s.region, 'admin');
@@ -141,7 +142,7 @@ export const economy = {
     if (s.kind === 'pont') { out.up = DEF_UP[s.lv.def] + WALL_UP[s.wall]; return out; }
     const owner = s.owner;
     const pol = owner ? this.polities[owner] : null;
-    const ownerCult = owner ? POLITIES[owner].culture : s.culture;
+    const ownerCult = owner ? this.cultOf(owner) : s.culture;
     const taxF = pol ? [0.8, 1, 1.25][pol.tax] : 1;
     const cf = s.content < 40 ? 0.75 : s.content > 70 ? 1.1 : 1;
     const nat = (k) => (owner ? this.nv(owner, k) : 0);
@@ -251,7 +252,7 @@ export const economy = {
       if (s.kind === 'pont' && cat !== 'def') return no('Un pont ne reçoit que des défenses');
       if (cat === 'res' && !s.res) return no('Pas de ressource ici');
       if (cat === 'port' && !s.coastal) return no('Lieu non côtier');
-      if (cat === 'rel' && cur === 0 && POLITIES[polity].culture !== s.culture) return no('Un maître étranger ne peut pas bâtir un édifice religieux local');
+      if (cat === 'rel' && cur === 0 && this.cultOf(polity) !== s.culture) return no('Un maître étranger ne peut pas bâtir un édifice religieux local');
       const enCours = s.queue.filter((q) => q.kind === 'build' && q.cat !== 'port' && q.cat !== 'wall' && s.lv[q.cat] === 0).length;   // les chantiers en cours réservent leur emplacement
       if (cur === 0 && cat !== 'port' && this.freeSlots(s) - enCours <= 0) return no('Aucun emplacement libre');
       if (this.effTech(s) < TECH_REQ[lv]) return no(`Technologie ${TECH_REQ[lv]} requise`);
@@ -299,7 +300,7 @@ export const economy = {
   slotLabel(s, cat) {
     const lv = cat === 'wall' ? s.wall : s.lv[cat];
     if (cat === 'wall') return wallName(lv);
-    const owner = s.owner ? POLITIES[s.owner].culture : 'hi';
+    const owner = s.owner ? this.cultOf(s.owner) : 'hi';
     return slotName(cat, lv, { culture: s.culture, owner, res: s.res });
   },
 
@@ -473,7 +474,7 @@ export const economy = {
       this.growSite(s, e);
       if (s.region !== undefined && this._dw?.has(owner + '|' + s.region)) s.content = Math.max(0, s.content - 0.4);   // des percepteurs étrangers
       // contentement
-      const ownerCult = POLITIES[owner].culture;
+      const ownerCult = this.cultOf(owner);
       let target = 50 + (s.food >= 0 ? 8 : -20) + (ownerCult !== s.culture ? -15 : 5);
       if (s.lv.rel > 0) target += 4 + 2 * s.lv.rel;
       target += this.nv(owner, 'content') + [10, 0, -12][pol.tax] + this.govBonus(owner, s.region, 'order') * 1.5;
