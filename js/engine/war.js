@@ -475,7 +475,7 @@ export const war = {
       }
     }
     // artillerie prise
-    if (winF) for (const u of loseUs.filter((x) => x.cls === 'art' && x.men > 0)) {
+    if (winF && this.forces.has(winF.id)) for (const u of loseUs.filter((x) => x.cls === 'art' && x.men > 0)) {
       if (this.rand() < 0.5) { u.owner = winF.owner; u.lentBy = null; if (u.force) { const lf = this.forces.get(u.force); if (lf) lf.units = lf.units.filter((x) => x !== u.id); } u.force = winF.id; if (u.site != null) { const s = this.sites[u.site]; s.garrison = s.garrison.filter((x) => x !== u.id); u.site = null; } winF.units.push(u.id); }
     }
     { const wo = attWins ? attOwner : (defF ? defF.owner : (site ? site.owner : null)); const lo = attWins ? (defF ? defF.owner : (site ? site.owner : null)) : attOwner; if (wo && lo) {
@@ -693,7 +693,7 @@ export const war = {
     f.mode = 'hold';
     if (this.forces.has(f.id)) f.morale = clamp(f.morale + 10, 0, 100);
     const g = this.generalOf(f); if (g) this.gainXp(g, 8);
-    if (was) { this.polities[f.owner].weary = Math.max(0, this.polities[f.owner].weary - 1); if (this.polities[was]) this.polities[was].weary += 3; }
+    if (was) { this.polities[f.owner].weary = Math.max(0, this.polities[f.owner].weary - 1); if (this.polities[was]) this.polities[was].weary = Math.min(150, this.polities[was].weary + 3); }
     if (f.owner === this.player || was === this.player) notes.push({ type: 'capture', site: s.index, text: `${s.name} prise par ${this.polityName(f.owner)}` });
     this.dirty = true;
     if (was) { this.sackTreasury(f.owner, was, s, notes); this.capitalOf(was); this.checkAlive(was, notes); }
@@ -701,8 +701,8 @@ export const war = {
   checkAlive(pid, notes) {
     const p = this.polities[pid];
     if (!p || !p.alive) return;
-    if (!this.sites.some((s) => s.owner === pid)) {
-      p.alive = false;
+    if (!this.sites.some((s) => s.owner === pid && s.kind !== 'pont')) {   // des ponts seuls ne font pas un royaume
+      p.alive = false; for (const s of this.sites) if (s.owner === pid) { s.owner = null; s.siege = null; s.queue = []; this._ov++; }
       // un royaume disparu ne laisse ni armées, ni guerres, ni traités ; ses généraux et gouverneurs redeviennent libres
       for (const u of [...this.units.values()]) if (u.owner === pid) this.removeUnit(u.id);
       for (const f of [...this.forces.values()]) if (f.owner === pid) this.removeForce(f.id);

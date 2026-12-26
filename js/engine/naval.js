@@ -63,7 +63,7 @@ export const naval = {
         for (const L of lairs) {
           const o = L.owner; if (o === p.id || this.friendly(o, p.id) || this.pactBlocksWar(o, p.id)) continue;
           if (!r.path.some((x, i) => i && segDist(L, this.sites[r.path[i - 1]], this.sites[x]) < 6)) continue;
-          const n = this.shipsAt(o, L); if (this.rand() > Math.min(0.1, 0.02 * n) / (1 + 0.7 * esc)) continue;
+          const n = this.shipsAt(o, L); if (this.rand() > Math.min(0.06, 0.013 * n) / (1 + 0.7 * esc)) continue;
           const q = this.pair(o, p.id);
           if (esc > 0 && this.rand() < 0.12 * esc) { const u = this.garrisonUnits(L).find((x) => x.cls === 'ship'); if (u) { this.removeUnit(u.id); notes.push({ type: 'battle', p: [o, p.id], text: `L’escorte de ${N(p.id)} coule un corsaire de ${N(o)}` }); } continue; }
           const loot = Math.max(0, Math.floor(Math.min(P[p.id].gold, v * 3))); P[p.id].gold -= loot; P[o].gold += loot + 10; this.raidN = (this.raidN || 0) + 1;

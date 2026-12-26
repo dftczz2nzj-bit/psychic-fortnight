@@ -46,7 +46,7 @@ export class Game {
   start(era, player, seed = 1) {
     this.era = era; this.player = player; this.seed = seed;
     this.rng = mulberry(seed * 7919 + era);
-    this.t = 0;
+    this.t = 0; this.endless = false;
     this.startYear = ERAS[era - 1].start;
     this.selected = null; this.multi = new Set();
     this.alerts = []; this.reports = []; this.history = [];

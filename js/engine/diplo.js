@@ -303,7 +303,7 @@ export const diplo = {
     for (const p of Object.values(this.polities)) {
       if (!p.alive) continue;
       const atWar = Object.keys(this.polities).some((q) => q !== p.id && this.polities[q].alive && this.atWar(p.id, q));
-      p.weary = Math.max(0, p.weary + (atWar ? 0.3 : -0.3));
+      p.weary = clamp(p.weary + (atWar ? 0.3 : -0.3), 0, 150);
       p.rep = clamp(p.rep + 0.2, 0, 100);
     }
   },

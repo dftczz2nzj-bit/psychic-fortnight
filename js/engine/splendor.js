@@ -13,12 +13,12 @@ export const COURTS = {
 };
 export const COURT_LOCK = 36;
 
-/** La cour naît avec les revenus : rien jusqu'à COURT_FROM or par mois, puis une part qui grandit doucement (5 % à 500 or, 12 % à 1 000, 18 % à 2 000). */
+/** La cour naît avec les revenus : rien jusqu'à COURT_FROM or par mois, puis une part qui grandit doucement (4 % à 500 or, 11 % à 1 000, 20 % à 2 000, 40 % à 10 000). */
 export const COURT_FROM = 150;
 
 export const splendor = {
   courtBase(pid) { return Math.max(0, (this.polities[pid].courtI ?? this.polities[pid].income ?? 0) - COURT_FROM); },
-  courtCost(pid) { const x = this.courtBase(pid); return 0.3 * x * x / (x + 1000); },
+  courtCost(pid) { const x = this.courtBase(pid); return 0.5 * x * x / (x + 2500); },
   /** Éclat de la cour, de 0 à 1 : ses avantages grandissent avec elle. */
   courtForce(pid) { const x = this.courtBase(pid); return x / (x + 400); },
   courtNat(pid) { const c = COURTS[this.polities[pid].courtP || 'noblesse'].nat, f = this.courtForce(pid); if (!f) return null; const o = {}; for (const k in c) o[k] = c[k] * f; return o; },

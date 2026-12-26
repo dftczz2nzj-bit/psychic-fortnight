@@ -213,6 +213,7 @@ export const economy = {
         p.income += e.gold - e.up; p.foodNet += e.food;
       }
     }
+    for (const p of Object.values(this.polities)) { p.nsites = 0; p.admin = 0; }
     const cnt = {}; for (const s of this.sites) if (s.owner && s.kind !== 'pont') cnt[s.owner] = (cnt[s.owner] || 0) + 1;
     for (const [id, n] of Object.entries(cnt)) if (this.polities[id]) { this.polities[id].nsites = n; this.polities[id].admin = n > 12 ? (n <= 60 ? 0.0125 * n * n : 45 + 2.5 * (n - 60)) : 0; this.polities[id].upkeep += this.polities[id].admin; }
     for (const [id, n] of Object.entries(cnt)) if (this.polities[id] && n <= 8) this.polities[id].income += 8 * n; // dons, tributs et petit commerce : un petit royaume ne s'effondre pas
@@ -355,6 +356,14 @@ export const economy = {
     this.recompute(); this.emit(false);
     return true;
   },
+  /** Mercenaires pour le joueur : deux fois plus chers, sur place tout de suite, sans puiser dans la réserve ; l'armée ne dépasse pas ce que le pays peut porter (30 % des habitants). */
+  mercReq(i, cls, pid = this.player) {
+    const s = this.sites[i]; if (!s || s.owner !== pid || s.kind === 'pont') return 'Impossible ici'; const L = s.lv;
+    if (!(cls === 'inf' ? L.urb >= 1 || L.def >= 1 : cls === 'cav' ? L.urb >= 3 : cls === 'art' ? L.def >= 2 && this.effTech(s) >= TECH_ART_MIN : cls === 'ship' ? L.port >= 1 : false)) return 'Bâtiment insuffisant';
+    if (s.siege) return 'Lieu assiégé'; let men = 0, pop = 0; for (const u of this.units.values()) if (u.owner === pid && u.cls !== 'ship') men += u.men; for (const x of this.sites) if (x.owner === pid) pop += x.pop;
+    if (cls !== 'ship' && men + CLASSES[cls].men > this.menCap(pop, true)) return 'Votre pays ne peut pas porter plus de soldats'; if (this.polities[pid].gold < this.recruitCost(pid, cls, s, true)) return 'Or insuffisant'; return null;
+  },
+  hireMerc(i, cls, pid = this.player) { if (this.mercReq(i, cls, pid)) return false; const s = this.sites[i]; this.polities[pid].gold -= this.recruitCost(pid, cls, s, true); this.makeUnit(pid, cls, s, { merc: true }); this.recompute(); this.emit(false); return true; },
   makeUnit(owner, cls, site, opts = {}) {
     const c = CLASSES[cls];
     const eu = opts.cult === 'eu';

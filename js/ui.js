@@ -86,7 +86,7 @@ export class UI {
     const p = this.me();
     const d = g.date;
     $('date').textContent = `${MONTHS[d.month]} ${d.year}`;
-    $('turnno').textContent = `Tour ${g.turn}/${GAME_MONTHS}`;
+    $('turnno').textContent = g.endless ? `Tour ${g.turn}` : `Tour ${g.turn}/${GAME_MONTHS}`;
     $('dot').style.background = `center/cover url(${flagURL(g.player, POLITIES[g.player].css)})`;
     $('who').textContent = POLITIES[g.player].short;
     $('gold').textContent = n0(p.gold);
@@ -211,7 +211,7 @@ export class UI {
       const sample = g.unitName({ cls, cult: s.culture, tech: s.tech, owner: me });
       b += `<button data-act="recruit" data-cls="${cls}" class="${why ? 'dis' : ''}" ${why ? `data-why="${esc(why)}"` : ''}>${spriteImg(cls, s.culture, POLITIES[g.player].css)}<span>${esc(sample)}</span><small>${g.recruitCost(me, cls, s)} or</small></button>`;
     }
-    b += `</div>`;
+    b += `</div><small class="muted">Mercenaires : prêts tout de suite, deux fois plus chers</small><div class="btns">${['inf', 'cav', 'art', 'ship'].map((cls) => { const why = g.mercReq(s.index, cls); return `<button data-act="merc" data-cls="${cls}" class="${why ? 'dis' : ''}" ${why ? `data-why="${esc(why)}"` : ''}>${esc(CLASS_NAMES[cls])} · ${g.recruitCost(me, cls, s, true)} or</button>`; }).join('')}</div>`;
     const q = s.queue.map((x, k) => ({ x, k }));
     if (q.length) b += `<h4>En cours</h4>` + q.map(({ x, k }) => `<div class="row"><span>${x.kind === 'monument' ? esc(g.monumentName(s)) : x.kind === 'build' ? (x.cat === 'wall' ? 'Enceinte' : esc(g.slotLabel(s, x.cat))) : esc(CLASS_NAMES[x.cls])} · ${x.left} mois</span><button class="mini" data-act="cancelQ" data-k="${k}">Annuler</button></div>`).join('');
     // garnison et forces
@@ -608,6 +608,8 @@ export class UI {
         while (cols.length < (FLAG_N[pat] || 1)) cols.push(['#ffffff', '#c8102e', '#111111'][cols.length]); if (e === 'yinyang' && !ec.includes(',')) ec += ',#c8102e'; if (e !== 'yinyang') ec = ec.split(',')[0];
         this.flagDraft = `${pat}:${cols.slice(0, FLAG_N[pat] || 1).join(',')}${e ? `|${e}:${ec}` : ''}`; this.renderSheet();
       },
+      playOn() { g.endless = true; g.over = null; g.save(); $('modal').hidden = true; this.update ? this.update() : this.renderSheet(); this.renderer.requestDraw(); },
+      merc(d) { const w = g.mercReq(g.selected, d.cls); if (w || !g.hireMerc(g.selected, d.cls)) this.toast(w || 'Impossible'); },
       gift(d) { const v = g.giveGold(g.player, this.diploTarget, Number(d.n)); this.toast(v ? `Relation +${Math.round(v)}` : 'Don impossible'); },
       openConvoy(d) { if (!g.openConvoy(Number(d.a), Number(d.b))) this.toast('Or insuffisant'); },
       closeConvoy(d) { g.closeConvoy(Number(d.k)); },
@@ -777,7 +779,7 @@ export class UI {
   }
   showOver() {
     const g = this.g; const o = g.over; const md = $('modal'); md.hidden = false;
-    md.innerHTML = `<div class="dlg over"><h2 class="${o.win ? 'pos' : 'neg'}">${esc(o.title)}</h2><p>${o.rank}</p><p>${Math.round(o.pct * 100)} % du pouvoir de l’Orient · ${g.date.year}</p><div class="btns"><button class="primary" data-act="newGame">Nouvelle partie</button></div></div>`;
+    md.innerHTML = `<div class="dlg over"><h2 class="${o.win ? 'pos' : 'neg'}">${esc(o.title)}</h2><p>${o.rank}</p><p>${Math.round(o.pct * 100)} % du pouvoir de l’Orient · ${g.date.year}</p><div class="btns">${g.polities[g.player].alive && g.countOwned(g.player) ? '<button class="primary" data-act="playOn">Continuer sans limite</button>' : ''}<button class="${g.polities[g.player].alive ? '' : 'primary'}" data-act="newGame">Nouvelle partie</button></div></div>`;
   }
 
   // ---------- écran de départ ----------

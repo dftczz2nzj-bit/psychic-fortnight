@@ -449,6 +449,7 @@ export const ai = {
     { const S = new Set(); for (const f of this.forces.values()) if (f.mode === 'siege' && f.at != null) S.add(f.at); for (const s of this.sites) { if (s.siege && !S.has(s.index)) s.siege = null; s.building = displayBuilding(s); } }
     for (const [pid, p] of Object.entries(this.polities)) if (p.alive) { if (p.capital != null && this.sites[p.capital].owner !== pid) this.sackPalace(pid); this.capitalOf(pid); }   // capitale cédée ou révoltée
     for (const g of this.gen.values()) if (g.status === 'captive' && this.t - (g.captured || 0) > 12) { g.status = 'free'; g.captured = 0; }
+    for (const u of [...this.units.values()]) if (u.force && !this.forces.has(u.force)) { u.force = null; if (u.site == null) this.removeUnit(u.id); }
     for (const [pid, p] of Object.entries(this.polities)) if (p.alive) this.capitalOf(pid);   // capitale cédée ou révoltée : la cour se replie
     this.checkEnd(notes);
     this.economyPreview(); this.refreshFog(); this.buildAlerts();
@@ -492,18 +493,18 @@ export const ai = {
     const pct = pts / total;
     const mine = this.countOwned(me);
     const rank = pct >= 0.4 ? 'Empereur' : pct >= 0.2 ? 'Grande puissance' : pct >= 0.08 ? 'Puissance régionale' : 'Royaume local';
-    if (pct >= 0.4) { this.over = { win: true, title: 'Maître de l’Orient', pct, rank, t: this.t }; return; }
+    if (pct >= 0.4 && !this.endless) { this.over = { win: true, title: 'Maître de l’Orient', pct, rank, t: this.t }; return; }
     const hasCore = this.sites.some((s) => s.owner === me && s.tier <= 2 && s.kind !== 'pont');
     this.noCore = hasCore || !this.hadCore ? 0 : (this.noCore || 0) + 1;
     if (!mine || this.noCore >= 12) { this.over = { win: false, title: 'Défaite', pct, rank: 'Royaume effacé', t: this.t }; this.polities[me].alive = false; return; }
-    if (this.t >= GAME_MONTHS_CONST) this.over = { win: pct >= 0.2, title: 'Fin du règne', pct, rank, t: this.t };
+    if (this.t >= GAME_MONTHS_CONST && !this.endless) this.over = { win: pct >= 0.2, title: 'Fin du règne', pct, rank, t: this.t };
   },
 
   // ---------- sauvegarde ----------
   saveData() {
     const SF = ['owner', 'lv', 'wall', 'pop', 'content', 'food', 'reserve', 'vets', 'tech', 'techPts', 'queue', 'garrison', 'conquered', 'comptoir', 'siege', 'building', 'pillaged', 'monument', 'fort', 'slots', 'colony', 'scorch', 'course'];
     return {
-      v: 2, era: this.era, player: this.player, seed: this.seed, t: this.t, nextId: this.nextId, noCore: this.noCore || 0, hadCore: this.hadCore, evDone: [...(this.evDone || [])], knownReg: [...(this.knownReg || [])],
+      v: 2, era: this.era, player: this.player, seed: this.seed, t: this.t, nextId: this.nextId, noCore: this.noCore || 0, endless: !!this.endless, hadCore: this.hadCore, evDone: [...(this.evDone || [])], knownReg: [...(this.knownReg || [])],
       sites: this.sites.map((s) => { const o = {}; for (const k of SF) o[k] = s[k]; return o; }),
       demands: this.demands || [], polities: this.polities, units: [...this.units.values()], forces: [...this.forces.values()],
       gen: [...this.gen.values()], gov: [...this.gov.values()], pairs: [...this.pairs.values()],
@@ -515,7 +516,7 @@ export const ai = {
     if ((d.v || 1) < 2 && d.sites.length === 1505) d = migrate1(d);
     this.start(d.era, d.player, d.seed);
     d.sites.forEach((o, i) => Object.assign(this.sites[i], o)); this._ov++; this._lc = null;
-    this.demands = d.demands || []; this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
+    this.demands = d.demands || []; this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.endless = !!d.endless; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
     this.units = new Map(d.units.map((u) => [u.id, u])); this.forces = new Map(d.forces.map((f) => [f.id, f]));
     this.gen = new Map(d.gen.map((g) => [g.id, g])); this.gov = new Map(d.gov.map((g) => [g.id, g]));
     this._lc = null; this._pw = null;

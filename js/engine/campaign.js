@@ -34,7 +34,7 @@ export const campaign = {
     }
     const raid = this.raider(pid);
     if (this.t < 12 || this.t < (p.campNext || 0) || p.gold < (raid ? 350 : 800) + p.upkeep * (raid ? 1 : 3) || this.lordOf(pid) || this.warsOf(pid).length > 3) return;
-    const rich = clamp(p.gold / 20000, 0, 1), aggr = POLITIES[pid].culture === 'eu' ? 0.6 : AGGR[prof] || 0.4;
+    const rich = clamp(p.gold / 20000, 0, 1), aggr = Math.max(POLITIES[pid].culture === 'eu' ? 0.6 : AGGR[prof] || 0.4, clamp((p.gold - 20000) / 60000, 0, 1));   // un trésor immense rend entreprenant
     if (this.rand() > 0.05 * (raid ? 1.8 : 1) * aggr * (1 + 2 * rich)) return;
     const plan = this.campaignPlan(pid, owned, (raid ? 0.7 : 0.95) - 0.3 * rich, raid);
     if (!plan) { p.campNext = this.t + 6; return; }
@@ -52,7 +52,7 @@ export const campaign = {
     const S = this.sites.filter((s) => s.owner === pid && s.kind !== 'pont' && (s.lv.urb >= 1 || s.lv.def >= 1) && dist(s, B) < 6).sort((a, b) => (b.index === c.base) - (a.index === c.base) || dist(a, B) - dist(b, B)).slice(0, 4);
     for (let i = 0; S.length && n > 0; i++, n--) {
       const s = S[i % S.length], r = this.rand(), cls = r < 0.25 && s.lv.urb >= 3 ? 'cav' : r < 0.4 && s.tech >= 6 && s.lv.def >= 2 ? 'art' : 'inf', cost = this.recruitCost(pid, cls, s, true);
-      if (men + 500 > cap * 1.15 || p.gold < cost + 300) break;
+      if (men + 500 > cap * (1.15 + 0.35 * clamp(p.gold / 200000, 0, 1)) || p.gold < cost + 300) break;
       p.gold -= cost; men += this.makeUnit(pid, cls, s, { merc: true }).men;
     }
   },
