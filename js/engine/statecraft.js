@@ -16,6 +16,7 @@ export const statecraft = {
     const no = (reason) => ({ ok: false, reason }), p = this.pair(from, to), A = this.polities[from], B = this.polities[to];
     if (!B?.alive || !A?.alive) return no('Ce royaume n’existe plus');
     const ratio = this.power(from) / Math.max(1, this.power(to)), near = this.adjacentPolities(from, to);
+    if (!p.war && !this.hasEmb(from, to)) return no('Il faut d’abord une ambassade chez eux');
     if (type === 'chauth') {
       if (p.chauth) return no(p.chauth.by === from ? 'Il paie déjà' : 'Vous lui payez déjà le chauth'); if (p.lord || p.alliance) return no('Lié par un traité');
       if (!near && !p.war) return no('Il faut une frontière commune'); if ((p.refus?.[from] ?? -99) > this.t - 12) return no('Il a déjà refusé cette année');
@@ -170,12 +171,12 @@ export const statecraft = {
     // protection : un petit menacé se cherche un protecteur, puis un second en secret
     if (POLITIES[pid].culture !== 'eu' && !this.vassalsOf(pid).length && this.rand() < 0.05 * lean(pid, 'submit')) {
       const thr = this.threatOf(pid), L = this.lordOf(pid), type = L ? 'secret' : 'submit';
-      if (L ? !this.secretOf(pid) : thr) { const c = [...new Set([...near, ...Object.keys(this.polities).filter((q) => this.polities[q].alive && this.pair(pid, q).rel > 10)])].filter((q) => q !== pid && q !== L && this.evalPact(type, pid, q).ok).sort((a, b) => (b === thr) - (a === thr) || this.power(b) - this.power(a))[0]; if (c) { this.proposePact(type, pid, c); return; } }
+      if (L ? !this.secretOf(pid) : thr) { const c = [...new Set([...near, ...Object.keys(this.polities).filter((q) => this.polities[q].alive && this.pair(pid, q).rel > 10)])].filter((q) => q !== pid && q !== L && !this.atWar(pid, q) && this.pair(pid, q).rel > -30 && this.aiEmb(pid, q) && this.evalPact(type, pid, q).ok).sort((a, b) => (b === thr) - (a === thr) || this.power(b) - this.power(a))[0]; if (c) { this.proposePact(type, pid, c); return; } }
     }
     // chauth : exiger, et faire payer le refus par la guerre
     if (this.rand() < 0.05 * lean(pid, 'chauth') * (this.raider(pid) ? 1.5 : 1) && !this.lordOf(pid)) {
       const c = near.filter((q) => !this.friendly(pid, q) && this.countOwned(q) > 2 && !(q === this.player && t < 12)).map((q) => [q, this.power(pid) / Math.max(1, this.power(q))]).filter((x) => x[1] > 1.2).sort((a, b) => this.polities[b[0]].income - this.polities[a[0]].income)[0];
-      if (c && !this.pair(pid, c[0]).chauth && !this.lordOf(c[0])) this.proposePact('chauth', pid, c[0]);
+      if (c && !this.pair(pid, c[0]).chauth && !this.lordOf(c[0]) && (this.atWar(pid, c[0]) || this.aiEmb(pid, c[0]))) this.proposePact('chauth', pid, c[0]);
     }
     if (POLITIES[pid].culture === 'eu' && p.gold > DIWANI_COST + 800 && this.rand() < 0.06 * lean(pid, 'diwani')) {
       const L = []; for (const rg of new Set(owned.map((s) => s.region))) { const w = {}; for (const s of this.sites) if (s.region === rg && s.owner && s.owner !== pid) w[s.owner] = (w[s.owner] || 0) + Math.max(0, s.gold); for (const q in w) if (w[q] > 25 && this.evalPact('diwani', pid, q, { region: rg }).ok) L.push([w[q], q, rg]); }

@@ -78,6 +78,7 @@ export const ai = {
       const L = owned.flatMap((s) => this.garrisonUnits(s)).sort((a, b) => this.unitUpkeep(b) - this.unitUpkeep(a)); let gap = -p.net * 0.15;
       for (let i = 0; i < Math.min(40, L.length) && (i === 0 || gap > 0); i++) { gap -= this.unitUpkeep(L[i]); this.removeUnit(L[i].id); }
     }
+    this.aiEmbassies(pid);
     this.aiDiplomacy(pid, prof, notes);
     owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;
     this.aiPact(pid, owned, notes);
@@ -201,7 +202,7 @@ export const ai = {
       if (thr && this.alliesOf(pid).length < 3) {
         const cand = Object.keys(this.polities).filter((q) => q !== pid && q !== thr && this.polities[q].alive && !this.pair(pid, q).alliance && !this.atWar(pid, q) && this.power(q) > this.power(pid) * 0.4)
           .sort((a, b) => (this.neighborsOf(b).includes(thr) ? 1 : 0) - (this.neighborsOf(a).includes(thr) ? 1 : 0) || this.power(b) - this.power(a));
-        for (const q of cand.slice(0, 3)) { const ev = this.evaluate('alliance', pid, q); if (ev.ok && this.rand() < 0.7) { this.propose('alliance', pid, q); break; } }
+        for (const q of cand.slice(0, 3)) { if (this.pair(pid, q).rel < -10 || !this.aiEmb(pid, q)) continue; const ev = this.evaluate('alliance', pid, q); if (ev.ok && this.rand() < 0.7) { this.propose('alliance', pid, q); break; } }
       }
     }
     // les Européens achètent des concessions portuaires aux souverains locaux
@@ -209,7 +210,7 @@ export const ai = {
       let best = null, bv = 0;
       for (const s of this.sites) {
         const cost = this.concessionCost(pid, s);
-        if (cost === null || cost > p.gold - 150) continue;
+        if (cost === null || cost > p.gold - 150 || !this.hasEmb(pid, s.owner)) continue;
         const v = (this.weight(s) + 1) / cost;
         if (v > bv) { bv = v; best = s; }
       }
@@ -509,7 +510,7 @@ export const ai = {
       sites: this.sites.map((s) => { const o = {}; for (const k of SF) o[k] = s[k]; return o; }),
       demands: this.demands || [], polities: this.polities, units: [...this.units.values()], forces: [...this.forces.values()],
       gen: [...this.gen.values()], gov: [...this.gov.values()], pairs: [...this.pairs.values()],
-      vis: this.vis ? [...this.vis] : null, known: this.known, history: this.history, reports: this.reports.slice(0, 10), over: this.over,
+      vis: this.vis ? [...this.vis] : null, known: this.known, history: this.history, reports: this.reports.slice(0, 10), over: this.over, embV: this.embV || 0,
     };
   },
   save() { try { if (typeof localStorage !== 'undefined') localStorage.setItem('inde2_save', JSON.stringify(this.saveData())); } catch (e) { /* plein */ } },
@@ -525,6 +526,7 @@ export const ai = {
     this.vis = Uint8Array.from(d.vis); this.known = d.known; this.history = d.history; this.reports = d.reports; this.over = d.over;
     this.rng = ((s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; })(d.seed * 31 + d.t);
     for (const s of this.sites) s.building = displayBuilding(s);
+    this.refreshNat(); if (d.embV) this.embV = d.embV; else this.initEmbassies();   // sauvegarde d'avant les ambassades
     this.recompute(); this.emit(true);
   },
 };

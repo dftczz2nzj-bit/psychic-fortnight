@@ -100,7 +100,7 @@ export const naval = {
   /** Garnisons en surplus qu'un royaume peut louer. */
   spareUnits(pid) { const L = []; for (const s of this.sites) { if (s.owner !== pid || s.siege) continue; const u = this.garrisonUnits(s).filter((x) => x.cls !== 'ship' && !x.lentBy); L.push(...u.slice(Math.max(1, Math.ceil((s.lv.def + s.wall) / 3)))); } return L; },
   evalHire(lender, client) {
-    const no = (reason) => ({ ok: false, reason }), p = this.pair(lender, client); if (p.war) return no('En guerre'); if (p.hire) return no('Contrat déjà en cours');
+    const no = (reason) => ({ ok: false, reason }), p = this.pair(lender, client); if (p.war) return no('En guerre'); if (!this.linked(lender, client)) return no('Il faut d’abord une ambassade'); if (p.hire) return no('Contrat déjà en cours');
     if (this.spareUnits(lender).length < 3) return no('Pas assez de régiments en réserve'); if (this.polities[client].gold < HIRE_PAY * 3 * 6) return no('Trésor trop maigre'); if (p.rel < -20) return no('Relations trop mauvaises (−20 requis)'); return { ok: true };
   },
   signHire(lender, client) {

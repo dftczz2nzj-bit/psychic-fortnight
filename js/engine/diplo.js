@@ -108,7 +108,7 @@ export const diplo = {
   startWar(a, b, rel) {
     const p = this.pair(a, b);
     if (a === b || p.war || p.lord || !this.polities[a]?.alive || !this.polities[b]?.alive) return false;
-    p.war = true; p.since = this.t; p.sc = {}; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; this.clearPacts(p); p.rel = Math.min(p.rel, rel);
+    p.war = true; p.since = this.t; p.sc = {}; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; p.emb = null; this._pv = (this._pv || 0) + 1; this.clearPacts(p); p.rel = Math.min(p.rel, rel);
     return true;
   },
   declareWar(a, b, notes = this.pendingNotes || []) {
@@ -162,6 +162,7 @@ export const diplo = {
     const no = (reason) => ({ ok: false, reason });
     if (!this.polities[to] || !this.polities[to].alive) return no('Ce royaume n’existe plus');
     if (p.war && type !== 'peace') return no('En guerre');
+    if (type !== 'peace' && !this.hasEmb(from, to)) return no('Il faut d’abord une ambassade chez eux');
     if (this.lordOf(to) && type !== 'peace') { /* un vassal peut commercer */ }
     const rep = this.polities[from].rep;
     const bonus = (rep - 60) / 10;
@@ -208,7 +209,7 @@ export const diplo = {
     const notes = this.pendingNotes || [];
     if (type === 'trade') { p.trade.push({ exp: from, imp: to, res: opts.res }); p.rel = clamp(p.rel + 5, -100, 100); }
     else if (type === 'coop') { p.coop = true; p.rel += 5; }
-    else if (type === 'passage') { p.passage = true; p.rel += 3; }
+    else if (type === 'passage') { p.passage = true; p.rel += 3; this._pv = (this._pv || 0) + 1; }
     else if (type === 'alliance') { p.alliance = true; p.rel += 5; }
     else if (type === 'marriage') { p.marriage = true; p.rel = clamp(p.rel + 25, -100, 100); this.polities[from].gold -= 100; }
     else if (type === 'protectorate') { p.lord = from; p.vassal = to; p.passage = true; this._lc = null; }
@@ -232,6 +233,7 @@ export const diplo = {
     if (!s || !s.owner || s.owner === me || POLITIES[me].culture !== 'eu' || !s.coastal || s.comptoir) return 'Impossible ici';
     const p = this.pair(me, s.owner);
     if (p.war) return 'En guerre';
+    if (!this.hasEmb(me, s.owner)) return 'Il faut d’abord une ambassade chez eux';
     if (p.rel < 10) return 'Relations insuffisantes (10 requis)';
     if (this.polities[me].gold < 150) return 'Or insuffisant (150)';
     this.polities[me].gold -= 150; s.comptoir = me; p.rel += 2;
@@ -254,6 +256,7 @@ export const diplo = {
   concession(buyer, index) {
     const s = this.sites[index]; const cost = this.concessionCost(buyer, s);
     if (cost === null) return 'Concession impossible ici';
+    if (!this.hasEmb(buyer, s.owner)) return 'Il faut d’abord une ambassade chez eux';
     if (this.polities[buyer].gold < cost) return `Or insuffisant (${cost})`;
     const seller = s.owner, p = this.pair(buyer, seller);
     this.polities[buyer].gold -= cost; this.polities[seller].gold += cost;
@@ -276,6 +279,7 @@ export const diplo = {
     const no = (reason) => ({ ok: false, reason });
     if (from === to || !this.polities[from]?.alive || !this.polities[to]?.alive) return no('Impossible');
     if (this.atWar(from, to)) return no('En guerre : négociez d’abord la paix');
+    if (!this.hasEmb(from, to)) return no('Il faut d’abord une ambassade chez eux');
     if (this.polities[from].gold < gold) return no('Or insuffisant');
     return this.giftGain(from, to, gold) < 1 ? no('Un don de plus ne changerait rien pour l’instant') : { ok: true };
   },
@@ -288,6 +292,7 @@ export const diplo = {
   },
 
   diploMonth(notes) {
+    this.embassyMonth(notes);
     this.pactMonth(notes);
     this.statecraftMonth(notes);
     for (const pr of this.pairs.values()) {
@@ -296,7 +301,7 @@ export const diplo = {
       let d = 0;
       if (pr.war) d -= 0.5; else d += (0 - pr.rel) * 0.01;
       if (pr.trade.length) d += 0.2 * pr.trade.length;
-      if (pr.coop) d += 0.2; if (pr.alliance) d += 0.3; if (pr.marriage) d += 0.1;
+      if (pr.coop) d += 0.2; if (pr.alliance) d += 0.3; if (pr.marriage) d += 0.1; if (pr.emb) d += 0.04 * Object.keys(pr.emb).length;
       pr.rel = clamp(pr.rel + d, -100, 100);
       if (pr.truce > 0) pr.truce--;
     }

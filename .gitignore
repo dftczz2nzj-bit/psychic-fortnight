@@ -1,3 +1,12 @@
 .DS_Store
 __pycache__/
 node_modules/
+assets/v2/decor_src/
+assets/v2/buildings_src/
+assets/v2/units_src/
+assets/v2/portraits_src/
+assets/v2/resources_src/
+assets/v2/retouche/
+assets/v2/_orig_bords/
+assets/v2/_orig_avant_fond/
+assets/v2/_supprimes/

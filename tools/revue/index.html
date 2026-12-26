@@ -217,7 +217,7 @@ Promise.all([fetch('data.json?' + Date.now()).then((r) => r.json()), fetch('fond
   const edRebuild = () => { EJ.data = new ImageData(new Uint8ClampedArray(EJ.base.data), EJ.w, EJ.h); for (const op of EJ.ops) edApply(EJ.data, EJ.base, op); edDraw(); edInfo(EJ.ops.length + ' action(s)'); };
   const rawCands = (it) => { const n0 = it.n.split('·')[0], ns = [n0, n0.replace(/_1$/, '')], ds = ['decor_src', 'buildings_src', 'resources_src', 'portraits_src'], o = []; for (const d of ds) for (const n of ns) o.push('assets/v2/' + d + '/' + n + '.jpg'); return [...new Set(o)]; };
   // les images brutes (*_src) ne sont plus dans le site publié : on les lit dans le dépôt
-  const srcUrl = (p) => (/_src\//.test(p) && /github\.io$/.test(location.hostname) ? 'https://raw.githubusercontent.com/dftczz2nzj-bit/psychic-fortnight/main/' : '../../') + p;
+  const srcUrl = (p) => (/_src\//.test(p) && /github\.io$/.test(location.hostname) ? 'https://raw.githubusercontent.com/dftczz2nzj-bit/psychic-fortnight/sources/' : '../../') + p;
   const openRaw = (it, k) => { const c = rawCands(it); if (k >= c.length) { alert('Pas d’image brute trouvée pour ce sprite.'); return; } const t = new Image(); t.onload = () => openEd(it, c[k]); t.onerror = () => openRaw(it, k + 1); t.src = srcUrl(c[k]); };
   document.getElementById('edraw').onclick = () => { if (!EJ.it) return; if (EJ.raw && !confirm('Revenir à l’image détourée ? (les actions non enregistrées sont perdues)')) return; if (EJ.raw) openEd(EJ.it); else if (!EJ.ops.length || confirm('Charger l’image brute ? (les actions non enregistrées sont perdues)')) openRaw(EJ.it, 0); };
   const openEd = (it, rawPath) => {

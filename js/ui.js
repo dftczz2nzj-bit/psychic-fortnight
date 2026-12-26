@@ -421,7 +421,7 @@ export class UI {
     const plus = (v) => '+' + n0(v), minus = (v) => '−' + n0(v);
     const CN = { inf: 'Infanterie', cav: 'Cavalerie', art: 'Artillerie', spe: 'Spécialistes', ship: 'Navires' };
     const inc = [['Impôts des villes', G.taxCity, 'population × taux d’impôt × contentement'], ['Impôts des campagnes', G.taxRural, 'lieux sans bâtiment urbain'], ['Ports', G.port, 'niveau du port × 6'], ['Ressources locales', G.resGold, 'exploitations à ressource de valeur'], ['Revenu de base des exploitations', G.resBase, 'niveau × (1 + 5 % par niveau de techno)'], ['Comptoirs', G.comptoir, ''], ['Rançons', G.ransom, 'régions rançonnées'], ['Tributs, péages et convois', G.dipIn, 'chauth, diwani, cartaz, détroits, régiments loués'], ['Dons et petit commerce', G.grant, 'petits royaumes (8 lieux ou moins)'], ['Accords commerciaux', G.trade, 'ressources échangées'], ['Tributs reçus', G.tribIn, 'vos vassaux'], ['Autres', G.other, 'écarts et arrondis']].filter((x) => Math.abs(x[1]) >= 0.5);
-    const out = [['Défenses, enceintes, ports, ponts', G.up, 'les grandes places coûtent très cher'], ['Cultes', G.relCost, '2 par niveau'], ['Administration', G.admin, 'croît avec le nombre de lieux'], ['Armées', G.units, `${n0(R.men)} hommes`], ['Généraux et gouverneurs', G.gens, `${G.ng} personnes`], ['Tributs et péages versés', G.dipOut, 'chauth, diwani, cartaz, régiments engagés'], ['Contribution à la métropole', G.metro, ''], ['Cour et noblesse', G.court, g.polities[pid].courtP ? COURTS[g.polities[pid].courtP].name : `4 % du trésor au-delà de ${n0(g.courtFree(pid))} or`], ['Tribut versé', G.tribOut, 'à votre suzerain']].filter((x) => x[1] >= 0.5);
+    const out = [['Défenses, enceintes, ports, ponts', G.up, 'les grandes places coûtent très cher'], ['Cultes', G.relCost, '2 par niveau'], ['Administration', G.admin, 'croît avec le nombre de lieux'], ['Armées', G.units, `${n0(R.men)} hommes`], ['Généraux et gouverneurs', G.gens, `${G.ng} personnes`], ['Tributs et péages versés', G.dipOut, 'chauth, diwani, cartaz, régiments engagés'], ['Ambassades', G.emb, `${g.embList(pid).length} ouvertes`], ['Contribution à la métropole', G.metro, ''], ['Cour et noblesse', G.court, g.polities[pid].courtP ? COURTS[g.polities[pid].courtP].name : `4 % du trésor au-delà de ${n0(g.courtFree(pid))} or`], ['Tribut versé', G.tribOut, 'à votre suzerain']].filter((x) => x[1] >= 0.5);
     const totIn = inc.reduce((a, x) => a + x[1], 0), totOut = out.reduce((a, x) => a + x[1], 0);
     const sec = (title, inner, open = false) => `<details class="eco" ${open ? 'open' : ''}><summary><b>${title}</b></summary>${inner}</details>`;
     let b = `<div class="stats"><div><i>Or / mois</i><b class="${G.net >= 0 ? 'pos' : 'neg'}">${sgn(G.net)}</b></div><div><i>Vivres / mois</i><b class="${F.net >= 0 ? 'pos' : 'neg'}">${sgn(F.net)}</b></div><div><i>Population</i><b>${n0(P.total)}</b></div><div><i>Techno. royaume</i><b>${R.natTech}</b></div></div>`;
@@ -501,16 +501,18 @@ export class UI {
     known.sort((a, c) => g.power(c.id) - g.power(a.id));
     const b = known.map((p) => {
       const pr = g.pair(me, p.id);
-      const tags = [pr.war ? '<span class="tag red">Guerre</span>' : '', pr.alliance ? '<span class="tag">Alliance</span>' : '', pr.lord === me ? '<span class="tag">Protectorat</span>' : '', pr.lord === p.id ? '<span class="tag red">Suzerain</span>' : '', pr.coop ? '<span class="tag">Coopération</span>' : '', pr.passage ? '<span class="tag">Passage</span>' : '', pr.trade.length ? `<span class="tag">Commerce ×${pr.trade.length}</span>` : '', pr.truce > 0 ? '<span class="tag">Trêve</span>' : ''].join('');
+      const tags = [pr.war ? '<span class="tag red">Guerre</span>' : '', g.hasEmb(me, p.id) ? '<span class="tag">Ambassade</span>' : '', pr.alliance ? '<span class="tag">Alliance</span>' : '', pr.lord === me ? '<span class="tag">Protectorat</span>' : '', pr.lord === p.id ? '<span class="tag red">Suzerain</span>' : '', pr.coop ? '<span class="tag">Coopération</span>' : '', pr.passage ? '<span class="tag">Passage</span>' : '', pr.trade.length ? `<span class="tag">Commerce ×${pr.trade.length}</span>` : '', pr.truce > 0 ? '<span class="tag">Trêve</span>' : ''].join('');
       return `<div class="row link" data-act="diploWith" data-p="${p.id}"><img class="flag" src="${flagURL(p.id, POLITIES[p.id].css)}"><span class="grow"><b>${esc(POLITIES[p.id].short)}</b><small>${CULTURES[POLITIES[p.id].culture].name} · ${g.countOwned(p.id)} lieux · puissance ${n0(g.power(p.id))}</small>${tags}</span><span class="rel ${pr.rel < 0 ? 'neg' : 'pos'}">${Math.round(pr.rel)}</span></div>`;
     }).join('');
-    return { title: 'Diplomatie', sub: '', body: dem + (b || '<p class="muted">Aucun royaume connu.</p>') };
+    const EL = g.embList(me), eb = `<p class="muted small">${EL.length} ambassade${EL.length > 1 ? 's' : ''} · ${(this.me().embC || 0).toFixed(1).replace('.', ',')} or par mois. Sans ambassade, on ne peut que faire la guerre ou demander la paix.</p>`;
+    return { title: 'Diplomatie', sub: '', body: dem + eb + (b || '<p class="muted">Aucun royaume connu.</p>') };
   }
   knowsPolity(pid) { return this.g.sites.some((s) => s.owner === pid && this.g.isKnown(s.index)); }
   vDiploOne() {
     const g = this.g; const me = g.player; const t = this.diploTarget; const pr = g.pair(me, t);
     const act = (type, label, opts = '') => { const ev = g.evaluate(type, me, t, opts ? JSON.parse(opts.replace(/&quot;/g, '"')) : {}); return `<button data-act="propose" data-type="${type}" data-opts="${opts}" class="${ev.ok ? '' : 'dis'}" ${ev.ok ? '' : `data-why="${esc(ev.reason)}"`}>${label}</button>`; };
     let b = `<div class="stats"><div><i>Relation</i><b class="${pr.rel < 0 ? 'neg' : 'pos'}">${Math.round(pr.rel)}</b></div><div><i>Lieux</i><b>${g.countOwned(t)}</b></div><div><i>Puissance</i><b>${n0(g.power(t))}</b></div></div>`;
+    b += this.embHtml(t);
     for (const { enemy, c, p: wp } of g.pactCalls(me)) if (enemy === t || c.ally === t) { const l = g.pactLeft(me, enemy, wp, c), far = !g.pactReach(me, enemy, c); b += `<div class="card"><b>Devoir d’alliance</b><p class="small ${l <= 3 ? 'neg' : ''}">Aidez ${esc(g.polityName(c.ally))} contre ${esc(g.polityName(enemy))} ${l > 0 ? `d’ici ${l} mois` : 'tout de suite'}, sinon vous risquez l’exclusion : réputation −15.</p>${far ? `<button data-act="aid" data-p="${enemy}">Envoyer de l’or · ${n0(g.aidCost(me))}</button><p class="muted small">Ennemi hors de portée : l’or compte pour un an.</p>` : '<p class="muted small">Livrez bataille, assiégez ou prenez un lieu ennemi.</p>'}</div>`; }
     const st = [];
     if (pr.chauth) st.push([pr.chauth.by === me ? 'Vous paie le chauth (15 % de ses revenus)' : 'Vous lui payez le chauth (15 % de vos revenus)', 'chauth']);
@@ -522,9 +524,9 @@ export class UI {
       const gap = g.warGap(me, t); b += `<div class="card"><div class="row"><b>Score de guerre</b><span class="${gap >= 0 ? 'pos' : 'neg'}">${gap >= 0 ? '+' : ''}${gap}</span></div><small class="muted">Vous : ${(pr.sc && pr.sc[me]) || 0} · Eux : ${(pr.sc && pr.sc[t]) || 0} · depuis ${g.t - (pr.since ?? 0)} mois. L’ennemi accepte la paix s’il mène de 10 points ou s’il est épuisé.</small></div>`;
       b += `<div class="btns">${act('peace', 'Proposer la paix')}${act('chauth', 'Paix contre le chauth')}${this.me().gold > 100 ? act('peace', 'Paix + tribut 100', JSON.stringify({ tribute: 100 }).replace(/"/g, '&quot;')) : ''}</div>`;
     } else {
-      b += `<h4>Offrir de l’or</h4><div class="btns">${[250, 1000, 3000].map((n) => { const c = g.canGift(me, t, n); return `<button data-act="gift" data-n="${n}" class="${c.ok ? '' : 'dis'}" ${c.ok ? '' : `data-why="${esc(c.reason)}"`}>${n0(n)} or · +${Math.max(0, Math.round(g.giftGain(me, t, n)))}</button>`; }).join('')}</div><h4>Traités</h4>`;
-      b += `<div class="btns">${act('coop', 'Accord de coopération (technologie)')}${act('passage', 'Droit de passage')}${act('alliance', 'Alliance')}${act('marriage', 'Mariage dynastique · 100')}${act('protectorate', 'Exiger un protectorat')}${act('chauth', 'Exiger le chauth · 15 %')}${act('submit', 'Demander sa protection · 10 %')}${act('secret', 'Tribut secret · 6 %')}${act('lend', 'Lui louer 5 régiments')}${act('hireFrom', 'Engager 5 de ses régiments')}</div>`;
-      if (POLITIES[me].culture === 'eu') { const rs = [...new Set(g.sites.filter((s) => s.owner === t).map((s) => s.region))].filter((r) => g.sites.some((s) => s.owner === me && s.region === r)); if (rs.length) b += `<h4>Percevoir ses impôts (diwani) · ${DIWANI_COST} or</h4><div class="btns">${rs.map((r) => act('diwani', esc(g.regions[r].name), JSON.stringify({ region: r }).replace(/"/g, '&quot;'))).join('')}</div>`; }
+      if (g.hasEmb(me, t)) b += `<h4>Offrir de l’or</h4><div class="btns">${[250, 1000, 3000].map((n) => { const c = g.canGift(me, t, n); return `<button data-act="gift" data-n="${n}" class="${c.ok ? '' : 'dis'}" ${c.ok ? '' : `data-why="${esc(c.reason)}"`}>${n0(n)} or · +${Math.max(0, Math.round(g.giftGain(me, t, n)))}</button>`; }).join('')}</div><h4>Traités</h4>`;
+      if (g.hasEmb(me, t)) b += `<div class="btns">${act('coop', 'Accord de coopération (technologie)')}${act('passage', 'Droit de passage')}${act('alliance', 'Alliance')}${act('marriage', 'Mariage dynastique · 100')}${act('protectorate', 'Exiger un protectorat')}${act('chauth', 'Exiger le chauth · 15 %')}${act('submit', 'Demander sa protection · 10 %')}${act('secret', 'Tribut secret · 6 %')}${act('lend', 'Lui louer 5 régiments')}${act('hireFrom', 'Engager 5 de ses régiments')}</div>`;
+      if (POLITIES[me].culture === 'eu' && g.hasEmb(me, t)) { const rs = [...new Set(g.sites.filter((s) => s.owner === t).map((s) => s.region))].filter((r) => g.sites.some((s) => s.owner === me && s.region === r)); if (rs.length) b += `<h4>Percevoir ses impôts (diwani) · ${DIWANI_COST} or</h4><div class="btns">${rs.map((r) => act('diwani', esc(g.regions[r].name), JSON.stringify({ region: r }).replace(/"/g, '&quot;'))).join('')}</div>`; }
       const mine = [...new Set(g.sites.filter((s) => s.owner === me && s.res && s.lv.res > 0).map((s) => s.res))];
       if (mine.length) b += `<h4>Proposer une ressource</h4><div class="btns">${mine.map((r) => act('trade', RESOURCES[r].name, JSON.stringify({ res: r }).replace(/"/g, '&quot;'))).join('')}</div>`;
       const why = g.canDeclare(me, t);
@@ -534,6 +536,16 @@ export class UI {
       if (cancels.length) b += `<h4>Accords</h4><div class="btns">${cancels.map(([k, n]) => `<button data-act="cancelTreaty" data-k="${k}">${n}</button>`).join('')}</div>`;
     }
     return { title: esc(POLITIES[t].name), sub: `<button class="mini" data-act="back">‹ Diplomatie</button>`, body: b };
+  }
+
+  /** Ambassade : état, coût, ouverture ou fermeture. */
+  embHtml(t) {
+    const g = this.g, me = g.player, pr = g.pair(me, t), f1 = (v) => v.toFixed(1).replace('.', ','); if (pr.war) return '';
+    const mine = pr.emb && pr.emb[me], his = pr.emb && pr.emb[t], sub = his ? '<br>Il a une ambassade chez vous.' : '';
+    if (mine) return `<div class="card"><div class="row"><span><b>Votre ambassade</b><br><small class="fx">Accès par ${mine.by} · ${f1(mine.up)} or par mois${sub}</small></span><button class="mini bad" data-act="closeEmb">Fermer</button></div>${mine.cut ? `<small class="neg">Accès coupé : elle fermera dans ${3 - mine.cut} mois.</small>` : ''}</div>`;
+    if (pr.lord) return '<div class="card"><small class="fx">Le lien de protection tient lieu d’ambassade.</small></div>';
+    const c = g.canEmb(me, t);
+    return `<div class="card"><b>Pas d’ambassade chez eux</b><p class="muted small">Il en faut une pour offrir de l’or, commercer ou signer un traité.${sub}</p>${c.cost ? `<button data-act="openEmb" class="${c.ok ? '' : 'dis'}" ${c.ok ? '' : `data-why="${esc(c.reason)}"`}>Envoyer un émissaire · ${c.cost} or, puis ${f1(g.embUpkeep(me, t))} par mois (par ${c.by})</button>` : `<small class="why">${esc(c.reason)}</small>`}</div>`;
   }
 
   // ---------- vue : alertes ----------
@@ -610,6 +622,8 @@ export class UI {
       },
       playOn() { g.endless = true; g.over = null; g.save(); $('modal').hidden = true; this.update ? this.update() : this.renderSheet(); this.renderer.requestDraw(); },
       merc(d) { const w = g.mercReq(g.selected, d.cls); if (w || !g.hireMerc(g.selected, d.cls)) this.toast(w || 'Impossible'); },
+      openEmb(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); const r = g.openEmb(g.player, this.diploTarget); this.toast(r.ok ? 'Ambassade ouverte' : r.reason); },
+      closeEmb() { if (confirm('Fermer cette ambassade ?')) g.closeEmb(g.player, this.diploTarget, 'rappel'); },
       gift(d) { const v = g.giveGold(g.player, this.diploTarget, Number(d.n)); this.toast(v ? `Relation +${Math.round(v)}` : 'Don impossible'); },
       openConvoy(d) { if (!g.openConvoy(Number(d.a), Number(d.b))) this.toast('Or insuffisant'); },
       closeConvoy(d) { g.closeConvoy(Number(d.k)); },

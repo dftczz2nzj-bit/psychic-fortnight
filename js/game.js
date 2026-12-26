@@ -1,4 +1,5 @@
 import { palace } from './engine/palace.js';
+import { embassy } from './engine/embassy.js';
 import { naval } from './engine/naval.js';
 import { statecraft } from './engine/statecraft.js';
 import { pact } from './engine/pact.js';
@@ -98,7 +99,7 @@ export class Game {
     this.initPeople();
     this.initArmies();
     for (const id of Object.keys(this.polities)) this.capitalOf(id);
-    this.initKnowledge();
+    this.initKnowledge(); this.refreshNat(); this.initEmbassies();
     this.recompute();
     this.emit(true);
   }
@@ -119,7 +120,7 @@ export class Game {
     const T = clamp(s.tier, 1, 4) - 1;
     const lv = s.lv;
     const owned = !!s.owner;
-    const set = (cat, v) => { if (v > 0 && lv[cat] === 0 && this.usedSlots(s) < s.slots) lv[cat] = v; };
+    const set = (cat, v) => { if (v > 0 && lv[cat] === 0 && (cat === 'port' || this.usedSlots(s) < s.slots)) lv[cat] = v; };
     if (s.kind === 'pont') { if (owned) lv.def = 1; this.finish(s); return; }
     if (this.era === 1) {
       const b = s.building;
@@ -241,4 +242,4 @@ export class Game {
   recompute() { if (this.busy) return; this.economyPreview(); this.refreshFog(); this.buildAlerts(); }
 }
 
-Object.assign(Game.prototype, economy, war, diplo, ai, campaign, splendor, fort, colony, pact, statecraft, naval, palace, fog, events);
+Object.assign(Game.prototype, economy, war, diplo, ai, campaign, splendor, fort, colony, pact, statecraft, naval, embassy, palace, fog, events);
