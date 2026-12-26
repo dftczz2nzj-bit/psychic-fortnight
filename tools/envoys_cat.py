@@ -29,7 +29,7 @@ for c, civ in CIV.items():
         amb = f'colorized, ink colors, bust portrait of a {civ}{fem} ambassador, {{{face}}}, wearing {{{ATT[s]}}}, holding a {{sealed letter|rolled treaty|small casket of gifts}}, elegant and diplomatic{TAIL}'
         spy = f'colorized, ink colors, bust portrait of a {civ}{fem} spy, {{{face}}}, wearing {{{SPY[c][0 if s == "m" else 1]}}}, {{watchful sidelong glance|knowing half smile|cautious look over the shoulder}}, secretive{TAIL}'
         for k, name, pr in ((f'e{s}', 'ambassadeurs' if s == 'm' else 'ambassadrices', amb), (f's{s}', 'espions' if s == 'm' else 'espionnes', spy)):
-            for dv, n in (('', 3), ('_dv', 2)):
+            for dv, n in (('', 5), ('_dv', 5)):   # 20 personnages par civilisation, chacun en deux versions
                 key = f'p_{c}_{k}{dv}'; e = [key, f'{grp} : {name}' + (' (DEV)' if dv else ''), ('DEV · ' if dv else '') + 'Ambassadeurs et espions', pr, 'portraits', n]
                 if key in have: have[key][:] = e
                 else: C.append(e); have[key] = e; new += 1

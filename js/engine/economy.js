@@ -9,7 +9,7 @@ import { clamp, isMonsoon, MONTHS } from './util.js';
 
 const AFG = new Set(['kaboul', 'ghazni', 'jalalabad', 'bamiyan', 'faizabad', 'panjshir', 'logar', 'sar_e_sang']);
 const TIER_W = [4, 3, 2, 1];
-const PORT_GOLD = [0, 3.5, 7, 11, 15, 19]; // rendement décroissant : les grands ports ne dominent pas toute l'économie
+const PORT_GOLD = [0, 2, 4, 6.5, 9, 11.5]; // rendement décroissant : les grands ports ne dominent pas toute l'économie
 const WALL_TECH = [0, 2, 6, 12];
 
 export const economy = {
@@ -41,7 +41,7 @@ export const economy = {
     for (const id of Object.keys(this.polities)) {
       const have = new Set();
       for (const s of this.sites) if (s.owner === id && s.res && s.lv.res > 0) have.add(s.res);
-      for (const pr of this.pairs.values()) for (const d of pr.trade) if (d.imp === id) have.add(d.res);
+      for (const p of Object.values(this.polities)) for (const r of p.routes || []) if (this.sites[r.b].owner === id && !this.atWar(p.id, id)) have.add(r.res);   // ce que les marchands lui apportent
       const out = {};
       for (const r of have) for (const [k, v] of Object.entries(RESOURCES[r].nat)) out[k] = Math.min(NAT_CAP[k] ?? 999, (out[k] || 0) + v);
       const cn = this.courtNat(id); if (cn) for (const k in cn) out[k] = (out[k] || 0) + cn[k];   // priorité de la cour
@@ -126,7 +126,7 @@ export const economy = {
     const trade = (p.trade || 0) - tribIn;
     return {
       sites: n, natTech: this.natTech(pid), men,
-      gold: { ...R, trade, tribIn, tribOut, admin: p.admin || 0, units, gens, ng, grant, income: p.income, upkeep: p.upkeep, court: p.court || 0, metro: p.metroC || 0, dipIn: p.dipIn || 0, dipOut: p.dipOut || 0, emb: p.embC || 0, other: p.income - listed, net: p.income - p.upkeep - (p.court || 0) - (p.metroC || 0) + (p.trade || 0) + (p.dipIn || 0) - (p.dipOut || 0) - (p.embC || 0) },
+      gold: { ...R, trade, tribIn, tribOut, admin: p.admin || 0, units, gens, ng, grant, income: p.income, upkeep: p.upkeep, court: p.court || 0, metro: p.metroC || 0, dipIn: (p.dipIn || 0) - (p.tollIn || 0), toll: p.tollIn || 0, dipOut: p.dipOut || 0, emb: p.embC || 0, other: p.income - listed, net: p.income - p.upkeep - (p.court || 0) - (p.metroC || 0) + (p.trade || 0) + (p.dipIn || 0) - (p.dipOut || 0) - (p.embC || 0) },
       byCls, perRes: Object.values(perRes).sort((a, b) => b.gold + b.farm - a.gold - a.farm),
       top: sitesGold.slice(0, 5), worst: sitesGold.slice(-3).reverse(), regions: Object.values(regions).sort((a, b) => b.pop - a.pop),
       food: { farm: R.farm, base: R.base, need: R.need, relFood: R.relFood, net: p.foodNet, granary: p.granary || 0, cap: 150 + 40 * n },
@@ -219,15 +219,11 @@ export const economy = {
     for (const [id, n] of Object.entries(cnt)) if (this.polities[id] && n <= 8) this.polities[id].income += 8 * n; // dons, tributs et petit commerce : un petit royaume ne s'effondre pas
     for (const u of this.units.values()) if (this.polities[u.owner]) this.polities[u.owner].upkeep += this.unitUpkeep(u);
     for (const g of this.gen.values()) if (g.owner && g.status !== 'dead' && this.polities[g.owner]) this.polities[g.owner].upkeep += this.salaryOf(g);
-    for (const pr of this.pairs.values()) for (const d of pr.trade) {
-      const amt = [0, 5, 10, 20][RESOURCES[d.res].cat];
-      if (this.polities[d.exp]) this.polities[d.exp].trade += amt;
-    }
     for (const pr of this.pairs.values()) if (pr.lord && this.polities[pr.vassal]) {
       const tribute = Math.max(0, this.polities[pr.vassal].income) * 0.1;
       this.polities[pr.vassal].upkeep += tribute; this.polities[pr.lord].trade += tribute;
     }
-    this.pactFlows(); this.embFlows(); this.envFlows();
+    this.pactFlows(); this.tradeFlows(); this.embFlows(); this.envFlows();
     for (const p of Object.values(this.polities)) { p.court = p.alive ? this.courtCost(p.id) : 0; p.metroC = p.alive ? this.metroCost(p.id) : 0; p.net = p.income + p.trade + p.dipIn - p.dipOut - p.upkeep - p.court - p.metroC - p.embC; }
   },
   incomeOf(polity) { const p = this.polities[polity]; return p ? Math.round(p.net || 0) : 0; },
@@ -556,19 +552,6 @@ export const economy = {
           if (give > 0) { n.food -= give; s.food += give; }
         }
         frontier = next;
-      }
-    }
-  },
-  tradeMonth(notes) {
-    for (const [key, pr] of this.pairs) {
-      for (let k = pr.trade.length - 1; k >= 0; k--) {
-        const d = pr.trade[k];
-        const exp = this.nat[d.exp] && this.nat[d.exp]._have;
-        const still = this.sites.some((s) => s.owner === d.exp && s.res === d.res && s.lv.res > 0);
-        if (!still || pr.war || !this.polities[d.exp] || !this.polities[d.imp]) {
-          pr.trade.splice(k, 1);
-          if (d.exp === this.player || d.imp === this.player) notes.push({ type: 'diplo', text: `Accord commercial rompu (${RESOURCES[d.res].name})` });
-        }
       }
     }
   },

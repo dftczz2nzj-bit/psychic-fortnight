@@ -708,7 +708,7 @@ export const war = {
       for (const f of [...this.forces.values()]) if (f.owner === pid) this.removeForce(f.id);
       for (const g of this.gen.values()) if (g.owner === pid && g.status !== 'dead') { g.owner = null; g.force = null; g.status = 'free'; }
       for (const v of this.gov.values()) if (v.owner === pid) { v.owner = null; v.region = null; v.status = 'free'; }
-      for (const pr of this.pairs.values()) if (pr.a === pid || pr.b === pid) Object.assign(pr, { war: false, truce: 0, coop: false, passage: false, alliance: false, marriage: false, lord: null, vassal: null, trade: [], chauth: null, secret: null, diwani: null, hire: null });
+      for (const pr of this.pairs.values()) if (pr.a === pid || pr.b === pid) Object.assign(pr, { war: false, truce: 0, coop: false, passage: false, alliance: false, marriage: false, lord: null, vassal: null, chauth: null, secret: null, diwani: null, hire: null });
       for (const u of this.units.values()) if (u.lentBy === pid) u.lentBy = null;
       for (const s of this.sites) if (s.comptoir === pid) s.comptoir = null;
       this._lc = null;

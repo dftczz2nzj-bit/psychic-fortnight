@@ -1,6 +1,5 @@
 import { PACTS } from './statecraft.js';
 import { PACT_REP } from './pact.js';
-import { RESOURCES } from '../data/resources.js';
 import { POLITIES } from '../data/polities.js';
 import { clamp } from './util.js';
 
@@ -13,7 +12,7 @@ export const diplo = {
     if (!p) {
       let rel = (POLITIES[a].culture === POLITIES[b].culture ? 10 : 0) + Math.round(this.rand() * 10) - 5;
       if (this.adjacentPolities(a, b)) rel -= 8;
-      p = { a: a < b ? a : b, b: a < b ? b : a, rel: clamp(rel, -100, 100), war: false, truce: 0, coop: false, passage: false, alliance: false, lord: null, vassal: null, marriage: false, trade: [] };
+      p = { a: a < b ? a : b, b: a < b ? b : a, rel: clamp(rel, -100, 100), war: false, truce: 0, coop: false, passage: false, alliance: false, lord: null, vassal: null, marriage: false };
       this.pairs.set(k, p);
     }
     return p;
@@ -109,7 +108,7 @@ export const diplo = {
   startWar(a, b, rel) {
     const p = this.pair(a, b);
     if (a === b || p.war || p.lord || !this.polities[a]?.alive || !this.polities[b]?.alive) return false;
-    p.war = true; p.since = this.t; p.sc = {}; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.trade = []; p.emb = null; this._pv = (this._pv || 0) + 1; this.clearPacts(p); p.rel = Math.min(p.rel, rel);
+    p.war = true; p.since = this.t; p.sc = {}; p.truce = 0; p.coop = false; p.passage = false; p.alliance = false; p.emb = null; this._pv = (this._pv || 0) + 1; this.clearPacts(p); p.rel = Math.min(p.rel, rel);
     return true;
   },
   declareWar(a, b, notes = this.pendingNotes || []) {
@@ -168,14 +167,6 @@ export const diplo = {
     const rep = this.polities[from].rep;
     const bonus = (rep - 60) / 10 + 3 * this.ambLv(from, to, 'legiste');
     switch (type) {
-      case 'trade': {
-        if (!opts.res) return no('Choisissez une ressource');
-        if (!this.sites.some((s) => s.owner === from && s.res === opts.res && s.lv.res > 0)) return no('Vous n’exploitez pas cette ressource');
-        if (this.nv(to, 'x') !== 0) { /* noop */ }
-        if (this.nat[to] && this.nat[to]._have.has(opts.res)) return no('Ils possèdent déjà cette ressource');
-        if (p.trade.some((d) => d.res === opts.res && d.imp === to)) return no('Accord déjà conclu');
-        return rel + bonus >= 0 ? { ok: true } : no('Relations trop froides');
-      }
       case 'coop': return p.coop ? no('Déjà conclu') : rel + bonus >= 15 ? { ok: true } : no('Relations insuffisantes (15 requis)');
       case 'passage': return p.passage ? no('Déjà accordé') : rel + bonus >= 10 ? { ok: true } : no('Relations insuffisantes (10 requis)');
       case 'alliance': {
@@ -208,8 +199,7 @@ export const diplo = {
     if (!ev.ok) return ev;
     const p = this.pair(from, to);
     const notes = this.pendingNotes || [];
-    if (type === 'trade') { p.trade.push({ exp: from, imp: to, res: opts.res }); p.rel = clamp(p.rel + 5, -100, 100); }
-    else if (type === 'coop') { p.coop = true; p.rel += 5; }
+    if (type === 'coop') { p.coop = true; p.rel += 5; }
     else if (type === 'passage') { p.passage = true; p.rel += 3; this._pv = (this._pv || 0) + 1; }
     else if (type === 'alliance') { p.alliance = true; p.rel += 5; }
     else if (type === 'marriage') { p.marriage = true; p.rel = clamp(p.rel + 25, -100, 100); this.polities[from].gold -= 100; }
@@ -221,8 +211,7 @@ export const diplo = {
   },
   cancelTreaty(type, a, b, res) {
     const p = this.pair(a, b);
-    if (type === 'trade') p.trade = p.trade.filter((d) => d.res !== res);
-    else if (type === 'coop') p.coop = false; else if (type === 'passage') p.passage = false;
+    if (type === 'coop') p.coop = false; else if (type === 'passage') p.passage = false;
     else if (type === 'alliance') { const w = this.pactCalls(a).some((x) => x.c.ally === b) || Object.keys(this.polities).some((q) => q !== a && q !== b && this.polities[q].alive && this.atWar(b, q)); this.leaveAlliance(a, b, w ? PACT_REP : 7); }   // pire encore si l'allié est en guerre
     else if (type === 'protectorate') { p.lord = null; p.vassal = null; this._lc = null; }
     if (type !== 'alliance') { p.rel -= 10; this.polities[a].rep = clamp(this.polities[a].rep - 3, 0, 100); }
@@ -301,7 +290,6 @@ export const diplo = {
       if (!A || !B || !A.alive || !B.alive) continue;
       let d = 0;
       if (pr.war) d -= 0.5; else d += (0 - pr.rel) * 0.01;
-      if (pr.trade.length) d += 0.2 * pr.trade.length;
       if (pr.coop) d += 0.2; if (pr.alliance) d += 0.3; if (pr.marriage) d += 0.1; if (pr.emb) d += 0.04 * Object.keys(pr.emb).length;
       pr.rel = clamp(pr.rel + d, -100, 100);
       if (pr.truce > 0) pr.truce--;

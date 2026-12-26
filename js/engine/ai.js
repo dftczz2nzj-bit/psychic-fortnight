@@ -510,7 +510,7 @@ export const ai = {
       sites: this.sites.map((s) => { const o = {}; for (const k of SF) o[k] = s[k]; return o; }),
       demands: this.demands || [], polities: this.polities, units: [...this.units.values()], forces: [...this.forces.values()],
       gen: [...this.gen.values()], gov: [...this.gov.values()], pairs: [...this.pairs.values()],
-      vis: this.vis ? [...this.vis] : null, known: this.known, history: this.history, reports: this.reports.slice(0, 10), over: this.over, embV: this.embV || 0, envoys: this.envoys, envGone: this.envGone,
+      vis: this.vis ? [...this.vis] : null, known: this.known, history: this.history, reports: this.reports.slice(0, 10), over: this.over, embV: this.embV || 0, straitHold: this.straitHold || {}, envoys: this.envoys, envGone: this.envGone,
     };
   },
   save() { try { if (typeof localStorage !== 'undefined') localStorage.setItem('inde2_save', JSON.stringify(this.saveData())); } catch (e) { /* plein */ } },
@@ -526,6 +526,7 @@ export const ai = {
     this.vis = Uint8Array.from(d.vis); this.known = d.known; this.history = d.history; this.reports = d.reports; this.over = d.over;
     this.rng = ((s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; })(d.seed * 31 + d.t);
     for (const s of this.sites) s.building = displayBuilding(s);
+    for (const p of Object.values(this.polities)) delete p.convoys; for (const p of this.pairs.values()) delete p.trade; this.straitHold = d.straitHold || {};
     this.refreshNat(); if (d.embV) this.embV = d.embV; else this.initEmbassies();   // sauvegarde d'avant les ambassades
     this.recompute(); this.emit(true);
   },

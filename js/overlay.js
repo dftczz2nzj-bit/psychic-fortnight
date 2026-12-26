@@ -1,3 +1,4 @@
+import { project } from './geo.js';
 import { CLASSES } from './data/troops.js';
 import { POLITIES, POLITY_IDS } from './data/polities.js';
 import { RESOURCES } from './data/resources.js';
@@ -28,11 +29,24 @@ export class Overlay {
       ctx.restore();
     }
     this.drawLanes(ctx);
+    this.drawTrade(ctx);
     this.drawWar(ctx);
     this.drawProvinces(ctx);
     if (this.fogOn) this.drawFog(ctx);
     this.drawForces(ctx);
     this.drawPath(ctx);
+  }
+  /** Routes marchandes du joueur (onglet Commerce, ou lieu choisi au départ ou à l'arrivée) : caravanes brunes, navires bleus, rouges si elles sont coupées. */
+  drawTrade(ctx) {
+    const g = this.game, cam = this.cam, S = g.sites, n = S.length, all = this.tradeOn && this.tradeOn(), L = g.routesOf(g.player).filter((r) => all || r.a === g.selected || r.b === g.selected); if (!L.length) return;
+    if (!this._rp || this._rp.r !== g.roads) { const m = new Map(); for (const r of g.roads) if (r.path) { const w = r.kind === 'land' ? 0 : 1, q = r.path.map(([la, lo]) => project(la, lo)); m.set(`${r.a}|${r.b}|${w}`, q); m.set(`${r.b}|${r.a}|${w}`, [...q].reverse()); } this._rp = { r: g.roads, m }; }
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const r of L) for (const sea of [0, 1]) {
+      ctx.beginPath(); let any = false;
+      for (let i = 1; i < r.path.length; i++) { const u = r.path[i - 1], v = r.path[i]; if ((u >= n) !== (v >= n) || (v >= n ? 1 : 0) !== sea) continue; const a = S[u % n], b = S[v % n], q = this._rp.m.get(`${a.index}|${b.index}|${sea}`); any = true; ctx.moveTo(...cam.toScreen(a.x, a.y)); for (const [x, y] of q || []) ctx.lineTo(...cam.toScreen(x, y)); ctx.lineTo(...cam.toScreen(b.x, b.y)); }
+      if (!any) continue; ctx.setLineDash([]); ctx.strokeStyle = 'rgba(255,248,225,.75)'; ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([8, 5]); ctx.strokeStyle = r.stop ? '#c0392b' : sea ? '#1f5f9a' : '#8a4b12'; ctx.lineWidth = 2.6; ctx.stroke();
+    }
+    ctx.restore();
   }
   /** Routes maritimes ouvertes par la présence continue de navires (3 mois). */
   drawLanes(ctx) {

@@ -1,6 +1,7 @@
 import { palace } from './engine/palace.js';
 import { embassy } from './engine/embassy.js';
 import { envoys } from './engine/envoys.js';
+import { trade } from './engine/trade.js';
 import { naval } from './engine/naval.js';
 import { statecraft } from './engine/statecraft.js';
 import { pact } from './engine/pact.js';
@@ -243,4 +244,4 @@ export class Game {
   recompute() { if (this.busy) return; this.economyPreview(); this.refreshFog(); this.buildAlerts(); }
 }
 
-Object.assign(Game.prototype, economy, war, diplo, ai, campaign, splendor, fort, colony, pact, statecraft, naval, embassy, envoys, palace, fog, events);
+Object.assign(Game.prototype, economy, war, diplo, ai, campaign, splendor, fort, colony, pact, statecraft, naval, trade, embassy, envoys, palace, fog, events);

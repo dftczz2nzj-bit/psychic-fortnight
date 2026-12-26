@@ -6,7 +6,7 @@ import { clamp } from './util.js';
 /** Bâtiments du palais. nat : avantages par niveau (mêmes clés que les ressources) ; cult : cultures qui peuvent le bâtir ; euro : demande une puissance européenne amicale. */
 export const PALACE = {
   academie: { name: 'Académie militaire', text: (n) => `généraux sans armée : +${1.5 * n} exp. par mois · combats : +${25 * n} % d’expérience` },
-  cartes: { name: 'Atelier de cartes marines', port: true, text: (n) => `flottes +${10 * n} % de vitesse · convois +${10 * n} %${n > 2 ? ' · haute mer ouverte' : ' · niveau 3 : haute mer'}` },
+  cartes: { name: 'Atelier de cartes marines', port: true, text: (n) => `flottes +${10 * n} % de vitesse · commerce par mer +${10 * n} %${n > 2 ? ' · haute mer ouverte' : ' · niveau 3 : haute mer'}` },
   gouverneurs: { name: 'École des gouverneurs', text: (n) => `gouverneurs en poste : +${n} exp. par mois` },
   monnaie: { name: 'Hôtel des monnaies', nat: { cityGold: 4 }, text: (n) => `impôts des villes +${4 * n} %` },
   arsenal: { name: 'Arsenal royal', nat: { artCost: -8, upkeep: -2 }, text: (n) => `artillerie −${8 * n} % · entretien −${2 * n} %` },

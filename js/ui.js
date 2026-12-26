@@ -1,9 +1,10 @@
-import { CONVOY_COST, EXPED_COST, EXPED_MONTHS } from './engine/naval.js';
+import { EXPED_COST, EXPED_MONTHS } from './engine/naval.js';
 import { DIWANI_COST } from './engine/statecraft.js';
 import { METRO } from './engine/colony.js';
 import { COURT_FROM, COURTS, COURT_LOCK } from './engine/splendor.js';
 import { flagURL, specURL, syncFlags } from './flags.js';
 import { AMB, SPY, MISSIONS, SPY_MAX } from './engine/envoys.js';
+import { TOLLS } from './engine/trade.js';
 import { PALACE } from './engine/palace.js';
 import { spriteImg } from './unitsprites.js';
 import { POLITIES } from './data/polities.js';
@@ -159,7 +160,10 @@ export class UI {
     if (own && s.kind === 'ville' && s.lv.urb >= 2 && g.polities[me].capital !== s.index) { const c = g.canMove(s.index, me), to = g.polities[me].move?.to === s.index; b += `<div class="row"><small class="fx">${ICON.crown} ${to ? `La cour arrive dans ${g.polities[me].move.left} mois` : 'Déplacer la capitale ici : 6 mois, palais fermé pendant le voyage'}</small>${to ? '' : c.ok ? `<button class="mini" data-act="moveCap">${n0(c.cost)} or</button>` : `<small class="why">${esc(c.reason)}</small>`}</div>`; }
     if (own && g.polities[me].capital === s.index) b += '<div class="btns"><button data-act="palTab">Ouvrir le palais</button></div>';
     if (!own && s.monument) b += `<div class="muted">${ICON.star} ${esc(s.monument)}</div>`;
-    if (own && s.lv.port > 0 && g.shipsAt(me, s) > 0) b += `<div class="row"><small class="fx">${s.course ? 'Vos navires font la course : ils pillent les convois étrangers proches.' : 'Lancer ces navires à la course : ils pilleront les convois étrangers, au prix de votre réputation.'}</small><button class="mini ${s.course ? 'bad' : ''}" data-act="course">${s.course ? 'Rappeler' : 'Corsaires'}</button></div>`;
+    if (own && s.lv.port > 0 && g.shipsAt(me, s) > 0) b += `<div class="row"><small class="fx">${s.course ? 'Vos navires font la course : ils pillent les marchands étrangers proches.' : 'Lancer ces navires à la course : ils pilleront les marchands étrangers, au prix de votre réputation.'}</small><button class="mini ${s.course ? 'bad' : ''}" data-act="course">${s.course ? 'Rappeler' : 'Corsaires'}</button></div>`;
+    { const tr = g.traffic?.get(s.index), mine = own ? g.routesOf(me).find((r) => r.a === s.index) : null; if (tr >= 1) b += `<div class="muted">Carrefour marchand : ${n0(tr)} or de marchandises y passent chaque mois.</div>`;
+      if (mine) b += `<div class="row"><small class="fx">Vend ${RESOURCES[mine.res].name.toLowerCase()} à ${esc(g.sites[mine.b].name)} : ${mine.stop ? esc(mine.stop) : `+${n0(mine.v || 0)} or par mois`}</small></div>`;
+      else if (own && s.res && s.lv.res > 0 && s.kind !== 'pont') b += this._srAt === s.index && this._sr ? '<h4>Où vendre ?</h4>' + (this._sr.map((x, k) => this.routeRow(x, `<button class="mini" data-act="siteRoute" data-k="${k}">Ouvrir · ${x.cost} or</button>`, `<b class="pos">+${n0(x.v)} or</b> par mois`)).join('') || '<p class="muted small">Aucun débouché rentable.</p>') : `<div class="btns"><button data-act="siteTrade">Ouvrir une route marchande</button></div>`; }
     if (g.isScorched(s)) b += `<div class="warn">Terre brûlée : aucun vivre pour l’ennemi, fièvres (encore ${s.scorch.until - g.t} mois)</div>`;
     else if (own && g.canScorch(s.index).ok) b += `<div class="row"><small class="fx">Terre brûlée : la population et la garnison se replient sur ${esc(g.refuge(s).name)}${g.polities[me].capital === s.index ? ', le trésor aussi' : ''} ; l’ennemi s’épuise 18 mois.</small><button class="mini bad" data-act="scorch">Brûler</button></div>`;
     if (s.siege) b += `<div class="warn">Siège en cours — brèche ${Math.round(s.siege.breach)}/${g.siegeNeed(s)}</div>`;
@@ -419,31 +423,37 @@ export class UI {
     b += [0, 1, 2, 'e'].filter((i) => i === 'e' ? ch[0] : i < (FLAG_N[pat] || 1)).map((i) => `<div class="row"><small class="muted">${i === 'e' ? 'Emblème' : 'Couleur ' + (i + 1)}</small><span>${FLAG_COLS.map((x) => `<button class="mini" data-act="flagPart" data-w="${i}" data-v="${x}" aria-label="couleur" style="background:${x};min-width:24px;min-height:28px;margin:1px;border:2px solid ${(i === 'e' ? ch[1].split(',')[0] : cols[i]) === x ? '#f4c542' : 'transparent'}"></button>`).join('')}</span></div>`).join('');
     return b + (p.flag ? '<div class="btns"><button data-act="flagReset">Reprendre le drapeau d’origine</button></div>' : '');
   }
-  /** Convois, détroits, expédition de prestige. */
+  /** Routes marchandes : en cours, puis à ouvrir. Une idée est gardée le temps du mois. */
+  tradeIdeasNow() { const g = this.g, k = `${g.t}|${g.routesOf(g.player).length}|${(g._pv || 0)}|${g._ov}`; if (!this._ti || this._ti.k !== k) this._ti = { k, L: g.tradeIdeas(g.player, 6, 10) }; return this._ti.L; }
+  routeRow(x, right, sub) { const g = this.g, S = g.sites, B = S[x.b], me = g.player; return `<div class="row"><span class="grow">${resImg(x.res)}<b>${RESOURCES[x.res].name}</b> <small>${esc(S[x.a].name)} → ${esc(B.name)}${B.owner && B.owner !== me ? ` (${esc(POLITIES[B.owner].short)})` : ''}</small><br><small class="fx">${x.sea ? 'par mer' : 'par caravane'}, ${n0(x.km)} km · ${sub}</small></span>${right}</div>`; }
+  tradeHtml() {
+    const g = this.g, me = g.player, P = this.me(), L = g.routesOf(me), max = g.tradeMax(me), K = g.tradeMarket();
+    let b = `<div class="stats"><div><i>Vos routes</i><b class="pos">${sgn(P.tradeR || 0)}</b></div><div><i>Péages reçus</i><b class="pos">${sgn(P.tollIn || 0)}</b></div><div><i>Routes</i><b>${L.length} / ${max}</b></div></div>`;
+    b += '<h4>Vos routes</h4>' + (L.map((r, k) => { const x = g.tradeRun(me, r, K), pay = x.pay.reduce((a, y) => a + y[1], 0), who = [...new Set(x.pay.map((y) => POLITIES[y[0]].short))].slice(0, 3).join(', '); return this.routeRow(r, `<button class="mini bad" data-act="closeRoute" data-k="${k}">Fermer</button>`, x.stop ? `<span class="neg">${esc(x.stop)}</span>` : `<b class="pos">+${n0(x.v)} or</b> par mois${pay >= 0.5 ? `, après ${n0(pay)} de péages (${esc(who)})` : ''}`); }).join('') || '<p class="muted small">Aucune route ouverte.</p>');
+    b += '<h4>À ouvrir</h4>' + (L.length >= max ? '<p class="muted small">Tous vos marchands sont occupés. De grandes villes et de meilleurs ports permettent plus de routes (14 au plus).</p>' : this.tradeIdeasNow().map((x, k) => this.routeRow(x, `<button class="mini ${P.gold < x.cost ? 'dis' : ''}" data-act="openRoute" data-k="${k}">Ouvrir · ${x.cost} or</button>`, `<b class="pos">+${n0(x.v)} or</b> par mois`)).join('') || '<p class="muted small">Aucun débouché : exploitez des ressources et ouvrez des ambassades chez les pays qui ont de grandes villes.</p>');
+    b += `<div class="row"><small class="fx">Laisser vos marchands ouvrir les routes eux-mêmes</small><button class="mini" data-act="autoTrade">${P.autoTrade ? 'Reprendre la main' : 'Déléguer'}</button></div>`;
+    b += `<h4>Vos péages</h4><div class="seg">${TOLLS.map(([n, r], i) => `<button data-act="toll" data-v="${i}" class="${(P.toll ?? 1) === i ? 'on' : ''}">${n} · ${Math.round(r * 100)} %</button>`).join('')}</div><p class="muted small">Prélevés sur les marchands étrangers qui traversent vos terres ou vos détroits. Trop lourds, ils passent ailleurs.</p>`;
+    const T = [...(g.traffic || [])].filter(([i]) => g.sites[i].owner === me && g.sites[i].kind === 'ville').sort((x, y) => y[1] - x[1]).slice(0, 5);
+    if (T.length) b += '<h4>Vos carrefours</h4>' + T.map(([i, v]) => `<div class="row link" data-act="goSite" data-i="${i}"><small>${esc(g.sites[i].name)}</small><small class="muted">${n0(v)} or de marchandises par mois</small></div>`).join('');
+    return b + '<p class="muted small">Un produit rare, vendu loin, dans une grande ville, rapporte plus ; le vendre partout fait baisser son prix. Les navires à quai au port de départ protègent des corsaires. La neige ferme certains cols en hiver.</p>';
+  }
+  /** Détroits et expédition de prestige. */
   seaHtml() {
-    const g = this.g, me = g.player, P = this.me(), S = g.sites, L = P.convoys || [], ideas = g.convoyIdeas(me, 4), ex = g.canExped(me), nm = (c) => `${esc(S[c.a].name)} → ${esc(S[c.b].name)}`;
-    let b = `<h4>Convois marchands <small class="muted">${L.length} / ${g.convoyMax(me)}</small></h4>`;
-    b += L.map((c, k) => `<div class="row"><small class="fx">${nm(c)}<br>${c.stop ? 'bloqué par un détroit ennemi' : `+${n0(c.v || g.convoyValue(c.a, c.b))} or par mois`} · escorte : ${S[c.a].course ? 0 : g.shipsAt(me, S[c.a])}</small><button class="mini bad" data-act="closeConvoy" data-k="${k}">Arrêter</button></div>`).join('');
-    if (L.length < g.convoyMax(me)) b += ideas.map((c) => `<div class="row"><small class="fx nx">${nm(c)}<br>+${n0(c.v)} or par mois avant péages</small><button class="mini" data-act="openConvoy" data-a="${c.a}" data-b="${c.b}">Armer · ${CONVOY_COST} or</button></div>`).join('');
-    b += `<p class="muted small">${g.convoyMax(me) ? 'Les navires à quai au départ servent d’escorte contre les corsaires.' : 'Il faut un port de niveau 2 pour armer un convoi.'}</p><h4>Détroits</h4>`;
+    const g = this.g, me = g.player, P = this.me(), ex = g.canExped(me);
+    let b = '<h4>Détroits</h4>';
     b += g.straitList().map((s) => { const h = (g.straitHold || {})[s.index]; return `<div class="row"><small>${esc(s.name)}</small><small class="${h === me ? 'pos' : 'muted'}">${h ? esc(g.polityName(h)) : 'libre'}</small></div>`; }).join('');
-    b += '<p class="muted small">Le maître d’un détroit touche 15 or par mois et un quart de la valeur des convois étrangers. Il faut y tenir le port le plus fort (niveau 2 au moins).</p>';
+    b += '<p class="muted small">Le maître d’un détroit touche 15 or par mois et le péage des navires marchands étrangers. Il faut y tenir le port le plus fort (niveau 2 au moins).</p>';
     b += `<h4>Expédition de prestige</h4><div class="row"><small class="fx">${P.exped ? `La flotte rentre dans ${EXPED_MONTHS - (g.t - P.exped.t)} mois.` : 'Visite 8 royaumes côtiers : relations +18, réputation +8, présents et parfois de nouveaux tributaires.'}</small>${P.exped ? '' : ex.ok ? `<button class="mini" data-act="exped">Envoyer · ${n0(EXPED_COST)} or</button>` : `<small class="why">${esc(ex.reason)}</small>`}</div>`;
     return b;
   }
   tCommerce() {
     const g = this.g; const me = g.player; g.refreshNat();
     const cp = g.cartazPorts(me), P = this.me();
-    let b = `<h4>Péage maritime (cartaz)</h4><div class="row"><small class="fx">${cp.length ? `${cp.length} place${cp.length > 1 ? 's' : ''} navale${cp.length > 1 ? 's' : ''} : ${cp.map((s) => esc(s.name)).join(', ')} · +${n0(P.cartazIn || 0)} or par mois` : 'Il faut un port de niveau 3, une défense de niveau 2 et un navire sur place.'}</small><button class="mini ${P.cartaz ? 'bad' : ''}" data-act="cartaz">${P.cartaz ? 'Lever le péage' : 'Imposer'}</button></div><p class="muted small">Les ports étrangers proches vous paient ; un navire en surveille quatre. Vos voisins vous en voudront et auront un motif de guerre.${P.cartazOut ? ` Vous payez vous-même ${n0(P.cartazOut)} or.` : ''}</p>`;
+    let b = this.tradeHtml() + `<h4>Péage maritime (cartaz)</h4><div class="row"><small class="fx">${cp.length ? `${cp.length} place${cp.length > 1 ? 's' : ''} navale${cp.length > 1 ? 's' : ''} : ${cp.map((s) => esc(s.name)).join(', ')} · +${n0(P.cartazIn || 0)} or par mois` : 'Il faut un port de niveau 3, une défense de niveau 2 et un navire sur place.'}</small><button class="mini ${P.cartaz ? 'bad' : ''}" data-act="cartaz">${P.cartaz ? 'Lever le péage' : 'Imposer'}</button></div><p class="muted small">Les ports étrangers proches vous paient ; un navire en surveille quatre. Vos voisins vous en voudront et auront un motif de guerre.${P.cartazOut ? ` Vous payez vous-même ${n0(P.cartazOut)} or.` : ''}</p>`;
     b += this.seaHtml();
     b += '<h4>Avantages nationaux</h4>';
     const have = [...(g.nat[me]?._have || [])];
     b += have.map((r) => `<div class="row"><span>${resImg(r)}<b>${RESOURCES[r].name}</b></span><small>${esc(RESOURCES[r].text)}</small></div>`).join('') || '<p class="muted">Aucun : exploitez des ressources.</p>';
-    b += '<h4>Accords commerciaux</h4>';
-    for (const pr of g.pairs.values()) for (const d of pr.trade) if (d.exp === me || d.imp === me) {
-      const other = d.exp === me ? d.imp : d.exp;
-      b += `<div class="row"><span>${RESOURCES[d.res].name} ${d.exp === me ? '→' : '←'} ${esc(POLITIES[other].short)}</span><button class="mini" data-act="cancelTrade" data-a="${me}" data-b="${other}" data-r="${d.res}">Rompre</button></div>`;
-    }
     return b;
   }
   tEco() {
@@ -451,8 +461,8 @@ export class UI {
     const row = (l, v, cls = '', sub = '') => `<div class="row"><span>${l}${sub ? ` <small class="muted">${sub}</small>` : ''}</span><b class="${cls}">${v}</b></div>`;
     const plus = (v) => '+' + n0(v), minus = (v) => '−' + n0(v);
     const CN = { inf: 'Infanterie', cav: 'Cavalerie', art: 'Artillerie', spe: 'Spécialistes', ship: 'Navires' };
-    const inc = [['Impôts des villes', G.taxCity, 'population × taux d’impôt × contentement'], ['Impôts des campagnes', G.taxRural, 'lieux sans bâtiment urbain'], ['Ports', G.port, 'niveau du port × 6'], ['Ressources locales', G.resGold, 'exploitations à ressource de valeur'], ['Revenu de base des exploitations', G.resBase, 'niveau × (1 + 5 % par niveau de techno)'], ['Comptoirs', G.comptoir, ''], ['Rançons', G.ransom, 'régions rançonnées'], ['Tributs, péages et convois', G.dipIn, 'chauth, diwani, cartaz, détroits, régiments loués'], ['Dons et petit commerce', G.grant, 'petits royaumes (8 lieux ou moins)'], ['Accords commerciaux', G.trade, 'ressources échangées'], ['Tributs reçus', G.tribIn, 'vos vassaux'], ['Autres', G.other, 'écarts et arrondis']].filter((x) => Math.abs(x[1]) >= 0.5);
-    const out = [['Défenses, enceintes, ports, ponts', G.up, 'les grandes places coûtent très cher'], ['Cultes', G.relCost, '2 par niveau'], ['Administration', G.admin, 'croît avec le nombre de lieux'], ['Armées', G.units, `${n0(R.men)} hommes`], ['Généraux et gouverneurs', G.gens, `${G.ng} personnes`], ['Tributs et péages versés', G.dipOut, 'chauth, diwani, cartaz, régiments engagés'], ['Ambassades, ambassadeurs, espions', G.emb, `${g.embList(pid).length} ambassades`], ['Contribution à la métropole', G.metro, ''], ['Cour et noblesse', G.court, g.polities[pid].courtP ? COURTS[g.polities[pid].courtP].name : `4 % du trésor au-delà de ${n0(g.courtFree(pid))} or`], ['Tribut versé', G.tribOut, 'à votre suzerain']].filter((x) => x[1] >= 0.5);
+    const inc = [['Impôts des villes', G.taxCity, 'population × taux d’impôt × contentement'], ['Impôts des campagnes', G.taxRural, 'lieux sans bâtiment urbain'], ['Ports', G.port, 'droits de quai'], ['Ressources locales', G.resGold, 'exploitations à ressource de valeur'], ['Revenu de base des exploitations', G.resBase, 'niveau × (1 + 5 % par niveau de techno)'], ['Comptoirs', G.comptoir, ''], ['Rançons', G.ransom, 'régions rançonnées'], ['Péages des marchands', G.toll, 'marchandises étrangères de passage'], ['Tributs et péages maritimes', G.dipIn, 'chauth, diwani, cartaz, détroits, régiments loués'], ['Dons et petit commerce', G.grant, 'petits royaumes (8 lieux ou moins)'], ['Routes marchandes', G.trade, 'vos produits vendus au loin'], ['Tributs reçus', G.tribIn, 'vos vassaux'], ['Autres', G.other, 'écarts et arrondis']].filter((x) => Math.abs(x[1]) >= 0.5);
+    const out = [['Défenses, enceintes, ports, ponts', G.up, 'les grandes places coûtent très cher'], ['Cultes', G.relCost, '2 par niveau'], ['Administration', G.admin, 'croît avec le nombre de lieux'], ['Armées', G.units, `${n0(R.men)} hommes`], ['Généraux et gouverneurs', G.gens, `${G.ng} personnes`], ['Tributs et péages versés', G.dipOut, 'chauth, diwani, cartaz, régiments engagés'], ['Ambassades, ambassadeurs, espions', G.emb, `${g.embList(pid).length} ambassades`], ['Contribution à la métropole', G.metro, ''], ['Cour et noblesse', G.court, g.polities[pid].courtP ? COURTS[g.polities[pid].courtP].name : 'suit vos revenus'], ['Tribut versé', G.tribOut, 'à votre suzerain']].filter((x) => x[1] >= 0.5);
     const totIn = inc.reduce((a, x) => a + x[1], 0), totOut = out.reduce((a, x) => a + x[1], 0);
     const sec = (title, inner, open = false) => `<details class="eco" ${open ? 'open' : ''}><summary><b>${title}</b></summary>${inner}</details>`;
     let b = `<div class="stats"><div><i>Or / mois</i><b class="${G.net >= 0 ? 'pos' : 'neg'}">${sgn(G.net)}</b></div><div><i>Vivres / mois</i><b class="${F.net >= 0 ? 'pos' : 'neg'}">${sgn(F.net)}</b></div><div><i>Population</i><b>${n0(P.total)}</b></div><div><i>Techno. royaume</i><b>${R.natTech}</b></div></div>`;
@@ -532,7 +542,7 @@ export class UI {
     known.sort((a, c) => g.power(c.id) - g.power(a.id));
     const b = known.map((p) => {
       const pr = g.pair(me, p.id);
-      const tags = [pr.war ? '<span class="tag red">Guerre</span>' : '', g.hasEmb(me, p.id) ? '<span class="tag">Ambassade</span>' : '', pr.alliance ? '<span class="tag">Alliance</span>' : '', pr.lord === me ? '<span class="tag">Protectorat</span>' : '', pr.lord === p.id ? '<span class="tag red">Suzerain</span>' : '', pr.coop ? '<span class="tag">Coopération</span>' : '', pr.passage ? '<span class="tag">Passage</span>' : '', pr.trade.length ? `<span class="tag">Commerce ×${pr.trade.length}</span>` : '', pr.truce > 0 ? '<span class="tag">Trêve</span>' : ''].join('');
+      const tags = [pr.war ? '<span class="tag red">Guerre</span>' : '', g.hasEmb(me, p.id) ? '<span class="tag">Ambassade</span>' : '', pr.alliance ? '<span class="tag">Alliance</span>' : '', pr.lord === me ? '<span class="tag">Protectorat</span>' : '', pr.lord === p.id ? '<span class="tag red">Suzerain</span>' : '', pr.coop ? '<span class="tag">Coopération</span>' : '', pr.passage ? '<span class="tag">Passage</span>' : '', ((n) => (n ? `<span class="tag">Commerce ×${n}</span>` : ''))(g.routesOf(me).filter((r) => g.sites[r.b].owner === p.id).length + g.routesOf(p.id).filter((r) => g.sites[r.b].owner === me).length), pr.truce > 0 ? '<span class="tag">Trêve</span>' : ''].join('');
       return `<div class="row link" data-act="diploWith" data-p="${p.id}"><img class="flag" src="${flagURL(p.id, POLITIES[p.id].css)}"><span class="grow"><b>${esc(POLITIES[p.id].short)}</b><small>${CULTURES[POLITIES[p.id].culture].name} · ${g.countOwned(p.id)} lieux · puissance ${n0(g.power(p.id))}</small>${tags}</span><span class="rel ${pr.rel < 0 ? 'neg' : 'pos'}">${Math.round(pr.rel)}</span></div>`;
     }).join('');
     const EL = g.embList(me), eb = `<p class="muted small">${EL.length} ambassade${EL.length > 1 ? 's' : ''} · ${(this.me().embC || 0).toFixed(1).replace('.', ',')} or par mois. Sans ambassade, on ne peut que faire la guerre ou demander la paix.</p>`;
@@ -558,8 +568,7 @@ export class UI {
       if (g.hasEmb(me, t)) b += `<h4>Offrir de l’or</h4><div class="btns">${[250, 1000, 3000].map((n) => { const c = g.canGift(me, t, n); return `<button data-act="gift" data-n="${n}" class="${c.ok ? '' : 'dis'}" ${c.ok ? '' : `data-why="${esc(c.reason)}"`}>${n0(n)} or · +${Math.max(0, Math.round(g.giftGain(me, t, n)))}</button>`; }).join('')}</div><h4>Traités</h4>`;
       if (g.hasEmb(me, t)) b += `<div class="btns">${act('coop', 'Accord de coopération (technologie)')}${act('passage', 'Droit de passage')}${act('alliance', 'Alliance')}${act('marriage', 'Mariage dynastique · 100')}${act('protectorate', 'Exiger un protectorat')}${act('chauth', 'Exiger le chauth · 15 %')}${act('submit', 'Demander sa protection · 10 %')}${act('secret', 'Tribut secret · 6 %')}${act('lend', 'Lui louer 5 régiments')}${act('hireFrom', 'Engager 5 de ses régiments')}</div>`;
       if (POLITIES[me].culture === 'eu' && g.hasEmb(me, t)) { const rs = [...new Set(g.sites.filter((s) => s.owner === t).map((s) => s.region))].filter((r) => g.sites.some((s) => s.owner === me && s.region === r)); if (rs.length) b += `<h4>Percevoir ses impôts (diwani) · ${DIWANI_COST} or</h4><div class="btns">${rs.map((r) => act('diwani', esc(g.regions[r].name), JSON.stringify({ region: r }).replace(/"/g, '&quot;'))).join('')}</div>`; }
-      const mine = [...new Set(g.sites.filter((s) => s.owner === me && s.res && s.lv.res > 0).map((s) => s.res))];
-      if (mine.length) b += `<h4>Proposer une ressource</h4><div class="btns">${mine.map((r) => act('trade', RESOURCES[r].name, JSON.stringify({ res: r }).replace(/"/g, '&quot;'))).join('')}</div>`;
+      { const R = [...g.routesOf(me).filter((r) => g.sites[r.b].owner === t).map((r) => ['→', r]), ...g.routesOf(t).filter((r) => g.sites[r.b].owner === me).map((r) => ['←', r])]; if (R.length) b += '<h4>Commerce entre vous</h4>' + R.map(([d, r]) => `<div class="row"><small>${d} ${RESOURCES[r.res].name} : ${esc(g.sites[r.a].name)} – ${esc(g.sites[r.b].name)}</small><small class="${r.stop ? 'neg' : 'pos'}">${r.stop ? esc(r.stop) : `${n0(r.v || 0)} or`}</small></div>`).join(''); }
       const why = g.canDeclare(me, t);
       b += `<h4>Guerre</h4><div class="btns"><button data-act="declare" class="danger ${why ? 'dis' : ''}" ${why ? `data-why="${esc(why)}"` : ''}>Déclarer la guerre</button></div><div class="muted small">${g.warMotive(me, t) ? 'Motif : ' + esc(g.warMotive(me, t)) : 'Sans motif valable, votre réputation en souffrira.'}</div>`;
       const cancels = [];
@@ -595,7 +604,7 @@ export class UI {
     return {
       view(d) { const v = d.view; if (this.view === v) return this.closeSheet(); this.g.selected = null; this.multiMode = false; this.open(v); },
       close() { this.closeSheet(); },
-      tab(d) { this.tab = d.t; this.renderSheet(); },
+      tab(d) { this.tab = d.t; this.renderSheet(); this.renderer.requestDraw(); },
       endTurn() { this.doEndTurn(); },
       siteStep(d) { const list = this.siteOrder(); const i = list.findIndex((s) => s.index === g.selected); const n = list[(i + Number(d.d) + list.length) % list.length]; this.goSite(n.index); },
       goSite(d) { this.goSite(Number(d.i)); },
@@ -661,8 +670,12 @@ export class UI {
       openEmb(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); const r = g.openEmb(g.player, this.diploTarget); this.toast(r.ok ? 'Ambassade ouverte' : r.reason); },
       closeEmb() { if (confirm('Fermer cette ambassade ?')) g.closeEmb(g.player, this.diploTarget, 'rappel'); },
       gift(d) { const v = g.giveGold(g.player, this.diploTarget, Number(d.n)); this.toast(v ? `Relation +${Math.round(v)}` : 'Don impossible'); },
-      openConvoy(d) { if (!g.openConvoy(Number(d.a), Number(d.b))) this.toast('Or insuffisant'); },
-      closeConvoy(d) { g.closeConvoy(Number(d.k)); },
+      openRoute(d) { const x = this.tradeIdeasNow()[Number(d.k)]; if (!g.openRoute(x)) this.toast('Or insuffisant'); },
+      siteRoute(d) { const x = (this._sr || [])[Number(d.k)]; this.toast(g.openRoute(x) ? 'Route ouverte' : g.routesOf(g.player).length >= g.tradeMax(g.player) ? 'Tous vos marchands sont occupés' : 'Or insuffisant'); },
+      siteTrade() { this._sr = g.tradeFrom(g.player, g.selected, 4); this._srAt = g.selected; this.renderSheet(); },
+      closeRoute(d) { g.closeRoute(Number(d.k)); },
+      toll(d) { g.setToll(g.player, Number(d.v)); },
+      autoTrade() { const p = this.me(); p.autoTrade = !p.autoTrade; this.renderSheet(); },
       exped() { if (!g.launchExped()) this.toast('Or insuffisant'); },
       course() { g.setCourse(g.selected, !g.sites[g.selected].course); },
       cartaz() { g.setCartaz(g.player, !this.me().cartaz); },
@@ -686,7 +699,6 @@ export class UI {
       propose(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); const opts = d.opts ? JSON.parse(d.opts.replace(/&quot;/g, '"')) : {}; const r = g.propose(d.type, g.player, this.diploTarget, opts); this.toast(r.ok ? 'Accepté' : r.reason); },
       declare(d, el) { if (el.dataset.why) return this.toast(el.dataset.why); if (confirm(`Déclarer la guerre à ${POLITIES[this.diploTarget].short} ?`)) g.declareWar(g.player, this.diploTarget); g.recompute(); g.emit(true); },
       cancelTreaty(d) { g.cancelTreaty(d.k, g.player, this.diploTarget); },
-      cancelTrade(d) { g.cancelTreaty('trade', d.a, d.b, d.r); },
       async refresh() {
         $('layerMenu').hidden = true; this.toast('Mise à jour…');
         try { if (g.save) g.save(); } catch (e) {}
