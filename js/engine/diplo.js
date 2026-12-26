@@ -266,6 +266,27 @@ export const diplo = {
     return null;
   },
 
+  /** Effet d'un don d'or : dépend de la richesse de celui qui reçoit ; des dons rapprochés comptent de moins en moins. */
+  giftGain(from, to, gold) {
+    const p = this.pair(from, to), q = this.polities[to], ref = 300 + 1.2 * Math.max(0, q.income || 0);
+    const worn = p.gift ? p.gift.v * Math.pow(0.92, this.t - p.gift.t) : 0;
+    return Math.min(100 - p.rel, (30 * gold) / (gold + ref) / (1 + worn / 12));
+  },
+  canGift(from, to, gold) {
+    const no = (reason) => ({ ok: false, reason });
+    if (from === to || !this.polities[from]?.alive || !this.polities[to]?.alive) return no('Impossible');
+    if (this.atWar(from, to)) return no('En guerre : négociez d’abord la paix');
+    if (this.polities[from].gold < gold) return no('Or insuffisant');
+    return this.giftGain(from, to, gold) < 1 ? no('Un don de plus ne changerait rien pour l’instant') : { ok: true };
+  },
+  giveGold(from, to, gold) {
+    if (!(gold > 0) || !this.canGift(from, to, gold).ok) return 0;
+    const p = this.pair(from, to), v = this.giftGain(from, to, gold), worn = p.gift ? p.gift.v * Math.pow(0.92, this.t - p.gift.t) : 0;
+    this.polities[from].gold -= gold; this.polities[to].gold += gold;
+    p.rel = clamp(p.rel + v, -100, 100); p.gift = { v: worn + v, t: this.t };
+    this.recompute(); this.emit(true); return v;
+  },
+
   diploMonth(notes) {
     this.pactMonth(notes);
     this.statecraftMonth(notes);
