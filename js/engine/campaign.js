@@ -108,7 +108,7 @@ export const campaign = {
     if (land.filter((f) => f.role !== 'camp').length < lim) for (const s of owned.map((s) => [dist(s, B), s]).filter(([d]) => d < 26).sort((a, b) => a[0] - b[0]).map((x) => x[1])) {
       if (made >= 8) break;
       const units = this.garrisonUnits(s).filter((u) => u.cls !== 'ship'), front = this.neighborsAtWar(pid, s), need = front ? Math.max(1, Math.ceil((s.lv.def + s.wall) / 3)) : 1; if (units.length < need + 1) continue;
-      const g = this.generalsOf(pid).find((x) => !x.force) || (this.generalsOf(pid).length < Math.min(10, 4 + owned.length / 30) ? this.newGeneral(pid) : null);
+      const g = this.generalsOf(pid).find((x) => !x.force) || (this.generalsOf(pid).length < Math.min(10, 4 + owned.length / 30) && this.courtRoom(pid) > 0 ? this.newGeneral(pid) : null);
       land.push(this.createForce(pid, units.slice(need).map((u) => u.id), s.index, g ? g.id : null)); made++;
     }
     const idle = (f) => this.forces.has(f.id) && f.at != null && f.mode !== 'siege' && !f.route.length;

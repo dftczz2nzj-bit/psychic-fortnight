@@ -9,7 +9,7 @@ CAT = json.load(open('tools/sprites.json'))
 TAB = {e[0]: e[4] for e in CAT}
 HAVE = json.load(open('tools/sprites_have.json'))
 ANIMAL = {e[0] for e in CAT if e[4] in ('beasts', 'sea')}
-DEST = {'buildings': 'assets/v2/buildings', 'resources': 'assets/v2/resources', 'portraits': 'assets/v2/portraits',
+DEST = {'fonds': 'assets/v2/fonds', 'galantes': 'assets/v2/galantes', 'evenements': 'assets/v2/evenements', 'buildings': 'assets/v2/buildings', 'resources': 'assets/v2/resources', 'portraits': 'assets/v2/portraits',
         'terrain': 'assets/v2/decor', 'beasts': 'assets/v2/decor', 'sea': 'assets/v2/decor', 'instr': 'assets/v2/decor', 'ships': 'assets/v2/decor'}
 SRC = {'buildings': 'assets/v2/buildings_src', 'resources': 'assets/v2/resources_src', 'portraits': 'assets/v2/portraits_src', 'decor': 'assets/v2/decor_src'}
 
@@ -18,7 +18,7 @@ def split(stem):
     return (m.group(1), int(m.group(2))) if m and m.group(1) in TAB else (stem, 1)
 
 def outname(tab, key, v):
-    if tab in ('buildings', 'resources', 'portraits'): return f'{key}_{v}'
+    if tab in ('buildings', 'resources', 'portraits', 'fonds', 'galantes', 'evenements'): return f'{key}_{v}'
     return key if v == 1 else f'{key}_{v}'   # décors : v1 sans suffixe
 
 def remove(stem):
@@ -60,6 +60,9 @@ for zp in sys.argv[1:]:
             tab = TAB.get(key)
             if not tab: print('clé inconnue', b); continue
             todo.setdefault(tab, []).append((f, key, v))
+for tab in ('fonds', 'galantes', 'evenements'):   # images avec leur décor : jamais détourées
+    for f, key, v in todo.pop(tab, []):
+        n = f'{key}_{v}'; os.makedirs(DEST[tab], exist_ok=True); Image.open(f).convert('RGB').save(f'{DEST[tab]}/{n}.webp', 'WEBP', quality=86, method=4); HAVE[n] = f'{DEST[tab]}/{n}.webp'
 for tab, lst in todo.items():
     sd = SRC['decor' if tab not in SRC else tab]; os.makedirs(sd, exist_ok=True); os.makedirs(DEST[tab], exist_ok=True)
     stage = tempfile.mkdtemp(prefix='stage_')
@@ -80,7 +83,7 @@ for tab, lst in todo.items():
     print(tab, len(lst), 'images')
 json.dump(HAVE, open('tools/sprites_have.json', 'w'), ensure_ascii=False, indent=0)
 json.dump(CAT, open('tools/sprites.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-for tab, pre in (('buildings', 'b_'), ('resources', 'r_'), ('portraits', 'p_')):
+for tab, pre in (('buildings', 'b_'), ('resources', 'r_'), ('portraits', 'p_'), ('fonds', 'f_'), ('galantes', 'i_'), ('evenements', 'e_')):
     ks = sorted(k for k, p in HAVE.items() if p.startswith(DEST[tab] + '/'))
     if os.path.isdir(DEST[tab]): json.dump(ks, open(f'{DEST[tab]}/manifest.json', 'w'))
 print('ok', len(HAVE), 'sprites')

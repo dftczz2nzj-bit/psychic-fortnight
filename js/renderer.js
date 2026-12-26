@@ -19,7 +19,7 @@ import { drawSeasonSprites } from './saisonsprites.js';
 import { calquesView, renderCalque, calqueSig } from './calques.js';
 import { TileCache, renderBase } from './livetiles.js';
 import { yearClimate, weather, regionAt } from './climat.js';
-import { siteBuildingKey } from './icons.js';
+import { siteBuildingKey, crossKey } from './icons.js';
 import { drawLevelBadge, onUnitLoad } from './unitsprites.js';
 import { reliefKey } from './relief_keys.js';
 import { loadDecorSprites, decorKey, mountKey, decorImg, assignVariants, DECOR_MAP, SHIP_BY, FAUNA, SEA_KINDS } from './decorsprites.js';
@@ -849,6 +849,7 @@ export class MapRenderer {
     }
     const { ctx, cam } = this, v = [cam.cx - cam.w / 2 / s - 1, cam.cy - cam.h / 2 / s - 1, cam.cx + cam.w / 2 / s + 1, cam.cy + cam.h / 2 / s + 1];
     const mo = this.season >= 0 ? this.season : ((window.__jeu && window.__jeu.game && window.__jeu.game.month) || 0);
+    const posed = [];   // images déjà posées : pas deux qui se touchent
     ctx.save(); world();
     for (const b of this._brs) {
       if (b.x < v[0] || b.x > v[2] || b.y < v[1] || b.y > v[3]) continue;
@@ -858,6 +859,12 @@ export class MapRenderer {
       if (b.imp >= 0.38) type = w.T < -6 ? 'glace' : (b.ri >= 3 && w.flood < 0.3 ? 'pontons' : 'bac');
       else if (b.imp >= 0.27) type = w.flood > 0.3 ? 'bac' : b.ri >= 2 ? 'pont' : w.T < -8 ? 'glace' : 'gue';
       else type = 'pont';
+      // image de la région, une fois assez près et si elle est livrée ; sinon le dessin au trait
+      const ck = s >= 20 ? crossKey(type, b.la, b.lo) : null;
+      if (ck) {
+        let im = this.bimgs.get(ck); if (!im) { im = new Image(); im.onload = () => this.requestDraw(); im.src = `assets/v2/buildings/${ck}_1.webp?v=8`; this.bimgs.set(ck, im); }
+        const w = clamp(s * (0.3 + b.imp * 0.4), 11, 36); if (im.complete && im.naturalWidth && !posed.some((q) => Math.abs(q.x - b.x) * s < w * 1.15 && Math.abs(q.y - b.y) * s < w * 0.8)) { posed.push(b); const h = w * im.naturalHeight / im.naturalWidth; ctx.save(); ctx.translate(b.x, b.y); ctx.scale(1 / s, 1 / s); ctx.globalAlpha = 0.95; ctx.drawImage(this.softImg(ck, im, w), -w / 2, -h * 0.62, w, h); ctx.restore(); continue; }
+      }
       const rw = (1.1 + b.imp * (2.6 + s * 0.085)) / s, L = Math.max(0.16, rw * 2.1 + 0.08), W = 0.09;
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang); ctx.globalAlpha = 0.95; ctx.lineWidth = 1.3 / s; ctx.strokeStyle = '#4b3a22'; ctx.fillStyle = '#e4d6b2';
       if (type === 'pont' || type === 'pontons') {

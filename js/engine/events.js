@@ -1,5 +1,4 @@
 // Événements historiques : naissance de puissances, guerres décisives. Chacun ne se produit qu'une fois.
-import { GENERALS, GOVERNORS } from '../data/people.js';
 import { clamp } from './util.js';
 
 // [id, ère, année, mois (0 = janvier), fonction]
@@ -72,12 +71,7 @@ export const events = {
       s.owner = id; this._ov++; s.siege = null; s.conquered = 12; s.queue = []; s.content = Math.min(s.content, 55);
     }
     p.gold = Math.round(300 + 9 * this.points(id, true));
-    for (const g of GENERALS) if (g.k === id && !this.gen.has(g.id)) this.gen.set(g.id, { ...g, xp: 0, owner: null, force: null, status: 'free', wounds: 0 });
-    for (const v of GOVERNORS) if (v.k === id && !this.gov.has(v.id)) this.gov.set(v.id, { ...v, xp: 0, owner: null, region: null, status: 'free' });
-    const gs = [...this.gen.values()].filter((x) => x.k === id).sort((a, b) => b.lvl - a.lvl);
-    if (gs[0]) { gs[0].owner = id; gs[0].status = 'hired'; }
-    const vs = [...this.gov.values()].filter((x) => x.k === id).sort((a, b) => b.lvl - a.lvl);
-    if (vs[0]) { vs[0].owner = id; vs[0].status = 'hired'; }
+    this.addHistoric(id); if (this.courtOf(id).length < 3) this.firstCourt(id);
     this.initArmiesFor(id);
     this.dirty = true;
     this.pendingNotes && this.pendingNotes.push({ type: 'diplo', text });

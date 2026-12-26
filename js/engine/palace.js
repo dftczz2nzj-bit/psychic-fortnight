@@ -5,9 +5,9 @@ import { clamp } from './util.js';
 
 /** Bâtiments du palais. nat : avantages par niveau (mêmes clés que les ressources) ; cult : cultures qui peuvent le bâtir ; euro : demande une puissance européenne amicale. */
 export const PALACE = {
-  academie: { name: 'Académie militaire', text: (n) => `généraux sans armée : +${1.5 * n} exp. par mois · combats : +${25 * n} % d’expérience` },
+  academie: { name: 'Académie militaire', text: (n) => `officiers à la cour : tactique enseignée · combats : +${25 * n} % d’expérience` },
   cartes: { name: 'Atelier de cartes marines', port: true, text: (n) => `flottes +${10 * n} % de vitesse · commerce par mer +${10 * n} %${n > 2 ? ' · haute mer ouverte' : ' · niveau 3 : haute mer'}` },
-  gouverneurs: { name: 'École des gouverneurs', text: (n) => `gouverneurs en poste : +${n} exp. par mois` },
+  gouverneurs: { name: 'École des gouverneurs', text: (n) => `gouverneurs en poste : apprennent ${40 * n} % plus vite` },
   monnaie: { name: 'Hôtel des monnaies', nat: { cityGold: 4 }, text: (n) => `impôts des villes +${4 * n} %` },
   arsenal: { name: 'Arsenal royal', nat: { artCost: -8, upkeep: -2 }, text: (n) => `artillerie −${8 * n} % · entretien −${2 * n} %` },
   bourse: { name: 'Bourse de commerce', cult: ['eu'], nat: { trade: 8, portGold: 4 }, text: (n) => `commerce +${8 * n} % · ports mieux taxés` },
@@ -90,20 +90,16 @@ export const palace = {
         notes.push({ type: 'gov', p: [pid], text: `${N} adopte la culture ${(CULTURES[c]?.name || c).toLowerCase()}${me ? ' : choisissez votre drapeau au palais' : ''}` });
       }
     }
-    for (const g of this.gen.values()) if (g.owner && g.status === 'hired' && !g.force && g.lvl < 10) { const n = this.palaceLv(g.owner, 'academie'); if (n) this.gainXp(g, 1.5 * n, true); }
-    for (const v of this.gov.values()) {
-      if (!v.owner || v.status !== 'hired' || v.region == null || v.lvl >= 10) continue; v.xp = (v.xp || 0) + 0.5 + this.palaceLv(v.owner, 'gouverneurs');
-      if (v.xp >= 12 * v.lvl) { v.xp -= 12 * v.lvl; v.lvl++; const k = ['admin', 'build', 'order'].sort((a, b) => v[a] - v[b])[0]; v[k] = Math.min(10, v[k] + 1); if (v.owner === this.player) notes.push({ type: 'gov', text: `${v.name} passe au niveau ${v.lvl}` }); }
-    }
+    this.importMonth(notes); this.courtMonth(notes);
   },
 
   // ---------- IA ----------
   aiPalace(pid, owned) {
     const p = this.polities[pid], C = this.capitalOf(pid); if (C == null || this.t < 12) return;
-    if (this.t % 12 === 0) {   // chaque gouverneur libre reçoit la plus grande région sans gouverneur
+    if (this.t % 6 === 0) {   // chaque gouverneur libre reçoit la plus grande région sans gouverneur ; on garde le meilleur homme de guerre en réserve
       const R = {}; for (const s of owned) if (s.kind !== 'pont') R[s.region] = (R[s.region] || 0) + s.pop;
       for (const [r, c] of Object.entries(p.gov)) if (c.gov && !R[r]) this.setGovernor(pid, r, null);
-      const free = this.governorsOf(pid).filter((v) => v.region == null).sort((a, b) => b.lvl - a.lvl), L = Object.keys(R).filter((r) => !p.gov[r]?.gov).sort((a, b) => R[b] - R[a]);
+      const res = this.idleOf(pid, 'war')[0], free = this.idleOf(pid, 'gov').filter((v) => this.talent(v, 'gov') >= 3 && (v !== res || this.talent(v, 'gov') >= this.talent(v, 'war'))), L = Object.keys(R).filter((r) => !p.gov[r]?.gov).sort((a, b) => R[b] - R[a]);
       for (const v of free) { const r = L.shift(); if (r == null) break; this.setGovernor(pid, +r, v.id); }
     }
     if (p.camp || p.gold < 4500 || this.rand() > 0.12) return;

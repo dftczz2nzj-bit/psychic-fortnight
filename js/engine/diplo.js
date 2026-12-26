@@ -91,6 +91,7 @@ export const diplo = {
     if (p.pirate && p.pirate.by === b && p.pirate.t > this.t - 12) return 'Piraterie';
     if (p.spy && p.spy.by === b && p.spy.t > this.t - 12) return 'Ambassadeur démasqué';
     if (p.incident && p.incident.by === a && p.incident.t > this.t - 12) return 'Incident diplomatique';
+    if (p.plead?.by === a && p.plead.t > this.t - 12) return 'Appel de marchands persécutés';
     if (p.toll > this.t - 6 && this.polities[b].cartaz) return 'Péages maritimes';
     if (p.rel < -30) return 'Hostilité ancienne';
     if (this.adjacentPolities(a, b)) return 'Frontière contestée';

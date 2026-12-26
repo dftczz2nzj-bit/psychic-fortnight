@@ -78,7 +78,7 @@ export const ai = {
       const L = owned.flatMap((s) => this.garrisonUnits(s)).sort((a, b) => this.unitUpkeep(b) - this.unitUpkeep(a)); let gap = -p.net * 0.15;
       for (let i = 0; i < Math.min(40, L.length) && (i === 0 || gap > 0); i++) { gap -= this.unitUpkeep(L[i]); this.removeUnit(L[i].id); }
     }
-    this.aiEmbassies(pid); this.aiEnvoys(pid);
+    this.aiEmbassies(pid); this.aiCourtiers(pid, owned); this.aiEnvoys(pid); this.aiGifts(pid);
     this.aiDiplomacy(pid, prof, notes);
     owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;
     this.aiPact(pid, owned, notes);
@@ -288,8 +288,6 @@ export const ai = {
         if (best) this.aiOrder(best, s.index);
       }
     }
-    // un général pour chaque force
-    for (const f of mine) if (!f.general && f.at != null) { const g = this.generalsOf(pid).find((x) => !x.force); if (g) this.assignGeneral(f.id, g.id); }
     // formation d'une force avec les garnisons excédentaires
     if (wars.length && mine.length < this.maxForces(pid, owned)) {
       for (const s of owned) {
@@ -297,7 +295,7 @@ export const ai = {
         const units = this.garrisonUnits(s).filter((u) => u.cls !== 'ship');
         if (units.length >= need + 1) {
           const take = units.slice(need).map((u) => u.id);
-          const g = this.generalsOf(pid).find((x) => !x.force) || (this.generalsOf(pid).length < 4 ? this.newGeneral(pid) : null);
+          const g = this.generalsOf(pid).find((x) => !x.force) || (this.generalsOf(pid).length < 4 && this.courtRoom(pid) > 0 ? this.newGeneral(pid) : null);
           this.createForce(pid, take, s.index, g ? g.id : null);
           break;
         }
@@ -394,6 +392,7 @@ export const ai = {
     const add = (a) => A.push(a);
     if (p.net < 0) add({ id: 'gold', type: 'gold', prio: 3, text: `Trésor en déficit : ${Math.round(p.net)} or par mois`, view: 'royaume' });
     if (p.unpaid > 0) add({ id: 'pay', type: 'gold', prio: 1, text: `Soldes impayées depuis ${p.unpaid} mois`, view: 'royaume' });
+    for (const x of this.courtOf(me)) if (x.loy < 30) add({ id: 'loy' + x.id, type: 'gov', prio: 2, person: x.id, text: `${x.name} perd patience (loyauté ${Math.round(x.loy)})` });
     for (const s of this.sites) {
       if (s.owner !== me || s.kind === 'pont') continue;
       if (s.siege) add({ id: 'siege' + s.index, type: 'siege', prio: 1, site: s.index, text: `${s.name} est assiégée` });
@@ -437,7 +436,7 @@ export const ai = {
     this.monthEconomy(notes);
     this.metropoleMonth(notes);
     this.palaceMonth(notes);
-    this.tradeMonth(notes);
+    this.tradeMonth(notes); this.netMonth(notes);
     this.payMonth(notes);
     this.diploMonth(notes);
     // des troupes sans navire au large sont perdues
@@ -472,9 +471,8 @@ export const ai = {
       p.gold += p.net || 0;
       if (p.gold < 0) {
         p.gold = 0; p.unpaid++;
-        for (const g of this.generalsOf(pid)) if (g.k !== pid && p.unpaid >= 2) {
-          if (g.force) { const f = this.forces.get(g.force); if (f) f.general = null; }
-          g.force = null; g.owner = null; g.status = 'free';
+        for (const g of this.courtOf(pid)) if (g.k !== pid && p.unpaid >= 2) {
+          this.vacate(g); g.owner = null; g.status = 'free';
           if (pid === this.player) notes.push({ type: 'gold', text: `${g.name} quitte votre service (solde impayée)` });
         }
         if (p.unpaid >= 3) {
@@ -509,8 +507,8 @@ export const ai = {
       v: 2, era: this.era, player: this.player, seed: this.seed, t: this.t, nextId: this.nextId, noCore: this.noCore || 0, endless: !!this.endless, hadCore: this.hadCore, evDone: [...(this.evDone || [])], knownReg: [...(this.knownReg || [])],
       sites: this.sites.map((s) => { const o = {}; for (const k of SF) o[k] = s[k]; return o; }),
       demands: this.demands || [], polities: this.polities, units: [...this.units.values()], forces: [...this.forces.values()],
-      gen: [...this.gen.values()], gov: [...this.gov.values()], pairs: [...this.pairs.values()],
-      vis: this.vis ? [...this.vis] : null, known: this.known, history: this.history, reports: this.reports.slice(0, 10), over: this.over, embV: this.embV || 0, straitHold: this.straitHold || {}, envoys: this.envoys, envGone: this.envGone,
+      gen: [...this.gen.values()], pairs: [...this.pairs.values()],
+      vis: this.vis ? [...this.vis] : null, known: this.known, history: this.history, reports: this.reports.slice(0, 10), chron: this.chron || [], nets: this.nets, netHold: this.netHold, netInv: this.netInv, quarts: this.quarts, over: this.over, embV: this.embV || 0, straitHold: this.straitHold || {},
     };
   },
   save() { try { if (typeof localStorage !== 'undefined') localStorage.setItem('inde2_save', JSON.stringify(this.saveData())); } catch (e) { /* plein */ } },
@@ -518,12 +516,12 @@ export const ai = {
     if ((d.v || 1) < 2 && d.sites.length === 1505) d = migrate1(d);
     this.start(d.era, d.player, d.seed);
     d.sites.forEach((o, i) => Object.assign(this.sites[i], o)); this._ov++; this._lc = null;
-    this.envoys = d.envoys || []; this.mergeSpies(); this.envGone = d.envGone || []; this.demands = d.demands || []; this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.endless = !!d.endless; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
+    this.demands = d.demands || []; this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.endless = !!d.endless; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
     this.units = new Map(d.units.map((u) => [u.id, u])); this.forces = new Map(d.forces.map((f) => [f.id, f]));
-    this.gen = new Map(d.gen.map((g) => [g.id, g])); this.gov = new Map(d.gov.map((g) => [g.id, g]));
+    this.loadPeople(d);
     this._lc = null; this._pw = null;
     this.pairs = new Map(d.pairs.map((p) => [p.a < p.b ? `${p.a}|${p.b}` : `${p.b}|${p.a}`, p]));
-    this.vis = Uint8Array.from(d.vis); this.known = d.known; this.history = d.history; this.reports = d.reports; this.over = d.over;
+    this.vis = Uint8Array.from(d.vis); this.known = d.known; this.history = d.history; this.reports = d.reports; this.chron = d.chron || []; if (d.nets) { this.nets = d.nets; this.netHold = d.netHold || {}; this.netInv = d.netInv || []; this.quarts = d.quarts || {}; } this._np = null; this.over = d.over;
     this.rng = ((s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; })(d.seed * 31 + d.t);
     for (const s of this.sites) s.building = displayBuilding(s);
     for (const p of Object.values(this.polities)) delete p.convoys; for (const p of this.pairs.values()) delete p.trade; this.straitHold = d.straitHold || {};

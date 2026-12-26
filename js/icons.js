@@ -39,6 +39,7 @@ const SETS = {
   urb: { eu: 'eu', ar: 'ar', pe: 'pe', hi: 'hi', sk: 'sk', zh: 'zh', ko: 'ko', ja: 'ja', no: 'no', bu: 'bu', ma: 'ma', af: 'af' },
   fort: { eu: 'eu', ar: 'ar', pe: 'mu', hi: 'hi', sk: 'hi', zh: 'zh', ko: 'ko', ja: 'ja', no: 'no', bu: 'as', ma: 'ma', af: 'af' },
   def: { eu: 'eu', ar: 'ar', pe: 'mu', hi: 'mu', sk: 'mu', zh: 'zh', ko: 'zh', ja: 'ja', no: 'zh', bu: 'zh', ma: 'ar', af: 'ar' },
+  port: { eu: 'eu', ar: 'ar', pe: 'ar', af: 'ar', hi: 'in', sk: 'in', zh: 'zh', ko: 'zh', ja: 'ja', no: 'zh', bu: 'ma', ma: 'ma' },
   rel: { eu: 'eu', ar: 'mu', pe: 'mu', hi: 'hi', sk: 'sk', zh: 'zh', ko: 'zh', ja: 'ja', no: 'no', bu: 'bu', ma: 'mu', af: 'af' },
 };
 export const buildingKey = (cat, culture, lv) => {
@@ -55,7 +56,11 @@ export function siteBuildingKey(site) {
     const n = { none: 1, fort: 2 }[site.building] || 3, la = site.lat, lo = site.lon;
     // style selon la région : Himalaya, Asie de l'Est, Asie du Sud-Est, sinon Perse / Inde / monde ottoman
     const st = la >= 27 && lo >= 70 && lo <= 100 ? 'hm' : lo >= 100 && la >= 22 ? 'ea' : lo >= 95 && la < 22 ? 'sea' : 'pm';
-    for (const k of [`b_pont_${st}_${n}`, `b_pont_${n}`]) if (BIMG.has(k)) return k;
+    // styles plus précis dès que leurs images existent : Afrique et Nil, Inde ; gués et bacs (« Passage ») ont leur propre image
+    const af = (lo < 44 && la < 25) || (la < 12 && lo < 52), inde = lo >= 68 && lo < 95 && la < 27, steppe = la >= 38 && lo >= 45 && lo <= 118, nm = site.name || '';
+    if (/^Gué /.test(nm)) { const k = `b_gue_${af ? 'af' : steppe || st === 'pm' ? 'st' : st === 'sea' ? 'ea' : st}`; if (BIMG.has(k)) return k; }
+    if (/^Passage /.test(nm)) { const k = `b_bac_${af ? 'af' : st}`; if (BIMG.has(k)) return k; }
+    for (const k of [...(af ? [`b_pont_af_${n}`] : inde ? [`b_pont_in_${n}`] : []), `b_pont_${st}_${n}`, `b_pont_${n}`]) if (BIMG.has(k)) return k;
     return null;
   }
   if (site.kind !== 'ville') {
@@ -75,6 +80,21 @@ export function siteBuildingKey(site) {
   }
   return buildingKey('urb', cult, 1) || null;
 }
+/** Première image livrée parmi ces clés, ou null. */
+export const haveB = (...keys) => keys.find((x) => BIMG.has(x)) || null;
+/** Petite traversée d'une route : pont, pontons, gue, bac ou glace, dans le style de la région ; null tant que l'image n'existe pas. */
+export function crossKey(type, la, lo) {
+  const af = (lo < 44 && la < 25) || (la < 12 && lo < 52), inde = lo >= 68 && lo < 95 && la < 27, steppe = la >= 38 && lo >= 45 && lo <= 118;
+  const st = la >= 27 && lo >= 70 && lo <= 100 ? 'hm' : lo >= 100 && la >= 22 ? 'ea' : lo >= 95 && la < 22 ? 'sea' : 'pm';
+  if (type === 'pontons') return haveB('b_pontons'); if (type === 'glace') return haveB('b_glace');
+  if (type === 'gue') return haveB(`b_gue_${af ? 'af' : steppe || st === 'pm' ? 'st' : st === 'sea' ? 'ea' : st}`);
+  if (type === 'bac') return haveB(`b_bac_${af ? 'af' : st}`);
+  return haveB(...(af ? ['b_pont_af_1'] : inde ? ['b_pont_in_1'] : []), `b_pont_${st}_1`);
+}
+/** Image d'un bâtiment nommé (palais, monument, quartier), ou '' tant qu'elle n'est pas dessinée. */
+export const bImg = (...keys) => { const k = keys.find((x) => BIMG.has(x)); return k ? `<img class="bimg" loading="lazy" src="assets/v2/buildings/${k}_1.webp?v=8" alt="">` : ''; };
+/** Quartier marchand, selon la confrérie qui le tient et son niveau (1 à 3). */
+export const quartImg = (net, n) => { return bImg(...[3, 2, 1].filter((x) => x <= n).map((x) => `b_quart_${net}_${x}`)); };
 export const catIcon = (cat, culture = 'hi', lv = 0) => {
   const key = buildingKey(cat, culture, lv);
   if (!key) return cat === 'rel' ? REL[culture] || REL.hi : BASE[cat] || BASE.res;

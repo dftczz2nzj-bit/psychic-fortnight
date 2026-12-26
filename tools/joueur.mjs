@@ -60,21 +60,31 @@ function state() {
   if (g.t % 3 === 0) { const R = {}; for (const s of o) if (s.kind !== 'pont') R[s.region] = (R[s.region] || 0) + s.pop;
     for (const [r, c] of Object.entries(p.gov)) if (c.gov && !R[r]) g.setGovernor(me, +r, null);
     const L = Object.keys(R).filter((r) => !p.gov[r]?.gov).sort((a, b) => R[b] - R[a]);
-    for (const r of L) { let v = g.governorsOf(me).filter((x) => x.region == null).sort((a, b) => b.order + b.admin - a.order - a.admin)[0]; if (!v && p.gold > 1500) { v = [...g.gov.values()].filter((x) => x.status === 'free' && g.hireCost(x, me) < p.gold * 0.2).sort((a, b) => b.order + b.admin - a.order - a.admin)[0]; if (v && !g.hireGovernor(v.id)) v = null; } if (!v) break; g.setGovernor(me, +r, v.id); } }
-  if (g.t % 6 === 0 && p.gold > 1500 && g.generalsOf(me).length < 6 + o.length / 40) { const x = [...g.gen.values()].filter((v) => v.status === 'free').sort((a, b) => b.tact + b.lvl - a.tact - a.lvl)[0]; if (x) g.hireGeneral(x.id); }
-  for (const x of g.generalsOf(me)) if (x.points) g.autoSpend(x);
+    for (const r of L) { if (g.courtOf(me).filter((x) => x.region != null).length >= 2 + 0.4 * g.courtMax(me)) break; const v = g.idleOf(me, 'gov')[0]; if (!v || g.talent(v, 'gov') < 3) break; g.setGovernor(me, +r, v.id); Object.assign(g.regionCfg(me, +r), { pct: 0 }); } }
+  g.aiEmbassies(me); g.aiCourtiers(me, o); g.aiEnvoys(me); if (P().alive) { P().autoTrade = true; }
   g.setCourt(me, g.warsOf(me).length ? 'militaire' : 'noblesse');
   if (!p.palaceQ && p.gold > 3500) { const wish = ['temple', 'examens', 'monastere', 'daimyos', 'monnaie', 'gouverneurs', 'academie', 'arsenal']; for (let lv = 1; lv <= 3 && !p.palaceQ; lv++) for (const k of wish) { const c = g.canPalace(k, me); if (c.ok && c.lv === lv && c.cost < p.gold * 0.6) { g.buildPalace(k); break; } } }
   if (p.gold > 9000) { const b = o.filter((s) => g.canMonument(s.index, me).ok).sort((a, b) => b.pop - a.pop)[0]; if (b && g.canMonument(b.index, me).cost < p.gold * 0.7) g.buildMonument(b.index, me); }
 }
 function economy() { const o = own(), p = P(); for (let i = 0; i < 3; i++) g.aiClaim(me, own()); g.aiFortify(me, o); g.aiBuild(me, 'expansionniste', o); if (p.gold > 5000) g.aiBuild(me, 'marchand', o); p.expedT = g.t;   // pas d'expédition de prestige : les tributaires qu'elle rapporte ne pourraient plus être annexés
   g.aiNaval(me, o); g.aiColony(me, o); }
+/** Suivi de la cour (variable d'environnement COUR=1) : combien de personnes différentes servent, à quels postes, combien partent. */
+const vus = new Map(), COUR = !!process.env.COUR; let avant = new Set();
+function suivi() {
+  if (!COUR || !P().alive) return; const L = g.courtOf(me), now = new Set(L.map((x) => x.id));
+  for (const x of L) { const v = vus.get(x.id) || { t0: g.t, posts: {}, fam: x.fam, hist: !x.fictional }; v.t1 = g.t; const k = g.postOf(x); v.posts[k] = (v.posts[k] || 0) + 1; vus.set(x.id, v); }
+  for (const id of avant) if (!now.has(id)) { const x = g.gen.get(id), v = vus.get(id); v.fin = !x || x.status === 'dead' ? 'mort' : x.status === 'captive' ? 'captif' : 'parti'; } avant = now;
+  if (g.t % 120 && g.t !== 1) return; const n = {}, F = {}, W = g.facPower(me), nat = g.facGifts(me, g.nat[me]._have); for (const x of L) { const k = g.postOf(x); n[k] = (n[k] || 0) + 1; F[x.fam.slice(3)] = (F[x.fam.slice(3)] || 0) + 1; }
+  const V = [...vus.values()], svt = V.filter((v) => Object.keys(v.posts).some((k) => k !== 'cour' && k !== 'voyage'));
+  console.log(`  COUR ${g.date.year} ${L.length}/${g.courtMax(me)} postes ${JSON.stringify(n)} | vus ${V.length} dont en poste ${svt.length}, historiques ${V.filter((v) => v.hist).length}, morts ${V.filter((v) => v.fin === 'mort').length} partis ${V.filter((v) => v.fin === 'parti').length} captifs ${V.filter((v) => v.fin === 'captif').length} | loyauté ${Math.round(L.reduce((a, x) => a + x.loy, 0) / L.length)} niveau ${(L.reduce((a, x) => a + x.lvl, 0) / L.length).toFixed(1)} | factions ${Object.entries(F).map(([k, v]) => `${k} ${v} (${Math.round(100 * W[L.find((x) => x.fam.slice(3) === k).fam])} %, joie ${g.famJoy(me, L.find((x) => x.fam.slice(3) === k).fam)})`).join(', ')} | avantages ${Object.entries(nat).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')} | achats ${(P().imports || []).map((x) => x.res).join(',')} | commerce ${Math.round(P().tradeR || 0)} sans chef ${[...g.forces.values()].filter((f) => f.owner === me && !f.general).length}/${[...g.forces.values()].filter((f) => f.owner === me).length} | monde ${[...g.gen.values()].filter((x) => x.owner).length}`);
+}
 const t0 = Date.now();
 for (let i = 0; i < months && P().alive; i++) {
   const notes = g.pendingNotes = [];
   diplomacy(notes); war(notes); state(); g.campaignMonth(me, 'defensif', own(), notes); economy(); g.aiRecruit(me, 'expansionniste', own()); armies(notes);
   for (const f of [...g.forces.values()]) if (f.owner === me && f.mode === 'siege') g.negotiate(f.id);
   await g.endTurn(async () => undefined);
+  suivi();
   if (g.t % 60 === 0) { const n = g.sites.filter((s) => s.kind !== 'mer').length, big = g.alive().filter((q) => q.id !== me).sort((a, b) => g.points(b.id, true) - g.points(a.id, true)).slice(0, 3), p = P(), o = own();
     console.log(`${g.date.year} | ${me} ${(100 * o.length / n).toFixed(0)} % des lieux, poids ${(100 * g.points(me, true) / g.totalPoints()).toFixed(0)} % | or ${Math.round(p.gold)} net ${Math.round(p.net)} | force ${Math.round(g.power(me))} | content ${Math.round(o.reduce((a, s) => a + s.content, 0) / o.length)} | rép ${Math.round(p.rep)} | guerres ${g.warsOf(me).join(',')} | vassaux ${g.vassalsOf(me).length} | ${g.alive().length} royaumes : ${big.map((q) => q.id + ' ' + Math.round(100 * g.points(q.id, true) / g.totalPoints()) + ' % f' + Math.round(g.power(q.id))).join(', ')} | ${Math.round((Date.now() - t0) / g.t)} ms`); }
 }

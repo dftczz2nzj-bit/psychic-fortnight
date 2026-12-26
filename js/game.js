@@ -1,5 +1,9 @@
+import { intrigues } from './engine/intrigues.js';
 import { palace } from './engine/palace.js';
+import { networks } from './engine/networks.js';
+import { society } from './engine/society.js';
 import { embassy } from './engine/embassy.js';
+import { court } from './engine/court.js';
 import { envoys } from './engine/envoys.js';
 import { trade } from './engine/trade.js';
 import { naval } from './engine/naval.js';
@@ -17,7 +21,6 @@ import { ERAS, assignOwners, eraPolities } from './data/eras.js';
 import { assignResources, activeResource } from './data/resources.js';
 import { POP_MAX, TECH_REQ, displayBuilding } from './data/slots.js';
 import { cultureOf } from './data/cultures.js';
-import { GENERALS, GOVERNORS, fictional } from './data/people.js';
 import { mulberry, clamp, KM } from './engine/util.js';
 import { economy } from './engine/economy.js';
 import { war } from './engine/war.js';
@@ -53,9 +56,9 @@ export class Game {
     this.startYear = ERAS[era - 1].start;
     this.selected = null; this.multi = new Set();
     this.alerts = []; this.reports = []; this.history = [];
-    this.over = null; this.nextId = 1; this.evDone = new Set();
+    this.over = null; this.chron = []; this.nextId = 1; this.evDone = new Set();
     this.units = new Map(); this.forces = new Map();
-    this.demands = []; this.tolls = []; this.envoys = []; this.envGone = [];
+    this.demands = []; this.tolls = []; this._amb = null;
     this._ov = (this._ov || 0) + 1; this._bd = null; this._pts = null; this._tot = null; this._lc = null;   // caches (propriétaires, frontières, points)
     this.pairs = new Map(); this.lanes = new Map(); this.hot = new Map(); this._coast = null;
 
@@ -163,66 +166,10 @@ export class Game {
   freeSlots(s) { return s.slots - this.usedSlots(s); }
 
   initPeople() {
-    this.gen = new Map(); this.gov = new Map();
-    const present = new Set(Object.keys(this.polities));
-    for (const g of GENERALS) if (present.has(g.k)) this.gen.set(g.id, { ...g, xp: 0, owner: null, force: null, status: 'free', wounds: 0 });
-    for (const v of GOVERNORS) if (present.has(v.k)) this.gov.set(v.id, { ...v, xp: 0, owner: null, region: null, status: 'free' });
-    // chaque royaume démarre avec son meilleur général et son meilleur gouverneur
-    for (const p of Object.keys(this.polities)) {
-      const gs = [...this.gen.values()].filter((g) => g.k === p).sort((a, b) => b.lvl - a.lvl);
-      if (gs[0]) { gs[0].owner = p; gs[0].status = 'hired'; }
-      const vs = [...this.gov.values()].filter((v) => v.k === p).sort((a, b) => b.lvl - a.lvl);
-      if (vs[0]) { vs[0].owner = p; vs[0].status = 'hired'; }
-    }
-  }
-
-  newGeneral(polity) {
-    const pol = POLITIES[polity];
-    const f = fictional('general', this.cultOf(polity), this.nextId * 3 + polity.charCodeAt(0));
-    f.id = `fg${this.nextId++}`; f.k = polity;
-    const g = { ...f, xp: 0, owner: polity, force: null, status: 'hired', wounds: 0 };
-    this.gen.set(g.id, g);
-    return g;
-  }
-  newGovernor(polity) {
-    const pol = POLITIES[polity];
-    const f = fictional('governor', this.cultOf(polity), this.nextId * 5 + polity.charCodeAt(0));
-    f.id = `fv${this.nextId++}`; f.k = polity;
-    const v = { ...f, xp: 0, owner: polity, region: null, status: 'hired' };
-    this.gov.set(v.id, v);
-    return v;
-  }
-
-  /** Réserve de généraux et gouverneurs fictifs à engager : par civilisation, plafonnée (30 généraux dont 12 femmes, 25 gouverneurs dont 10 femmes). */
-  spawnPool() {
-    const CAP = { g: [28, 12], v: [15, 10] };
-    const reps = {};
-    for (const pid of Object.keys(this.polities)) { const c = POLITIES[pid].culture; if (c !== 'tr' && !reps[c]) reps[c] = pid; }
-    const cnt = {};
-    for (const [map, kind] of [[this.gen, 'g'], [this.gov, 'v']]) {
-      for (const x of map.values()) {
-        if (!x.fictional || x.status === 'dead') continue;
-        const c = POLITIES[x.k] ? POLITIES[x.k].culture : null; if (!c) continue;
-        const k = c + kind + (x.female ? 'f' : 'm'); const e = cnt[k] || (cnt[k] = { n: 0, free: 0 });
-        e.n++; if (x.status === 'free') e.free++;
-      }
-    }
-    for (const [c, pid] of Object.entries(reps)) {
-      for (const kind of ['g', 'v']) {
-        const nm = cnt[c + kind + 'm'] || { n: 0, free: 0 }, nf = cnt[c + kind + 'f'] || { n: 0, free: 0 };
-        if (nm.free + nf.free >= 2) continue;
-        const [cm, cf] = CAP[kind];
-        if (nm.n >= cm && nf.n >= cf) continue;
-        // alternance hommes / femmes en proportion des plafonds
-        const fem = nf.n < cf && (nm.n >= cm || nf.n / cf < nm.n / cm);
-        const k = this.nextId++;
-        const seed = fem ? 4 * (k + 1) : 4 * k + 1 + (k % 3);
-        const f = fictional(kind === 'g' ? 'general' : 'governor', c, seed);
-        f.female = fem; f.id = `${kind === 'g' ? 'fg' : 'fv'}${k}`; f.k = pid;
-        if (kind === 'g') this.gen.set(f.id, { ...f, xp: 0, owner: null, force: null, status: 'free', wounds: 0 });
-        else this.gov.set(f.id, { ...f, xp: 0, owner: null, region: null, status: 'free' });
-      }
-    }
+    this.initNets();
+    this.gen = this.gov = new Map();   // un seul vivier : généraux, gouverneurs, ambassadeurs (voir engine/court.js)
+    for (const k of Object.keys(this.polities)) this.addHistoric(k);
+    for (const k of Object.keys(this.polities)) this.firstCourt(k);
   }
 
   // ---------- accès ----------
@@ -244,4 +191,4 @@ export class Game {
   recompute() { if (this.busy) return; this.economyPreview(); this.refreshFog(); this.buildAlerts(); }
 }
 
-Object.assign(Game.prototype, economy, war, diplo, ai, campaign, splendor, fort, colony, pact, statecraft, naval, trade, embassy, envoys, palace, fog, events);
+Object.assign(Game.prototype, economy, war, diplo, ai, campaign, splendor, fort, colony, pact, statecraft, naval, trade, embassy, court, envoys, society, networks, intrigues, palace, fog, events);

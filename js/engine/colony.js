@@ -103,8 +103,8 @@ export const colony = {
       if (S < 2) continue;
       // colons répartis dans les trois premiers ports
       rank.slice(0, 3).forEach((s, i, a) => { const n = Math.round(SETTLERS[S] / a.length); s.pop += n; s.reserve += Math.round(n * 0.3); });
-      if (this.t % EVERY[S] === 0 && this.generalsOf(pid).length < 2 + 2 * S) { const g = this.newGeneral(pid); g.lvl = LVL[S]; for (const k of ['tact', 'siege', 'march', 'cha']) g[k] = Math.max(g[k], LVL[S] - 1 + Math.floor(this.rand() * 3)); g.trait = 'Envoyé de la métropole'; if (me) notes.push({ type: 'gov', text: `${g.name}, général de niveau ${g.lvl}, arrive de la métropole` }); }
-      if ((this.t + EVERY[S] / 2) % EVERY[S] === 0 && this.governorsOf(pid).length < 1 + 2 * S) { const v = this.newGovernor(pid); v.lvl = LVL[S]; for (const k of ['admin', 'build', 'order']) v[k] = Math.max(v[k], LVL[S] - 1 + Math.floor(this.rand() * 3)); v.trait = 'Envoyé de la métropole'; if (me) notes.push({ type: 'gov', text: `${v.name}, gouverneur de niveau ${v.lvl}, arrive de la métropole` }); }
+      if (this.t % EVERY[S] === 0 && this.generalsOf(pid).length < 2 + 2 * S && this.courtRoom(pid) > 0) { const g = this.newGeneral(pid); g.lvl = Math.max(g.lvl, LVL[S]); for (const k of ['tact', 'siege', 'march', 'cha']) g[k] = Math.max(g[k], LVL[S] - 1 + Math.floor(this.rand() * 3)); g.trait = 'Envoyé de la métropole'; if (me) notes.push({ type: 'gov', text: `${g.name}, général de niveau ${g.lvl}, arrive de la métropole` }); }
+      if ((this.t + EVERY[S] / 2) % EVERY[S] === 0 && this.governorsOf(pid).length < 1 + 2 * S && this.courtRoom(pid) > 0) { const v = this.newGovernor(pid); v.lvl = Math.max(v.lvl, LVL[S]); for (const k of ['admin', 'build', 'order']) v[k] = Math.max(v[k], LVL[S] - 1 + Math.floor(this.rand() * 3)); v.trait = 'Envoyé de la métropole'; if (me) notes.push({ type: 'gov', text: `${v.name}, gouverneur de niveau ${v.lvl}, arrive de la métropole` }); }
     }
   },
 };

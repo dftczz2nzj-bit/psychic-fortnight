@@ -45,6 +45,7 @@ export const fog = {
     const mine = new Set(this.allies(this.player));
     const sources = [];
     for (const s of this.sites) if (s.owner && mine.has(s.owner)) sources.push([s.x, s.y, (80 + 20 * s.lv.def + (s.lv.port ? 20 : 0)) / KM]);
+    for (const i of this.netEyes(this.player)) sources.push([this.sites[i].x, this.sites[i].y, 25 / KM]);   // nouvelles des confréries amies
     for (const f of this.forces.values()) if (mine.has(f.owner)) {
       const us = this.forceUnits(f); const [x, y] = this.forcePos(f);
       const cav = us.some((u) => u.cls === 'cav');

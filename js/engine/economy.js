@@ -42,22 +42,19 @@ export const economy = {
       const have = new Set();
       for (const s of this.sites) if (s.owner === id && s.res && s.lv.res > 0) have.add(s.res);
       for (const p of Object.values(this.polities)) for (const r of p.routes || []) if (this.sites[r.b].owner === id && !this.atWar(p.id, id)) have.add(r.res);   // ce que les marchands lui apportent
+      for (const x of this.polities[id].imports || []) if (this.importOk(id, x)) have.add(x.res);
       const out = {};
       for (const r of have) for (const [k, v] of Object.entries(RESOURCES[r].nat)) out[k] = Math.min(NAT_CAP[k] ?? 999, (out[k] || 0) + v);
       const cn = this.courtNat(id); if (cn) for (const k in cn) out[k] = (out[k] || 0) + cn[k];   // priorité de la cour
       { const pn = this.palaceNat(id); for (const k in pn) out[k] = (out[k] || 0) + pn[k]; }
       { const mt = this.metroNat(id); if (mt) out.techPts = (out.techPts || 0) + mt; }
+      { const fg = this.facGifts(id, have); for (const k in fg) out[k] = (out[k] || 0) + fg[k]; }   // factions de cour qui prospèrent
+      { const lg = this.legacyBonus(id); for (const k in lg) out[k] = (out[k] || 0) + lg[k]; }   // héritage des grands personnages
       out._have = have;
       this.nat[id] = out;
     }
   },
   nv(polity, key) { return (this.nat && this.nat[polity] && this.nat[polity][key]) || 0; },
-
-  govBonus(polity, region, key) {
-    const gv = this.polities[polity] && this.polities[polity].gov[region];
-    const v = gv && gv.gov ? this.gov.get(gv.gov) : null;
-    return v ? v[key] : 0;
-  },
 
   // ---------- technologie du royaume ----------
   /** Niveau technique du royaume : moyenne de ses lieux les plus avancés (le cinquième supérieur). */
@@ -126,7 +123,7 @@ export const economy = {
     const trade = (p.trade || 0) - tribIn;
     return {
       sites: n, natTech: this.natTech(pid), men,
-      gold: { ...R, trade, tribIn, tribOut, admin: p.admin || 0, units, gens, ng, grant, income: p.income, upkeep: p.upkeep, court: p.court || 0, metro: p.metroC || 0, dipIn: (p.dipIn || 0) - (p.tollIn || 0), toll: p.tollIn || 0, dipOut: p.dipOut || 0, emb: p.embC || 0, other: p.income - listed, net: p.income - p.upkeep - (p.court || 0) - (p.metroC || 0) + (p.trade || 0) + (p.dipIn || 0) - (p.dipOut || 0) - (p.embC || 0) },
+      gold: { ...R, trade, tribIn, tribOut, admin: p.admin || 0, units, gens, ng, grant, income: p.income, upkeep: p.upkeep, court: p.court || 0, metro: p.metroC || 0, dipIn: (p.dipIn || 0) - (p.tollIn || 0), toll: p.tollIn || 0, dipOut: p.dipOut || 0, emb: p.embC || 0, imp: p.impC || 0, other: p.income - listed, net: p.income - p.upkeep - (p.court || 0) - (p.metroC || 0) + (p.trade || 0) + (p.dipIn || 0) - (p.dipOut || 0) - (p.embC || 0) - (p.impC || 0) },
       byCls, perRes: Object.values(perRes).sort((a, b) => b.gold + b.farm - a.gold - a.farm),
       top: sitesGold.slice(0, 5), worst: sitesGold.slice(-3).reverse(), regions: Object.values(regions).sort((a, b) => b.pop - a.pop),
       food: { farm: R.farm, base: R.base, need: R.need, relFood: R.relFood, net: p.foodNet, granary: p.granary || 0, cap: 150 + 40 * n },
@@ -199,11 +196,10 @@ export const economy = {
     return base * (u.force ? 1 : u.site != null && this.sites[u.site].colony ? 0.2 : 0.5) * (1 + nat / 100) * (u.merc ? 1.0 : 1);
   },
 
-  salaryOf(g) { return g.lvl * 1.5 * (g.k === g.owner ? 1 : 2); },
 
   /** Revenus, dépenses, solde des royaumes (sans modifier l'état). */
   economyPreview() {
-    this.refreshNat();
+    this.refreshNat(); this._amb = null;
     for (const p of Object.values(this.polities)) { p.income = 0; p.foodNet = 0; p.upkeep = 0; p.trade = 0; }
     for (const s of this.sites) {
       const e = this.siteEco(s);
@@ -223,8 +219,8 @@ export const economy = {
       const tribute = Math.max(0, this.polities[pr.vassal].income) * 0.1;
       this.polities[pr.vassal].upkeep += tribute; this.polities[pr.lord].trade += tribute;
     }
-    this.pactFlows(); this.tradeFlows(); this.embFlows(); this.envFlows();
-    for (const p of Object.values(this.polities)) { p.court = p.alive ? this.courtCost(p.id) : 0; p.metroC = p.alive ? this.metroCost(p.id) : 0; p.net = p.income + p.trade + p.dipIn - p.dipOut - p.upkeep - p.court - p.metroC - p.embC; }
+    this.pactFlows(); this.tradeFlows(); this.importFlows(); this.embFlows(); this.envCheck();
+    for (const p of Object.values(this.polities)) { p.court = p.alive ? this.courtCost(p.id) : 0; p.metroC = p.alive ? this.metroCost(p.id) : 0; p.net = p.income + p.trade + p.dipIn - p.dipOut - p.upkeep - p.court - p.metroC - p.embC - p.impC; }
   },
   incomeOf(polity) { const p = this.polities[polity]; return p ? Math.round(p.net || 0) : 0; },
 
@@ -391,40 +387,6 @@ export const economy = {
     this.units.delete(uid);
   },
 
-  // ---------- généraux et gouverneurs ----------
-  hireCost(person, polity) {
-    const own = person.k === polity;
-    return Math.round(person.lvl * 40 * (own ? 1 : 2 * (1 + this.nv(polity, 'mercCost') / 200)));
-  },
-  hireGeneral(gid, polity = this.player) {
-    const g = this.gen.get(gid); const p = this.polities[polity];
-    if (!g || g.status !== 'free') return false;
-    const c = this.hireCost(g, polity);
-    if (p.gold < c) return false;
-    p.gold -= c; g.owner = polity; g.status = 'hired';
-    this.recompute(); this.emit(false);
-    return true;
-  },
-  hireGovernor(vid, polity = this.player) {
-    const v = this.gov.get(vid); const p = this.polities[polity];
-    if (!v || v.status !== 'free') return false;
-    const c = this.hireCost(v, polity);
-    if (p.gold < c) return false;
-    p.gold -= c; v.owner = polity; v.status = 'hired';
-    this.emit(false);
-    return true;
-  },
-  freeGenerals(polity) { return [...this.gen.values()].filter((g) => g.status === 'free' || (g.status === 'hired' && g.owner === polity && !g.force)); },
-  generalsOf(polity) { return [...this.gen.values()].filter((g) => g.owner === polity && g.status === 'hired'); },
-  governorsOf(polity) { return [...this.gov.values()].filter((v) => v.owner === polity && v.status === 'hired'); },
-  setGovernor(polity, region, vid) {
-    const p = this.polities[polity];
-    const cfg = p.gov[region] || (p.gov[region] = { gov: null, pct: 0, prio: 'bal', locks: [], carry: 0, auto: false });
-    if (cfg.gov) { const o = this.gov.get(cfg.gov); if (o) o.region = null; }
-    cfg.gov = vid;
-    if (vid) this.gov.get(vid).region = region;
-    this.emit(false);
-  },
   regionCfg(polity, region) {
     const p = this.polities[polity];
     return p.gov[region] || (p.gov[region] = { gov: null, pct: 0, prio: 'bal', locks: [], carry: 0, auto: false });

@@ -1,6 +1,7 @@
 // Commerce : une route relie une exploitation à une ville qui manque de son produit, par les vraies routes et voies maritimes.
 // Le trajet est choisi par les marchands : ils évitent les pays ennemis, les détroits fermés et les péages trop lourds.
 import { RESOURCES } from '../data/resources.js';
+import { FACT } from '../data/factions.js';
 import { POLITIES } from '../data/polities.js';
 import { edgeClosed } from '../climat.js';
 import { Heap } from './campaign.js';
@@ -53,7 +54,7 @@ export const trade = {
   tradeGross(pid, a, b, km, wet, K, mine = false) {
     const A = this.sites[a], B = this.sites[b], k = A.res + '|' + B.region, sup = K.make.get(k) || 0, riv = Math.max(0, (K.come.get(k) || 0) - (mine ? 1 : 0));
     const vol = 0.6 + 0.2 * A.lv.res, far = clamp(0.35 + Math.sqrt(km / 1900), 0.35, 1.8), city = clamp(0.5 + Math.sqrt(B.pop / 5000), 0.5, 2), rare = 1 / (1 + 0.6 * sup) / (1 + 0.35 * riv);
-    const bon = 1 + this.nv(pid, 'trade') / 100 + (wet ? 0.1 * this.palaceLv(pid, 'cartes') : 0) + (B.owner !== pid ? 0.04 * this.ambLv(pid, B.owner, 'negociant') : 0);
+    const bon = 1 + this.nv(pid, 'trade') / 100 + (wet ? 0.1 * this.palaceLv(pid, 'cartes') : 0) + (FACT[this.govOf(pid, A.region)?.fam]?.a === 'marchand' ? 0.15 : 0) + (B.owner !== pid ? 0.04 * this.ambLv(pid, B.owner, 'negociant') + (((e) => e && e.by === pid && e.end > this.t)(this.pair(pid, B.owner).edict) ? 0.15 : 0) : 0);
     return price(A.res) * vol * far * city * rare * (wet ? 1.05 : 1.3) * bon * (B.owner === pid ? OWN : 1);
   },
   /** Droits d'entrée du pays d'arrivée ; un comptoir sur place en dispense. */
@@ -91,16 +92,16 @@ export const trade = {
         if (s.owner && s.owner !== last && s.owner !== pid && (i < r.path.length - 1 || s.owner !== B.owner)) cut(s.owner, this.tollRate(s.owner, pid)); if (s.owner) last = s.owner;
       } else if (w >= n) for (const x of this.tradeSea()[w % n].find((e) => e.to === at)?.st || []) { const h = (this.straitHold || {})[x]; if (!h || h === pid) continue; if (this.atWar(h, pid)) { out.stop = `détroit fermé par ${this.polityName(h)}`; return out; } cut(h, this.tollRate(h, pid)); }
     }
-    cut(B.owner, this.duty(pid, B)); out.v = v; return out;
+    cut(B.owner, this.duty(pid, B)); out.v = v * Math.max(0.3, 1 + (out.net = this.netRoute(pid, B.owner) + this.holdRoute(pid, r.a, r.b))); return out;
   },
   /** Or du commerce de tous les royaumes : p.tradeR (ses routes), p.tollIn (péages et droits reçus). */
   tradeFlows() {
-    const P = this.polities, K = this.tradeMarket(), n = this.sites.length; this.traffic = new Map(); for (const p of Object.values(P)) { p.tradeR = 0; p.tollIn = 0; }
+    this.netSizes(); const P = this.polities, K = this.tradeMarket(), n = this.sites.length; this.traffic = new Map(); for (const p of Object.values(P)) { p.tradeR = 0; p.tollIn = 0; }
     for (const p of Object.values(P)) {
       if (!p.alive || !p.routes) continue;
       for (const r of p.routes) { const x = this.tradeRun(p.id, r, K); r.v = Math.round(x.v * 10) / 10; r.g = Math.round(x.g * 10) / 10; r.stop = x.stop; if (x.stop) { r.v = 0; continue; } p.tradeR += r.v; for (const [o, g] of x.pay) if (P[o]) P[o].tollIn += g; for (const u of r.path) if (u < n) this.traffic.set(u, (this.traffic.get(u) || 0) + x.g); }
     }
-    for (const p of Object.values(P)) { p.trade += p.tradeR; p.dipIn += p.tollIn; }
+    for (const p of Object.values(P)) { p.netG = p.alive ? this.netGold(p.id) : 0; p.trade += p.tradeR + p.netG; p.dipIn += p.tollIn; }
   },
 
   // ---------- mois ----------
@@ -128,7 +129,7 @@ export const trade = {
       if (!r.sea || r.stop) continue; const i0 = r.path.findIndex((u) => u >= n), port = S[r.path[i0] % n], esc = port.owner === p.id && !port.course ? this.shipsAt(p.id, port) : 0;
       for (const L of lairs) {
         const o = L.owner; if (o === p.id || this.friendly(o, p.id) || this.pactBlocksWar(o, p.id) || !r.path.some((u, i) => i && u >= n && r.path[i - 1] >= n && seg(L, S[r.path[i - 1] % n], S[u % n]) < 6)) continue;
-        const m = this.shipsAt(o, L); if (this.rand() > Math.min(0.06, 0.013 * m) / (1 + 0.7 * esc)) continue; const q = this.pair(o, p.id);
+        const m = this.shipsAt(o, L); if (this.rand() > Math.min(0.06, 0.013 * m) / (1 + 0.7 * esc) * (1 - Math.min(0.6, this.nv(p.id, 'escort') / 100))) continue; const q = this.pair(o, p.id);
         if (esc > 0 && this.rand() < 0.12 * esc) { const u = this.garrisonUnits(L).find((x) => x.cls === 'ship'); if (u) { this.removeUnit(u.id); notes.push({ type: 'battle', p: [o, p.id], text: `L’escorte de ${N(p.id)} coule un corsaire de ${N(o)}` }); } continue; }
         const loot = Math.max(0, Math.floor(Math.min(p.gold, (r.v || 0) * 3))); p.gold -= loot; P[o].gold += loot + 10; this.raidN = (this.raidN || 0) + 1;
         if (!this.atWar(o, p.id)) { q.rel = clamp(q.rel - 6, -100, 100); q.pirate = { by: o, t: this.t }; P[o].rep = clamp(P[o].rep - 0.5, 0, 100); }
