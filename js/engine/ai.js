@@ -78,7 +78,7 @@ export const ai = {
       const L = owned.flatMap((s) => this.garrisonUnits(s)).sort((a, b) => this.unitUpkeep(b) - this.unitUpkeep(a)); let gap = -p.net * 0.15;
       for (let i = 0; i < Math.min(40, L.length) && (i === 0 || gap > 0); i++) { gap -= this.unitUpkeep(L[i]); this.removeUnit(L[i].id); }
     }
-    this.aiEmbassies(pid);
+    this.aiEmbassies(pid); this.aiEnvoys(pid);
     this.aiDiplomacy(pid, prof, notes);
     owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;
     this.aiPact(pid, owned, notes);
@@ -510,7 +510,7 @@ export const ai = {
       sites: this.sites.map((s) => { const o = {}; for (const k of SF) o[k] = s[k]; return o; }),
       demands: this.demands || [], polities: this.polities, units: [...this.units.values()], forces: [...this.forces.values()],
       gen: [...this.gen.values()], gov: [...this.gov.values()], pairs: [...this.pairs.values()],
-      vis: this.vis ? [...this.vis] : null, known: this.known, history: this.history, reports: this.reports.slice(0, 10), over: this.over, embV: this.embV || 0,
+      vis: this.vis ? [...this.vis] : null, known: this.known, history: this.history, reports: this.reports.slice(0, 10), over: this.over, embV: this.embV || 0, envoys: this.envoys, envGone: this.envGone,
     };
   },
   save() { try { if (typeof localStorage !== 'undefined') localStorage.setItem('inde2_save', JSON.stringify(this.saveData())); } catch (e) { /* plein */ } },
@@ -518,7 +518,7 @@ export const ai = {
     if ((d.v || 1) < 2 && d.sites.length === 1505) d = migrate1(d);
     this.start(d.era, d.player, d.seed);
     d.sites.forEach((o, i) => Object.assign(this.sites[i], o)); this._ov++; this._lc = null;
-    this.demands = d.demands || []; this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.endless = !!d.endless; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
+    this.envoys = d.envoys || []; this.envGone = d.envGone || []; this.demands = d.demands || []; this.polities = d.polities; this.nextId = d.nextId; this.noCore = d.noCore; this.endless = !!d.endless; this.hadCore = d.hadCore; this.t = d.t; this.evDone = new Set(d.evDone || []); this.knownReg = new Set(d.knownReg || []); this.fogVer = (this.fogVer || 0) + 1;
     this.units = new Map(d.units.map((u) => [u.id, u])); this.forces = new Map(d.forces.map((f) => [f.id, f]));
     this.gen = new Map(d.gen.map((g) => [g.id, g])); this.gov = new Map(d.gov.map((g) => [g.id, g]));
     this._lc = null; this._pw = null;

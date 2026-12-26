@@ -1,5 +1,6 @@
 import { palace } from './engine/palace.js';
 import { embassy } from './engine/embassy.js';
+import { envoys } from './engine/envoys.js';
 import { naval } from './engine/naval.js';
 import { statecraft } from './engine/statecraft.js';
 import { pact } from './engine/pact.js';
@@ -53,7 +54,7 @@ export class Game {
     this.alerts = []; this.reports = []; this.history = [];
     this.over = null; this.nextId = 1; this.evDone = new Set();
     this.units = new Map(); this.forces = new Map();
-    this.demands = []; this.tolls = [];
+    this.demands = []; this.tolls = []; this.envoys = []; this.envGone = [];
     this._ov = (this._ov || 0) + 1; this._bd = null; this._pts = null; this._tot = null; this._lc = null;   // caches (propriétaires, frontières, points)
     this.pairs = new Map(); this.lanes = new Map(); this.hot = new Map(); this._coast = null;
 
@@ -242,4 +243,4 @@ export class Game {
   recompute() { if (this.busy) return; this.economyPreview(); this.refreshFog(); this.buildAlerts(); }
 }
 
-Object.assign(Game.prototype, economy, war, diplo, ai, campaign, splendor, fort, colony, pact, statecraft, naval, embassy, palace, fog, events);
+Object.assign(Game.prototype, economy, war, diplo, ai, campaign, splendor, fort, colony, pact, statecraft, naval, embassy, envoys, palace, fog, events);

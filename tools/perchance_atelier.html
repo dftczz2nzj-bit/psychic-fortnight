@@ -60,7 +60,7 @@ no landscape, no map, no text, no border, no shadow, no frame, no vignette, the 
 single isolated subject floating on a flat solid chroma-key background, no ground,
 no landscape, no map, no text, no border, no shadow, no frame, no vignette, the subject touches none of the image edges</textarea>
 <label>Prompt n&#233;gatif</label>
-<div style="margin:6px 0"><b style="font-size:12px">Ligne DEV</b> <span style="font-size:11px;opacity:.7">(ajout&#233;e au prompt des sc&#232;nes DEV par province uniquement, d_dv_&#8230;)</span>
+<div style="margin:6px 0"><b style="font-size:12px">Ligne DEV</b> <span style="font-size:11px;opacity:.7">(ajout&#233;e aux sc&#232;nes DEV d_dv_&#8230; et aux portraits DEV p_&#8230;_dv)</span>
 <textarea id="devp" rows="2" placeholder="Votre consigne pour les sc&#232;nes DEV (costumes, nudit&#233;, etc.)"></textarea>
 <label style="font-size:12px"><input type="checkbox" id="devrm"> retirer la phrase de costume / d&#8217;action &#233;crite par d&#233;faut dans le catalogue</label></div>
 <label style="font-size:12px"><input type="checkbox" id="chauto" checked> fond color&#233; automatique (vert, ou magenta si le sujet est vert) pour tout sauf les portraits</label>
@@ -719,7 +719,7 @@ var DEVPH=['in minimal traditional attire of the period, loincloths and wraps','
 function buildP(it){
   var ch=chromaOf(it);
   var po=pfor(it), dv='';
-  if(/^d_dv_/.test(it.k)){
+  if(/^d_dv_|^p_.*_dv$/.test(it.k)){
     if($('devrm').checked)DEVPH.forEach(function(x){po=po.split(', '+x).join('');});
     dv=$('devp').value.replace(/\n/g,' ').trim();
   }

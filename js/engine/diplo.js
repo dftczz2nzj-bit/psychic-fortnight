@@ -90,6 +90,7 @@ export const diplo = {
     if ((p.refus?.[a] ?? -99) > this.t - 18) return 'Tribut refusé';
     if ((p.duplicity ?? -99) > this.t - 24) return 'Double jeu découvert';
     if (p.pirate && p.pirate.by === b && p.pirate.t > this.t - 12) return 'Piraterie';
+    if (p.spy && p.spy.by === b && p.spy.t > this.t - 12) return 'Espion démasqué';
     if (p.toll > this.t - 6 && this.polities[b].cartaz) return 'Péages maritimes';
     if (p.rel < -30) return 'Hostilité ancienne';
     if (this.adjacentPolities(a, b)) return 'Frontière contestée';
@@ -165,7 +166,7 @@ export const diplo = {
     if (type !== 'peace' && !this.hasEmb(from, to)) return no('Il faut d’abord une ambassade chez eux');
     if (this.lordOf(to) && type !== 'peace') { /* un vassal peut commercer */ }
     const rep = this.polities[from].rep;
-    const bonus = (rep - 60) / 10;
+    const bonus = (rep - 60) / 10 + 3 * this.ambLv(from, to, 'legiste');
     switch (type) {
       case 'trade': {
         if (!opts.res) return no('Choisissez une ressource');
@@ -273,7 +274,7 @@ export const diplo = {
   giftGain(from, to, gold) {
     const p = this.pair(from, to), q = this.polities[to], ref = 300 + 1.2 * Math.max(0, q.income || 0);
     const worn = p.gift ? p.gift.v * Math.pow(0.92, this.t - p.gift.t) : 0;
-    return Math.min(100 - p.rel, (30 * gold) / (gold + ref) / (1 + worn / 12));
+    return Math.min(100 - p.rel, (30 * gold) / (gold + ref) / (1 + worn / 12) * (1 + 0.08 * this.ambLv(from, to, 'fastueux')));
   },
   canGift(from, to, gold) {
     const no = (reason) => ({ ok: false, reason });
@@ -292,7 +293,7 @@ export const diplo = {
   },
 
   diploMonth(notes) {
-    this.embassyMonth(notes);
+    this.embassyMonth(notes); this.envoysMonth(notes);
     this.pactMonth(notes);
     this.statecraftMonth(notes);
     for (const pr of this.pairs.values()) {

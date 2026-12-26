@@ -19,9 +19,17 @@ function countOf(c, cat) {
   return (NUM[key] = n);
 }
 
-/** URL du portrait d'une personne (général 'g' ou gouverneur 'v'), ou '' si aucun n'est disponible. */
+/** Ambassadeurs (e) et espions (s) : p_<cult>_<em|ef|sm|sf>_<n>, et p_<cult>_<…>_dv_<n> en mode DEV ; à défaut, un portrait de gouverneur. */
+function envoyUrl(kind, x) {
+  const base = CULT[POLITIES[x.k]?.culture] || 'hi', s = x.female ? 'f' : 'm', k = (kind === 'spy' ? 's' : 'e') + s, dev = typeof window !== 'undefined' && window.__dev;
+  for (const cat of [...(dev ? [k + '_dv'] : []), k, 'a' + s]) for (const c of cat[0] === 'a' ? [base, ...(NEAR[base] || [])] : [base]) { const n = countOf(c, cat); if (n) return `assets/v2/portraits/p_${c}_${cat}_${1 + (hash(x.id) % n)}.webp?v=7`; }
+  return '';
+}
+
+/** URL du portrait d'une personne (général 'g', gouverneur 'v', ambassadeur 'amb' ou espion 'spy'), ou '' si aucun n'est disponible. */
 export function portraitUrl(kind, x) {
   if (!ready) return '';
+  if (kind === 'amb' || kind === 'spy') return envoyUrl(kind, x);
   if (!x.fictional) {
     for (const id of [x.id, ALIAS[x.id]]) if (id && HAVE.has(`p_${id}`)) return `assets/v2/portraits/p_${id}_1.webp?v=7`;
   }
