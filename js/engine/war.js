@@ -520,7 +520,7 @@ export const war = {
       u.men -= loss; total += loss;
       const wounded = Math.round(loss * 0.4);
       const home = u.origin != null ? this.sites[u.origin] : null;
-      if (home && home.owner === u.owner && wounded) { home.reserve += wounded; home.vets += wounded; }
+      if (home && home.owner === u.owner && wounded) { home.reserve = Math.min(home.reserve + wounded, Math.max(home.reserve, Math.round(home.pop * 0.1 + 400))); home.vets += wounded; }
       if (u.men < u.max * 0.15) { u.men = 0; }
     }
     for (const u of us) if (u.men <= 0) this.removeUnit(u.id);

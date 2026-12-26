@@ -74,8 +74,9 @@ export const ai = {
     // impôts
     p.tax = p.net < 0 && p.gold < 150 ? 2 : p.gold > 800 ? 0 : 1;
     if (p.gold < 40 && p.net < 0) {
-      const g = owned.flatMap((s) => this.garrisonUnits(s)).sort((a, b) => this.unitUpkeep(b) - this.unitUpkeep(a))[0];
-      if (g) this.removeUnit(g.id);
+      // caisses vides : on licencie d'autant plus que le déficit est grand
+      const L = owned.flatMap((s) => this.garrisonUnits(s)).sort((a, b) => this.unitUpkeep(b) - this.unitUpkeep(a)); let gap = -p.net * 0.15;
+      for (let i = 0; i < Math.min(40, L.length) && (i === 0 || gap > 0); i++) { gap -= this.unitUpkeep(L[i]); this.removeUnit(L[i].id); }
     }
     this.aiDiplomacy(pid, prof, notes);
     owned = this.sites.filter((s) => s.owner === pid); if (!owned.length) return;

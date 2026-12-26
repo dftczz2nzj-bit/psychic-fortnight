@@ -8,11 +8,11 @@ g.checkEnd = function (n) { for (const [q, p] of Object.entries(this.polities)) 
 const P = () => g.polities[me], own = () => g.sites.filter((s) => s.owner === me), log = [];
 const ratio = (q) => g.power(me) / Math.max(1, g.power(q) + g.alliesOf(q).filter((a) => !g.pair(a, me).alliance).reduce((s, a) => s + g.power(a) * 0.5, 0));
 function diplomacy(notes) {
-  const p = P(); while ((g.demands || []).length) { const d = g.demands[0]; g.answerDemand(0, d.type === 'submit' ? g.t < 240 && g.points(d.from, true) < 25 : ratio(d.from) < 0.6); }
+  const p = P(); while ((g.demands || []).length) { const d = g.demands[0]; g.answerDemand(0, d.type === 'submit' ? false : ratio(d.from) < 0.6); }
   // un protégé que l'on domine largement : on reprend sa liberté d'action, puis on l'annexe
-  if (g.t % 12 === 0 && (p.rep > 45 || g.power(me) > 25000) && g.power(me) > 4000) { const v = g.vassalsOf(me).filter((q) => ratio(q) > 3).sort((a, b) => g.points(b, true) - g.points(a, true))[0]; if (v && g.warsOf(me).length < (g.power(me) > 25000 ? 4 : 2)) g.cancelTreaty('protectorate', me, v); }
+  if (g.t % (g.power(me) > 25000 ? 4 : 12) === 0 && (p.rep > 45 || g.power(me) > 25000) && g.power(me) > 4000) { const v = g.vassalsOf(me).filter((q) => ratio(q) > 3).sort((a, b) => g.points(b, true) - g.points(a, true))[0]; if (v && g.warsOf(me).length < (g.power(me) > 60000 ? 7 : g.power(me) > 25000 ? 4 : 2)) g.cancelTreaty('protectorate', me, v); }
   const W = g.warsOf(me);
-  for (const q of W) { const r = ratio(q), gap = g.warGap(me, q), camp = p.camp && p.camp.foes.includes(q), since = g.t - (g.pair(me, q).since ?? 0); if ((r < 0.8 && since > 6) || (!camp && since > 10 && r < 1.6) || (W.length > 3 && !camp)) { const e = g.evaluate('peace', me, q); if (e.ok && (e.cede || 0) <= 2) g.propose('peace', me, q); } }
+  for (const q of W) { const r = ratio(q), gap = g.warGap(me, q), camp = p.camp && p.camp.foes.includes(q), since = g.t - (g.pair(me, q).since ?? 0); if ((r < 0.8 && since > 6) || (!camp && since > 10 && r < 1.6) || (W.length > 3 && !camp && r < 3)) { const e = g.evaluate('peace', me, q); if (e.ok && (!e.cede || r < 0.8)) g.propose('peace', me, q); } }
   for (const q of g.neighborsOf(me)) {
     const r = g.pair(me, q); if (r.war) continue; const pw = g.power(q) / Math.max(1, g.power(me));
     if (pw > 0.75) { for (const ty of ['marriage', 'coop', 'passage', 'alliance']) if (g.evaluate(ty, me, q).ok && (ty !== 'alliance' || g.alliesOf(me).length < 2)) g.propose(ty, me, q); if (r.rel < 45 && p.gold > 4000 && g.t % 6 === 0) g.giveGold(me, q, p.gold > 20000 ? 3000 : 1000); }
@@ -67,7 +67,8 @@ function state() {
   if (!p.palaceQ && p.gold > 3500) { const wish = ['temple', 'examens', 'monastere', 'daimyos', 'monnaie', 'gouverneurs', 'academie', 'arsenal']; for (let lv = 1; lv <= 3 && !p.palaceQ; lv++) for (const k of wish) { const c = g.canPalace(k, me); if (c.ok && c.lv === lv && c.cost < p.gold * 0.6) { g.buildPalace(k); break; } } }
   if (p.gold > 9000) { const b = o.filter((s) => g.canMonument(s.index, me).ok).sort((a, b) => b.pop - a.pop)[0]; if (b && g.canMonument(b.index, me).cost < p.gold * 0.7) g.buildMonument(b.index, me); }
 }
-function economy() { const o = own(), p = P(); for (let i = 0; i < 3; i++) g.aiClaim(me, own()); g.aiFortify(me, o); g.aiBuild(me, 'expansionniste', o); if (p.gold > 5000) g.aiBuild(me, 'marchand', o); g.aiNaval(me, o); g.aiColony(me, o); }
+function economy() { const o = own(), p = P(); for (let i = 0; i < 3; i++) g.aiClaim(me, own()); g.aiFortify(me, o); g.aiBuild(me, 'expansionniste', o); if (p.gold > 5000) g.aiBuild(me, 'marchand', o); p.expedT = g.t;   // pas d'expédition de prestige : les tributaires qu'elle rapporte ne pourraient plus être annexés
+  g.aiNaval(me, o); g.aiColony(me, o); }
 const t0 = Date.now();
 for (let i = 0; i < months && P().alive; i++) {
   const notes = g.pendingNotes = [];
